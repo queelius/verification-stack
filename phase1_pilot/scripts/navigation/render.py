@@ -203,7 +203,8 @@ def render(root: Path) -> str:
     ]
     for file, fn in (("exp064_navigation", first_clicks), ("exp065_pairing", fold_zero),
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
-                     ("exp068_openings", openings), ("exp069_embeddings", learned)):
+                     ("exp068_openings", openings), ("exp069_embeddings", learned),
+                     ("exp070_margins", margins)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -292,4 +293,39 @@ def learned(x: dict) -> list[str]:
         ("Mean paired differences in points with intervals resampling starts. Positive seeds counts "
          "the seeds with a positive difference on matching and on individual optimal moves, in that order."),
         table("Cosine comparison|Matching|Single|Positive seeds", rows),
+    ]
+
+
+def margins(x: dict) -> list[str]:
+    m = x["matching"]
+    s = x["results"]["fresh"]
+    rows = []
+    for key, name in (("raw_clicks", "Sampled clicks"), ("raw_links", "Sampled links"),
+                      ("clicks", "Matched clicks"), ("links", "Matched links"), ("shuffle", "Shared shuffle")):
+        a = s["cosine"][key]
+        rows.append([name, *(pct(a[i]) for i in ("match", "tied", "single", "both")),
+                     pct(s["logit"][key]["match"]), pct(s["logit"][key]["single"])])
+    for key, name in (("degree", "Outdegree"), ("links", "All links, overlap"),
+                      ("matched_clicks", "Matched clicks, overlap"), ("matched_links", "Matched links, overlap")):
+        rows.append([name, *(pct(s["references"][key][i]) for i in ("match", "tied", "single", "both")),
+                     "—", "—"])
+    d = x["differences"]["cosine"]
+    return [
+        "## Equal article frequencies", source(x, "exp070_margins"),
+        (f"The maximum selection retained {m['m']:,} unique pairs per source. "
+         f"Of these, {m['overlap']:,} were present in both selections. The two corpora have identical "
+         f"role counts for {m['sources']:,} source articles and {m['contexts']:,} contexts. The simple "
+         "random samples have the same size but can differ in repetition and coverage."),
+        (f"{s['n']:,} fresh opposed goals on odd starts. No outgoing candidate had appeared with either "
+         "goal in training. Both goals were represented in both roles in "
+         f"{s['supported']['n']:,} tasks. The primary panel keeps all tasks. The last four rows "
+         "are direct references. Tied refers to offered matching, a different event from a tie at "
+         "the top of a page."),
+        table("Source|Cosine match|Tied|Single|Both|Logit match|Single", rows),
+        "Paired differences in points on the primary readout. Intervals resample starts.",
+        table("Comparison|Matching|Single|Both",
+              [[label, *(interval(d[key][metric]) for metric in ("match", "single", "both"))]
+               for key, label in (("raw", "Sampled links minus clicks"), ("matched", "Matched links minus clicks"),
+                                  ("links_vs_shuffle", "Matched links minus shuffle"),
+                                  ("clicks_vs_shuffle", "Matched clicks minus shuffle"))]),
     ]

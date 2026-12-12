@@ -206,3 +206,32 @@ Mean paired differences in points with intervals resampling starts. Positive see
 | Links minus global shuffle | +21.86 [+20.78, +22.99] | +13.80 [+12.80, +14.78] | 5 / 5 |
 | Links minus clicks | +17.83 [+16.66, +19.00] | +5.02 [+3.80, +6.26] | 5 / 5 |
 | Links minus link overlap | +0.22 [-0.92, +1.39] | -6.35 [-7.59, -5.04] | 3 / 0 |
+
+## Equal article frequencies
+
+[EXP-070](prereg/EXP-070.md) · [Metrics](../phase1_pilot/results/exp070_margins.json) · Code `a7a1abed2b` · 111.90 s on CPU
+
+The maximum selection retained 32,429 unique pairs per source. Of these, 6,003 were present in both selections. The two corpora have identical role counts for 3,068 source articles and 3,300 contexts. The simple random samples have the same size but can differ in repetition and coverage.
+
+2,290 fresh opposed goals on odd starts. No outgoing candidate had appeared with either goal in training. Both goals were represented in both roles in 531 tasks. The primary panel keeps all tasks. The last four rows are direct references. Tied refers to offered matching, a different event from a tie at the top of a page.
+
+| Source | Cosine match | Tied | Single | Both | Logit match | Single |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sampled clicks | 51.6% | 56.7% | 31.3% | 2.6% | 56.2% | 17.9% |
+| Sampled links | 57.1% | 0.3% | 21.6% | 4.4% | 53.2% | 26.3% |
+| Matched clicks | 50.7% | 27.4% | 25.6% | 3.2% | 50.6% | 15.6% |
+| Matched links | 53.0% | 27.4% | 26.7% | 3.9% | 56.0% | 17.7% |
+| Shared shuffle | 50.4% | 27.4% | 25.2% | 3.0% | 50.6% | 16.9% |
+| Outdegree | 50.0% | 100.0% | 35.6% | 0.0% | — | — |
+| All links, overlap | 70.1% | 10.1% | 39.2% | 14.1% | — | — |
+| Matched clicks, overlap | 50.3% | 96.0% | 34.7% | 0.8% | — | — |
+| Matched links, overlap | 50.2% | 98.9% | 35.4% | 0.3% | — | — |
+
+Paired differences in points on the primary readout. Intervals resample starts.
+
+| Comparison | Matching | Single | Both |
+| --- | ---: | ---: | ---: |
+| Sampled links minus clicks | +5.51 [+4.69, +6.30] | -9.72 [-10.73, -8.70] | +1.77 [+1.23, +2.31] |
+| Matched links minus clicks | +2.29 [+1.51, +3.07] | +1.08 [+0.58, +1.60] | +0.71 [+0.24, +1.17] |
+| Matched links minus shuffle | +2.65 [+1.94, +3.38] | +1.47 [+1.01, +1.95] | +0.94 [+0.52, +1.38] |
+| Matched clicks minus shuffle | +0.36 [-0.38, +1.11] | +0.39 [-0.07, +0.88] | +0.24 [-0.17, +0.65] |

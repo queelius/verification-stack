@@ -76,9 +76,29 @@ For the second case, split the visible context into nearby cues $L$ and earlier 
 
 Human curation can make these relationships visible in many media. A gallery of finished bridges shows what designers built. Linking each design to earlier drawings, rejected alternatives and load measurements lets a learner predict which feature changed after a failed test. The choice of what to preserve and how to link it can matter as much as the medium. The resulting prediction task can be self-supervised even when creating the archive took considerable expertise.
 
-Here **density** means how much a learner gains on new tasks people care about for a given training budget. Specify the tasks, the learner and the costs before ranking sources. The local studies use text and code. They leave the comparative value of other archives open.
+Here **density** means how much a learner gains on new tasks people care about for a given training budget. Specify the tasks, the learner and the costs before ranking sources. The [navigation studies](research/NAVIGATION.md) compare two records of human choices on one graph. They leave the comparative value of media in general open.
 
 In [Track 1](01-ssl-as-rl-latent-cot.md) we specialize the predictive task to a text prefix and its continuation. The model can differentiate a log score without sampling a token. Rewarding a sampled token for matching the record changes the objective. The same distinction between a forecast and a sampled guess applies to other measurements.
+
+#### When does a decision actually require the goal?
+
+Fix the starting situation. For goal $g$, let $O_g$ be the nonempty set of actions that keep a shortest solution possible. Give one point for choosing any member. Someone who knows every set and sees the goal scores one. Before seeing the goal, the best expected score is
+
+$$
+\max_a \sum_g p(g)\,\mathbf{1}\{a\in O_g\}.
+$$
+
+An action that works for all possible goals leaves **zero decision value** for revealing the goal, even if people choose differently depending on where they are headed. For two equally likely goals with disjoint sets, revealing the goal is worth exactly half a point to this fully informed decision maker. This gives us a way to design a test. Hold the situation and difficulty fixed and vary which action can succeed.
+
+In [EXP-067](research/NAVIGATION_RESULTS.md#final-links), a page-only rule made almost every opening move correctly in the longest distance group. In [EXP-068](research/NAVIGATION_RESULTS.md#opposed-goals) we required two destinations that disagree about every shortest opening. Most starts admitted such a pair even though relatively few pairs qualified.
+
+There is a second distinction. Suppose we offer two good actions $a,b$ and ask which goes with which goal $g,h$. A scoring rule $f$ compares assignments by the sign of
+
+$$
+f(a,g)+f(b,h)-f(a,h)-f(b,g).
+$$
+
+Adding an arbitrary action preference $c(a)$ to each score cancels in this difference. It can still change the highest-scoring action on a whole page. A rule could match every offered pair and always choose a popular third option that fails both goals. This is why the experiments measure matching, unaided choices and actual finishes separately.
 
 ### 1.5 Questions that more labels alone may leave open
 

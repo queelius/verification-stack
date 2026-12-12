@@ -44,6 +44,12 @@ Matching offered moves benefited from observed goal pairing. The requirement for
 
 On reserved odd starts, the link learner beat the click learner and its shuffled control on both registered dimensions. The click learner missed the criteria against its page-preserving shuffle and the original count model. Unequal article coverage and repetition at equal pair counts motivate DE-022. Readout mattered with weights fixed.
 
+### `EXP-070` — Exact marginal matching
+
+[Registration and post-mortem](prereg/EXP-070.md) · [Metrics](../phase1_pilot/results/exp070_margins.json) · [Comparisons](NAVIGATION_RESULTS.md#equal-article-frequencies)
+
+Only H70b cleared the joint criteria. At matched coverage, link vectors beat click vectors by small margins on offered and individual actions, and across all seeds. On random samples of the same size, clicks instead won individual actions. All comparisons use the same familiar graph. The matching procedure selects different observations.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

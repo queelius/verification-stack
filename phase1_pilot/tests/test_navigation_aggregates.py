@@ -142,3 +142,42 @@ def test_seed_level_learner_contrasts_and_verdicts() -> None:
         by_seed = (diffs[metric]["by_seed"] for metric in ("match", "single"))
         assert x["decision"][key] == all(mean(ds) >= threshold and sum(v > 0 for v in ds) >= 4
                                          for ds, threshold in zip(by_seed, required, strict=True))
+
+
+def test_exact_frequency_matching_and_small_sample_reversal() -> None:
+    x = load(70)
+    old = load(69)
+    n = x["matching"]["m"]
+    assert x["matching"]["cost"] == -2 * n
+    assert x["results"]["replay"]["digest"] == old["results"]["far"]["digest"]
+    for key, values in x["results"]["replay"]["references"].items():
+        if not key.startswith("matched_"):
+            assert values == old["results"]["far"]["references"][key]
+    for model in x["training"].values():
+        assert model["observations"] == n
+    for seed in range(701, 706):
+        for source in ("links", "clicks", "shuffle"):
+            r = x["training"][f"{seed}_{source}"]
+            for field in ("sources", "contexts"):
+                assert r[field] == x["matching"][field]
+            if source != "shuffle":
+                assert r["distinct_pairs"] == n
+    for read in ("cosine", "logit"):
+        for k in ("match", "single", "both"):
+            checks = {"matched": [], "raw": [], "change": [], "half_minus_matched": [],
+                      "links_vs_shuffle": [], "clicks_vs_shuffle": []}
+            for seed in range(701, 706):
+                data = {name: x["training"][f"{seed}_{name}"]["scores"]["fresh_" + read][k]
+                        for name in ("raw_clicks", "raw_links", "links", "clicks", "shuffle")}
+                raw = data["raw_links"] - data["raw_clicks"]
+                matched = data["links"] - data["clicks"]
+                checks["matched"].append(matched)
+                checks["raw"].append(raw)
+                checks["change"].append(matched - raw)
+                checks["half_minus_matched"].append(raw / 2 - matched)
+                for name in ("links", "clicks"):
+                    checks[name + "_vs_shuffle"].append(data[name] - data["shuffle"])
+            for key, values in checks.items():
+                z = x["differences"][read][key][k]
+                assert values == pytest.approx(z["by_seed"])
+                assert mean(values) == pytest.approx(z["mean"])
