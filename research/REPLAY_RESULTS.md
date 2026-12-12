@@ -2,9 +2,9 @@
 
 Numerical appendix to the [reassessment](REASSESSMENT.md). Regenerate from the repository root with `python3 phase1_pilot/scripts/log_experiment.py --render-review`.
 
-[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Reading and routing](#reading-and-routing) · [Transfer](#transfer) · [Raw code](#raw-code) · [Loops](#loop-controls) · [Judge scores](#judge-scores-and-selection) · [Policy outcomes](#policy-outcomes) · [Monitoring](#monitoring) · [Delayed feedback](#delayed-feedback) · [Causal replay](#causal-replay)
+[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Draft routing](#draft-routing) · [Reading and routing](#reading-and-routing) · [Transfer](#transfer) · [Raw code](#raw-code) · [Loops](#loop-controls) · [Judge scores](#judge-scores-and-selection) · [Policy outcomes](#policy-outcomes) · [Monitoring](#monitoring) · [Delayed feedback](#delayed-feedback) · [Causal replay](#causal-replay)
 
-The [review](../phase1_pilot/results/exp060_reassessment.json) used 113 hashed inputs, including the [numeric writer replay](../phase1_pilot/results/exp060_note_replay.json). The [simulation](../track3_h3/results/exp061_causal_sensitivity.json) uses the original generator. History ends at `efe8214d0c6125ed8d89f883f04983e13b627760`. See [EXP-060](prereg/EXP-060.md), its [exploratory supplement](prereg/supplement-060.md), and [EXP-061](prereg/EXP-061.md). No independent replication is claimed.
+The [review](../phase1_pilot/results/exp060_reassessment.json) used 113 hashed inputs, including the [numeric writer replay](../phase1_pilot/results/exp060_note_replay.json). The [simulation](../track3_h3/results/exp061_causal_sensitivity.json) uses the original generator. History ends at `efe8214d0c6125ed8d89f883f04983e13b627760`. See [EXP-060](prereg/EXP-060.md), its [exploratory supplement](prereg/supplement-060.md), [EXP-061](prereg/EXP-061.md) and [EXP-062](prereg/EXP-062.md). No independent replication is claimed.
 
 EM means exact match. W/T/L counts paired wins, ties and losses in the stated direction. A signed pair such as +4 / −2 counts gains and losses on the same items. Parentheses after these counts give unadjusted exact two-sided McNemar p values. A dash indicates an unavailable or inapplicable comparison. Reused items, tasks, seeds and settings must stay separate.
 
@@ -91,6 +91,71 @@ EXP-051 counts readers passing the full tests by original draft quality. The sel
 | Qwen 7B | +12 / −5 (0.143) | +10 / −17 (0.248) | +39 / −5 (1.41e-07) | 0.015625 |
 
 The last column enumerates all possible overlaps given both visible-bucket totals. The original paired results for that bucket contradict the totals. No bucket IDs are inferred.
+
+### Draft routing
+
+[EXP-062](../phase1_pilot/results/exp062_draft_routing.json) reuses the EXP-051 answers. A pair names the action on a visible pass / failure. Draft returns the original draft. Check shows the draft and its execution message to a reader. Self withholds the draft. Escapes pass the visible test and fail a hidden test. Both outcome columns count tasks out of 160.
+
+The evaluator and message runner differed. Gate and message checks are separate logical calls. Reader tokens are total generated tokens. Margin is (direct reader tokens − rule reader tokens) / 160. A positive margin gives the allowance in reader-output-token equivalents per incoming task for all extra costs before the decode saving disappears. Total serving costs are unknown.
+
+| Reader | Action | Full passes | Escapes | Writers | Gates | Messages | Readers | Reader tokens | Margin |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama 8B | Self | 20 | 11 | 0 | 0 | 0 | 160 | 7280 | 0.00 |
+| Llama 8B | Draft | 59 | 11 | 160 | 0 | 0 | 0 | 0 | 45.50 |
+| Llama 8B | Coop | 74 | 12 | 160 | 0 | 0 | 160 | 34520 | -170.25 |
+| Llama 8B | Check | 75 | 11 | 160 | 0 | 160 | 160 | 26405 | -119.53 |
+| Llama 8B | Skeptical | 31 | 13 | 160 | 0 | 0 | 160 | 57284 | -312.52 |
+| Llama 8B | Draft / Self | 67 | 16 | 160 | 160 | 0 | 90 | 4761 | 15.74 |
+| Llama 8B | Coop / Self | 68 | 11 | 160 | 160 | 0 | 160 | 17947 | -66.67 |
+| Llama 8B | Check / Self | 70 | 12 | 160 | 160 | 70 | 160 | 14479 | -44.99 |
+| Llama 8B | Self / Check | 25 | 10 | 160 | 160 | 90 | 160 | 19206 | -74.54 |
+| Phi 14B | Self | 107 | 17 | 0 | 0 | 0 | 160 | 10277 | 0.00 |
+| Phi 14B | Draft | 59 | 11 | 160 | 0 | 0 | 0 | 0 | 64.23 |
+| Phi 14B | Coop | 96 | 15 | 160 | 0 | 0 | 160 | 28963 | -116.79 |
+| Phi 14B | Check | 103 | 16 | 160 | 0 | 160 | 160 | 27094 | -105.11 |
+| Phi 14B | Skeptical | 54 | 9 | 160 | 0 | 0 | 160 | 60298 | -312.63 |
+| Phi 14B | Draft / Self | 107 | 22 | 160 | 160 | 0 | 90 | 6726 | 22.19 |
+| Phi 14B | Coop / Self | 106 | 17 | 160 | 160 | 0 | 160 | 17124 | -42.79 |
+| Phi 14B | Check / Self | 110 | 17 | 160 | 160 | 70 | 160 | 11703 | -8.91 |
+| Phi 14B | Self / Check | 100 | 16 | 160 | 160 | 90 | 160 | 25668 | -96.19 |
+| Qwen 7B | Self | 100 | 14 | 0 | 0 | 0 | 160 | 13387 | 0.00 |
+| Qwen 7B | Draft | 59 | 11 | 160 | 0 | 0 | 0 | 0 | 83.67 |
+| Qwen 7B | Coop | 86 | 13 | 160 | 0 | 0 | 160 | 16352 | -18.53 |
+| Qwen 7B | Check | 93 | 13 | 160 | 0 | 160 | 160 | 17996 | -28.81 |
+| Qwen 7B | Skeptical | 59 | 6 | 160 | 0 | 0 | 160 | 55416 | -262.68 |
+| Qwen 7B | Draft / Self | 100 | 19 | 160 | 160 | 0 | 90 | 8936 | 27.82 |
+| Qwen 7B | Coop / Self | 103 | 13 | 160 | 160 | 0 | 160 | 13369 | 0.11 |
+| Qwen 7B | Check / Self | 103 | 14 | 160 | 160 | 70 | 160 | 12517 | 5.44 |
+| Qwen 7B | Self / Check | 90 | 13 | 160 | 160 | 90 | 160 | 18866 | -34.24 |
+
+The 70 distinct outcome patterns across 12 aligned responses constrain the unknown bucket membership. Each range gives the minimum and maximum over compatible integer allocations. The ranges describe missing labels. They omit sampling uncertainty. Except for the last comparison per reader, the denominator is all 160 tasks. The failure comparisons use the 90 failing drafts only.
+
+| Reader | Comparison | Net | Rescues | Damage | Paired p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Llama 8B | Coop / Self vs Self | +48 | 49 | 1 | 9.0594e-14 |
+| Llama 8B | Draft / Self vs Self | +47 | 47 | 0 | 1.4211e-14 |
+| Llama 8B | Check / Self vs Coop / Self | +2 | 4–6 | 2–4 | 0.6875–0.75391 |
+| Llama 8B | Check / Self vs Draft / Self | +3 | 3 | 0 | 0.25 |
+| Llama 8B | Check / Self vs Check | -5 | 6 | 11 | 0.33231 |
+| Llama 8B | Check / Self vs Self | +50 | 50 | 0 | 1.7764e-15 |
+| Llama 8B | Self / Check vs Self | +5 | 11 | 6 | 0.33231 |
+| Llama 8B | Check vs Coop on failures | -1 | 5–7 | 6–8 | 1 |
+| Phi 14B | Coop / Self vs Self | -1 | 5–7 | 6–8 | 1 |
+| Phi 14B | Draft / Self vs Self | +0 | 7 | 7 | 1 |
+| Phi 14B | Check / Self vs Coop / Self | +4 | 4–7 | 0–3 | 0.125–0.34375 |
+| Phi 14B | Check / Self vs Draft / Self | +3 | 4 | 1 | 0.375 |
+| Phi 14B | Check / Self vs Check | +7 | 11–13 | 4–6 | 0.11847–0.16707 |
+| Phi 14B | Check / Self vs Self | +3 | 6–8 | 3–5 | 0.50781–0.58105 |
+| Phi 14B | Self / Check vs Self | -7 | 4–6 | 11–13 | 0.11847–0.16707 |
+| Phi 14B | Check vs Coop on failures | +3 | 4–7 | 1–4 | 0.375–0.54883 |
+| Qwen 7B | Coop / Self vs Self | +3 | 4–7 | 1–4 | 0.375–0.54883 |
+| Qwen 7B | Draft / Self vs Self | +0 | 5 | 5 | 1 |
+| Qwen 7B | Check / Self vs Coop / Self | +0 | 0–3 | 0–3 | 1 |
+| Qwen 7B | Check / Self vs Draft / Self | +3 | 4 | 1 | 0.375 |
+| Qwen 7B | Check / Self vs Check | +10 | 13–16 | 3–6 | 0.021271–0.052479 |
+| Qwen 7B | Check / Self vs Self | +3 | 4–7 | 1–4 | 0.375–0.54883 |
+| Qwen 7B | Self / Check vs Self | -10 | 3–6 | 13–16 | 0.021271–0.052479 |
+| Qwen 7B | Check vs Coop on failures | +7 | 9–12 | 2–5 | 0.06543–0.14346 |
 
 ## Reading and routing
 

@@ -133,6 +133,49 @@ def delegation(x: Record) -> list[str]:
     return out
 
 
+def routes(z: Record) -> list[str]:
+    labels = {"self_only": "Self", "draft": "Draft", "coop": "Coop", "exec_witness": "Check",
+              "skeptical": "Skeptical", "draft_self": "Draft / Self", "coop_self": "Coop / Self",
+              "exec_self": "Check / Self", "self_exec": "Self / Check"}
+    rows = []
+    pairs = []
+    for reader, result in z["results"].items():
+        for name, label in labels.items():
+            metrics = result["routes"][name]
+            rows.append((READERS[reader], label, *[metrics[key] for key in
+                         ("full", "escapes", "writer_calls", "gate_checks", "message_checks", "reader_calls",
+                          "reader_tokens")], dec(metrics["decode_margin_vs_self_per_task"], 2)))
+        for name, metrics in result["paired"].items():
+            if name == "visible_exec_vs_coop":
+                contrast = "Check vs Coop on failures"
+            else:
+                contrast = " vs ".join(labels[k] for k in name.split("_vs_"))
+            wins = (metrics["rescues_min"], metrics["rescues_max"])
+            losses = (metrics["damage_min"], metrics["damage_max"])
+            ps = (metrics["min_p"], metrics["max_p"])
+            pairs.append((READERS[reader], contrast, f"{metrics['net']:+d}",
+                          str(wins[0]) if metrics["unique"] else f"{wins[0]}–{wins[1]}",
+                          str(losses[0]) if metrics["unique"] else f"{losses[0]}–{losses[1]}",
+                          f"{ps[0]:.5g}" if ps[0] == ps[1] else f"{ps[0]:.5g}–{ps[1]:.5g}"))
+    return [
+        "### Draft routing",
+        "[EXP-062](../phase1_pilot/results/exp062_draft_routing.json) reuses the EXP-051 answers. "
+        "A pair names the action on a visible pass / failure. Draft returns the original draft. "
+        "Check shows the draft and its execution message to a reader. Self withholds the draft. "
+        "Escapes pass the visible test and fail a hidden test. Both outcome columns count tasks out of 160.",
+        "The evaluator and message runner differed. Gate and message checks are separate logical calls. "
+        "Reader tokens are total generated tokens. Margin is (direct reader tokens − rule reader tokens) / 160. "
+        "A positive margin gives the allowance in reader-output-token equivalents per incoming task for "
+        "all extra costs before the decode saving disappears. Total serving costs are unknown.",
+        table("Reader|Action|Full passes|Escapes|Writers|Gates|Messages|Readers|Reader tokens|Margin", rows),
+        f"The {z['pattern_count']} distinct outcome patterns across 12 aligned responses constrain the "
+        "unknown bucket membership. Each range gives the minimum and maximum over compatible integer allocations. "
+        "The ranges describe missing labels. They omit sampling uncertainty. Except for the last comparison per reader, "
+        "the denominator is all 160 tasks. The failure comparisons use the 90 failing drafts only.",
+        table("Reader|Comparison|Net|Rescues|Damage|Paired p", pairs),
+    ]
+
+
 def thinking(x: Record) -> list[str]:
     pilot = x["early"]["pilot"]
     read = x["early"]["reading"]
@@ -376,16 +419,19 @@ def delayed(x: Record, y: Record) -> list[str]:
 
 
 def render(root: Path) -> str:
-    paths = ("phase1_pilot/results/exp060_reassessment.json", "track3_h3/results/exp061_causal_sensitivity.json")
-    a, b = [json.loads((root / path).read_text()) for path in paths]
-    if (a["exp_id"], b["exp_id"]) != ("EXP-060", "EXP-061") or a["history"] != b["history"]:
-        raise ValueError("Review requires both diagnostics against a common snapshot")
+    paths = ("phase1_pilot/results/exp060_reassessment.json", "track3_h3/results/exp061_causal_sensitivity.json",
+             "phase1_pilot/results/exp062_draft_routing.json")
+    a, b, c = [json.loads((root / path).read_text()) for path in paths]
+    if ((a["exp_id"], b["exp_id"], c["exp_id"]) != ("EXP-060", "EXP-061", "EXP-062")
+            or not a["history"] == b["history"] == c["history"]):
+        raise ValueError("Review requires all three diagnostics against a common snapshot")
     x, y = a["results"], b["results"]
     return "\n\n".join([
         "# What changed when we changed the comparison?",
         "Numerical appendix to the [reassessment](REASSESSMENT.md). Regenerate from the repository root with "
         "`python3 phase1_pilot/scripts/log_experiment.py --render-review`.",
-        "[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Reading and routing](#reading-and-routing) · "
+        "[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Draft routing](#draft-routing) · "
+        "[Reading and routing](#reading-and-routing) · "
         "[Transfer](#transfer) · [Raw code](#raw-code) · [Loops](#loop-controls) · "
         "[Judge scores](#judge-scores-and-selection) · [Policy outcomes](#policy-outcomes) · "
         "[Monitoring](#monitoring) · [Delayed feedback](#delayed-feedback) · [Causal replay](#causal-replay)",
@@ -393,10 +439,10 @@ def render(root: Path) -> str:
         "[numeric writer replay](../phase1_pilot/results/exp060_note_replay.json). The "
         f"[simulation](../{paths[1]}) uses the original generator. History ends at `{a['history']}`. "
         "See [EXP-060](prereg/EXP-060.md), its [exploratory supplement](prereg/supplement-060.md), "
-        "and [EXP-061](prereg/EXP-061.md). No independent replication is claimed.",
+        "[EXP-061](prereg/EXP-061.md) and [EXP-062](prereg/EXP-062.md). No independent replication is claimed.",
         "EM means exact match. W/T/L counts paired wins, ties and losses in the stated direction. "
         "A signed pair such as +4 / −2 counts gains and losses on the same items. Parentheses after these "
         "counts give unadjusted exact two-sided McNemar p values. A dash indicates an unavailable or inapplicable "
         "comparison. Reused items, tasks, seeds and settings must stay separate.",
-        *delegation(x), *thinking(x), *judges(x), *delayed(x, y),
+        *delegation(x), *routes(c), *thinking(x), *judges(x), *delayed(x, y),
     ]) + "\n"

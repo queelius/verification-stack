@@ -73,3 +73,35 @@ def test_bounds_match_all_possible_assignments_and_one_branch_switches() -> None
     impossible = Allocation.build(["110000", "110000"], [2, 2, 2], np.array([[2, 0], [0, 2], [0, 0]]))
     with pytest.raises(ValueError, match="Uncertified optimum"):
         impossible.paired(0, ROUTES["coop"], ROUTES["self_only"], 0, deadline)
+
+
+def test_archived_routes_preserve_observed_margins() -> None:
+    import json
+
+    from scripts.exp062_routing import REPORT, SOURCE, prepare
+
+    raw = json.loads(SOURCE.read_bytes())
+    saved = json.loads(REPORT.read_bytes())
+    sizes = raw["stage1_bucket_counts"]
+    allocation, inputs = prepare(raw)
+    assert saved["pattern_count"] == len(allocation.patterns)
+    for name, cells in inputs.items():
+        entry = saved["results"][name]
+        direct = entry["routes"]["self_only"]
+        accept = entry["routes"]["draft_self"]
+        checked = entry["routes"]["exec_self"]
+        for route, spec in ROUTES.items():
+            assert entry["routes"][route] == totals(sizes, cells, spec)
+        # Conditioning on passes guarantees both gain and loss counts without a join.
+        simple = entry["paired"]["draft_self_vs_self_only"]
+        assert simple["unique"]
+        assert simple["rescues_min"] == sizes["valid"] - cells["valid", "self_only"].full
+        assert simple["damage_min"] == cells["stealth_bug", "self_only"].full
+        assert accept["full"] == direct["full"] + simple["net"]
+        assert checked["full"] - accept["full"] == entry["paired"]["exec_self_vs_draft_self"]["net"]
+        original = entry["paired"]["visible_exec_vs_coop"]
+        assert original["margins_min_p"] <= original["min_p"] <= original["max_p"] <= original["margins_max_p"]
+        assert not original["gate_possible"]
+    raw["readers"]["phi4_14b"]["conditions"]["self_only"]["overall_mean_toks"] += 1
+    with pytest.raises(ValueError, match="Token totals"):
+        prepare(raw)

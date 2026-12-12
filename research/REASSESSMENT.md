@@ -52,7 +52,16 @@ $$
 
 Count rescues and damage. Report the cost of trying the procedure on everyone, including cases it leaves alone. For unequal stakes, weight each change by its consequence. If the only intervention is a repair on flagged cases, both terms require a flag. If the prompt also changes on passes, count those changes too. This is why alarm rate, agreement, vocabulary confidence and accuracy on flagged cases are insufficient. The decision to spend computation has its own value, as in [Hay et al. on selecting computations](https://arxiv.org/abs/1408.2048).
 
-For example, on the 160 code tasks in EXP-051, running the visible test and advising Qwen 7B gained 12 and lost 5 passes relative to cooperation. Against solving the problem directly it gained fewer passes than it lost. On drafts that visibly failed, direct solving was better for both Qwen and Phi. There were just 11 drafts that passed the visible test and failed a hidden one. The original paired tests within the visible-failure bucket are invalid. Even the most favorable possible overlaps miss the stated significance gate. [Corrected comparisons and identification limits](REPLAY_RESULTS.md#code-delegation).
+### When is it better to throw the draft away?
+
+On the 160 code tasks in EXP-051, advising Qwen 7B with an execution message gained 12 and lost 5 passes relative to cooperation. Against solving directly it gained 10 and lost 17. On drafts that visibly failed, direct solving was better for both Qwen and Phi. There were just 11 drafts that passed the visible test and failed a hidden one. The original paired tests within the visible-failure bucket are invalid. Even the most favorable possible overlaps miss the stated significance gate. [Corrected comparisons](REPLAY_RESULTS.md#code-delegation).
+
+That suggested a different use for the test. **Let it decide who gets to see the draft.** In [EXP-062](REPLAY_RESULTS.md#draft-routing) we replayed two simple rules on the same answers. Both discard visibly failing drafts and ask the reader to start over.
+
+* **Accept a passing draft immediately.** This skips 70 of 160 reader calls. Qwen breaks even against solving everything directly, with five rescues and five losses. Phi breaks even with seven of each. Llama gains 47 passes on its much lower baseline. For every reader the number of final programs that pass the visible test but fail a hidden one rises by five. A team that ships visible passes could see more bad programs even at unchanged accuracy.
+* **Have the reader review a passing draft with the execution message.** This recovers three more full passes on balance for each reader, at the cost of the 70 calls. Compared with showing every draft and its execution message, it gains ten passes for Qwen, seven for Phi and loses five for Llama.
+
+The first rule is attractive if a draft already exists. From scratch it requires 160 drafts and 160 checks. For Phi, extra costs worth just 22 reader output tokens per incoming task would erase the decode saving. We do not know the full cost. These are exploratory choices on familiar tasks. The replay assumes the same answers under rerouting and uses the evaluator's first-test result. The separately generated message could differ. [Rules, assumptions and bounds](COMPARISON_NOTES.md#using-the-test-to-decide-who-sees-a-draft).
 
 ## When does more thinking help?
 
@@ -153,4 +162,4 @@ That design connects all three tracks. Computation can expose a consequence of w
 
 ---
 
-**Scope.** [EXP-060](../phase1_pilot/results/exp060_reassessment.json) is a retrospective review of 55 completed records through EXP-059. Four planned entries supplied goals only. The [additional checks](prereg/supplement-060.md) were inspired by inspecting the data. [EXP-061](../track3_h3/results/exp061_causal_sensitivity.json) is a preregistered sensitivity analysis on the old simulation seeds. Neither is an independent replication. The older analyses remain available as history. No new model training, inference, paper revisions or external releases were made.
+**Scope.** [EXP-060](../phase1_pilot/results/exp060_reassessment.json) reviews 55 completed records through EXP-059. Four plans supplied goals only. Inspecting the data suggested the [additional checks](prereg/supplement-060.md). [EXP-061](../track3_h3/results/exp061_causal_sensitivity.json) varies the original simulation on the same seeds. [EXP-062](../phase1_pilot/results/exp062_draft_routing.json) reuses the code responses. These results await independent review and replication. No new model training, inference, paper revisions or external releases were made.
