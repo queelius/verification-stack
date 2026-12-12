@@ -6,6 +6,14 @@
 
 ---
 
+## Synchronized instruments
+
+### `EXP-076` — What is the value of keeping two instruments in time?
+
+[Protocol and execution](prereg/EXP-076.md) · [Metrics](../phase1_pilot/results/exp076_motion.json) · [Results](MOTION_RESULTS.md) · [Interpretation](MEASUREMENTS.md)
+
+Synchronized training improved the gyroscope forecast. The registered reverse comparison passed for activity recognition. Phase averaging beat person-only grouping and principal components but failed to beat a simple summary. Grouping by person and activity required extra labels and had higher activity accuracy. A linear classifier may miss information carried by the magnitude of a feature. See DE-026.
+
 ## Decisions in observed sequences
 
 ### `EXP-064` — First clicks under different budgets

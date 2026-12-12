@@ -1,0 +1,60 @@
+# What do we gain by keeping two clocks together?
+
+Alexander Richard Towell · Research and implementation with Shannon (Codex) · 12 December 2026 UTC
+
+**The learner that better predicted a second instrument was much worse at recognizing what the person was doing.** The [test with two sensors](MOTION_RESULTS.md#paired-differences) held the recordings and the size of the representation fixed. Each test person showed the same direction of change. One explanation is that the very part of the recording we wanted for one question got in the way of answering the other.
+
+## Two instruments on the same walk
+
+An accelerometer and a gyroscope measure different things. When a person walks upstairs, the same step can leave a trace in both. We can hide the second measurement and learn to predict it from the first. We can also ask a separate question. If we keep only what the learner extracts from the accelerometer, can it tell that a new person is going up the stairs?
+
+We used [Reyes-Ortiz and colleagues' smartphone recordings](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones). Volunteers wore a phone at the waist. The researchers used video to label six activities. The two instruments sampled motion 50 times a second. We used their filtered windows, each 2.56 seconds long. Adjacent windows can share half their samples. A thousand windows give us many chances to check a prediction on one person. They cannot tell us how that prediction works for a thousand people.
+
+There is a precedent for using the correspondence as a learning target. [Koo and colleagues](https://doi.org/10.1109/JSEN.2022.3222825) learned from paired accelerometer and gyroscope signals in a two-sensor classifier. Our [registered question](prereg/EXP-076.md) concerns how much of that correspondence to preserve when only the accelerometer will be available for a decision.
+
+## What the archive keeps
+
+Imagine copying a strip of paper with sixteen blocks of gyroscope readings. Join the ends. Start reading at the second block and put the first block at the end. This preserves the average and the strength of each frequency. It moves the peaks relative to the accelerometer. We can average the learning problem over every possible starting block. This keeps the exact same movement on both pieces of paper.
+
+Next, replace the gyroscope strip with one from the same person doing the same activity. We need the activity labels to make this comparison. Finally, keep only the person in common. For both comparisons we average over every possible assignment in the group. All four training sets use the same windows. What changes is how they go together.
+
+We can compute these averages exactly. For a forecast $f(x)$ and a paired target $y$, squared error is
+
+$$
+\|f(x)\|^2+\|y\|^2-2 f(x)^\top y.
+$$
+
+Reassigning targets leaves the first two sums unchanged. We can therefore fit the regression by averaging the target in the last term. Under the clock rotations, the signed deviations from the mean average to zero. The frequency summaries survive. Every method is tested against the original recording.
+
+## What the learner keeps
+
+The learner can store six numbers about an acceleration window. It learns which six linear combinations of the acceleration features predict the gyroscope best under the chosen pairing. This limit makes the test interesting. A feature useful for recovering the exact time of a step may take space that another feature useful for distinguishing upstairs from downstairs could have used. A [two-variable example](../00-unified-framework.md#which-part-of-the-observation-survives-compression) shows how that can happen even with perfect measurements.
+
+We separated the people who teach the learner the correspondence, those who supply the labeled examples for the activity classifier and those who supply the test. The first two groups rotate through seven fits. The same nine people supply every test. The three comparisons use different information.
+
+* To predict the gyroscope, score all its features against the recording, including the signed deviations.
+* To check timing, offer sixteen rotations of the very same measurement and ask which lines up with the acceleration. This checks for timing information under a controlled transformation.
+* To recognize activity, discard the gyroscope predictor. Show the six numbers from the accelerometer to a classifier trained on the labeled examples. Compare its answer to the activity label assigned using video.
+
+The classifier only needs to choose between the six recorded activities. It never gets credit for predicting which foot moved first or exactly when. Neither this test nor the [navigation test](NAVIGATION.md) tells us how much planning a person did.
+
+## The cost of getting the time right
+
+With all the timing intact, the learner [explained 27.9% of the squared error](MOTION_RESULTS.md#what-the-accelerometer-predicts) relative to a constant forecast. After averaging over the shifts, it explained 17.4%. The first learner could also identify the original rotation about one time in three, with one chance in sixteen by guessing.
+
+On the separate activity judgment, [the order reversed](MOTION_RESULTS.md#paired-differences). The synchronized learner got 33.3% right. The learner trained with the clock shifts averaged out got 64.2%. Each figure averages equally over activities and people. The synchronized rule rescued some cases but spoiled many more. The loss was especially large for [standing](MOTION_RESULTS.md#recall-by-activity). The sign persisted at the two other registered widths. Only the six-number result determines the verdict.
+
+Pairing the same movement across devices still mattered. Once timing was averaged out, keeping the same person but mixing activities brought accuracy down to 41.1%. Keeping both person and activity and mixing specific windows reached 70.1%. That comparison spends extra labels. The cheap rule using just each acceleration axis's mean and log standard deviation reached 65.0%. It is an important alternative to learning from a second device.
+
+Why such a large gap? The prediction task scores 48 signed temporal coordinates and 15 summary quantities. The activity classifier also has a particular limitation. A linear score can respond to positive or negative movement in a feature. It cannot directly tell that **both** large positive and large negative values indicate motion. We need to test these possibilities before concluding what information the learner lost.
+
+## Reproduction
+
+Use a clone with history. Regenerating the numerical report needs only the tracked JSON. The [execution record](prereg/EXP-076.md#6-execution) gives the code revision and environment for a full rerun. The [source archive](https://doi.org/10.24432/C54S4K) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts verify both archive hashes and read only the designated files. The Git history contains derived aggregate results.
+
+~~~bash
+python3 phase1_pilot/scripts/log_experiment.py --render-motion --dry-run | diff - research/MOTION_RESULTS.md
+cd phase1_pilot
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run pytest -v tests/test_motion.py
+~~~

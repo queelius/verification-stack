@@ -2,7 +2,7 @@
 
 ## Priorities after the navigation studies
 
-1. **Test what curation contributes outside text.** Keep two simultaneous physical measurements paired or break the pairing within a person. Can the learner still tell which intervals go together? With only one sensor available, test what that buys on a separate activity judgment for new people. Use an untrained rule on the same inputs and keep people apart across splits.
+1. **Check what made timing costly.** [The sensor test](MOTION_RESULTS.md#paired-differences) found a large reversal. Change the relative weight on the two groups of targets. Then keep the representation fixed and vary what the reader can extract from it. Compare both against cheap summaries.
 2. **Check how many mistakes a new rule could change.** Apply the [bound on achievable improvement](../00-unified-framework.md#can-the-proposed-intervention-change-enough-outcomes) to a development sample of the unselected drafts. Count how often two checks would invoke different remedies and how many wrong answers both leave in place. Then select an attainable margin for the next test. See [the Cora result](NAVIGATION_RESULTS.md#following-references-between-papers).
 3. **Measure the contribution of fitting.** For a reader of latent notes, compare unchanged scores, one fitted positive scale and a change that can alter the choice. Hold the continuation and its budget fixed. Count fallback decisions before scaling the model. See [the paired detours](NAVIGATION_RESULTS.md#learning-from-unfinished-trips).
 
@@ -197,3 +197,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-025` — Treating every triggered check as a chance for policies to differ
 
 [EXP-075](NAVIGATION_RESULTS.md#following-references-between-papers) met the Cora trigger count. On most triggers the rival suggested exactly the guide's own runner-up. Count the distinct proposed interventions before interpreting a missed effect. With one query and the same fallback, the absolute change in binary completion cannot exceed the fraction of missions with different probes. On a development sample, use this bound to choose a comparison whose proposed threshold is attainable. On a registered test panel keep the original threshold.
+
+### `DE-026` — Judging what a representation contains from one reader
+
+[EXP-076](MOTION_RESULTS.md#paired-differences) measured a large activity loss with a linear classifier. That score alone leaves open whether an alternative readout can recover the missing distinctions. Try magnitudes or products on the same features and compare the competing representation with the same decoder. Check how much the training objective rewards each block of targets.
