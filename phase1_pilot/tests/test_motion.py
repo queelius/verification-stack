@@ -19,6 +19,15 @@ from scripts.motion.learning import (
     group_mean,
     orientation,
 )
+from scripts.motion.readout import (
+    normalize,
+    pooled,
+    predict_balanced,
+    quadratic,
+    summarize_readout,
+    total_and_parts,
+    verify_replay,
+)
 from scripts.motion.study import CHANCE, contrast, evaluate, roles, summarize
 from scripts.motion.windows import (
     ACTIVITIES,
@@ -223,3 +232,67 @@ def test_full_toy_comparison(
     assert log_experiment.main(["--render-motion", "--render-review"]) == 2
     assert log_experiment.main(["--render-motion", "--render-navigation"]) == 2
     assert log_experiment.main(["--render-motion", "--exp-id", "EXP-076"]) == 2
+
+
+def test_products_are_invariant_and_capture_magnitude() -> None:
+    # Each class has two balanced signs. No linear slope can describe radius here.
+    pattern = np.array([[1., 0], [-1., 0], [0., 1.], [0., -1.]])
+    classes = np.array([0, 0, 1, 1])
+    idx = np.arange(4)
+    w = np.ones(4) / 4
+    assert np.mean(classify(pattern, classes, w, pattern) == classes) == .5
+    z = quadratic(pattern, idx, w)
+    np.testing.assert_array_equal(classify(z, classes, w, z), classes)
+    with pytest.raises(ValueError, match="Degenerate"):
+        normalize(pattern * 0, idx, w)
+    rng = np.random.default_rng(7700)
+    full = rng.normal(size=(40, 6))
+    q, _ = np.linalg.qr(rng.normal(size=(6, 6)))
+    first, second = (quadratic(a, np.arange(20), np.ones(20) / 20) for a in (full, full @ q))
+    assert first.shape == (40, 27)
+    np.testing.assert_allclose(first @ first.T, second @ second.T, atol=1e-10)
+
+
+def test_target_units_gyro_parts_and_rotation_pooling() -> None:
+    rows = toy(12)
+    fit = np.arange(100)
+    held = np.arange(100, len(rows.label))
+    raw = features(rows.acceleration)
+    x = standardized(raw, fit)
+    y = standardized(features(rows.gyro), fit)
+    model = Prediction.fit(x[fit])
+    mat, pred = predict_balanced(model, y[fit], x, held, relative=1)
+    base = model.predict(y[fit])
+    np.testing.assert_allclose(pred, base.encode(x[held], 6) @ base.decoder[:6])
+    shifted = np.mean([features(np.roll(rows.acceleration[::97], 8 * k, axis=-1))
+                       for k in range(16)], axis=0)
+    result = pooled(x, mat, raw, fit, shifted)
+    np.testing.assert_allclose(result, x[:, :SUMMARY] @ mat[:SUMMARY])
+    shifted[1] += 10
+    with pytest.raises(ValueError, match="Pooled"):
+        pooled(x, mat, raw, fit, shifted)
+    means = balance(rows.person, rows.label)
+    scores = total_and_parts(y, y, means)
+    np.testing.assert_allclose(scores["summary_gain"] + scores["signed_gain"], 1.)
+    np.testing.assert_allclose(total_and_parts(y, np.zeros_like(y), means)["explained"], 0.)
+
+
+def test_matched_recovery_and_corrupt_reference() -> None:
+    from scripts.motion.render import readout
+
+    train, held = toy(21), toy(9, 21)
+    ref = summarize(*evaluate(train, held))
+    r = summarize_readout(train, held, ref)
+    assert r["audit"]["replay_checks"] == 27
+    output = readout(dict(r, execution={"git_sha": "b" * 40}, elapsed_seconds=2.5))
+    assert any("H77B" in section for section in output)
+    assert any("Balanced target blocks" in section for section in output)
+    values = {k: v["accuracy"] for k, v in r["scores"].items()}
+    gap = values["B"] - values["A"]
+    for name, suffix in (("h77a", "_q"), ("h77b", "_pool")):
+        x, y = r["tests"][name]
+        assert x["mean"] == pytest.approx(values["A" + suffix] - values["A"] - gap / 2)
+        assert y["mean"] == pytest.approx(gap / 2 + values["A" + suffix] - values["B" + suffix])
+    ref["scores"]["B6"]["accuracy"] -= .1
+    with pytest.raises(ValueError, match="Replay mismatch"):
+        verify_replay(r["scores"], r["comparisons"], ref, r["audit"]["labeled_windows_by_fit"], len(held.label))
