@@ -135,3 +135,48 @@ def test_probes_on_held_out_synthetic(synthetic: Archive) -> None:
     assert a["ordinary"] == a["exhaustive"] == a["n"]
     assert result["results"]["degree"]["all"]["ordinary"] < a["n"]
     assert not result["decision"]["h66a"]
+
+
+def test_witness_requires_a_real_immediate_link(synthetic: Archive) -> None:
+    from scripts.navigation.last_link import partial_pairs, witnesses
+    g = synthetic.graph
+    a = next(a for a in synthetic.attempts if a.split == "train" and
+             g.split(a.steps[1], a.target) == "train")
+    s, v, w, t = a.steps
+    b = Attempt((s, v, w, BACK, w, t), t, True, "train")
+    c = Attempt((s, v, t), t, True, "train")  # Missing article link.
+    d = Archive(g, [a, b, c], {"finished": 0})
+    events, _ = training(d)
+    mask = witnesses(d, events)
+    assert mask == [False, True, False, False, True, False]
+    assert not any(partial_pairs(g, events, [False] * len(events)))
+    masked = partial_pairs(g, events, mask)
+    assert 0. < masked[w][t] < lift(g, events)[w][t]
+    assert masked[v] == {}
+    with pytest.raises(ValueError):
+        witnesses(d, events[1:])
+    with pytest.raises(ValueError):
+        witnesses(d, events * 2)
+
+
+def test_held_out_journeys_and_route_identities(synthetic: Archive) -> None:
+    from scripts.navigation.last_link import experiment as last_link, queries
+    g = synthetic.graph
+    names = g.names + ("new", "new2", "new3")
+    edges = g.edges + ((64, 65), (len(g.names),), (len(g.names) + 1,))
+    d = np.array([_bfs(edges, u) for u in range(len(edges))], dtype=np.uint8)
+    extended = Graph(names, edges, d, sum(map(len, edges)), 0)
+    data = Archive(extended, synthetic.attempts, synthetic.malformed)
+    cases = queries(data, Counter(t for _, _, t in training(data)[0]))
+    assert len(set(cases)) == 360 and all(s >= len(g.names) for s, _ in cases)
+    with pytest.raises(ValueError, match="Insufficient"):
+        last_link(data)
+    out = last_link(data, minimum=3)
+    assert out["verified_identities"]
+    assert out["results"]["far"]["n"] == 240
+    assert out["results"]["all"]["models"]["full"]["optimal"] == 360
+    assert out["results"]["all"]["models"]["page"]["optimal"] < 360
+    assert out["results"]["all"]["models"]["witness"]["changed"] == 0
+    assert out["results"]["three"]["models"]["remote"]["changed"] > 0
+    assert out["results"]["far"]["models"]["full"]["changed"] == 0
+    assert not out["decision"]["h67c"]
