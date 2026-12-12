@@ -1,0 +1,198 @@
+{
+  "arms": [],
+  "compute_hours": 4.0879888951571455e-06,
+  "decision": {
+    "h63a": true,
+    "h63b": false,
+    "verdict": "H63A_MET_H63B_MISSED"
+  },
+  "elapsed_seconds": 0.014716760022565722,
+  "execution": {
+    "git_sha": "89ad234a0f902db15c084eddd4669587161a6b86",
+    "python": "3.13.15"
+  },
+  "exp_id": "EXP-063",
+  "hardware": "CPU / x86_64",
+  "history": "efe8214d0c6125ed8d89f883f04983e13b627760",
+  "inputs": {
+    "phase1_pilot/results/exp060_reassessment.json": "e5544f95d960592cfc5852e8ffa8970c6118e0e7b36cae5caf061c6c441615c0",
+    "phase1_pilot/results/exp062_draft_routing.json": "3ce87fcb0081025447c6ad82e81e4e60c04032898c87e1175fe59fc155946c8d"
+  },
+  "preregistration_commit": "a13ec9360ab68d8f371763584db32eedee8a7707",
+  "results": {
+    "llama31_8b_inst": {
+      "allocation": 29.9375,
+      "calls": {
+        "extra_escapes": 5.0,
+        "extra_passes": 29.9375,
+        "lottery": {
+          "escapes": 11.0,
+          "full": 37.0625,
+          "gate_checks": 0.0,
+          "reader_calls": 90.0,
+          "reader_tokens": 4095.0,
+          "writer_calls": 70.0
+        },
+        "more_passes": true,
+        "no_more_escapes": false,
+        "penalty_tie": 5.9875,
+        "q": "9/16",
+        "volume": 0.0
+      },
+      "gain_on_failure": 0.08888888888888889,
+      "gain_on_pass": -0.6714285714285714,
+      "gate": {
+        "escapes": 16,
+        "full": 67,
+        "gate_checks": 160,
+        "reader_calls": 90,
+        "reader_tokens": 4761,
+        "writer_calls": 160
+      },
+      "tokens": {
+        "extra_escapes": 5.0,
+        "extra_passes": 33.50535714285714,
+        "lottery": {
+          "escapes": 11.0,
+          "full": 33.49464285714286,
+          "gate_checks": 0.0,
+          "reader_calls": 104.63736263736264,
+          "reader_tokens": 4761.0,
+          "writer_calls": 55.362637362637365
+        },
+        "more_passes": true,
+        "no_more_escapes": false,
+        "penalty_tie": 6.701071428571429,
+        "q": "4761/7280",
+        "volume": 3.567857142857143
+      }
+    },
+    "phi4_14b": {
+      "allocation": 21.0,
+      "calls": {
+        "extra_escapes": 7.625,
+        "extra_passes": 21.0,
+        "lottery": {
+          "escapes": 14.375,
+          "full": 86.0,
+          "gate_checks": 0.0,
+          "reader_calls": 90.0,
+          "reader_tokens": 5780.8125,
+          "writer_calls": 70.0
+        },
+        "more_passes": true,
+        "no_more_escapes": false,
+        "penalty_tie": 2.7540983606557377,
+        "q": "9/16",
+        "volume": 0.0
+      },
+      "gain_on_failure": 0.5333333333333333,
+      "gain_on_pass": 0.0,
+      "gate": {
+        "escapes": 22,
+        "full": 107,
+        "gate_checks": 160,
+        "reader_calls": 90,
+        "reader_tokens": 6726,
+        "writer_calls": 160
+      },
+      "tokens": {
+        "extra_escapes": 7.073173104991729,
+        "extra_passes": 16.585384839933834,
+        "lottery": {
+          "escapes": 14.92682689500827,
+          "full": 90.41461516006616,
+          "gate_checks": 0.0,
+          "reader_calls": 104.71538386688722,
+          "reader_tokens": 6726.0,
+          "writer_calls": 55.28461613311278
+        },
+        "more_passes": true,
+        "no_more_escapes": false,
+        "penalty_tie": 2.3448294837049977,
+        "q": "6726/10277",
+        "volume": -4.414615160066167
+      }
+    },
+    "qwen25_7b_inst": {
+      "allocation": 17.9375,
+      "calls": {
+        "extra_escapes": 6.3125,
+        "extra_passes": 17.9375,
+        "lottery": {
+          "escapes": 12.6875,
+          "full": 82.0625,
+          "gate_checks": 0.0,
+          "reader_calls": 90.0,
+          "reader_tokens": 7530.1875,
+          "writer_calls": 70.0
+        },
+        "more_passes": true,
+        "no_more_escapes": false,
+        "penalty_tie": 2.8415841584158414,
+        "q": "9/16",
+        "volume": 0.0
+      },
+      "gain_on_failure": 0.45555555555555555,
+      "gain_on_pass": 0.0,
+      "gate": {
+        "escapes": 19,
+        "full": 100,
+        "gate_checks": 160,
+        "reader_calls": 90,
+        "reader_tokens": 8936,
+        "writer_calls": 160
+      },
+      "tokens": {
+        "extra_escapes": 5.997460222604019,
+        "extra_passes": 13.631956375588258,
+        "lottery": {
+          "escapes": 13.002539777395981,
+          "full": 86.36804362441174,
+          "gate_checks": 0.0,
+          "reader_calls": 106.802121461119,
+          "reader_tokens": 8936.0,
+          "writer_calls": 53.19787853888101
+        },
+        "more_passes": true,
+        "no_more_escapes": false,
+        "penalty_tie": 2.272954862495018,
+        "q": "8936/13387",
+        "volume": -4.305543624411743
+      }
+    }
+  },
+  "schema_type": "diagnostic_summary",
+  "screens": {
+    "arithmetic": {
+      "common": 9,
+      "common_random_wrong": 5.68125,
+      "common_wrong": 6.0,
+      "flags": 9,
+      "max_right": 65,
+      "min_right": 56,
+      "n": 160,
+      "random_wrong": 5.68125,
+      "right": 59,
+      "right_flagged": 3,
+      "targeting_gain_perfect": 0.31875,
+      "wrong_flagged": 6,
+      "wrong_passed": 95
+    },
+    "code": {
+      "common": 9,
+      "common_random_wrong": 5.68125,
+      "common_wrong": 9.0,
+      "flags": 90,
+      "max_right": 149,
+      "min_right": 59,
+      "n": 160,
+      "random_wrong": 56.8125,
+      "right": 59,
+      "right_flagged": 0,
+      "targeting_gain_perfect": 33.1875,
+      "wrong_flagged": 90,
+      "wrong_passed": 11
+    }
+  }
+}
