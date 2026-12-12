@@ -195,19 +195,21 @@ def render(root: Path) -> str:
         "# Navigation evidence",
         ("Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). "
         "Each section links to its protocol and raw counts. See [the research note](NAVIGATION.md) "
-        "for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html)."),
+        "for interpretation. EXP-064 through EXP-074 share one "
+        "[Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html). "
+        "EXP-075 transfers fixed word weights to two [citation archives](https://linqs.org/datasets/)."),
         ("A mission is a start article and a goal article. A shortest route may have several valid openings. "
         "Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. "
         "Brackets give paired 95% percentile intervals. The journey studies resample whole "
         "destinations. The opposed-goal studies resample starting pages, holding the learners and "
-        "sampled goal pairs fixed. These intervals concern a single graph."),
+        "sampled goal pairs fixed. Each interval describes variation within one graph."),
     ]
     for file, fn in (("exp064_navigation", first_clicks), ("exp065_pairing", fold_zero),
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
                      ("exp068_openings", openings), ("exp069_embeddings", learned),
                      ("exp070_margins", margins), ("exp071_fallback", fallback),
                      ("exp072_intent", intent), ("exp073_transfer", transfer),
-                     ("exp074_window", window)):
+                     ("exp074_window", window), ("exp075_papers", papers)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -525,4 +527,56 @@ def window(x: dict) -> list[str]:
          "The final column compares the two one-query policies in percentage points. "
          "The disagreement trigger requires both guides."),
         table("Missions|Guide|Unaided|Rival|Second|Exhaustive|Rival minus second", tests),
+    ]
+
+
+def papers(x: dict) -> list[str]:
+    coverage, rates, differences, events, order = [], [], [], [], []
+    for key, corpus in (("cora", "Cora"), ("citeseer", "CiteSeer")):
+        result = x["results"][key]
+        c, g = result["coverage"], result["links"]
+        coverage.append([corpus, c["papers"], g["kept"], g["missing"], g["self_links"], c["branching"],
+                         c["none"], c["sparse"], c["full"]])
+        for k, group in (("primary", "Primary"), ("inclusive", "Inclusive")):
+            z = result[k]
+            if not z["n"]:
+                continue
+            a = z["guides"]
+            rates.append([corpus, group, z["goals"], f"{z['n']:,}", pct(a["no_overlap"] / z["n"]),
+                          *(pct(a["scores"][label]["finish1"]) for label in
+                            ("blind", "degree", "plain", "learned"))])
+            if k == "primary":
+                differences.append([corpus, *(interval(a["differences"][j]) for j in ("blind", "degree")),
+                                    *(interval(z["differences"][j]) for j in ("total", "late"))])
+                t = z["totals"]
+                for name, label in (("p", "Plain"), ("f", "Fitted")):
+                    distinct = t[name + "_checked"] - t[name + "_same"]
+                    events.append([corpus, label, t[name + "_checked"], distinct,
+                                   f"{100 * distinct / z['n']:.2f}", t[name + "_suggested_rescue"],
+                                   t[name + "_second_rescue"], interval(z["differences"][name + "_vs_second"])])
+                for name, label in (("plain", "Plain"), ("learned", "Fitted"), ("degree", "Outdegree")):
+                    scores = [r["scores"][name]["finish1"] for r in [a, *z["alternate"]]]
+                    order.append([corpus, label, pct(a["scores"][name]["top_tie"]),
+                                  pct(min(scores)), pct(max(scores))])
+    return [
+        "## Following references between papers", source(x, "exp075_papers"),
+        ("Follow citations from the citing paper to the cited paper. Branching starts have at least "
+         "two references. Count eligible starts at finite distance three or more for each destination. "
+         "The last three columns count destinations. Missing counts references with an absent endpoint."),
+        table("Corpus|Papers|Edges|Missing|Self-links|Branching|No starts|1–23|24+", coverage),
+        ("Primary draws 24 starts per qualifying goal. Inclusive adds all starts for less frequent "
+         "goals. No overlap counts openings where every available reference shares zero indexed terms "
+         "with the goal. The last four columns give completion with one extra click. "
+         "CiteSeer falls below the minimum 100 primary destinations and 500 missions."),
+        table("Corpus|Panel|Goals|Missions|No overlap|Fixed order|Outdegree|Plain|Fitted", rates),
+        ("Primary differences in percentage points. The last two columns give total and late losses "
+         "from replacing plain by fitted, using the same exchange as EXP-074."),
+        table("Corpus|Plain minus fixed|Plain minus degree|Total loss|Late loss", differences),
+        ("Checks at the first eligible disagreement. Different counts events in which rival and "
+         "second choice propose distinct checks. Even if one rule won all such events, its advantage "
+         "in points on all missions could not exceed the ceiling. The last column gives the observed difference."),
+        table("Corpus|Guide|Checks|Different|Ceiling|Rival saves|Second saves|Rival minus second", events),
+        ("Sensitivity to the initial hash ordering and four alternative tie orders. Tied counts "
+         "opening choices with several leaders. Minimum and maximum refer to complete trips."),
+        table("Corpus|Rule|Tied|Minimum|Maximum", order),
     ]

@@ -438,12 +438,15 @@ def render_summary_markdown(
 
     completed = [e for e in experiments if e.get("status") == "completed"]
     planned = [e for e in experiments if e.get("status") in ("planned", "preregistered")]
-    gpu_hrs = sum(float(e.get("compute_hours") or 0.0) for e in completed if not is_cpu_hardware(e.get("hardware")))
-    cpu_hrs = sum(float(e.get("compute_hours") or 0.0) for e in completed if is_cpu_hardware(e.get("hardware")))
+    aborted = [e for e in experiments if e.get("status") == "aborted"]
+    executed = completed + aborted
+    gpu_hrs = sum(float(e.get("compute_hours") or 0.0) for e in executed if not is_cpu_hardware(e.get("hardware")))
+    cpu_hrs = sum(float(e.get("compute_hours") or 0.0) for e in executed if is_cpu_hardware(e.get("hardware")))
     total_hrs = gpu_hrs + cpu_hrs
+    stopped = f", {len(aborted)} aborted" if aborted else ""
     lines.extend([
         "",
-        f"## Ledger Totals: {len(completed)} completed, {len(planned)} planned/preregistered "
+        f"## Ledger Totals: {len(completed)} completed, {len(planned)} planned/preregistered{stopped} "
         f"({len(experiments)} total records), "
         f"{len(claims)} structured claims ({len(claims) - len(superseded)} active), "
         f"{gpu_hrs:.2f} GPU-hours + {cpu_hrs:.2f} CPU-hours ({total_hrs:.2f} total logged compute-hours).",

@@ -333,3 +333,39 @@ def test_window_substitution_and_equal_probe_accounts() -> None:
             assert contrast["mean"] == pytest.approx(delta / n)
             assert contrast["positive"] - contrast["negative"] == delta
             assert contrast["positive"] + contrast["negative"] <= check - z[guide + "_same"]
+
+
+def test_frozen_citation_replay_and_achievable_gains() -> None:
+    x = load(75)
+    assert len(x["inputs"]) == 3
+    assert x["inputs"]["phase1_pilot/results/exp073_transfer.json"] == load(74)["inputs"][
+        "phase1_pilot/results/exp073_transfer.json"]
+    for i, key in enumerate(("cora", "citeseer")):
+        r = x["results"][key]
+        c = r["coverage"]
+        assert c["papers"] == c["none"] + c["sparse"] + c["full"]
+        assert c["full"] == r["primary"]["goals"]
+        assert r["primary"]["n"] == 24 * c["full"]
+        assert r["inclusive"]["goals"] == c["full"] + c["sparse"]
+        assert r["primary"]["n"] + c["sparse"] <= r["inclusive"]["n"] <= r["primary"]["n"] + 23 * c["sparse"]
+        for label in ("primary", "inclusive"):
+            p = r[label]
+            n = p["n"]
+            assert sum(p["distance"].values()) == n
+            assert p["guides"]["opening_options"] >= n * 2
+            a, z = p["guides"]["scores"], p["totals"]
+            for k, prefix in (("plain", "p"), ("learned", "f")):
+                assert a[k]["finish1"] == pytest.approx(z[prefix * 2] / n)
+                assert a[k]["top_tie"] + 1e-12 >= p["guides"]["no_overlap"] / n
+                difference = z[prefix + "_suggested_rescue"] - z[prefix + "_second_rescue"]
+                assert abs(difference) <= z[prefix + "_checked"] - z[prefix + "_same"]
+                assert difference / n == pytest.approx(p["differences"][prefix + "_vs_second"]["mean"])
+            for comparator, row in p["guides"]["differences"].items():
+                assert row["mean"] == pytest.approx(a["plain"]["finish1"] - a[comparator]["finish1"])
+            assert p["differences"]["total"]["mean"] == pytest.approx(
+                p["guides"]["differences"]["learned"]["mean"])
+        assert len(r["primary"]["alternate"]) == 4
+        for k in ("h75a", "h75b", "h75c", "h75d"):
+            assert r["decision"][k] == x["decision"][k][i]
+    p = x["results"]["cora"]["primary"]
+    assert (p["totals"]["p_checked"] - p["totals"]["p_same"]) / p["n"] < .005

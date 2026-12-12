@@ -64,6 +64,18 @@ def test_mine_research_query_filters_and_active_only_withdrawal():
     assert "Hypothesis Evidence Matrix" in summary and "`H1`" in summary
 
 
+def test_aborted_compute_counts_without_promoting_an_attempt() -> None:
+    exps = [
+        {"status": "planned", "hardware": "CPU", "compute_hours": 100.},
+        {"status": "completed", "hardware": "CPU", "compute_hours": .75},
+        {"status": "aborted", "hardware": "CPU", "compute_hours": .25},
+        {"status": "aborted", "hardware": "GPU", "compute_hours": .5},
+    ]
+    summary = miner.render_summary_markdown(exps, [])
+    assert "1 completed, 1 planned/preregistered, 2 aborted (4 total records)" in summary
+    assert "0.50 GPU-hours + 1.00 CPU-hours (1.50 total logged compute-hours)" in summary
+
+
 def test_audit_catches_metric_drift_and_missing_artifacts(tmp_path):
     metrics = tmp_path / "m.json"
     metrics.write_text(json.dumps({"arms": [{"arm": "A1", "acc": 0.5}]}), encoding="utf-8")

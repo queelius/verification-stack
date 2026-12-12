@@ -187,3 +187,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-024` — Crediting fitting for an ordering already present in the inputs
 
 [EXP-073](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) supplied a word similarity score that already ranked plausible destinations well. Learning one positive multiplier can improve a log score while keeping every action in the same order. Learning separate weights beat the shuffled fits and hurt completion relative to keeping equal weights. Include the original ordering, a scale-only fit, a shuffle that breaks correspondence and actual decisions under the deployment objective.
+
+### `DE-025` — Treating every triggered check as a chance for policies to differ
+
+[EXP-075](NAVIGATION_RESULTS.md#following-references-between-papers) met the Cora trigger count. On most triggers the rival suggested exactly the guide's own runner-up. Count the distinct proposed interventions before interpreting a missed effect. With one query and the same fallback, the absolute change in binary completion cannot exceed the fraction of missions with different probes. On a development sample, use this bound to choose a comparison whose proposed threshold is attainable. On a registered test panel keep the original threshold.

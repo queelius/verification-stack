@@ -74,6 +74,12 @@ Fitting word weights on failed detours cleared the assignment threshold over cha
 
 On the recorded panel the late window accounted for the loss averaged over both substitution orders. Checking the plain suggestion helped the fitted guide more than its own second choice. Checking the fitted suggestion gave the plain guide no such benefit. The panel of destinations absent from human attempts had too few eligible goals. All three new-panel hypotheses remain inconclusive.
 
+### `EXP-075` — Following references on two independent graphs
+
+[Registration and post-mortem](prereg/EXP-075.md) · [Aborted startup](../phase1_pilot/results/exp075a_staging.json) · [Metrics](../phase1_pilot/results/exp075_papers.json) · [Comparisons](NAVIGATION_RESULTS.md#following-references-between-papers)
+
+The first worker lacked a staged ZIP. It stopped before reading any paper data. Direct verified downloads resolved the problem. All four predictions missed on Cora. Fixed word scores beat arbitrary order and lost to outdegree. Too few CiteSeer destinations qualified for the primary test. Counts of distinct interventions made one proposed gain mathematically unattainable on Cora. See DE-025.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

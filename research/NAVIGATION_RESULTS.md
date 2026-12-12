@@ -1,8 +1,8 @@
 # Navigation evidence
 
-Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). Each section links to its protocol and raw counts. See [the research note](NAVIGATION.md) for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html).
+Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). Each section links to its protocol and raw counts. See [the research note](NAVIGATION.md) for interpretation. EXP-064 through EXP-074 share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html). EXP-075 transfers fixed word weights to two [citation archives](https://linqs.org/datasets/).
 
-A mission is a start article and a goal article. A shortest route may have several valid openings. Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. Brackets give paired 95% percentile intervals. The journey studies resample whole destinations. The opposed-goal studies resample starting pages, holding the learners and sampled goal pairs fixed. These intervals concern a single graph.
+A mission is a start article and a goal article. A shortest route may have several valid openings. Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. Brackets give paired 95% percentile intervals. The journey studies resample whole destinations. The opposed-goal studies resample starting pages, holding the learners and sampled goal pairs fixed. Each interval describes variation within one graph.
 
 ## First clicks
 
@@ -379,3 +379,50 @@ Completion on all missions. Exhaustive checks every eligible option at both oppo
 | Recorded | Fitted | 47.4% | 50.4% | 49.6% | 73.9% | +0.78 [+0.51, +1.05] |
 | Other goals | Plain | 28.1% | 28.3% | 28.6% | 45.3% | -0.33 [-0.95, +0.00] |
 | Other goals | Fitted | 27.1% | 28.6% | 27.6% | 46.0% | +1.04 [+0.24, +2.08] |
+
+## Following references between papers
+
+[EXP-075](prereg/EXP-075.md) · [Metrics](../phase1_pilot/results/exp075_papers.json) · Code `70f5b8f014` · 7.28 s on CPU
+
+Follow citations from the citing paper to the cited paper. Branching starts have at least two references. Count eligible starts at finite distance three or more for each destination. The last three columns count destinations. Missing counts references with an absent endpoint.
+
+| Corpus | Papers | Edges | Missing | Self-links | Branching | No starts | 1–23 | 24+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cora | 2708 | 5429 | 0 | 0 | 1579 | 2233 | 327 | 148 |
+| CiteSeer | 3312 | 4591 | 17 | 124 | 1079 | 3039 | 262 | 11 |
+
+Primary draws 24 starts per qualifying goal. Inclusive adds all starts for less frequent goals. No overlap counts openings where every available reference shares zero indexed terms with the goal. The last four columns give completion with one extra click. CiteSeer falls below the minimum 100 primary destinations and 500 missions.
+
+| Corpus | Panel | Goals | Missions | No overlap | Fixed order | Outdegree | Plain | Fitted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cora | Primary | 148 | 3,552 | 8.3% | 9.9% | 24.1% | 15.3% | 15.1% |
+| Cora | Inclusive | 475 | 5,498 | 6.7% | 11.1% | 28.8% | 19.9% | 19.6% |
+| CiteSeer | Primary | 11 | 264 | 0.8% | 9.5% | 39.8% | 24.2% | 23.5% |
+| CiteSeer | Inclusive | 273 | 1,305 | 0.5% | 14.1% | 49.7% | 26.8% | 26.2% |
+
+Primary differences in percentage points. The last two columns give total and late losses from replacing plain by fitted, using the same exchange as EXP-074.
+
+| Corpus | Plain minus fixed | Plain minus degree | Total loss | Late loss |
+| --- | ---: | ---: | ---: | ---: |
+| Cora | +5.43 [+2.20, +8.56] | -8.78 [-12.67, -4.95] | +0.17 [-0.73, +1.15] | -0.39 [-0.87, +0.04] |
+| CiteSeer | +14.77 [+6.44, +23.48] | -15.53 [-28.41, -1.13] | +0.76 [-1.89, +4.17] | +0.76 [+0.00, +1.89] |
+
+Checks at the first eligible disagreement. Different counts events in which rival and second choice propose distinct checks. Even if one rule won all such events, its advantage in points on all missions could not exceed the ceiling. The last column gives the observed difference.
+
+| Corpus | Guide | Checks | Different | Ceiling | Rival saves | Second saves | Rival minus second |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cora | Plain | 138 | 10 | 0.28 | 19 | 20 | -0.03 [-0.08, +0.00] |
+| Cora | Fitted | 137 | 19 | 0.53 | 5 | 5 | +0.00 [+0.00, +0.00] |
+| CiteSeer | Plain | 6 | 0 | 0.00 | 0 | 0 | +0.00 [+0.00, +0.00] |
+| CiteSeer | Fitted | 5 | 1 | 0.38 | 2 | 1 | +0.38 [+0.00, +1.14] |
+
+Sensitivity to the initial hash ordering and four alternative tie orders. Tied counts opening choices with several leaders. Minimum and maximum refer to complete trips.
+
+| Corpus | Rule | Tied | Minimum | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Cora | Plain | 8.3% | 15.3% | 15.9% |
+| Cora | Fitted | 8.3% | 15.1% | 15.7% |
+| Cora | Outdegree | 18.8% | 24.1% | 27.1% |
+| CiteSeer | Plain | 0.8% | 24.2% | 24.6% |
+| CiteSeer | Fitted | 0.8% | 23.5% | 23.9% |
+| CiteSeer | Outdegree | 17.8% | 39.8% | 49.6% |

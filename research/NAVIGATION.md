@@ -1,5 +1,13 @@
 # What a record of a journey can teach
 
+Alexander Richard Towell · Research and implementation with Shannon (Codex) · 12 December 2026 UTC
+
+**A move can tell us where someone is going even when it takes them the wrong way.** We could [recover which of two destinations went with which first click](#what-a-detour-gives-away) from pairs of unfinished trips. Both moves had already lost a shortest route to either goal. Learning from these records improved probability estimates. When we [let the learner choose a whole route](#training-only-on-unfinished-detours), it finished fewer trips than a simple rule that used the same words without fitting.
+
+[Numerical results and raw evidence](NAVIGATION_RESULTS.md) · [Where that loss occurred](#where-the-loss-occurred) · [A test on scientific papers](#following-references) · [Reproduction](#how-to-check-the-work)
+
+## The question
+
 Pick a destination in an encyclopedia. Start on a different page. You may follow only the links on the page in front of you. What would help you choose the first one?
 
 A history of human journeys can tell you which way people went when they wanted to get somewhere. The article bodies can tell you what candidate pages discuss. An editor's list of links or subjects offers another clue. The same people who wrote the articles helped shape the choices available to the players.
@@ -120,3 +128,42 @@ There is a cheaper question. When the two guides first disagree with two or thre
 For the fitted guide, checking the plain alternative rescued 339 trips, compared with 251 for its own second choice. For the plain guide, checking the fitted alternative rescued 121 trips, compared with 139 for its own second choice. Within each comparison, the checks happen on identical pages and missions. Choosing when to check still costs two rankings.
 
 We also set aside every destination absent from the human attempts. Only 88 offered enough reachable starts. We required 100. That comparison remains inconclusive. Collecting more starts per destination cannot fill this gap.
+
+## Following references
+
+Imagine a reader who has a recent paper and wants to find an earlier one by following citations. We froze the weights from the unfinished encyclopedia trips and [tested them on two other collections](NAVIGATION_RESULTS.md#following-references-between-papers). The [LINQS versions of Cora and CiteSeer](https://linqs.org/datasets/) tell us which words are present in each document, after [stemming and filtering](https://eliassi.org/papers/sen-aimag-fall08.pdf). We ignored the paper topics supplied as class labels. Every start had at least two references to choose from. We followed references in the direction a reader would, from the citing paper to the cited paper.
+
+On Cora, **the ordering reversed**. Following the paper with the most references in the collection finished 24.1% of journeys. Plain word overlap finished 15.3% and the fitted rule 15.1%. The outdegree advantage held across five tie orders. Plain overlap still beat the fixed order alone. The penalty for using fitted scores near the end did not reproduce. Only 11 CiteSeer destinations had enough eligible starting papers for the primary comparison. All four predictions missed on Cora and were inconclusive on CiteSeer.
+
+One failure taught us something about designing a check. On Cora the plain guide disagreed with the fitted guide at a useful moment on 138 journeys. But on 128 of those, the fitted guide proposed the very link that plain overlap already ranked second. That left just ten journeys where the two checks could differ. Even winning all ten would have bought only 0.28 points across 3,552 missions. Our required half-point improvement was impossible. Counting the cases that trigger a check overstates how often we can learn anything by changing it.
+
+## What this changes
+
+The archive can teach several things. The author of a record decides what to preserve. The learner's task determines which of those relationships matter. The user's objective decides whether acting on them was a good idea.
+
+Consider the [field notebook](../README.md). From the decision to carry equipment in October, a reader might infer a spring expedition. Deciding **when to move equipment next year** needs a forecast of access and a cost for delays. A learner could improve at inferring the author's goal and still recommend the wrong departure date. The navigation tests let us measure both directions of this distinction on real choices.
+
+For the next observational archive, preserve the attempted action, the intended outcome, the options that were open and the eventual result separately. Keep the unsuccessful attempts. Ask what a model can infer about the goal, then measure whether its decisions improve with the same resources. Include the simple rule already built into the representation and the fallback used when the record is silent.
+
+These tests do not rank media by training value per byte or compute. The archive is selected, and the graphs restrict what counts as progress. Shortest paths are a scoring convention. The pairing tests offer the two possible goals. People can act on topical associations without planning a route, and the longer journeys gave us few informative controls. The citation test changes the graph, vocabulary, article representation and sampling procedure together. None of these comparisons establishes how far ahead the players thought. The project’s broader hypotheses remain [open](QUESTIONS.md).
+
+## How to check the work
+
+The [numerical appendix](NAVIGATION_RESULTS.md) links the protocol, immutable code revision and aggregate JSON for each study. The [evidence ledger](evidence.jsonl) pins the artifacts and individual checks. All interpretations await independent review. The separate implementations check arithmetic and reproducibility.
+
+Run these from the repository root in a clone with history. The first three commands need no downloads of article data.
+
+~~~bash
+python3 phase1_pilot/scripts/mine_research.py audit
+python3 phase1_pilot/scripts/log_experiment.py --render-navigation --dry-run | diff - research/NAVIGATION_RESULTS.md
+cd phase1_pilot
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --with scipy==1.18.1 --with ortools==9.15.6755 pytest -v tests/test_navigation*.py
+uv run python -m scripts.navigation.bundle fetch --text
+uv run python -m scripts.navigation.verify
+uv run --with scipy==1.18.1 python -m scripts.navigation.detours
+~~~
+
+The first verification reconstructs the earlier reachability counts and click policies. The second independently enumerates the detour pairs and recomputes word similarities. The scripts read only the named members of the pinned archives. Public inputs stay under the ignored `phase1_pilot/runs/navigation` directory. No individual paths, player identifiers, article text or model checkpoints are included in Git.
+
+For a full rerun, use a fresh worktree at the **code** commit listed in that study's execution record. Follow the commands and environment there. Writers refuse to replace an existing result. The two citation archives use `uv run --with scipy==1.18.1 python -m scripts.navigation.papers fetch` from `phase1_pilot`. The [EXP-075 record](prereg/EXP-075.md#6-execution) includes the verified download procedure used when the host omitted a certificate. Additional source files live in [scripts/navigation](../phase1_pilot/scripts/navigation/) and the summary renderer runs through [log_experiment.py](../phase1_pilot/scripts/log_experiment.py).
