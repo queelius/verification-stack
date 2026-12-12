@@ -66,6 +66,16 @@ This follows by scoring the true conditional distributions in the two cases. It 
 
 The recording protocol also matters. A recorder that saves sound only when it detects a loud call provides examples of detected calls. Those clips alone cannot tell us how often the forest was quiet. A thousand masks of one recording still describe one dawn.
 
+#### Which part of the observation survives compression?
+
+Suppose a first instrument measures two independent fair signs $u,v$. A second records $(u,v,-v)$. Think of $u$ as the kind of motion and $v$ as which half of a cycle came first. Suppose our encoder can keep one linear combination and the decoder is linear. The prediction target is the second instrument's record under squared error.
+
+Write the retained value as $z=au+bv$ with $a^2+b^2=1$. The best linear decoder predicts $(az,bz,-bz)$. Its reduction in expected summed squared error over predicting zero is $a^2+2b^2$. It therefore keeps $v$. Given only that representation, the best guess of $u$ is right half the time.
+
+Now show the two halves in random order, independently for each training example. The conditional mean becomes $(u,0,0)$. The reduction is $a^2$. The best representation keeps $u$ and we can recover the kind of motion perfectly. Ask for the phase instead and the preferred archive reverses. Give the learner room for both signs and a synchronized archive lets it solve both problems.
+
+The example gives a reason to test what curation changes at a fixed capacity. It also distinguishes two decisions. Preserve the original timing when collecting the data. When training a learner for a particular use, decide how much prediction of that timing should count. [EXP-076](research/prereg/EXP-076.md) tests this distinction on two phone sensors.
+
 ### 1.4 Why human text is such a rich source
 
 Our working hypothesis is that **human text is among the densest sources of useful training examples about what people want and how they plan**. A writer can name a goal, explain a constraint, describe an attempt that failed and say why a different choice worked. The reader gains access to alternatives that never appear in the physical sequence of events. An author's account of what might have happened is evidence about their reasoning. Establishing the actual consequences of that alternative is a further problem.
