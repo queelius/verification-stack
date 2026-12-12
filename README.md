@@ -14,6 +14,16 @@ People can preserve it in other forms too. A sequence of design drawings, failed
 
 [How much of that hard-won judgment can a learner acquire through prediction?](00-unified-framework.md#14-why-human-text-is-such-a-rich-source) To find out, we need to check what it does when it faces a problem of its own.
 
+## What a wrong turn can teach
+
+Two people leave the same encyclopedia page, headed for different destinations. Neither arrives. Both first clicks lose a shortest route to either destination. Can we still tell which click belonged to which trip?
+
+In the [navigation studies](research/NAVIGATION.md), comparing the articles after removing title words [recovered the pairing](research/NAVIGATION_RESULTS.md#destinations-revealed-by-detours) about two times in three. A learner trained only on such detours improved its probability estimates. On trips of its own it [made more shortest openings and finished fewer journeys](research/NAVIGATION_RESULTS.md#learning-from-unfinished-trips) than an equal-weight word comparison. The difference came [near the finish](research/NAVIGATION_RESULTS.md#switching-guides-and-checking-disagreements). Following citations in [two scientific archives](research/NAVIGATION_RESULTS.md#following-references-between-papers) tested how far that lesson traveled.
+
+The intended destination, the chosen action and the result are three distinct sources of feedback. Keeping all three in a record lets us ask which one a learner actually used.
+
+## What a checker can miss
+
 Consider one [actual model response](research/REASSESSMENT.md#start-with-the-missing-subtraction). A warehouse receives seven crates of twelve items and five crates of thirteen. Two items in **each** crate are damaged. The model writes
 
 ~~~text
@@ -49,18 +59,19 @@ The original [framework](00-unified-framework.md) and track notes on [latent com
 
 ## Reproduce the analysis
 
-Use a Git clone with history. The four local diagnostics replay saved measurements or the original simulator. They require no checkpoint downloads.
+Use a Git clone with history. The four review diagnostics replay saved measurements or the original simulator. The navigation report uses the archived aggregates. See [the research note](research/NAVIGATION.md#how-to-check-the-work) for raw data verification and full reruns.
 
 ~~~bash
 python3 phase1_pilot/scripts/mine_research.py audit
 python3 phase1_pilot/scripts/log_experiment.py --render-review --dry-run | diff - research/REPLAY_RESULTS.md
+python3 phase1_pilot/scripts/log_experiment.py --render-navigation --dry-run | diff - research/NAVIGATION_RESULTS.md
 cd phase1_pilot
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 uv run python -m scripts.review60 60 --check
 uv run python -m scripts.review60 61 --check
 uv run --with scipy==1.18.1 python -m scripts.exp062_routing --check
 uv run python -m scripts.exp063_allocation --check
-uv run --with scipy==1.18.1 pytest -v
+uv run --with scipy==1.18.1 --with ortools==9.15.6755 pytest -v
 ~~~
 
 See [reproduction limits](research/COMPARISON_NOTES.md#how-to-check-this-review) for the optional local cache replay. The [pilot](phase1_pilot/README.md) contains the transformer training code. The [original CPU run](phase1_pilot/results/micro_pilot_report.md) tested the machinery. Every arm trailed a prompt-blind reference on accuracy and log loss in [the follow-up](research/REPLAY_RESULTS.md#reading-and-routing). The [H100 launcher](phase1_pilot/scripts/launch_h100_stage1.sh) belongs to the proposed larger comparison.

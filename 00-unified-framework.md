@@ -100,6 +100,26 @@ $$
 
 Adding an arbitrary action preference $c(a)$ to each score cancels in this difference. It can still change the highest-scoring action on a whole page. A rule could match every offered pair and always choose a popular third option that fails both goals. This is why the experiments measure matching, unaided choices and actual finishes separately.
 
+In [EXP-071](research/NAVIGATION_RESULTS.md#how-ties-change-action-choices), two learners had the same fallback for an unfamiliar destination. One needed it much more often. The fallback accounted for an apparent advantage on unaided choices. An added preference for busy pages left every offered assignment unchanged and made one model less likely to solve both goals.
+
+#### Learning a goal from an unhelpful action
+
+Suppose two people choose different actions. Both actions forfeit the best possible outcome for either goal. A reward of one for preserving that outcome and zero otherwise assigns the same value to every pairing. Yet the pairing itself can still be predictable. The first click might lead to a page about the right subject with no useful route onward.
+
+There are three distinct questions. Can an observer recover the goal from the action? Can a learner forecast the action given the goal? And which action should the learner take when asked to reach the goal? They use the same record. The first two depend on the distribution of human choices. The third depends on the consequences of the available actions and what the learner will do next.
+
+The distinction leads to two simple controls. Multiplying all choice scores by a positive constant can change softmax probabilities and log loss while preserving every greedy action. Compare the original scores, a fitted multiplier and a model that can change the ranking. Then vary which model gets to choose the opening while giving each the same continuation. [Training on unfinished trips](research/NAVIGATION.md#training-only-on-unfinished-detours) let us do both.
+
+#### Can the proposed intervention change enough outcomes?
+
+For two policies on the same cases, let $D$ indicate that they ever take different actions before termination. Couple all common random draws up to that point and assume identical outcomes under identical actions. For payoffs in $[0,1]$,
+
+$$
+\left|E[U_1-U_0]\right| \le E[|U_1-U_0|] \le P(D).
+$$
+
+Both policies may call a checker on many cases. If they ask it the same question and respond identically, the difference is zero on those cases. In [the Cora comparison](research/NAVIGATION_RESULTS.md#following-references-between-papers), counting genuinely different queries put the largest attainable gain below one of the registered thresholds. Apply this bound on a development sample when designing a comparison. Keep the original decision rule when reporting a test.
+
 ### 1.5 Questions that more labels alone may leave open
 
 A test cannot decide how to weigh two people's conflicting goals. A historical record contains one realized action, which leaves outcomes under alternative actions unobserved. A policy can change the distribution it faces. Distinct mechanisms can predict the same observations while disagreeing about what to do next. State the preferences, identifying assumptions and intervention that would distinguish the alternatives before choosing a score.

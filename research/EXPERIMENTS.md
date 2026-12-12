@@ -36,7 +36,7 @@ The final-link-only and distant-choice predictions missed. Keeping the other des
 
 [Registration and post-mortem](prereg/EXP-068.md) · [Metrics](../phase1_pilot/results/exp068_openings.json) · [Comparisons](NAVIGATION_RESULTS.md#opposed-goals)
 
-Matching offered moves benefited from observed goal pairing. The requirement for choosing from the whole page missed its margin. Masked prose beat the paired counts on both questions. Link overlap matched well but narrowly missed the improvement over outdegree on individual choices. Odd starting pages remain reserved.
+Matching offered moves benefited from observed goal pairing. The requirement for choosing from the whole page missed its margin. Masked prose beat the paired counts on both questions. Link overlap matched well but narrowly missed the improvement over outdegree on individual choices. We reserved odd starting pages for [EXP-069](prereg/EXP-069.md).
 
 ### `EXP-069` — Training on clicked pages and editorial links
 

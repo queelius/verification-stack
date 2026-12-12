@@ -2,9 +2,13 @@
 
 ## Current handoff · 12 December 2026 UTC
 
-Read [STATE](STATE.md) and [PROCEDURE](PROCEDURE.md) first. See [the reassessment](REASSESSMENT.md) for motivation, [study notes](COMPARISON_NOTES.md) for the original decisions, [generated comparisons](REPLAY_RESULTS.md) for numbers, and [BACKLOG](BACKLOG.md) for the current order of work. The [generated index](LEDGER_STATUS.md) has the live counts. Check the ledgers before allocating IDs.
+Read [STATE](STATE.md) and [PROCEDURE](PROCEDURE.md) first. See [the navigation studies](NAVIGATION.md), [numerical evidence](NAVIGATION_RESULTS.md) and [priorities](BACKLOG.md). The [generated index](LEDGER_STATUS.md) has the live counts. Check the ledgers before allocating IDs.
 
-EXP-060 through EXP-063 are complete. These were local CPU analyses of saved outputs and the existing simulator. No new model run or publication. Papers, Zenodo and Colab remain paused. The next available identifiers at this update are EXP-064 and CLM-127.
+**EXP-064 through EXP-075.** In two unfinished journeys, both first steps can block a shortest route to either destination while still [revealing which person wanted which goal](NAVIGATION_RESULTS.md#destinations-revealed-by-detours). We learned from these detours. A positive scale adjustment captured most of the probability gain. Allowing the fit to change the ranking [lost more journeys than it saved](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) relative to equal word weights. On the [Cora citation graph](NAVIGATION_RESULTS.md#following-references-between-papers), a rule favoring long reference lists beat word overlap. CiteSeer and the unrecorded encyclopedia destinations had too few eligible goals. These results leave long-range planning and the relative density of media open.
+
+At `52745576119aab8abad37a44aba4b2e616b4a671`, the [ledger](experiments.jsonl) records 12 additional CPU studies and an aborted startup. [EXP-075a](prereg/EXP-075.md#6-execution) failed before analysis because the job lacked its archives. The verified retry completed. No pending navigation jobs or model promotion. No GPU hours or paid compute. Independent review is pending. Papers, Zenodo and Colab remain paused.
+
+**EXP-060 through EXP-063.** The earlier [reassessment](REASSESSMENT.md), [study notes](COMPARISON_NOTES.md) and [generated comparisons](REPLAY_RESULTS.md) cover the original studies, local CPU analyses of saved outputs and the existing simulator.
 
 Several headlines in the previous handoff need qualification.
 

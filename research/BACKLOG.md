@@ -1,6 +1,12 @@
 # Frontier Exploration Queue, Missing Pieces & Dead-Ends Graveyard
 
-## What to do next after the 12 December review
+## Priorities after the navigation studies
+
+1. **Test what curation contributes outside text.** Keep two simultaneous physical measurements paired or break the pairing within a person. Can the learner still tell which intervals go together? With only one sensor available, test what that buys on a separate activity judgment for new people. Use an untrained rule on the same inputs and keep people apart across splits.
+2. **Check how many mistakes a new rule could change.** Apply the [bound on achievable improvement](../00-unified-framework.md#can-the-proposed-intervention-change-enough-outcomes) to a development sample of the unselected drafts. Count how often two checks would invoke different remedies and how many wrong answers both leave in place. Then select an attainable margin for the next test. See [the Cora result](NAVIGATION_RESULTS.md#following-references-between-papers).
+3. **Measure the contribution of fitting.** For a reader of latent notes, compare unchanged scores, one fitted positive scale and a change that can alter the choice. Hold the continuation and its budget fixed. Count fallback decisions before scaling the model. See [the paired detours](NAVIGATION_RESULTS.md#learning-from-unfinished-trips).
+
+## Earlier priorities from the 12 December review
 
 The [reassessment](REASSESSMENT.md) and [worked comparisons](REPLAY_RESULTS.md) take priority over the historical queue below. These are research suggestions. Preregister before a new run.
 

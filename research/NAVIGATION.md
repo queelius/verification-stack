@@ -16,7 +16,9 @@ This is a small version of [Alex's question about learning from human records](.
 
 ## What we can check
 
-The [Wikispeedia archive](https://snap.stanford.edu/data/wikispeedia.html) supplies both the paths and a directed link graph. A successful path supplies its own destination and its own prediction targets. The graph lets us check progress independently of what the person clicked. All shortest openings earn credit. A finish within one extra click is a different decision criterion. Human players had their own information, goals and ability to go back. These scores describe a forward-only policy.
+The [Wikispeedia archive](https://snap.stanford.edu/data/wikispeedia.html) supplies both the paths and a directed link graph. A successful path supplies its own destination and its own prediction targets. For an unfinished trip we use the intended destination recorded separately. The graph lets us check progress independently of what the person clicked.
+
+A first click earns credit if **any** shortest route to the goal starts with that link. Losing the shortest route on the first click can still leave a finish within one extra click. The players could go back. We score a forward-only policy. In the later [test on scientific papers](#following-references), each legal step follows a citation from a paper to one it cites.
 
 [West, Pineau and Precup](https://ijcai.org/proceedings/2009/267) used the game to study semantic distance. [West and Leskovec](https://cs.stanford.edu/people/jure/pubs/wayfinding-www12.pdf) studied human wayfinding and [compared navigation algorithms](https://dlab.epfl.ch/people/west/pub/West-Leskovec_ICWSM-12.pdf), including outdegree and article similarity. [Zaheer and colleagues](https://proceedings.neurips.cc/paper_files/paper/2022/hash/0a245311a23460d1846043d4156445d6-Abstract-Conference.html) learned navigation from random walks on a different Wikipedia graph. Here we ask which recorded relationships make a difference under a specified deadline and which checks substitute for them.
 
@@ -151,7 +153,7 @@ These tests do not rank media by training value per byte or compute. The archive
 
 The [numerical appendix](NAVIGATION_RESULTS.md) links the protocol, immutable code revision and aggregate JSON for each study. The [evidence ledger](evidence.jsonl) pins the artifacts and individual checks. All interpretations await independent review. The separate implementations check arithmetic and reproducibility.
 
-Run these from the repository root in a clone with history. The first three commands need no downloads of article data.
+Run these from the repository root in a clone with history. The ledger audit and regeneration of the appendix use only tracked files.
 
 ~~~bash
 python3 phase1_pilot/scripts/mine_research.py audit
