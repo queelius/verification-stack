@@ -66,18 +66,21 @@ def code(d: Record) -> Record:
 def note_counts(items: list[Record]) -> Record:
     passed = [r for r in items if r["original_status"] == "VERIFIED"]
     wrong = [r for r in items if not r["correct_terminal"]]
+    linked = [r for r in items if r["equations_hold"] is True and r["terminal_follows_last_step"]]
     return {
         "n": len(items), "matched": sum(r["matched"] for r in items),
         "terminal_correct": len(items) - len(wrong), "checked_pass": len(passed),
         "checked_pass_wrong": sum(not r["correct_terminal"] for r in passed),
         "checked_fail_correct": sum(r["correct_terminal"] and r["original_status"] == "MISMATCH" for r in items),
         "wrong_with_true_equations": sum(r["equations_hold"] is True for r in wrong),
+        "linked": len(linked), "linked_wrong": sum(not r["correct_terminal"] for r in linked),
         "unparsed": sum(r["equations_hold"] is None for r in items),
     }
 
 
 def arithmetic(src: Inputs) -> Record:
     cache = src.read(src.root / "phase1_pilot/results/exp060_note_replay.json")
+    require(cache["problem_seed"] == 2036, "Writer problem seed changed")
     original = json.dumps([unpack(r) for r in cache["notes"]], indent=2)
     require(hashlib.sha256(original.encode()).hexdigest() == cache["sha256"]["runs/exp053_cache/stage1_eq_notes.json"],
             "Writer notes differ from the replayed input")
@@ -89,6 +92,7 @@ def arithmetic(src: Inputs) -> Record:
         "all": note_counts(items),
         "templates": {str(t): note_counts([r for r in items if r["template"] == t]) for t in range(4)},
         "warehouse_equals_gross": sum(r.get("equals_gross", False) for r in items),
+        "examples": [r for r in items if r["id"] in (1, 123)],
         "matched": {
             **note_counts(matched), "first_correction_is_gold": sum(r["first_correction_is_subtotal"] for r in matched),
             "edited_mismatches": sum(r["edited_status"] == "MISMATCH" for r in matched),
@@ -119,6 +123,8 @@ def arithmetic(src: Inputs) -> Record:
                 comparisons[f"vs_{other}_{kind}"] = {
                     **paired, "tokens_saved_fraction": 1 - w["mean_gen_toks"] / b["mean_gen_toks"],
                 }
+        comparisons["coop_valid_vs_slip"] = mcnemar_exact_bits(arms["coop_valid"]["corr_bits"],
+                                                                 arms["coop_1slip"]["corr_bits"])
         strict_counts = {
             arm: {key: sum(int(v[key][i]) for i in strict) for key in ("corr_bits", "prop_bits")}
             for arm, v in arms.items()

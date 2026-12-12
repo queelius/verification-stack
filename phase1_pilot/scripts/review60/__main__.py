@@ -41,10 +41,12 @@ def verify_history(files: dict[str, str]) -> None:
 
 
 def review() -> Record:
-    from . import audits, delayed, delegation, judges, style, thinking
+    from . import audits, controls, delayed, delegation, judges, style, thinking
 
     src = Inputs()
     results: Record = {
+        "early": controls.baselines(src), "external": controls.external(src.data[33]),
+        "trust": controls.trust(src), "selection": controls.selectors(src.data[38]),
         "n_completed": len(src.records), "placement": thinking.placement(src),
         "routing": thinking.routing(src), "loops": thinking.loops(src.data[56]),
         "transfer": {str(n): thinking.transfer(src, n) for n in (47, 49)},

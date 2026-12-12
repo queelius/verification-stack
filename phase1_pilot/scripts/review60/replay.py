@@ -76,6 +76,8 @@ def inspect_notes(notes: list[Note]) -> list[dict[str, Any]]:
     items = []
     for problem, row in zip(problems, notes, strict=True):
         note = unpack(row)
+        if pack(note) != row:
+            raise ValueError("Noncanonical numeric payload")
         formula = problem.r2_one_line_formula.partition(": ")[2].partition("=")[0]
         if _safe_eval_arith(formula) != problem.subtotal:
             raise ValueError("Problem formula and reference subtotal disagree")
@@ -89,6 +91,8 @@ def inspect_notes(notes: list[Note]) -> list[dict[str, Any]]:
             "matched": edit is not None,
             "correct_terminal": final_subtotal(note) == problem.subtotal,
             "equations_hold": check_steps(note),
+            "terminal_follows_last_step": bool(row["steps"]) and
+                _safe_eval_arith(row["steps"][-1].split("=")[-1]) == row["subtotal"],
             "original_status": before["status"],
         }
         if problem.template_id == 1:
