@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import platform
 import subprocess
 import time
@@ -15,6 +17,15 @@ from .archive import SHA256, URL
 
 
 def git_head() -> str:
+    manifest = Path("sources.json")
+    if manifest.exists() and not Path("../.git").exists():
+        data = json.loads(manifest.read_text())
+        files = {str(f): hashlib.sha256(f.read_bytes()).hexdigest()
+                 for f in sorted(Path("scripts/navigation").glob("*.py"))}
+        if (not files or files != data["sha256"] or
+                not re.fullmatch("[0-9a-f]{40}", data["commit"])):
+            raise ValueError("Invalid source bundle")
+        return data["commit"]
     if subprocess.check_output(["git", "status", "--porcelain"], text=True):
         raise RuntimeError("Commit the implementation and inputs before running")
     return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()

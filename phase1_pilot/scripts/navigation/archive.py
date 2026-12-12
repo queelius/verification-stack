@@ -26,9 +26,13 @@ Mission = tuple[int, int]
 
 
 @lru_cache(maxsize=150_000)
-def partition(start: str, target: str) -> Split:
+def fold_id(start: str, target: str) -> int:
     pair = f"wikispeedia-v1\0{start}\0{target}".encode("utf-8")
-    fold = int.from_bytes(hashlib.sha256(pair).digest(), "big") % 10
+    return int.from_bytes(hashlib.sha256(pair).digest(), "big") % 10
+
+
+def partition(start: str, target: str) -> Split:
+    fold = fold_id(start, target)
     return "test" if fold < 2 else "dev" if fold == 2 else "train"
 
 

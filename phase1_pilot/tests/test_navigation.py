@@ -117,3 +117,25 @@ def test_non_overwriting_record(tmp_path: Path) -> None:
         record(*args)
     with pytest.raises(TimeoutError):
         record(*args, seconds_limit=-1)
+
+
+def test_tamper_evident_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from scripts.navigation import bundle
+    from scripts.navigation.common import git_head
+    monkeypatch.chdir(tmp_path)
+    f = tmp_path / "scripts" / "navigation" / "bundle.py"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"test")
+    Path("sources.json").write_text(json.dumps({
+        "commit": "a" * 40, "sha256": {"scripts/navigation/bundle.py":
+                                      hashlib.sha256(f.read_bytes()).hexdigest()}}))
+    assert git_head() == "a" * 40
+    f.write_text("other")
+    with pytest.raises(ValueError):
+        git_head()
+    monkeypatch.setattr(bundle, "urlopen", lambda url, timeout: io.BytesIO(b"toy"))
+    with pytest.raises(ValueError, match="archive"):
+        bundle.fetch()
+    monkeypatch.setattr(bundle, "SHA256", hashlib.sha256(b"toy").hexdigest())
+    bundle.fetch()
+    assert bundle.ARCHIVE.read_bytes() == b"toy"
