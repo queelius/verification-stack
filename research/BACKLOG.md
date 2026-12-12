@@ -171,3 +171,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-020` — Giving the learner a perfect continuation
 
 [EXP-064](prereg/EXP-064.md) found that even choosing uniformly at random usually left a path within one extra click. A policy can keep that possibility alive without knowing how to finish. Report first-action compatibility, the actual rollout under the learner's information limits and its cost separately. A human's recorded move, a modal forecast and a shortest-path action answer different questions.
+
+### `DE-021` — Inferring a demanding decision from a long route
+
+[EXP-067](prereg/EXP-067.md) found near-ceiling first moves from page counts alone on its longest journeys. A route can start with one obvious exit, or have many equally short exits. Measure which actions can still reach the target on time. To demand use of the goal, vary it while holding the start and the distance fixed, and require that no single action works for both. Report the prevalence of such pairs separately from performance on them.

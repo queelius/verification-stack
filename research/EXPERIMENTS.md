@@ -26,6 +26,12 @@ All three decision thresholds met on test fold 0. Goal pairing helped both predi
 
 The reversal replicated on fold 1. Goal pairing helped aim the checks. Masking title words preserved much of the gain from text. Combining outdegree guidance with the paired probe rule missed the joint threshold. The best descriptive lexical rule searched candidate articles for the destination title. The study measures value per verification opportunity, with unequal access to records and unequal indexing costs.
 
+### `EXP-067` — Last-link witnesses and distant first choices
+
+[Registration and post-mortem](prereg/EXP-067.md) · [Metrics](../phase1_pilot/results/exp067_last_link.json) · [Comparisons](NAVIGATION_RESULTS.md#final-links)
+
+The final-link-only and distant-choice predictions missed. Keeping the other destination relationships helped complete new journeys with a two-click lookup. A strong goal-blind opening on long routes makes distance alone an unreliable measure of how much a decision depends on the goal. See DE-021.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
