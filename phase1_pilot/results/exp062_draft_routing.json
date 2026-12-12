@@ -1,0 +1,615 @@
+{
+  "compute_hours": 0.000497140732800795,
+  "decision": {
+    "h62a": false,
+    "h62b": true,
+    "h62c": false,
+    "verdict": "H62A_MISSED_H62B_MET_H62C_MISSED"
+  },
+  "elapsed_seconds": 1.789706638082862,
+  "execution": {
+    "git_sha": "85b4833a70c8f1f2651d51a16fe906f5f99db228",
+    "numpy": "2.5.5",
+    "python": "3.13.15",
+    "scipy": "1.18.1"
+  },
+  "exp_id": "EXP-062",
+  "hardware": "CPU / x86_64",
+  "history": "efe8214d0c6125ed8d89f883f04983e13b627760",
+  "inputs": {
+    "phase1_pilot/results/exp051_code_execution_witness_summary.json": "f7d472f2213c5b4866ab58af7624acf00c85a788ada526b524eff7bfdf7d6cf6",
+    "phase1_pilot/results/exp060_reassessment.json": "e5544f95d960592cfc5852e8ffa8970c6118e0e7b36cae5caf061c6c441615c0"
+  },
+  "pattern_count": 70,
+  "preregistration_commit": "1018f029bf89439941381386f23daf432d576908",
+  "results": {
+    "llama31_8b_inst": {
+      "decisions": {
+        "h62a": false,
+        "h62b": true,
+        "h62c": false
+      },
+      "paired": {
+        "coop_self_vs_self_only": {
+          "damage_max": 1,
+          "damage_min": 1,
+          "max_p": 9.059419880941277e-14,
+          "min_p": 9.059419880941277e-14,
+          "net": 48,
+          "rescues_max": 49,
+          "rescues_min": 49,
+          "unique": true
+        },
+        "draft_self_vs_self_only": {
+          "damage_max": 0,
+          "damage_min": 0,
+          "max_p": 1.4210854715202004e-14,
+          "min_p": 1.4210854715202004e-14,
+          "net": 47,
+          "rescues_max": 47,
+          "rescues_min": 47,
+          "unique": true
+        },
+        "exec_self_vs_coop_self": {
+          "damage_max": 4,
+          "damage_min": 2,
+          "max_p": 0.75390625,
+          "min_p": 0.6875,
+          "net": 2,
+          "rescues_max": 6,
+          "rescues_min": 4,
+          "unique": false
+        },
+        "exec_self_vs_draft_self": {
+          "damage_max": 0,
+          "damage_min": 0,
+          "max_p": 0.25,
+          "min_p": 0.25,
+          "net": 3,
+          "rescues_max": 3,
+          "rescues_min": 3,
+          "unique": true
+        },
+        "exec_self_vs_exec_witness": {
+          "damage_max": 11,
+          "damage_min": 11,
+          "max_p": 0.332305908203125,
+          "min_p": 0.332305908203125,
+          "net": -5,
+          "rescues_max": 6,
+          "rescues_min": 6,
+          "unique": true
+        },
+        "exec_self_vs_self_only": {
+          "damage_max": 0,
+          "damage_min": 0,
+          "max_p": 1.7763568394002505e-15,
+          "min_p": 1.7763568394002505e-15,
+          "net": 50,
+          "rescues_max": 50,
+          "rescues_min": 50,
+          "unique": true
+        },
+        "self_exec_vs_self_only": {
+          "damage_max": 6,
+          "damage_min": 6,
+          "max_p": 0.332305908203125,
+          "min_p": 0.332305908203125,
+          "net": 5,
+          "rescues_max": 11,
+          "rescues_min": 11,
+          "unique": true
+        },
+        "visible_exec_vs_coop": {
+          "damage_max": 8,
+          "damage_min": 6,
+          "gate_possible": false,
+          "margins_max_p": 1.0,
+          "margins_min_p": 1.0,
+          "max_p": 1.0,
+          "min_p": 1.0,
+          "n": 90,
+          "net": -1,
+          "rescues_max": 7,
+          "rescues_min": 5,
+          "unique": false
+        }
+      },
+      "routes": {
+        "coop": {
+          "decode_margin_vs_self_per_task": -170.25,
+          "escapes": 12,
+          "full": 74,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 34520,
+          "writer_calls": 160
+        },
+        "coop_self": {
+          "decode_margin_vs_self_per_task": -66.66875,
+          "escapes": 11,
+          "full": 68,
+          "gate_checks": 160,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 17947,
+          "writer_calls": 160
+        },
+        "draft": {
+          "decode_margin_vs_self_per_task": 45.5,
+          "escapes": 11,
+          "full": 59,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 0,
+          "reader_tokens": 0,
+          "writer_calls": 160
+        },
+        "draft_self": {
+          "decode_margin_vs_self_per_task": 15.74375,
+          "escapes": 16,
+          "full": 67,
+          "gate_checks": 160,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 90,
+          "reader_tokens": 4761,
+          "writer_calls": 160
+        },
+        "exec_self": {
+          "decode_margin_vs_self_per_task": -44.99375,
+          "escapes": 12,
+          "full": 70,
+          "gate_checks": 160,
+          "message_checks": 70,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 14479,
+          "writer_calls": 160
+        },
+        "exec_witness": {
+          "decode_margin_vs_self_per_task": -119.53125,
+          "escapes": 11,
+          "full": 75,
+          "gate_checks": 0,
+          "message_checks": 160,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 26405,
+          "writer_calls": 160
+        },
+        "self_exec": {
+          "decode_margin_vs_self_per_task": -74.5375,
+          "escapes": 10,
+          "full": 25,
+          "gate_checks": 160,
+          "message_checks": 90,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 19206,
+          "writer_calls": 160
+        },
+        "self_only": {
+          "decode_margin_vs_self_per_task": 0.0,
+          "escapes": 11,
+          "full": 20,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 7280,
+          "writer_calls": 0
+        },
+        "skeptical": {
+          "decode_margin_vs_self_per_task": -312.525,
+          "escapes": 13,
+          "full": 31,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 57284,
+          "writer_calls": 160
+        }
+      }
+    },
+    "phi4_14b": {
+      "decisions": {
+        "h62a": true,
+        "h62b": true,
+        "h62c": false
+      },
+      "paired": {
+        "coop_self_vs_self_only": {
+          "damage_max": 8,
+          "damage_min": 6,
+          "max_p": 1.0,
+          "min_p": 1.0,
+          "net": -1,
+          "rescues_max": 7,
+          "rescues_min": 5,
+          "unique": false
+        },
+        "draft_self_vs_self_only": {
+          "damage_max": 7,
+          "damage_min": 7,
+          "max_p": 1.0,
+          "min_p": 1.0,
+          "net": 0,
+          "rescues_max": 7,
+          "rescues_min": 7,
+          "unique": true
+        },
+        "exec_self_vs_coop_self": {
+          "damage_max": 3,
+          "damage_min": 0,
+          "max_p": 0.34375,
+          "min_p": 0.125,
+          "net": 4,
+          "rescues_max": 7,
+          "rescues_min": 4,
+          "unique": false
+        },
+        "exec_self_vs_draft_self": {
+          "damage_max": 1,
+          "damage_min": 1,
+          "max_p": 0.375,
+          "min_p": 0.375,
+          "net": 3,
+          "rescues_max": 4,
+          "rescues_min": 4,
+          "unique": true
+        },
+        "exec_self_vs_exec_witness": {
+          "damage_max": 6,
+          "damage_min": 4,
+          "max_p": 0.1670684814453125,
+          "min_p": 0.11846923828125,
+          "net": 7,
+          "rescues_max": 13,
+          "rescues_min": 11,
+          "unique": false
+        },
+        "exec_self_vs_self_only": {
+          "damage_max": 5,
+          "damage_min": 3,
+          "max_p": 0.5810546875,
+          "min_p": 0.5078125,
+          "net": 3,
+          "rescues_max": 8,
+          "rescues_min": 6,
+          "unique": false
+        },
+        "self_exec_vs_self_only": {
+          "damage_max": 13,
+          "damage_min": 11,
+          "max_p": 0.1670684814453125,
+          "min_p": 0.11846923828125,
+          "net": -7,
+          "rescues_max": 6,
+          "rescues_min": 4,
+          "unique": false
+        },
+        "visible_exec_vs_coop": {
+          "damage_max": 4,
+          "damage_min": 1,
+          "gate_possible": false,
+          "margins_max_p": 0.8221442424521855,
+          "margins_min_p": 0.25,
+          "max_p": 0.548828125,
+          "min_p": 0.375,
+          "n": 90,
+          "net": 3,
+          "rescues_max": 7,
+          "rescues_min": 4,
+          "unique": false
+        }
+      },
+      "routes": {
+        "coop": {
+          "decode_margin_vs_self_per_task": -116.7875,
+          "escapes": 15,
+          "full": 96,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 28963,
+          "writer_calls": 160
+        },
+        "coop_self": {
+          "decode_margin_vs_self_per_task": -42.79375,
+          "escapes": 17,
+          "full": 106,
+          "gate_checks": 160,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 17124,
+          "writer_calls": 160
+        },
+        "draft": {
+          "decode_margin_vs_self_per_task": 64.23125,
+          "escapes": 11,
+          "full": 59,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 0,
+          "reader_tokens": 0,
+          "writer_calls": 160
+        },
+        "draft_self": {
+          "decode_margin_vs_self_per_task": 22.19375,
+          "escapes": 22,
+          "full": 107,
+          "gate_checks": 160,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 90,
+          "reader_tokens": 6726,
+          "writer_calls": 160
+        },
+        "exec_self": {
+          "decode_margin_vs_self_per_task": -8.9125,
+          "escapes": 17,
+          "full": 110,
+          "gate_checks": 160,
+          "message_checks": 70,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 11703,
+          "writer_calls": 160
+        },
+        "exec_witness": {
+          "decode_margin_vs_self_per_task": -105.10625,
+          "escapes": 16,
+          "full": 103,
+          "gate_checks": 0,
+          "message_checks": 160,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 27094,
+          "writer_calls": 160
+        },
+        "self_exec": {
+          "decode_margin_vs_self_per_task": -96.19375,
+          "escapes": 16,
+          "full": 100,
+          "gate_checks": 160,
+          "message_checks": 90,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 25668,
+          "writer_calls": 160
+        },
+        "self_only": {
+          "decode_margin_vs_self_per_task": 0.0,
+          "escapes": 17,
+          "full": 107,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 10277,
+          "writer_calls": 0
+        },
+        "skeptical": {
+          "decode_margin_vs_self_per_task": -312.63125,
+          "escapes": 9,
+          "full": 54,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 60298,
+          "writer_calls": 160
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "decisions": {
+        "h62a": true,
+        "h62b": true,
+        "h62c": false
+      },
+      "paired": {
+        "coop_self_vs_self_only": {
+          "damage_max": 4,
+          "damage_min": 1,
+          "max_p": 0.548828125,
+          "min_p": 0.375,
+          "net": 3,
+          "rescues_max": 7,
+          "rescues_min": 4,
+          "unique": false
+        },
+        "draft_self_vs_self_only": {
+          "damage_max": 5,
+          "damage_min": 5,
+          "max_p": 1.0,
+          "min_p": 1.0,
+          "net": 0,
+          "rescues_max": 5,
+          "rescues_min": 5,
+          "unique": true
+        },
+        "exec_self_vs_coop_self": {
+          "damage_max": 3,
+          "damage_min": 0,
+          "max_p": 1.0,
+          "min_p": 1.0,
+          "net": 0,
+          "rescues_max": 3,
+          "rescues_min": 0,
+          "unique": false
+        },
+        "exec_self_vs_draft_self": {
+          "damage_max": 1,
+          "damage_min": 1,
+          "max_p": 0.375,
+          "min_p": 0.375,
+          "net": 3,
+          "rescues_max": 4,
+          "rescues_min": 4,
+          "unique": true
+        },
+        "exec_self_vs_exec_witness": {
+          "damage_max": 6,
+          "damage_min": 3,
+          "max_p": 0.052478790283203125,
+          "min_p": 0.021270751953125,
+          "net": 10,
+          "rescues_max": 16,
+          "rescues_min": 13,
+          "unique": false
+        },
+        "exec_self_vs_self_only": {
+          "damage_max": 4,
+          "damage_min": 1,
+          "max_p": 0.548828125,
+          "min_p": 0.375,
+          "net": 3,
+          "rescues_max": 7,
+          "rescues_min": 4,
+          "unique": false
+        },
+        "self_exec_vs_self_only": {
+          "damage_max": 16,
+          "damage_min": 13,
+          "max_p": 0.052478790283203125,
+          "min_p": 0.021270751953125,
+          "net": -10,
+          "rescues_max": 6,
+          "rescues_min": 3,
+          "unique": false
+        },
+        "visible_exec_vs_coop": {
+          "damage_max": 5,
+          "damage_min": 2,
+          "gate_possible": false,
+          "margins_max_p": 0.41875418826901556,
+          "margins_min_p": 0.015625,
+          "max_p": 0.143463134765625,
+          "min_p": 0.0654296875,
+          "n": 90,
+          "net": 7,
+          "rescues_max": 12,
+          "rescues_min": 9,
+          "unique": false
+        }
+      },
+      "routes": {
+        "coop": {
+          "decode_margin_vs_self_per_task": -18.53125,
+          "escapes": 13,
+          "full": 86,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 16352,
+          "writer_calls": 160
+        },
+        "coop_self": {
+          "decode_margin_vs_self_per_task": 0.1125,
+          "escapes": 13,
+          "full": 103,
+          "gate_checks": 160,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 13369,
+          "writer_calls": 160
+        },
+        "draft": {
+          "decode_margin_vs_self_per_task": 83.66875,
+          "escapes": 11,
+          "full": 59,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 0,
+          "reader_tokens": 0,
+          "writer_calls": 160
+        },
+        "draft_self": {
+          "decode_margin_vs_self_per_task": 27.81875,
+          "escapes": 19,
+          "full": 100,
+          "gate_checks": 160,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 90,
+          "reader_tokens": 8936,
+          "writer_calls": 160
+        },
+        "exec_self": {
+          "decode_margin_vs_self_per_task": 5.4375,
+          "escapes": 14,
+          "full": 103,
+          "gate_checks": 160,
+          "message_checks": 70,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 12517,
+          "writer_calls": 160
+        },
+        "exec_witness": {
+          "decode_margin_vs_self_per_task": -28.80625,
+          "escapes": 13,
+          "full": 93,
+          "gate_checks": 0,
+          "message_checks": 160,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 17996,
+          "writer_calls": 160
+        },
+        "self_exec": {
+          "decode_margin_vs_self_per_task": -34.24375,
+          "escapes": 13,
+          "full": 90,
+          "gate_checks": 160,
+          "message_checks": 90,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 18866,
+          "writer_calls": 160
+        },
+        "self_only": {
+          "decode_margin_vs_self_per_task": 0.0,
+          "escapes": 14,
+          "full": 100,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 13387,
+          "writer_calls": 0
+        },
+        "skeptical": {
+          "decode_margin_vs_self_per_task": -262.68125,
+          "escapes": 6,
+          "full": 59,
+          "gate_checks": 0,
+          "message_checks": 0,
+          "n": 160,
+          "reader_calls": 160,
+          "reader_tokens": 55416,
+          "writer_calls": 160
+        }
+      }
+    }
+  },
+  "schema_type": "diagnostic_summary",
+  "sizes": {
+    "buggy_visible": 90,
+    "stealth_bug": 11,
+    "valid": 59
+  }
+}
