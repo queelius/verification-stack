@@ -145,3 +145,61 @@ Registered conjunctions. H77A missed · H77B missed · H77C missed · H77D misse
 | P · Pooled | 0.0% | 0.1% | 100.0% | 14.1% | 0.7% | 86.2% |
 | S · Linear | 11.0% | 59.5% | 77.9% | 64.5% | 82.2% | 94.7% |
 | S · Quadratic | 41.7% | 59.0% | 71.2% | 70.3% | 79.9% | 88.8% |
+
+## A second phone archive
+
+[EXP-078](prereg/EXP-078.md) · [Metrics](../phase1_pilot/results/exp078_motion_sense.json) · Code `fa3ea19c2b` · 26.80 s on CPU
+
+[MotionSense](https://github.com/mmalekzadeh/motion-sense) supplied 360 trials, 1,412,865 rows and 21,539 complete usable windows. Excluded 0 complete windows and left 11,329 trailing rows outside the last complete windows. Across 56 fits, each of 24 people supplied test outcomes in only one group. The phone was carried in a front pocket. Jogging replaces lying down. Activity labels are the instructed trial activities.
+
+Gyro measures explained error. Match assigns two real gyro windows to two acceleration windows from the same person, trial and activity. The two windows share no samples. The last three columns measure activity accuracy with each reader. Every method was fit anew on this collection. The same people and windows enter all comparisons.
+
+| Representation | Gyro | Match | Linear | Quadratic | Pooled |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · Synchronized | 28.2% | 86.6% | 35.4% | 58.8% | 37.8% |
+| B · Shifts averaged | 15.7% | 83.3% | 63.2% | 72.4% | 65.8% |
+| E · Balanced target blocks | 28.3% | 87.1% | 39.5% | 61.1% | 53.4% |
+| S · Means and log SDs | — | — | 48.5% | 60.2% | — |
+| P · Principal components | — | — | 34.4% | 63.5% | 33.3% |
+| summary · All summaries | — | — | 68.8% | — | — |
+| full · All inputs | — | — | 64.9% | — | — |
+
+## Matched comparisons on MotionSense
+
+Units are percentage points. The suffix _q indicates a quadratic reader. Intervals resample whole test triples holding fitted models fixed. People and groups count positive differences out of 24 and eight. Each requirement needs its mean margin, 19 people and six groups. The last two comparisons have no decision threshold.
+
+| Test | Contrast | Outcome | Difference | People | Groups | Margin | Passed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Other | B minus S | Activity | +14.67 [+12.73, +16.65] | 24 | 8 | — | — |
+| Other | B_q minus S_q | Activity | +12.20 [+10.65, +13.71] | 24 | 8 | — | — |
+| H78A | A minus B | Gyro | +12.50 [+6.98, +18.32] | 20 | 8 | 1 | yes |
+| H78A | A minus B | Match | +3.28 [+1.00, +5.42] | 19 | 6 | 5 | no |
+| H78A | A minus chance | Match | +36.57 [+32.40, +40.32] | 23 | 8 | 10 | yes |
+| H78B | B minus A | Activity | +27.80 [+25.13, +30.23] | 24 | 8 | 5 | yes |
+| H78C | A_q minus A | Activity | +23.44 [+20.48, +26.67] | 23 | 8 | 5 | yes |
+| H78C | B_q minus A_q | Activity | +13.59 [+11.54, +15.58] | 23 | 8 | 5 | yes |
+| H78D | S minus A | Activity | +13.13 [+11.39, +14.91] | 24 | 8 | 5 | yes |
+| H78D | S_q minus A_q | Activity | +1.40 [-0.83, +3.21] | 12 | 7 | 5 | no |
+
+Registered conjunctions. H78A missed · H78B met · H78C met · H78D missed.
+
+## Matching within each activity
+
+There are 5,331 nonoverlapping pairs. Each activity and each person receives equal weight. The last five columns are activity recalls.
+
+| Activity | Windows | Pairs | A match | B match | A | B | A_q | B_q | S |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Walking | 5,275 | 1,311 | 95.4% | 91.9% | 15.3% | 15.7% | 46.5% | 47.8% | 18.9% |
+| Upstairs | 2,350 | 575 | 85.5% | 75.1% | 26.8% | 79.4% | 39.0% | 70.0% | 13.4% |
+| Downstairs | 1,952 | 480 | 83.1% | 70.9% | 6.5% | 6.2% | 64.3% | 41.7% | 11.8% |
+| Sitting | 5,221 | 1,297 | 88.5% | 93.5% | 99.7% | 91.7% | 83.5% | 91.8% | 77.0% |
+| Standing | 4,716 | 1,171 | 87.8% | 93.9% | 0.1% | 93.0% | 59.0% | 95.0% | 98.4% |
+| Jogging | 2,025 | 497 | 79.0% | 74.4% | 64.1% | 93.2% | 60.7% | 88.3% | 71.8% |
+
+Walking, stairs and jogging count as moving. Sitting and standing count as stationary. Contributions use the total null error as the common denominator.
+
+| Arm | Moving match | Stationary match | Summary contribution | Temporal contribution | Correct phase |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 85.8% | 88.2% | 15.1% | 13.1% | 41.3% |
+| B | 78.1% | 93.7% | 15.7% | 0.0% | 6.2% |
+| E | 85.7% | 89.8% | 15.2% | 13.0% | 40.8% |
