@@ -21,6 +21,7 @@ from scripts.exp056_looped_counterfactual_and_echo_probe import build_counterfac
 from scripts.review60 import audits, controls, delayed, delegation, judges, replay, style, thinking
 from scripts.review60.__main__ import consistent
 from scripts.review60.common import Inputs, compare, count
+from scripts.review60.render import render, table
 
 
 @pytest.fixture(scope="module")
@@ -175,3 +176,15 @@ def test_frozen_inputs_and_boundaries(history: Inputs) -> None:
         for arm in result[family]["means"].values():
             assert arm["direct_at_12"] <= arm["direct_alarm"] <= arm["direct_at_72"]
             assert arm["regret_alarm_mc"] == pytest.approx(arm["regret_alarm"], abs=0.10)
+
+
+def test_generated_tables_and_read_only_cli(capsys: pytest.CaptureFixture[str]) -> None:
+    from scripts.log_experiment import main
+
+    expected = (PILOT.parent / "research/REPLAY_RESULTS.md").read_text()
+    assert render(PILOT.parent) == expected
+    assert main(["--render-review", "--dry-run"]) == 0
+    assert capsys.readouterr().out == expected
+    assert main(["--render-review", "--exp-id", "EXP-000"]) == 2
+    with pytest.raises(ValueError, match="Inconsistent columns"):
+        table("X|Y", [("X",)])

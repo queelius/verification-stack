@@ -432,6 +432,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Only read --ledger and render the Pareto-frontier Markdown table (no ingestion)",
     )
     parser.add_argument(
+        "--render-review", action="store_true",
+        help="Regenerate research/REPLAY_RESULTS.md from EXP-060 and EXP-061 without changing the ledger",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Validate and print JSONL record + Pareto table without modifying any files",
@@ -441,6 +445,22 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.render_review:
+        if args.metrics or args.exp_id or args.render_only or args.update_markdown:
+            print("Use --render-review separately from ledger operations", file=sys.stderr)
+            return 2
+        if __package__:
+            from .review60.render import render
+        else:
+            from review60.render import render
+        content = render(REPO_ROOT)
+        if args.dry_run:
+            print(content, end="")
+        else:
+            path = REPO_ROOT / "research" / "REPLAY_RESULTS.md"
+            path.write_text(content, encoding="utf-8")
+            print(f"Regenerated {path}")
+        return 0
     existing = load_ledger(args.ledger)
 
     if args.render_only:

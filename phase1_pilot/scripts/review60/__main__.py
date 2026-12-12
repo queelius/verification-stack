@@ -1,4 +1,4 @@
-"""Generate or verify the EXP-060 and EXP-061 diagnostics from the project root."""
+"""Generate or verify EXP-060 and EXP-061 from the phase1_pilot directory."""
 
 from __future__ import annotations
 
