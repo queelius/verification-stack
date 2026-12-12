@@ -1,0 +1,438 @@
+{
+  "arms": [],
+  "compute_hours": 0.02507860418396174,
+  "coverage": {
+    "far": {
+      "disjoint_pairs": 8959442,
+      "disjoint_starts": 2271,
+      "matched_pairs": 173289562,
+      "matched_starts": 2282,
+      "starts": 2293
+    },
+    "three": {
+      "disjoint_pairs": 245458264,
+      "disjoint_starts": 2271,
+      "matched_pairs": 942964338,
+      "matched_starts": 2282,
+      "starts": 2293
+    }
+  },
+  "decision": {
+    "h68a": true,
+    "h68b": false,
+    "h68c": true,
+    "h68d": false,
+    "verdict": "H68A_MET_H68B_MISSED_H68C_MET_H68D_MISSED"
+  },
+  "differences": {
+    "links_vs_degree_both": {
+      "high": 0.1528071334214002,
+      "low": 0.12505504183179217,
+      "mean": 0.13870541611624834,
+      "n": 2271,
+      "negative": 0,
+      "positive": 315,
+      "starts": 2271
+    },
+    "links_vs_degree_match": {
+      "high": 0.22468108409538537,
+      "low": 0.19874344773445363,
+      "mean": 0.21186947056321884,
+      "n": 2271,
+      "negative": 481,
+      "positive": 1615,
+      "starts": 2271
+    },
+    "links_vs_degree_single": {
+      "high": 0.03478643769264641,
+      "low": 0.002636503742844562,
+      "mean": 0.018494055482166448,
+      "n": 2271,
+      "negative": 551,
+      "positive": 582,
+      "starts": 2271
+    },
+    "links_vs_masked_both": {
+      "high": 0.012780713342139967,
+      "low": -0.02509907529722589,
+      "mean": -0.006164685160722149,
+      "n": 2271,
+      "negative": 248,
+      "positive": 234,
+      "starts": 2271
+    },
+    "links_vs_masked_match": {
+      "high": 0.0366772128787006,
+      "low": 0.004057525864317081,
+      "mean": 0.02003755470397354,
+      "n": 2271,
+      "negative": 770,
+      "positive": 862,
+      "starts": 2271
+    },
+    "links_vs_masked_single": {
+      "high": -0.0017613386173491853,
+      "low": -0.03721378247468076,
+      "mean": -0.019594892118009688,
+      "n": 2271,
+      "negative": 634,
+      "positive": 561,
+      "starts": 2271
+    },
+    "masked_vs_paired_both": {
+      "high": 0.1312197269925143,
+      "low": 0.09907529722589167,
+      "mean": 0.11492734478203434,
+      "n": 2271,
+      "negative": 50,
+      "positive": 311,
+      "starts": 2271
+    },
+    "masked_vs_paired_match": {
+      "high": 0.15555685601384822,
+      "low": 0.12696460471039556,
+      "mean": 0.1416951501743169,
+      "n": 2271,
+      "negative": 561,
+      "positive": 1415,
+      "starts": 2271
+    },
+    "masked_vs_paired_single": {
+      "high": 0.12880339057683837,
+      "low": 0.09709379128137384,
+      "mean": 0.11338617349185381,
+      "n": 2271,
+      "negative": 376,
+      "positive": 794,
+      "starts": 2271
+    },
+    "paired_vs_page_both": {
+      "high": 0.036988110964332896,
+      "low": 0.02289740202553941,
+      "mean": 0.029942756494936152,
+      "n": 2271,
+      "negative": 0,
+      "positive": 68,
+      "starts": 2271
+    },
+    "paired_vs_page_match": {
+      "high": 0.057536120257959324,
+      "low": 0.043048339972418095,
+      "mean": 0.0501367656849284,
+      "n": 2271,
+      "negative": 273,
+      "positive": 662,
+      "starts": 2271
+    },
+    "paired_vs_page_single": {
+      "high": 0.05063848524878908,
+      "low": 0.035446939674152356,
+      "mean": 0.042932628797886396,
+      "n": 2271,
+      "negative": 45,
+      "positive": 225,
+      "starts": 2271
+    },
+    "paired_vs_permuted_both": {
+      "high": 0.013210039630118891,
+      "low": 0.0001761338617349179,
+      "mean": 0.006428885953324527,
+      "n": 2271,
+      "negative": 122,
+      "positive": 66,
+      "starts": 2271
+    },
+    "paired_vs_permuted_match": {
+      "high": 0.0288663832997658,
+      "low": 0.015187784326525173,
+      "mean": 0.021890115083241523,
+      "n": 2271,
+      "negative": 758,
+      "positive": 869,
+      "starts": 2271
+    },
+    "paired_vs_permuted_single": {
+      "high": 0.022238000880669302,
+      "low": 0.009158960810215763,
+      "mean": 0.015367679436371642,
+      "n": 2271,
+      "negative": 379,
+      "positive": 398,
+      "starts": 2271
+    },
+    "text_vs_paired_both": {
+      "high": 0.1338617349185381,
+      "low": 0.10259797446059005,
+      "mean": 0.11800968736239542,
+      "n": 2271,
+      "negative": 47,
+      "positive": 315,
+      "starts": 2271
+    },
+    "text_vs_paired_match": {
+      "high": 0.15907303437048065,
+      "low": 0.13019656310395686,
+      "mean": 0.1449635048660242,
+      "n": 2271,
+      "negative": 558,
+      "positive": 1412,
+      "starts": 2271
+    },
+    "text_vs_paired_single": {
+      "high": 0.13276089828269486,
+      "low": 0.1010512989872303,
+      "mean": 0.11690885072655217,
+      "n": 2271,
+      "negative": 374,
+      "positive": 813,
+      "starts": 2271
+    }
+  },
+  "elapsed_seconds": 90.28297506226227,
+  "execution": {
+    "git_sha": "464b1fdc710075e99a8fb36dc0428999d4bd0bf8",
+    "numpy": "2.5.5",
+    "python": "3.13.17"
+  },
+  "exp_id": "EXP-068",
+  "hardware": "CPU / x86_64",
+  "index": {
+    "body_nonzeros": 4594479,
+    "body_tokens": 14246852,
+    "headers_removed": 4599,
+    "missing_or_empty": 0,
+    "nonempty": 4604,
+    "pair_matrix_bytes": 169574528,
+    "title_nonzeros": 9335,
+    "uncompressed_bytes": 97986746,
+    "vocabulary_including_titles": 243360
+  },
+  "inputs": {
+    "https://snap.stanford.edu/data/wikispeedia/wikispeedia_articles_plaintext.tar.gz": "8e43d12822d05746a59f7de8987ffd6eafa57d248303d1c02cfe85b519359dc1",
+    "https://snap.stanford.edu/data/wikispeedia/wikispeedia_paths-and-graph.tar.gz": "97697096f5d2dcb77aa69e3992305c6c561de89edb9fb10b5ad9feaf8ba534d5"
+  },
+  "preregistration_commit": "19a08827ce5810a5c3169f610667e9f987f4d11f",
+  "results": {
+    "far": {
+      "candidate_scores_per_method": 119818,
+      "digest": "fd66de5eb8c5ac33fbf75b74b19924aa6d5867e1fcd084e47c87f00f56fd4b0a",
+      "distance": {
+        "4": 2264,
+        "5": 7
+      },
+      "goals": 772,
+      "models": {
+        "categories": {
+          "both": 0.026420079260237782,
+          "changed": 0.13474240422721268,
+          "match": 0.5166341865866014,
+          "single": 0.38837516512549536,
+          "tied": 0.9554464982342525
+        },
+        "degree": {
+          "both": 0.0,
+          "changed": 0.0,
+          "match": 0.5,
+          "single": 0.37274328489652137,
+          "tied": 1.0
+        },
+        "links": {
+          "both": 0.13870541611624834,
+          "changed": 0.8828709819462792,
+          "match": 0.7118694705632197,
+          "single": 0.3912373403786878,
+          "tied": 0.07851283552543721
+        },
+        "masked": {
+          "both": 0.1448701012769705,
+          "changed": 0.8335535006605019,
+          "match": 0.6918319158592459,
+          "single": 0.4108322324966975,
+          "tied": 0.0
+        },
+        "page": {
+          "both": 0.0,
+          "changed": 0.0,
+          "match": 0.5,
+          "single": 0.25451343020695727,
+          "tied": 1.0
+        },
+        "paired": {
+          "both": 0.029942756494936152,
+          "changed": 0.23293703214442976,
+          "match": 0.5501367656849279,
+          "single": 0.29744605900484367,
+          "tied": 0.8024358588488807
+        },
+        "permuted": {
+          "both": 0.02351387054161165,
+          "changed": 0.3303390576838396,
+          "match": 0.5282466506016873,
+          "single": 0.2820783795684726,
+          "tied": 0.7626049440049246
+        },
+        "shuffle_101": {
+          "both": 0.02686041391457508,
+          "changed": 0.34037868780273006,
+          "match": 0.5312440531213468,
+          "single": 0.2866578599735799,
+          "tied": 0.7602546814119286
+        },
+        "shuffle_102": {
+          "both": 0.02289740202553941,
+          "changed": 0.3232056362835755,
+          "match": 0.5248521712632584,
+          "single": 0.2760898282694848,
+          "tied": 0.7648295421274033
+        },
+        "shuffle_103": {
+          "both": 0.022457067371202115,
+          "changed": 0.32981065609863497,
+          "match": 0.5287357715475525,
+          "single": 0.28357551739321885,
+          "tied": 0.7645273865559074
+        },
+        "shuffle_104": {
+          "both": 0.02509907529722589,
+          "changed": 0.337296345222369,
+          "match": 0.5332198003553448,
+          "single": 0.2846763540290621,
+          "tied": 0.7662683411532336
+        },
+        "shuffle_105": {
+          "both": 0.02025539409951563,
+          "changed": 0.32100396301188905,
+          "match": 0.5231814567209323,
+          "single": 0.27939233817701453,
+          "tied": 0.757144768776153
+        },
+        "text": {
+          "both": 0.14795244385733158,
+          "changed": 0.837956847203875,
+          "match": 0.6951002705509535,
+          "single": 0.4143549097313959,
+          "tied": 0.0
+        },
+        "title": {
+          "both": 0.057243505063848524,
+          "changed": 0.7327168648172612,
+          "match": 0.5668303158122541,
+          "single": 0.32210479964773225,
+          "tied": 0.39455881051019687
+        }
+      },
+      "n": 2271
+    },
+    "three": {
+      "candidate_scores_per_method": 119818,
+      "digest": "79f04fbe6a39b1c49f0d38e0090e0d528faa96200fa9b008c841057256457721",
+      "distance": {
+        "3": 2271
+      },
+      "goals": 2025,
+      "models": {
+        "categories": {
+          "both": 0.04447380008806693,
+          "changed": 0.25011008366358434,
+          "match": 0.5399728792297342,
+          "single": 0.3623954205195949,
+          "tied": 0.8971729644107842
+        },
+        "degree": {
+          "both": 0.0,
+          "changed": 0.0,
+          "match": 0.5,
+          "single": 0.33707617789520034,
+          "tied": 1.0
+        },
+        "links": {
+          "both": 0.1800968736239542,
+          "changed": 0.9022457067371202,
+          "match": 0.8080717582584678,
+          "single": 0.4381329810656099,
+          "tied": 0.009698648751949089
+        },
+        "masked": {
+          "both": 0.18626155878467635,
+          "changed": 0.808454425363276,
+          "match": 0.757328691085277,
+          "single": 0.45134302069572874,
+          "tied": 0.0
+        },
+        "page": {
+          "both": 0.0,
+          "changed": 0.0,
+          "match": 0.5,
+          "single": 0.22148833113166005,
+          "tied": 1.0
+        },
+        "paired": {
+          "both": 0.03742844561867019,
+          "changed": 0.31616028181417877,
+          "match": 0.5790872586058239,
+          "single": 0.2824746807573756,
+          "tied": 0.7264318766889359
+        },
+        "permuted": {
+          "both": 0.02272126816380452,
+          "changed": 0.3750770585645101,
+          "match": 0.5352939061575664,
+          "single": 0.2525759577278737,
+          "tied": 0.7051029896739281
+        },
+        "shuffle_101": {
+          "both": 0.02025539409951563,
+          "changed": 0.3667987670629679,
+          "match": 0.5393243108052559,
+          "single": 0.25473359753412594,
+          "tied": 0.7038334038125955
+        },
+        "shuffle_102": {
+          "both": 0.023778071334214,
+          "changed": 0.3703214442976662,
+          "match": 0.5347045263781331,
+          "single": 0.25407309555262,
+          "tied": 0.7082515342342602
+        },
+        "shuffle_103": {
+          "both": 0.02157639806252752,
+          "changed": 0.3663584324086306,
+          "match": 0.5388443651447276,
+          "single": 0.25011008366358434,
+          "tied": 0.7041065065789041
+        },
+        "shuffle_104": {
+          "both": 0.023778071334214,
+          "changed": 0.3844121532364597,
+          "match": 0.5277895403789479,
+          "single": 0.25451343020695727,
+          "tied": 0.7008475886085014
+        },
+        "shuffle_105": {
+          "both": 0.024218405988551298,
+          "changed": 0.38749449581682077,
+          "match": 0.5358067880807643,
+          "single": 0.24944958168207837,
+          "tied": 0.7084759151353783
+        },
+        "text": {
+          "both": 0.18978423601937472,
+          "changed": 0.8093350946719506,
+          "match": 0.7650000154889586,
+          "single": 0.45530603258476443,
+          "tied": 0.0
+        },
+        "title": {
+          "both": 0.0841039189784236,
+          "changed": 0.6996917657419639,
+          "match": 0.6129737759273453,
+          "single": 0.33883751651254956,
+          "tied": 0.4002697775275807
+        }
+      },
+      "n": 2271
+    }
+  },
+  "schema_type": "diagnostic_summary",
+  "scipy": "1.18.1"
+}
