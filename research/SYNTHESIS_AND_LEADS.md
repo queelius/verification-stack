@@ -1,6 +1,6 @@
 # Program synthesis and prior leads through EXP-059
 
-> **Historical synthesis.** The 12 December [reassessment](REASSESSMENT.md) supersedes the interpretations and rankings below where they differ. Consult [the decision notes](COMPARISON_NOTES.md) before using a row. [EXP-060](prereg/EXP-060.md), [EXP-061](prereg/EXP-061.md) and [EXP-062](prereg/EXP-062.md) add a review, a simulator sensitivity analysis and a code routing replay. See [the new comparisons](REPLAY_RESULTS.md), [live index](LEDGER_STATUS.md) and [current priorities](BACKLOG.md).
+> **Historical synthesis.** The 12 December [reassessment](REASSESSMENT.md) supersedes the interpretations and rankings below where they differ. Consult [the decision notes](COMPARISON_NOTES.md) before using a row. [EXP-060](prereg/EXP-060.md), [EXP-061](prereg/EXP-061.md), [EXP-062](prereg/EXP-062.md) and [EXP-063](prereg/EXP-063.md) add a review, a simulator sensitivity analysis, a code routing replay and a comparison with random assignment. See [the new comparisons](REPLAY_RESULTS.md), [live index](LEDGER_STATUS.md) and [current priorities](BACKLOG.md).
 >
 > The archived scores remain useful. A supported score does not establish the proposed mechanism. In particular, keep selected edits separate from natural errors, note use separate from training, score correlation separate from coincident failures, and reward changes separate from changes in behavior.
 

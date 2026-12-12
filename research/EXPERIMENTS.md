@@ -8,7 +8,7 @@
 
 ## December 2026 reassessment
 
-**12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All three analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
+**12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
 
 ### `EXP-060` — Reassessing the historical evidence
 
@@ -34,6 +34,12 @@ The original EXP-015 simulation reproduced. H61a missed. Supplying the same pred
 [Plan](prereg/EXP-062.md) · [Results](../phase1_pilot/results/exp062_draft_routing.json) · [Implementation](../phase1_pilot/scripts/exp062_routing.py) · CLM-121–123
 
 H62a missed for Llama. Showing the checked draft on visible passes and solving on failures gained three passes over direct for both Qwen and Phi. H62b held on reader costs. Returning visible passes immediately avoided 70 reader calls and left five more hidden failures per reader. Full serving cost is unavailable. H62c missed. Using all 12 aligned outcome strings constrains the paired counts on visible failures without making them unique. The endpoint solutions were checked against the bucket constraints. [The analysis](COMPARISON_NOTES.md#using-the-test-to-decide-who-sees-a-draft) states the assumptions about batching, the two test runners and ordering.
+
+### `EXP-063` — What is a check worth at a fixed review budget?
+
+[Plan](prereg/EXP-063.md) · [Results](../phase1_pilot/results/exp063_allocation.json) · [Implementation](../phase1_pilot/scripts/exp063_allocation.py) · CLM-124–126
+
+The original arithmetic and code pools each had 59 correct out of 160. If all passes are kept, perfect repair elsewhere would reach at most 65 correct subtotals and 149 full-suite passes respectively. Rerouting code failures to the reader gave more full passes than random substitution for every reader at equal calls and again at equal expected reader output tokens. It also delivered more programs with hidden failures. H63a held and H63b missed. This compares where the extra work goes. The lottery starting from scratch can skip some writer calls and all gate checks. [Derivation](COMPARISON_NOTES.md#the-value-of-choosing-which-problems-to-review) · [Breakdown](REPLAY_RESULTS.md#equal-review-budgets).
 
 ## 1. Early experiment index
 

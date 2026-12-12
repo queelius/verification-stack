@@ -6,17 +6,17 @@
 
 | RQ / Hypothesis | Supports | Falsifies | Inconclusive | Methodological | Withdrawn/Superseded |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `H1` | 23 | 5 | 5 | 23 | 6 |
+| `H1` | 24 | 6 | 5 | 24 | 6 |
 | `H1a` | 7 | 1 | 0 | 3 | 0 |
 | `H1b` | 5 | 3 | 4 | 2 | 2 |
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
-| `H2` | 24 | 2 | 1 | 14 | 1 |
+| `H2` | 25 | 3 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 31 | 6 | 5 | 25 | 7 |
-| `RQ-02` | 24 | 2 | 1 | 14 | 1 |
+| `RQ-01` | 32 | 7 | 5 | 26 | 7 |
+| `RQ-02` | 25 | 3 | 1 | 15 | 1 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
 
-## Ledger Totals: 58 completed, 4 planned/preregistered (62 total records), 123 structured claims (115 active), 119.72 GPU-hours + 18.25 CPU-hours (137.97 total logged compute-hours).
+## Ledger Totals: 59 completed, 4 planned/preregistered (63 total records), 126 structured claims (118 active), 119.72 GPU-hours + 18.25 CPU-hours (137.97 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -31,10 +31,11 @@ _None — every preregistered experiment is logged._
 | `EXP-004` | `planned` | Phase 3 Cross-Domain Tier 0B-2 Stack Prototype & H2 Stealth-Goodhart Defense |
 | `EXP-005` | `planned` | Phase 4 Causal Interventional Replay & H3 Causal Latency Floor Loop |
 
-## Completed Experiments (58 Verified)
+## Completed Experiments (59 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-063` | 2026-12-12 | 0.00 | CPU-hr | `CLM-124`, `CLM-125`, `CLM-126` | `phase1_pilot/results/exp063_allocation.json` | `H63A_MET_H63B_MISSED` |
 | `EXP-062` | 2026-12-12 | 0.00 | CPU-hr | `CLM-121`, `CLM-122`, `CLM-123` | `phase1_pilot/results/exp062_draft_routing.json` | `H62A_MISSED_H62B_MET_H62C_MISSED` |
 | `EXP-061` | 2026-12-12 | 0.00 | CPU-hr | `CLM-119`, `CLM-120` | `track3_h3/results/exp061_causal_sensitivity.json` | `H61A_MISSED_H61B_MET` |
 | `EXP-060` | 2026-12-12 | 0.00 | CPU-hr | `CLM-098`, `CLM-099`, `CLM-100`, `CLM-101`, `CLM-102`, `CLM-103`, `CLM-104`, `CLM-105`, `CLM-106`, `CLM-107`, `CLM-108`, `CLM-109`, `CLM-110`, `CLM-111`, `CLM-112`, `CLM-113`, `CLM-114`, `CLM-115`, `CLM-116`, `CLM-117`, `CLM-118` | `phase1_pilot/results/exp060_reassessment.json` | `STRONG_READING_CONTRADICTED` |

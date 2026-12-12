@@ -4,7 +4,7 @@ A failing example can settle that a program violates its specification. Passing 
 
 **Generating a problem with one known answer** and **checking an arbitrary proposed solution** are different abilities. We can inject an arithmetic slip into a correct line and know exactly what to repair. A writer left to its own devices may omit an entire instruction. The resulting note can contain only correct equations.
 
-In the [shared writer pool](research/REPLAY_RESULTS.md#arithmetic), 95 of 151 notes that passed the arithmetic check ended with the wrong subtotal. In the [code replay](research/REPLAY_RESULTS.md#draft-routing), the very same test had different value depending on whether it decided which drafts to return, review or discard. These observations motivate the revised scope below.
+In the [shared writer pool](research/REPLAY_RESULTS.md#arithmetic), 95 of 151 notes that passed the arithmetic check ended with the wrong subtotal. In the [code replay](research/REPLAY_RESULTS.md#draft-routing), the value of the first unit test depended on whether it decided which drafts to return, review or discard. [Giving the reader a fixed number of calls](research/REPLAY_RESULTS.md#equal-review-budgets) isolates the value of deciding which tasks need more work. These observations motivate the revised scope below.
 
 Sections 2–5 preserve the original survey and design proposals with corrections to the central assumptions. Cross-domain examples are suggestions. The local studies cover a smaller range of tasks. See the [experiment decisions](research/COMPARISON_NOTES.md).
 
@@ -39,6 +39,8 @@ For an inverse generator $X=g(Y)$ with $Y\sim Q$, the induced problem law is $Q_
 3. **Coverage for learning.** Matching $X$ leaves open the distribution of demonstrations given $X$, the learner's error distribution and the support of any candidate search. A generator can always supply the easiest of many valid proofs. Even on identical problems, it may teach little about detecting flawed proofs. If the target relation itself changes, the fixed-evaluation bound above no longer applies.
 
 A planted failure test answers a conditional question. To estimate value on incoming work, record the natural frequency of each failure, the probability the check notices it, the effect of responding and the effect of unnecessary interventions. Keep generated edits and original errors separate.
+
+A quick check on feasibility follows. Suppose a rule leaves all passing answers unchanged and those passes contain $M$ failures out of $N$ incoming problems. Even perfect repair elsewhere can achieve at most $1-M/N$ success. In [EXP-063](research/REPLAY_RESULTS.md#equal-review-budgets), the arithmetic check left 95 failures in 160 answers and the first code test left 11 in 160. The first test is part of the code endpoint by definition. Arithmetic consistency is a different proposition from getting a subtotal right.
 
 ---
 

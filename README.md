@@ -2,7 +2,7 @@
 
 **How can a model learn from its own work when a good answer is hard to recognize?**
 
-A book contains an enormous supply of prediction exercises. Hide the next word, guess it and turn the page. Each guess can be scored without hiring someone to write an answer key. That trick gives us a target for predicting text. What would give us equally useful feedback for writing software, solving a problem or choosing an action whose consequences arrive months later?
+Every word in a book offers a prediction exercise. Hide it, predict it and uncover it. We can score millions of guesses without asking anyone to write an answer key. What would give us equally useful feedback for writing software, solving a problem or choosing an action whose consequences arrive months later?
 
 Consider one [actual model response](research/REASSESSMENT.md#start-with-the-missing-subtraction). A warehouse receives seven crates of twelve items and five crates of thirteen. Two items in **each** crate are damaged. The model writes
 
@@ -26,10 +26,12 @@ Our working criterion is **how often the extra step rescues an answer, how often
 
 ## What changed in the review
 
-The [December reassessment](research/REASSESSMENT.md) revisits the 55 completed entries through EXP-059. Read it first. Two examples show why the comparison matters.
+The [December reassessment](research/REASSESSMENT.md) revisits the 55 completed entries through EXP-059. Read it first. The arithmetic and code studies happened to start with the same score, **59 correct out of 160**. [What a perfect reviewer could do](research/REASSESSMENT.md#what-is-the-check-worth-with-a-fixed-number-of-second-chances) depends on which mistakes ever reach that reviewer.
 
-* In the [arithmetic studies](research/REPLAY_RESULTS.md#arithmetic), large readers recovered from every planted slip under the checked prompt. Among the original writer notes the same checker passed 95 wrong subtotals. A filter using the reference answer had removed whole kinds of mistakes.
-* In a [replay of the code study](research/REPLAY_RESULTS.md#draft-routing), accepting drafts that passed a visible test saved 70 of 160 reader calls. For two readers total correctness stayed level. Five more failures got through the visible test for each. The draft and check still have to be paid for.
+In these studies a small model writes a draft. A second model, the *reader*, can use it or solve the problem from scratch.
+
+* In the [arithmetic studies](research/REPLAY_RESULTS.md#arithmetic), large readers recovered from every planted slip under the checked prompt. Among the original writer notes the same checker passed 95 wrong subtotals. A filter using the reference answer had removed whole kinds of mistakes. Keeping every passing subtotal puts the best possible score at 65 of 160.
+* In the [code replay](research/REPLAY_RESULTS.md#draft-routing), we kept every draft that passed a visible test and sent the other problems to the reader. That saved 70 of 160 reader calls. For two readers the total number correct stayed level, yet five more faulty programs got through the visible test for each. Against [randomly choosing which 90 problems to send](research/REPLAY_RESULTS.md#equal-review-budgets), this rule produced more correct answers and more hidden failures. The cost of drafts and tests remains to be measured.
 
 [Experiment-by-experiment conclusions](research/COMPARISON_NOTES.md) · [Generated comparisons](research/REPLAY_RESULTS.md) · [Open questions](research/QUESTIONS.md) · [Priorities and known traps](research/BACKLOG.md)
 
@@ -37,7 +39,7 @@ The original [framework](00-unified-framework.md) and track notes on [latent com
 
 ## Reproduce the analysis
 
-Use a Git clone with history. The three local diagnostics replay saved measurements or the original simulator. They require no checkpoint downloads.
+Use a Git clone with history. The four local diagnostics replay saved measurements or the original simulator. They require no checkpoint downloads.
 
 ~~~bash
 python3 phase1_pilot/scripts/mine_research.py audit
@@ -47,6 +49,7 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 uv run python -m scripts.review60 60 --check
 uv run python -m scripts.review60 61 --check
 uv run --with scipy==1.18.1 python -m scripts.exp062_routing --check
+uv run python -m scripts.exp063_allocation --check
 uv run --with scipy==1.18.1 pytest -v
 ~~~
 

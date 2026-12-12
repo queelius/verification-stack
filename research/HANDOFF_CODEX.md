@@ -4,12 +4,12 @@
 
 Read [STATE](STATE.md) and [PROCEDURE](PROCEDURE.md) first. See [the reassessment](REASSESSMENT.md) for motivation, [study notes](COMPARISON_NOTES.md) for the original decisions, [generated comparisons](REPLAY_RESULTS.md) for numbers, and [BACKLOG](BACKLOG.md) for the current order of work. The [generated index](LEDGER_STATUS.md) has the live counts. Check the ledgers before allocating IDs.
 
-EXP-060 through EXP-062 are complete. These were local CPU analyses of saved outputs and the existing simulator. No new model run or publication. Papers, Zenodo and Colab remain paused. The next available identifiers at this update are EXP-063 and CLM-124.
+EXP-060 through EXP-063 are complete. These were local CPU analyses of saved outputs and the existing simulator. No new model run or publication. Papers, Zenodo and Colab remain paused. The next available identifiers at this update are EXP-064 and CLM-127.
 
 Several headlines in the previous handoff need qualification.
 
 * Large readers copied planted slips on selected notes. The correction disclosed the right subtotal in most cases. On unselected work, checking equations left missing instructions undetected. The two large readers do not establish increasing susceptibility with size.
-* Code has a different trade-off. Rejecting a failing draft can help. Accepting a passing one used fewer reader calls but left more hidden failures. The original within-bucket paired tests were invalid.
+* Code has a different trade-off. Rejecting a failing draft can help. Accepting a passing one used fewer reader calls but left more hidden failures. At the [same reader budget](REPLAY_RESULTS.md#equal-review-budgets), sending visible failures to the reader increased both full passes and hidden failures compared with a lottery. The original within-bucket paired tests were invalid.
 * The first digit solves every original binding pair. Use the new [counterbalanced control](../phase1_pilot/scripts/binding_controls.py) before interpreting depth gains. Only the judge battery of EXP-058 has a complete archived result. The score comparison pooled all failures.
 * The Coder judge's interval spans zero. That does not prove immunity. The transfer, adjustment and reward-cap claims also depend on comparator, outcome, cost and whether a cap ever bound.
 

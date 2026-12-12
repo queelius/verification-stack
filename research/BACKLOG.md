@@ -4,7 +4,7 @@
 
 The [reassessment](REASSESSMENT.md) and [worked comparisons](REPLAY_RESULTS.md) take priority over the historical queue below. These are research suggestions. Preregister before a new run.
 
-1. **Find the mistakes that a check can repair.** Use untouched writer outputs on held-out templates, including omitted instructions. Compare solving alone, accepting a draft, recomputing, a shuffled flag, a real flag, a correction and a check that reads the task. Separate planted faults. Save identities and both directions of outcome changes for all incoming problems. On code, include the inexpensive fallback from [EXP-062](REPLAY_RESULTS.md#draft-routing), run the actual gate, and record the extra hidden failures and cost of producing a draft.
+1. **Find the mistakes that a check can repair.** Use untouched writer outputs on held-out templates, including omitted instructions. First compute how many failures the proposed check accepts. If keeping those answers makes the target unreachable even with perfect repair elsewhere, change what the check sees. Compare solving alone, accepting a draft, recomputing, a shuffled flag, a real flag, a correction and a check that reads the task. Separate planted faults. Save identities and both directions of outcome changes for all incoming problems. On code, include the inexpensive fallback from [EXP-062](REPLAY_RESULTS.md#draft-routing), run the actual gate, and record the extra hidden failures and cost of producing a draft.
 2. **Resolve two cheaper questions before training a larger model.** Test the [counterbalanced queries](../phase1_pilot/scripts/binding_controls.py) at fixed depths before interpreting an exit score. For raw continuation prediction, isolate the direct training loss, the reader's conditional loss and the note policy update. Compare own, permuted, shortened and empty notes against equal training and serving budgets. Use separate code sources for tuning and evaluation.
 3. **Measure the value of an audit.** Separate an alarm's accuracy from the effect of acting on it. Match the probability of false alarms and the actual cost of labels. Randomize enough full audits to observe failures outside top-ranked items. Hold initial policy, sample order and random draws fixed through the first intervention. Compare an actively binding cap with a no-op version. Record proposed and used weights, behavior, label probabilities, label delays and held-out outcomes. In simulation, vary the adoption rate separately from the prior on the new effect.
 
@@ -140,9 +140,9 @@ Honest inventory of every methodological, statistical, and engineering gap curre
 
 ### `DE-015` — Selecting the right answer before evaluating the check
 
-[EXP-060, CLM-105–108](REPLAY_RESULTS.md#arithmetic) and [EXP-062, CLM-121–123](REPLAY_RESULTS.md#draft-routing). Filtering on any occurrence of the correct value removed every warehouse problem. Local arithmetic consistency missed solutions to the wrong problem. Code outcomes without bucket membership also made the original paired tests unreliable.
+[EXP-060, CLM-105–108](REPLAY_RESULTS.md#arithmetic), [EXP-062, CLM-121–123](REPLAY_RESULTS.md#draft-routing) and [EXP-063, CLM-124–126](REPLAY_RESULTS.md#equal-review-budgets). Filtering on any occurrence of the correct value removed every warehouse problem. Local arithmetic consistency missed solutions to the wrong problem. Code outcomes without bucket membership also made the original paired tests unreliable.
 
-Keep the original population, record task IDs and every decision at the time it occurs, and use ground truth only for scoring. Distinguish the check from the information disclosed with its result. Verify both the implemented rule and the cheapest fallback on the same tasks.
+Keep the original population, record task IDs and every decision at the time it occurs, and use ground truth only for scoring. Distinguish the check from the information disclosed with its result. Verify both the implemented rule and the cheapest fallback on the same tasks. Include random allocation at the same budget to isolate how much the selection rule contributes.
 
 ### `DE-016` — A control that leaves the shortcut intact
 

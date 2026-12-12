@@ -2,13 +2,13 @@
 
 *Alexander Richard Towell's verification stack · Reassessment by Shannon (Codex) · 12 December 2026 UTC*
 
-A book contains millions of small exercises. Cover the next word, make a prediction, uncover it and score the forecast. Nobody had to write an answer key. **Can we get anything like that abundance of feedback for work whose value depends on what happens next?**
+Every word on a page supplies a small exercise. Cover the next word, make a prediction, uncover it and score the forecast. Nobody had to write an answer key. **Can we get anything like that abundance of feedback for work whose value depends on what happens next?**
 
 Think of a model writing software. A test can reject a bad program in a moment. Passing that test leaves other cases unsettled. Users might discover the important failure months later. Meanwhile every new version of the model is learning from the test. It can get very good at the part we measure.
 
-That is the motivation for this project. We want a learner that can decide **when to spend more effort, which evidence to trust, and when to pay for a fresh observation**. These are three decisions in the life of one answer. A better score at one decision can leave the final outcome unchanged or make it worse.
+If proposing answers gets cheaper while finding out which ones worked stays expensive, **feedback becomes the bottleneck**. We want a learner that can decide **when to spend more effort, which evidence to trust, and when to pay for a fresh observation**. These are three decisions in the life of one answer. A better score at one decision can leave the final outcome unchanged or make it worse.
 
-[Worked comparisons](REPLAY_RESULTS.md) · [Experiment-by-experiment reading](COMPARISON_NOTES.md) · [Review plan](prereg/EXP-060.md) · [Simulation plan](prereg/EXP-061.md) · [Routing plan](prereg/EXP-062.md)
+[Worked comparisons](REPLAY_RESULTS.md) · [Experiment-by-experiment reading](COMPARISON_NOTES.md) · [Review plan](prereg/EXP-060.md) · [Simulation plan](prereg/EXP-061.md) · [Routing plan](prereg/EXP-062.md) · [Budget comparison](prereg/EXP-063.md)
 
 ## Start with the missing subtraction
 
@@ -27,11 +27,11 @@ Every equality is true. The last line agrees with the calculation. The checker s
 
 This example changes the main interpretation of our delegation studies.
 
-* **Before selection.** We recovered all 160 structured notes from the shared EXP-053/059 writer cache. Of 151 the checker passed, **95 ended with a wrong subtotal**. Checking every equality in a chain and connecting the last value to the subtotal would still accept 96 wrong notes. In 39 of 40 warehouse cases the writer returned the gross quantity. No warehouse case survived selection.
-* **After selection.** To create a slip that could be edited reproducibly, we kept notes containing the reference number. That filter used privileged information. It kept 60, of which 59 had a correct terminal subtotal. Among selected originals the same checker passed 56, all correct. This is how an unreliable indication of task success can look perfect.
+* **Before selection.** We recovered all 160 structured notes from the shared EXP-053/059 writer cache. Of 151 the checker passed, **95 ended with a wrong subtotal**. A [different parser](COMPARISON_NOTES.md#which-arithmetic-errors-were-visible) that checks every equality in a chain and connects the last value to the subtotal would still accept 96 wrong notes. In 39 of 40 warehouse cases the writer returned the gross quantity. No warehouse case survived selection.
+* **After selection.** To create a slip that could be edited reproducibly, we kept notes containing the reference number. That filter used privileged information. It kept 60, of which 59 had a correct terminal subtotal. Among selected originals the same checker passed 56, all correct. The 95 passes excluded by that filter were **all wrong**. On this pool the selection rule alone separated the checker’s correct passes from its mistakes.
 * **After editing.** Every planted edit triggered a mismatch. In 58 of 60 cases the first correction displayed the right subtotal. The cooperative prompt asked readers to do only the last adjustment. The checked prompt included the audit and instructions to recompute. On the 59 clean pairs, both large readers missed every edited problem under cooperation and solved every one under either checking or skeptical recomputation. On originals the checked readers generated about 62% fewer tokens than skeptical readers. The savings were much smaller on edits. [Counts, paired comparisons and budgets](REPLAY_RESULTS.md#arithmetic).
 
-The strongest surviving result is a practical one. Given an answerable arithmetic error and a reader instructed to rely on a helper, **a correction plus a change of instructions can recover the answer cheaply in output tokens**. We did not observe these readers on the excluded originals. We cannot estimate how well this procedure handles the writer's ordinary mistakes. Nor can we isolate the benefit of a warning alone.
+The practical result survives on these selected problems. **A correction plus a change of instructions recovered every edited answer while using fewer reader output tokens than always recomputing.** Most of the saving came on originals. We did not observe these readers on the excluded originals. We cannot estimate how well this procedure handles the writer's ordinary mistakes. Nor can we isolate the benefit of a warning alone.
 
 The same calculation could be a complete answer to a different question about the gross shipment. A checker that only sees the equations receives identical input in both cases. No amount of cleverness inside that checker can tell which question was asked. A system that sees the specification can do more.
 
@@ -62,6 +62,21 @@ That suggested a different use for the test. **Let it decide who gets to see the
 * **Have the reader review a passing draft with the execution message.** This recovers three more full passes on balance for each reader, at the cost of the 70 calls. Compared with showing every draft and its execution message, it gains ten passes for Qwen, seven for Phi and loses five for Llama.
 
 The first rule is attractive if a draft already exists. From scratch it requires 160 drafts and 160 checks. For Phi, extra costs worth a little over 22 reader output tokens per incoming task would erase the decode saving. We do not know the full cost. These are exploratory choices on familiar tasks. The replay assumes the same answers under rerouting and uses the evaluator's first-test result. The separately generated message could differ. [Rules, assumptions and bounds](COMPARISON_NOTES.md#using-the-test-to-decide-who-sees-a-draft).
+
+### What is the check worth with a fixed number of second chances?
+
+The two sets of drafts happened to start with the same score. There were **59 correct subtotals in 160 notes** and **59 programs passing all tests in 160 drafts**. Imagine a reviewer who can fix any mistake but must leave every passing draft unchanged. [EXP-063](REPLAY_RESULTS.md#equal-review-budgets) gives that reviewer two very different limits.
+
+* The arithmetic check flagged nine notes. Six were wrong. Even a perfect reviewer could reach only **65 of 160** correct subtotals. Reviewing nine notes at random would find 5.68 errors on average.
+* The first code test flagged 90 programs. All 90 failed the full suite, which includes that test. A perfect reviewer could reach **149 of 160**. With just nine reviews, any nine flagged programs would give nine errors to fix.
+
+The two ceilings apply to procedures that **keep every pass**. A reader free to reconsider a pass can do better. The code test has an advantage by construction. Real users may care about a failure the full suite also omits.
+
+For a fallible reader, the key question is **where the reader improves on the draft**. Consider Phi. Give it 90 of the code tasks to solve from scratch and keep the other 70 drafts. Picking at random gives 86 full passes in expectation. Sending it the 90 visible failures gives 107, exactly as many as calling it on all 160. On the easy-looking 70 the reader and the writer got different cases right but the same total. On the other 90 the reader supplied 48 successes where the writer had none.
+
+The trade-off is concrete. The targeted procedure kept all 11 hidden failures in the original passing drafts. The reader added 11 more. The lottery left about 14 hidden failures in total on average. All three readers gained both full passes and hidden failures over random assignment, also when matching expected reader output tokens. The lottery can skip the writer on the tasks sent directly to the reader and needs no gate. [Derivation and costs](COMPARISON_NOTES.md#the-value-of-choosing-which-problems-to-review).
+
+This gives us a useful question for any proposed reason to think longer. If we shuffled the assignments of extra work across problems, how much of the gain would disappear?
 
 ## When does more thinking help?
 
@@ -154,7 +169,7 @@ Fresh randomized observations helped all three versions converge. The experiment
 The most useful next test is to **keep the incoming population fixed and vary what the check is allowed to reveal**.
 
 1. Keep the original notes, including omitted operations, incorrect premises, correct notes and abstentions. Reserve new templates before fitting a rule. Use reference answers only for scoring. Separately add randomized arithmetic edits to measure sensitivity to a known fault.
-2. Give the same reader the same budget and format. Compare solving alone, using the note, always recomputing, receiving only a flag, receiving a corrected value and receiving a check of the missing task condition. Include a frequency-matched random flag. A flag that helps as much when shuffled is a prompt effect.
+2. Give the same reader the same budget and format. Compare solving alone, using the note, always recomputing, receiving only a flag, receiving a corrected value and receiving a check of the missing task condition. Include a frequency-matched random flag. If a shuffled flag helps just as much, look for a change in how the prompt directs the reader before crediting detection.
 3. Measure final rescues and damage on the full stream, the fraction that gets checked, and all writer, checking, retry and reader costs. Preserve stable item IDs and the joint outcomes. The decisive result is an affordable gain over the best feasible fallback on new cases.
 4. Only then train against the check. Keep a separate randomized stream of full outcomes to see which errors become more common after training. Record the probability of each audit, the policy version and when the outcome became available. Evaluate the cost of catching a change separately from the effect of responding to it.
 
@@ -162,4 +177,4 @@ That design connects all three tracks. Computation can expose a consequence of w
 
 ---
 
-**Scope.** [EXP-060](../phase1_pilot/results/exp060_reassessment.json) reviews 55 completed records through EXP-059. Four plans supplied goals only. Inspecting the data suggested the [additional checks](prereg/supplement-060.md). [EXP-061](../track3_h3/results/exp061_causal_sensitivity.json) varies the original simulation on the same seeds. [EXP-062](../phase1_pilot/results/exp062_draft_routing.json) reuses the code responses. These results await independent review and replication. No new model training, inference, paper revisions or external releases were made.
+**Scope.** [EXP-060](../phase1_pilot/results/exp060_reassessment.json) reviews 55 completed records through EXP-059. Four plans supplied goals only. Inspecting the data suggested the [additional checks](prereg/supplement-060.md). [EXP-061](../track3_h3/results/exp061_causal_sensitivity.json) varies the original simulation on the same seeds. [EXP-062](../phase1_pilot/results/exp062_draft_routing.json) reuses the code responses. [EXP-063](../phase1_pilot/results/exp063_allocation.json) computes review bounds and random-allocation expectations. These results await independent review and replication. No new model training, inference, paper revisions or external releases were made.
