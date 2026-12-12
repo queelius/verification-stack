@@ -72,3 +72,76 @@ A through P are activity accuracies. Differences compare A with B in percentage 
 | 12 | 34.6% | 69.6% | 73.0% | 53.0% | 51.3% | +14.35 [+12.05, +16.56] | -35.03 [-39.85, -29.73] |
 
 The separate regressions in target space and augmented classifier fits agreed on all 28 primary checks. The intervals hold the fitted models and study design fixed.
+
+## Changing the reader
+
+[EXP-077](prereg/EXP-077.md) · [Metrics](../phase1_pilot/results/exp077_readout.json) · Code `f717558e21` · 3.12 s on CPU
+
+Same nine test people and seven fits. All 27 reference checks agreed. Each representation has six coordinates. Quadratic adds all products of the coordinates to the linear reader. Pooled averages the encoder over starting positions in the input and fits a linear reader again. All three columns show activity accuracy.
+
+| Representation | Linear | Quadratic | Pooled |
+| --- | ---: | ---: | ---: |
+| A · Synchronized | 33.3% | 46.0% | 50.1% |
+| B · Shifts averaged | 64.2% | 69.4% | 70.7% |
+| E · Balanced target blocks | 35.2% | 48.8% | 58.6% |
+| P · Principal components | 34.6% | 49.6% | 33.5% |
+| S · Means and log SDs | 65.0% | 68.5% | — |
+
+Effects of changing one arm, in percentage points against its own linear result. The last columns give fractions of all activity decisions.
+
+| Arm | Change | Difference | Rescues | Losses |
+| --- | ---: | ---: | ---: | ---: |
+| A | Quadratic | +12.72 [+9.38, +15.81] | 24.8% | 12.0% |
+| A | Pooled | +16.82 [+13.96, +19.39] | 24.7% | 7.8% |
+| B | Quadratic | +5.12 [+3.43, +6.78] | 12.4% | 7.2% |
+| B | Pooled | +6.50 [+4.72, +8.42] | 11.6% | 5.1% |
+| E | Quadratic | +13.55 [+10.08, +16.92] | 25.0% | 11.5% |
+| E | Pooled | +23.33 [+18.79, +27.51] | 30.9% | 7.5% |
+| P | Quadratic | +15.03 [+10.71, +18.75] | 27.8% | 12.8% |
+| P | Pooled | -1.07 [-1.54, -0.59] | 9.1% | 10.2% |
+| S | Quadratic | +3.53 [+0.54, +6.74] | 8.1% | 4.6% |
+
+## Balancing the prediction targets
+
+E gives each signed temporal coordinate 0.3125 times its original weight in the training loss. Evaluation uses the original units. The two contributions to explained error have the same full denominator and add before rounding.
+
+| Arm | Summary contribution | Temporal contribution | Total explained | Correct phase |
+| --- | ---: | ---: | ---: | ---: |
+| A | 17.1% | 10.8% | 27.9% | 33.2% |
+| B | 17.4% | 0.0% | 17.4% | 6.2% |
+| E | 17.1% | 10.8% | 27.8% | 32.7% |
+
+## Registered recovery tests
+
+The original gap is linear B minus linear A. The first test for each reader change compares the gain on A to half this gap. The second gives B the same treatment. The last test requires one point. All others require a positive result. Each requires at least eight people and five fits with a positive difference. Units are percentage points with paired intervals as above.
+
+| Test | Contrast | Difference | People | Fits | Passed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| H77A | Quadratic gain beyond half the gap | -2.76 [-6.54, +1.11] | 2 | 1 | no |
+| H77A | Quadratic gap reduction beyond half | -7.88 [-10.78, -4.67] | 1 | 1 | no |
+| H77B | Pooling gain beyond half the gap | +1.34 [-0.57, +3.00] | 7 | 4 | no |
+| H77B | Pooling gap reduction beyond half | -5.16 [-7.15, -3.03] | 1 | 2 | no |
+| H77C | E above activity midpoint | -13.52 [-15.62, -11.06] | 0 | 0 | no |
+| H77C | E above gyro midpoint | +5.19 [+4.43, +5.93] | 9 | 7 | yes |
+| H77D | Quadratic A minus quadratic S | -22.49 [-29.63, -14.45] | 1 | 0 | no |
+
+Registered conjunctions. H77A missed · H77B missed · H77C missed · H77D missed.
+
+## Activity detail by reader
+
+| Method | Walking | Upstairs | Downstairs | Sitting | Standing | Lying down |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · Linear | 18.0% | 36.5% | 44.1% | 43.0% | 1.1% | 56.9% |
+| A · Quadratic | 45.6% | 47.5% | 55.1% | 32.2% | 52.4% | 43.3% |
+| A · Pooled | 0.0% | 67.4% | 88.3% | 63.2% | 10.3% | 71.4% |
+| B · Linear | 39.0% | 73.1% | 64.1% | 29.0% | 86.2% | 93.9% |
+| B · Quadratic | 67.5% | 74.0% | 51.5% | 51.1% | 80.6% | 91.4% |
+| B · Pooled | 50.7% | 82.5% | 74.9% | 37.3% | 85.9% | 93.1% |
+| E · Linear | 17.2% | 36.9% | 47.0% | 47.8% | 1.2% | 61.3% |
+| E · Quadratic | 46.8% | 46.9% | 53.9% | 38.3% | 50.0% | 56.8% |
+| E · Pooled | 0.2% | 75.3% | 86.1% | 73.0% | 33.9% | 83.0% |
+| P · Linear | 17.6% | 43.4% | 47.0% | 14.0% | 0.2% | 85.3% |
+| P · Quadratic | 54.6% | 42.8% | 51.3% | 7.7% | 68.9% | 72.6% |
+| P · Pooled | 0.0% | 0.1% | 100.0% | 14.1% | 0.7% | 86.2% |
+| S · Linear | 11.0% | 59.5% | 77.9% | 64.5% | 82.2% | 94.7% |
+| S · Quadratic | 41.7% | 59.0% | 71.2% | 70.3% | 79.9% | 88.8% |
