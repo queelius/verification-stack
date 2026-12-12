@@ -298,3 +298,46 @@ Match two actual first clicks to the two supplied goals, giving ties half credit
 | 4+ | Two unfinished detours | 140 | 193 | 59.7% [51.5%, 67.3%] | 48.8% | 62.1% | +0.00 |
 
 Detours are distinct moves that each leave the same remaining distance to either goal and rule out both shortest routes. A goal-independent preference always ties. At distance four or more on distinct clicks, masked similarity minus link overlap is +5.27 [+3.36, +7.15] points. Treat groups with fewer than 100 starts as descriptive.
+
+## Learning from unfinished trips
+
+[EXP-073](prereg/EXP-073.md) · [Metrics](../phase1_pilot/results/exp073_transfer.json) · Code `761f78d92a` · 51.58 s on CPU
+
+The two actions in each pair cost a shortest route to either goal. Neither trip finished. Training used 3,770 pairs from 419 starts. The assignment test used 4,513 pairs from 410 other starts, possibly sharing destinations. Loss is in nats. Chance loss is log(2).
+
+| Scorer | Training match | Training loss | Test match | Test loss |
+| --- | ---: | ---: | ---: | ---: |
+| Fitted word groups | 63.2% | 0.615 | 65.0% | 0.618 |
+| Plain word overlap | 64.2% | 0.686 | 65.3% | 0.687 |
+| One fitted weight | 64.2% | 0.615 | 65.3% | 0.621 |
+| Shuffled assignments | 50.0% | 0.695 | 50.0% | 0.695 |
+
+Loss reduction over chance on test starts was +0.075 [+0.049, +0.102] nats. By document frequency (1–10, 11–100, 101–1,000, above 1,000) the fitted weights were 6.318, 14.587, 30.815, 6.439. The single fitted coefficient was 24.563. The 24 shuffled fits include sign-reversed pairs. Their average assignment accuracy is fixed by symmetry.
+
+The navigation test excluded 4,933 missions with training goals. It retained 11,296 distinct journeys from 2,059 other starts to 2,955 other destinations. Of those, 3,232 were at least four clicks away. First only uses the indicated rule for one step, then plain word overlap, with one extra click allowed. Ties concern the first choice. Scored is the mean number of candidates evaluated on a complete attempt with the +1 budget.
+
+| Rule | Distance | Optimal first | Shortest | +1 | First only | Tied | Scored |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fitted word groups | 3+ | 66.3% | 27.2% | 47.4% | 49.9% | 0.0% | 216.3 |
+| Fitted word groups | 4+ | 70.5% | 14.6% | 28.7% | 31.8% | 0.0% | 256.7 |
+| Plain word overlap | 3+ | 65.5% | 28.4% | 49.7% | 49.7% | 0.0% | 210.1 |
+| Plain word overlap | 4+ | 69.6% | 16.6% | 31.6% | 31.6% | 0.0% | 247.1 |
+| One fitted weight | 3+ | 65.5% | 28.4% | 49.7% | 49.7% | 0.0% | 210.1 |
+| One fitted weight | 4+ | 69.6% | 16.6% | 31.6% | 31.6% | 0.0% | 247.1 |
+| Shuffled assignments | 3+ | 39.5% | 7.2% | 12.7% | 38.0% | 0.0% | 175.4 |
+| Shuffled assignments | 4+ | 48.7% | 3.1% | 6.2% | 24.7% | 0.0% | 203.2 |
+| Outdegree | 3+ | 67.4% | 6.2% | 9.8% | 47.4% | 1.0% | 745.2 |
+| Outdegree | 4+ | 77.7% | 0.5% | 0.8% | 31.4% | 0.9% | 952.7 |
+| Fixed order | 3+ | 34.6% | 0.9% | 1.9% | 36.5% | 99.8% | 200.6 |
+| Fixed order | 4+ | 46.6% | 0.1% | 0.2% | 25.2% | 99.5% | 237.3 |
+
+Fitted word groups minus each alternative on all journeys, in percentage points. Gains and losses count journeys that changed finish status at +1. Individual shuffles ranged from 0.1% to 49.2% at +1.
+
+| Comparison | Optimal first | +1 | First only | Gains | Losses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shuffle mean | +26.77 [+26.07, +27.50] | +34.72 [+33.47, +35.98] | +11.91 [+11.18, +12.64] | — | — |
+| Plain word overlap | +0.83 [+0.37, +1.34] | -2.31 [-3.13, -1.49] | +0.15 [-0.30, +0.61] | 569 | 830 |
+| Outdegree | -1.11 [-2.23, +0.02] | +37.63 [+35.94, +39.36] | +2.45 [+1.43, +3.43] | 4589 | 338 |
+| Fixed order | +31.73 [+30.60, +32.85] | +45.50 [+43.88, +47.07] | +13.39 [+12.25, +14.55] | 5198 | 58 |
+
+The separate calculation reproduced 12 detour panels. The four-component index used 678,298,112 bytes. Its sums agreed with the masked scores to 1.2e-15 across 26,706 checks. 6,496 route checks agreed with the earlier implementation.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from statistics import mean
 
@@ -225,3 +226,75 @@ def test_replayed_policies_and_fallback_accounting() -> None:
     for key, test, low, high in (("links", "h71c", .01, .01), ("overlap", "h71d", .02, .04)):
         assert x["decision"][test] == (d[key + "_adjustment"]["single"]["mean"] >= low
                                        and d[key + "_vs_degree"]["single"]["mean"] >= high)
+
+
+def test_actual_pair_weights_progress_and_entropy() -> None:
+    x = load(72)
+    groups = x["results"]
+    for subset in groups["all"]:
+        for field in ("pairs", "mass"):
+            assert groups["all"][subset][field] == pytest.approx(
+                groups["three"][subset][field] + groups["far"][subset][field])
+        for data in groups.values():
+            z = data[subset]
+            assert z["share"] == pytest.approx(z["starts"] / data["all"]["starts"])
+            if not z["starts"]:
+                continue
+            s = z["scores"]
+            assert s["gain"]["mean"] == pytest.approx(s["actual"]["mean"] - s["exchanged"]["mean"])
+            p = s["masked"]["mean"]
+            assert s["masked_vs_links"]["mean"] == pytest.approx(p - s["links"]["mean"])
+            assert z["bits"] == pytest.approx(1. + sum(y * math.log2(y) for y in (p, 1 - p) if y))
+            if subset.endswith("detour"):
+                assert s["actual"]["mean"] == s["exchanged"]["mean"] == 0.
+    for test, z in (("h72a", groups["far"]["all"]), ("h72b", groups["far"]["detour"]),
+                    ("h72c", groups["all"]["unfinished_detour"]), ("h72d", groups["far"]["distinct"])):
+        diff = test == "h72d"
+        row = z["scores"]["masked_vs_links" if diff else "masked"]
+        met = row["mean"] >= (.02 if diff else .55) and row["low"] > (0. if diff else .5)
+        assert x["decision"][test] == ("insufficient" if z["starts"] < 100 else "met" if met else "missed")
+
+
+def test_detour_learning_against_control_scores_and_transfer_criteria() -> None:
+    x = load(73)
+    panel = load(72)["results"]["all"]["unfinished_detour"]
+    assert x["audited"] == 12 and x["index"]["mask_error"] <= 1e-10
+    assert all(z["residual"] <= 1e-7 for z in x["fits"].values())
+    for k in ("starts", "pairs"):
+        assert panel[k] == x["training"][k] + x["held"][k]
+    assert x["sample"]["eligible_odd_missions"] - x["sample"]["missions_excluded"] == x["navigation"]["all"]["n"]
+    keys = [k for k in x["weights"] if k.startswith("shuffle_")]
+    assert len(keys) == 24
+    for z in (x["training"], x["held"]):
+        s = z["scores"]
+        assert mean(s[k]["match"] for k in keys) == pytest.approx(.5)
+        for key in keys:
+            if not key.endswith("reverse"):
+                assert s[key]["match"] + s[key + "_reverse"]["match"] == pytest.approx(1.)
+        assert z["loss_reductions"]["chance"]["mean"] == pytest.approx(math.log(2) - s["learned"]["loss"])
+    for panel in x["navigation"].values():
+        if not panel["n"]:
+            continue
+        s = panel["scores"]
+        for values in s.values():
+            assert 0 <= values["finish0"] <= values["finish1"] <= 1.
+            assert 0 <= values["first0"] <= values["first1"] <= 1.
+            assert max(values["finish0"], values["first0"]) <= values["optimal"]
+        assert s["plain"]["first1"] == s["plain"]["finish1"]
+        for name, metrics in panel["differences"].items():
+            for field, diff in metrics.items():
+                assert diff["mean"] == pytest.approx(s["learned"][field] - s[name][field])
+                assert s["shuffled"][field] == pytest.approx(mean(s[k][field] for k in keys))
+                if name != "shuffled":
+                    assert (diff["positive"] - diff["negative"]) / panel["n"] == pytest.approx(diff["mean"])
+    assert min(x["training"]["starts"], x["held"]["starts"]) >= 100
+    assert x["navigation"]["all"]["n"] >= 500 and x["navigation"]["all"]["goals"] >= 100
+    d = x["navigation"]["all"]["differences"]
+    for criterion, comparisons in (
+        ("h73a", [(x["held"]["loss_reductions"]["chance"], .02)]),
+        ("h73b", [(d["shuffled"]["finish1"], .03)]),
+        ("h73c", [(d["plain"]["finish1"], .01), (d["degree"]["finish1"], .01)]),
+        ("h73d", [(d["degree"]["optimal"], .02), (d["degree"]["first1"], .005)]),
+    ):
+        met = all(z["mean"] >= threshold and z["low"] > 0. for z, threshold in comparisons)
+        assert x["decision"][criterion] == ("met" if met else "missed")

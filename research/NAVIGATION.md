@@ -100,3 +100,13 @@ Consider only pairs in which the players chose different links. Each choice has 
 [Comparing the words in the articles](NAVIGATION_RESULTS.md#destinations-revealed-by-detours) after removing the words of both titles recovered the pairing 59.5% of the time at distances of four or more. Chance is 50%. Across distances of three or more, even when **neither trip finished**, it recovered 64.7%. We averaged each starting page equally. Most eligible pairs were three steps out. Just seven starts supplied such a pair at five or more steps.
 
 This separates two learning targets. A shortest-path score treats the two actions as equally bad. A predictor of the recorded destination can still use which action the player took. A player might simply have recognized a related topic. This observation alone cannot tell us how far ahead the player thought, or whether learning from such examples will help a policy finish a trip.
+
+## Training only on unfinished detours
+
+We split word overlap into four parts according to how many articles contain each word. The learner could give a different weight to each part. It saw two detours and their two destinations. Its task was to assign a high probability to the pairing the players had actually made. The graph and completion record determined which examples we showed it. The examples supplied their own pairings.
+
+On [different starting pages](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) it recovered the right assignment 65.0% of the time. Its probability estimates saved 0.075 nats per pairing compared with a fair guess. But a learner allowed to adjust just one number, multiplying all word scores by the same positive factor, saved almost as much. **A better probability estimate can leave every decision unchanged.**
+
+We then asked the learner to navigate. For this test we excluded training starts and training destinations in their respective roles. The other articles, vocabulary and graph were still familiar. Of 11,296 missions the fitted rule finished 47.4% within one extra click. It beat the mean of 24 fits with scrambled assignments by 34.72 points. Some scrambled fits reversed the entire ranking. The simple rule of adding the four parts equally, without fitting anything, finished **49.7%**.
+
+The fitted rule actually found more shortest openings than plain overlap. When we used the fitted rule for just the first click and gave both policies the same continuation, the difference in finishes was small and uncertain. Using the fitted rule throughout rescued 569 trips and spoiled 830. The counts explain why the apparent gain against shuffled training is poor evidence for changing the policy.

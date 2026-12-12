@@ -206,7 +206,7 @@ def render(root: Path) -> str:
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
                      ("exp068_openings", openings), ("exp069_embeddings", learned),
                      ("exp070_margins", margins), ("exp071_fallback", fallback),
-                     ("exp072_intent", intent)):
+                     ("exp072_intent", intent), ("exp073_transfer", transfer)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -415,4 +415,66 @@ def intent(x: dict) -> list[str]:
          "and rule out both shortest routes. A goal-independent preference always ties. "
          f"At distance four or more on distinct clicks, masked similarity minus link overlap "
          f"is {interval(comparison)} points. Treat groups with fewer than 100 starts as descriptive."),
+    ]
+
+
+def transfer(x: dict) -> list[str]:
+    if "navigation" not in x:
+        return ["## Learning from unfinished trips", source(x, "exp073_transfer"),
+                "The available missions did not support all stages of the test."]
+    samples, index = x["sample"], x["index"]
+    fit, held = x["training"], x["held"]
+    shuffles = [k for k in x["weights"] if k.startswith("shuffle_")]
+    labels = (("learned", "Fitted word groups"), ("plain", "Plain word overlap"),
+              ("scalar", "One fitted weight"), ("shuffled", "Shuffled assignments"))
+    models, rows, contrasts = [], [], []
+    for key, label in labels:
+        keys = shuffles if key == "shuffled" else [key]
+        models.append([label, *(display(mean(phase["scores"][name][metric] for name in keys))
+                                for phase in (fit, held) for metric, display in (("match", pct), ("loss", dec)))])
+    for key, label in (*labels, ("degree", "Outdegree"), ("blind", "Fixed order")):
+        for group, source_name in (("all", "3+"), ("far", "4+")):
+            panel = x["navigation"][group]
+            if not panel["n"]:
+                continue
+            rec = panel["scores"][key]
+            rows.append([label, source_name, *(pct(rec[f]) for f in
+                         ("optimal", "finish0", "finish1", "first1", "top_tie")), f"{rec['scored']:.1f}"])
+    a, far = x["navigation"]["all"], x["navigation"]["far"]
+    for key, label in (("shuffled", "Shuffle mean"), ("plain", "Plain word overlap"),
+                       ("degree", "Outdegree"), ("blind", "Fixed order")):
+        d = a["differences"][key]
+        counts = (["—", "—"] if key == "shuffled" else
+                  [d["finish1"]["positive"], d["finish1"]["negative"]])
+        contrasts.append([label, *(interval(d[k]) for k in ("optimal", "finish1", "first1")), *counts])
+    weights = ", ".join(f"{w:.3f}" for w in x["weights"]["learned"])
+    spread = [a["scores"][key]["finish1"] for key in shuffles]
+    return [
+        "## Learning from unfinished trips", source(x, "exp073_transfer"),
+        (f"The two actions in each pair cost a shortest route to either goal. Neither trip finished. "
+         f"Training used {fit['pairs']:,} pairs from {fit['starts']:,} starts. "
+         f"The assignment test used {held['pairs']:,} pairs from {held['starts']:,} other starts, "
+         "possibly sharing destinations. Loss is in nats. Chance loss is log(2)."),
+        table("Scorer|Training match|Training loss|Test match|Test loss", models),
+        (f"Loss reduction over chance on test starts was "
+         f"{interval(held['loss_reductions']['chance'], nats=True)} nats. "
+         f"By document frequency (1–10, 11–100, 101–1,000, above 1,000) the fitted weights were "
+         f"{weights}. The single fitted coefficient was {x['weights']['scalar'][0]:.3f}. "
+         f"The {len(shuffles)} shuffled fits include sign-reversed pairs. Their average assignment "
+         "accuracy is fixed by symmetry."),
+        (f"The navigation test excluded {samples['missions_excluded']:,} missions with training goals. "
+         f"It retained {a['n']:,} distinct journeys from {a['starts']:,} other starts to "
+         f"{a['goals']:,} other destinations. Of those, {far['n']:,} were at least four clicks away. "
+         "First only uses the indicated rule for one step, then plain word overlap, with one extra "
+         "click allowed. Ties concern the first choice. Scored is the mean number of candidates "
+         "evaluated on a complete attempt with the +1 budget."),
+        table("Rule|Distance|Optimal first|Shortest|+1|First only|Tied|Scored", rows),
+        ("Fitted word groups minus each alternative on all journeys, in percentage points. "
+         "Gains and losses count journeys that changed finish status at +1. "
+         f"Individual shuffles ranged from {pct(min(spread))} to {pct(max(spread))} at +1."),
+        table("Comparison|Optimal first|+1|First only|Gains|Losses", contrasts),
+        (f"The separate calculation reproduced {x['audited']} detour panels. "
+         f"The four-component index used {index['table_bytes']:,} bytes. Its sums agreed with "
+         f"the masked scores to {index['mask_error']:.2g} across {index['mask_checks']:,} checks. "
+         f"{x['rollout_checks']:,} route checks agreed with the earlier implementation."),
     ]

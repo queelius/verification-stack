@@ -183,3 +183,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-023` — Giving the learner credit for what breaks its ties
 
 [EXP-071](NAVIGATION_RESULTS.md#how-ties-change-action-choices) reconstructed the sampled click advantage from decisions where a destination had no vector. A common preference for busy pages took over much more often for one learner. Report how often each rule defers, how each fallback performs on those cases, and what changes with the same neutral ordering for every goal. A shared preference can change action selection while leaving matching of supplied moves exactly invariant. Check decisions separately for each goal and for both goals together.
+
+### `DE-024` — Crediting fitting for an ordering already present in the inputs
+
+[EXP-073](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) supplied a word similarity score that already ranked plausible destinations well. Learning one positive multiplier can improve a log score while keeping every action in the same order. Learning separate weights beat the shuffled fits and hurt completion relative to keeping equal weights. Include the original ordering, a scale-only fit, a shuffle that breaks correspondence and actual decisions under the deployment objective.
