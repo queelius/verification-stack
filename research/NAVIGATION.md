@@ -78,3 +78,13 @@ We found the [largest pair of collections](NAVIGATION_RESULTS.md#equal-article-f
 On 2,290 new cases, none of the current page's candidate links had been observed with either destination in the click data. Matching the article frequencies left a 2.29-point lead for links on offered moves and 1.08 points on individual decisions. Every training seed favored links, although both differences cleared the registered margins by little. Only the link model cleared both margins against the shared shuffle.
 
 Simply drawing the same number of observations at random instead produced a reversal. Link vectors won on offered moves and **lost by 9.72 points** on individual choices. Matching changed which examples entered training. This alone cannot tell us how much of the difference came from repetitions, article coverage or the particular partners an article retained.
+
+## Who made the decision?
+
+If the destination article never occurred in the first role, its vector was zero. Every candidate received the same score. We had instructed both learners to break ties by picking the article with the most outgoing links. The rule was identical, but it chose for the click model on 74.8% of decisions and for the link model on 6.3%.
+
+We [reconstructed all 25 fits](NAVIGATION_RESULTS.md#how-ties-change-action-choices). The input hashes, training losses and original scores agreed exactly. We then changed only the order for tied candidates. Imagine drawing one random order for each page and keeping that order for both destinations. We calculated the exact average over orders. The apparent advantage of 9.72 points for click vectors became a 0.93-point disadvantage. **The entire swing came from destinations without a vector.** After matching the article frequencies, changing the tie rule left the gap between the two learners intact.
+
+Busy pages really were useful. We gave them a bonus on every choice, selecting its size on separate starting pages. For the matched link vectors, optimal individual choices rose from 26.7% to 35.9%. A policy using only outdegree already scored 35.6%. Worse, the fraction getting both goals right fell from 3.9% to 0.6%. Using the full outgoing lists and scoring their overlap gave a different result. Adding the bonus raised individual accuracy from 39.2% to 44.2% and improved the fraction solving both.
+
+In every case, the scores on offered moves stayed fixed. To see why, try adding ten points to one of two offered moves. Both possible assignments collect that bonus. On an open page the bonus can change which move wins for either goal. The [same distinction applies to a reader given drafts to compare](../00-unified-framework.md#when-does-a-decision-actually-require-the-goal).

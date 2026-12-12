@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import json
 import sys
 from pathlib import Path
 
@@ -68,3 +69,38 @@ def test_tuning_sees_only_even_starts() -> None:
     thresholds = {name: {"single": {"mean": .04}} for name in (
         "raw_original", "links_adjustment", "links_vs_degree", "overlap_adjustment", "overlap_vs_degree")}
     assert all(fb.decisions({**thresholds, "reduction": .02, "missing_part": .016}).values())
+
+
+def test_replay_rejects_inexact_reconstruction(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(fb, "SEEDS", (1,))
+    p = Problem((0, 1, 2), frozenset({0}), frozenset({1}), (10, 3, 1))
+    ix = np.arange(3)
+    ref = {"degree": np.array([[.5, 1., .5, 0., 0.]])}
+    panel = PanelData([(2, 0, 1)], [p], ix, np.zeros(3, int), np.ones(3, int), np.array([0, 3]), ref)
+    panels = {"even": panel, "fresh": panel}
+    source = np.array([[0., 0.], [0., 1.], [1., 0.]])
+    job = fb.Job(3, ix, ix, panels, tmp_path, fb.Config())
+    data = fb.learned(panels, fb.Fit(source, source, []))
+    scores = fb.report(data)["original"]
+    earlier = {}
+    for name in fb.SOURCES:
+        info = {"sha256": name, "loss": [1., .75]}
+        np.savez(tmp_path / f"1_{name}.npz", info=json.dumps(info), **data)
+        earlier["1_" + name] = {**info, "scores": {"fresh_cosine": scores}}
+    reference = {"training": earlier}
+    replay = fb.audit(job, data, reference)
+    assert replay["replay"] == {"models": len(fb.SOURCES), "max_loss_error": 0., "max_metric_error": 0.}
+    assert replay["differences"]["reduction"] == 0.
+    assert replay["results"]["clicks"]["diagnostics"]["missing_goal"] == .5
+    assert not any(replay["decision"][key] for key in ("h71a", "h71b", "h71c", "h71d"))
+    first = earlier["1_" + fb.SOURCES[0]]
+    for field, bad, message in (
+        ("loss", [.1, .75], "Replay changed"),
+        ("scores", {"fresh_cosine": {**scores, "match": -1.}}, "Replay changed"),
+        ("sha256", "other", "Changed observation pairs"),
+    ):
+        with monkeypatch.context() as temporary, pytest.raises(ValueError, match=message):
+            temporary.setitem(first, field, bad)
+            fb.audit(job, data, reference)
+    with pytest.raises(ValueError, match="Nonfinite"):
+        fb.measure(np.array([[np.nan]]))

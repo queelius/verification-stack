@@ -179,3 +179,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-022` — Treating equal pair counts as equal information about the same articles
 
 [EXP-069](prereg/EXP-069.md) held the architecture, observed pair count and training procedure fixed. The role coverage and number of unique observations differed substantially. Zero vectors for unseen articles can tie many comparisons. Record duplicates and coverage separately by role. To test relational structure, also match marginals, and report the selection this requires.
+
+### `DE-023` — Giving the learner credit for what breaks its ties
+
+[EXP-071](NAVIGATION_RESULTS.md#how-ties-change-action-choices) reconstructed the sampled click advantage from decisions where a destination had no vector. A common preference for busy pages took over much more often for one learner. Report how often each rule defers, how each fallback performs on those cases, and what changes with the same neutral ordering for every goal. A shared preference can change action selection while leaving matching of supplied moves exactly invariant. Check decisions separately for each goal and for both goals together.

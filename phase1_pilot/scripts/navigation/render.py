@@ -198,13 +198,14 @@ def render(root: Path) -> str:
         "for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html)."),
         ("A mission is a start article and a goal article. A shortest route may have several valid openings. "
         "Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. "
-        "Brackets give paired 95% percentile intervals from resampling whole destinations. "
-        "They describe variation in the mix of goals for the fitted models on this graph."),
+        "Brackets give paired 95% percentile intervals. The journey studies resample whole "
+        "destinations. The opposed-goal studies resample starting pages, holding the learners and "
+        "sampled goal pairs fixed. These intervals concern a single graph."),
     ]
     for file, fn in (("exp064_navigation", first_clicks), ("exp065_pairing", fold_zero),
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
                      ("exp068_openings", openings), ("exp069_embeddings", learned),
-                     ("exp070_margins", margins)):
+                     ("exp070_margins", margins), ("exp071_fallback", fallback)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -316,8 +317,8 @@ def margins(x: dict) -> list[str]:
          f"Of these, {m['overlap']:,} were present in both selections. The two corpora have identical "
          f"role counts for {m['sources']:,} source articles and {m['contexts']:,} contexts. The simple "
          "random samples have the same size but can differ in repetition and coverage."),
-        (f"{s['n']:,} fresh opposed goals on odd starts. No outgoing candidate had appeared with either "
-         "goal in training. Both goals were represented in both roles in "
+        (f"{s['n']:,} fresh pairs of opposed goals on odd starts. No outgoing candidate had appeared "
+         "with either goal in the click training records. Both goals were represented in both roles in "
          f"{s['supported']['n']:,} tasks. The primary panel keeps all tasks. The last four rows "
          "are direct references. Tied refers to offered matching, a different event from a tie at "
          "the top of a page."),
@@ -328,4 +329,49 @@ def margins(x: dict) -> list[str]:
                for key, label in (("raw", "Sampled links minus clicks"), ("matched", "Matched links minus clicks"),
                                   ("links_vs_shuffle", "Matched links minus shuffle"),
                                   ("clicks_vs_shuffle", "Matched clicks minus shuffle"))]),
+    ]
+
+
+def fallback(x: dict) -> list[str]:
+    replay = x["replay"]
+    d = x["differences"]
+    rows, changed = [], []
+    for key, name in (("raw_clicks", "Sampled clicks"), ("raw_links", "Sampled links"),
+                      ("clicks", "Matched clicks"), ("links", "Matched links"),
+                      ("shuffle", "Shared shuffle"), ("overlap", "Full link overlap")):
+        a = x["results"][key]
+        diag = a["diagnostics"]
+        rows.append([name, pct(diag["top_tie"]), pct(diag["missing_goal"]),
+                     *(pct(a[v]["single"]) for v in ("original", "lottery", "adjusted")),
+                     pct(a["original"]["match"])])
+        z = d[key + "_adjustment"]
+        changed.append([name, interval(z["single"]), interval(d[key + "_vs_degree"]["single"]),
+                        pct(a["original"]["both"]), pct(a["adjusted"]["both"]),
+                        z["both"]["positive"], z["both"]["negative"]])
+    return [
+        "## How ties change action choices", source(x, "exp071_fallback"),
+        (f"Replay of {replay['models']} fits on the same {x['panels']['fresh']['n']:,} pairs as EXP-070. "
+         f"Maximum absolute discrepancies were {replay['max_loss_error']:.2g} for training losses and "
+         f"{replay['max_metric_error']:.2g} for scores. Top tie counts goals with multiple leading candidates. "
+         "Missing counts goals with no source vector. The last row uses the graph directly."),
+        ("The three individual-choice rates use outdegree for exact ties, a random order shared across "
+         "goals for exact ties, or an additive preference for outdegree on all choices. "
+         f"We selected the strength of that preference on {x['panels']['even']['n']:,} other starts. "
+         "All three rules give identical matching scores."),
+        table("Rule|Top tie|Missing|Original|Random|Additive|Match", rows),
+        ("Click minus link vectors on individual choices, in percentage points. "
+         "The first two rows use equal sample sizes. The last two also match article frequencies."),
+        table("Samples|Tie break|Single|Both",
+              [[sample, tie, *(interval(d[k][m]) for m in ("single", "both"))]
+               for k, sample, tie in (("raw_original", "Sampled", "Degree"),
+                                      ("raw_lottery", "Sampled", "Random"),
+                                      ("matched_original", "Matched", "Degree"),
+                                      ("matched_lottery", "Matched", "Random"))]),
+        (f"On the sampled sets, the change from degree to a random tie break removes "
+         f"{100*d['reduction']:.2f} points from the signed click advantage. Decisions with a missing goal "
+         f"vector account for {100*d['missing_part']:.2f} points of that change."),
+        ("Adding a shared preference for connected pages. The first two columns give changes in individual "
+         "choice rates in points. Both requires two optimal openings. Gains and losses count starts on "
+         "which the fraction of fits solving both increased or decreased from the original rule."),
+        table("Rule|Vs original|Vs degree|Both original|Both additive|Gains|Losses", changed),
     ]

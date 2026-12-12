@@ -50,6 +50,12 @@ On reserved odd starts, the link learner beat the click learner and its shuffled
 
 Only H70b cleared the joint criteria. At matched coverage, link vectors beat click vectors by small margins on offered and individual actions, and across all seeds. On random samples of the same size, clicks instead won individual actions. All comparisons use the same familiar graph. The matching procedure selects different observations.
 
+### `EXP-071` — Does the learner or the fallback choose?
+
+[Registration and post-mortem](prereg/EXP-071.md) · [Metrics](../phase1_pilot/results/exp071_fallback.json) · [Comparisons](NAVIGATION_RESULTS.md#how-ties-change-action-choices)
+
+The original fits reproduced exactly on the recorded measures. The advantage for sampled clicks on single decisions reversed when a random order broke ties. Missing goal vectors account for the full swing. A degree preference added to all scores improved individual decisions for matched link vectors but missed the margin over degree alone and hurt solving both goals. For full link overlap it cleared both margins and improved solving both. All three policies preserved matching. See DE-023.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

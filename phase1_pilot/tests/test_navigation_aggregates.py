@@ -181,3 +181,47 @@ def test_exact_frequency_matching_and_small_sample_reversal() -> None:
                 z = x["differences"][read][key][k]
                 assert values == pytest.approx(z["by_seed"])
                 assert mean(values) == pytest.approx(z["mean"])
+
+
+def test_replayed_policies_and_fallback_accounting() -> None:
+    old = load(70)["results"]["fresh"]
+    x = load(71)
+    assert x["panels"]["fresh"] == {"n": old["n"], "digest": old["digest"]}
+    assert x["replay"] == {"max_loss_error": 0., "max_metric_error": 0., "models": 25}
+    fits, policies, d = x["fits"], x["results"], x["differences"]
+    for r in fits.values():
+        best = r["curve"].index(max(r["curve"]))
+        assert x["grid"][best] == r["selected"]
+        for metric in ("match", "tied"):
+            assert r["original"][metric] == r["lottery"][metric] == r["adjusted"][metric]
+        assert r["diagnostics"]["max_drift"] < 1e-10
+        for key in ("original", "lottery", "adjusted"):
+            a = r[key]
+            assert 0 <= a["both"] <= a["single"] <= 1.
+            assert a["both"] <= a["changed"]
+    for key, a in policies.items():
+        ref = old["references"]["links"] if key == "overlap" else old["cosine"][key]
+        assert a["original"] == pytest.approx(ref)
+        diag = a["diagnostics"]
+        assert a["original"]["single"] - a["lottery"]["single"] == pytest.approx(
+            diag["from_missing"] + diag["from_present"])
+        if key != "overlap":
+            assert diag["top_tie"] == diag["missing_goal"]
+        for metric in ("match", "single", "both"):
+            value = a["adjusted"][metric]
+            assert d[key + "_adjustment"][metric]["mean"] == pytest.approx(value - ref[metric])
+            assert d[key + "_vs_degree"][metric]["mean"] == pytest.approx(
+                value - old["references"]["degree"][metric])
+    for pair, prefix in (("matched", ""), ("raw", "raw_")):
+        for rule in ("original", "lottery"):
+            for metric in ("match", "single", "both"):
+                difference = policies[prefix + "clicks"][rule][metric] - policies[prefix + "links"][rule][metric]
+                assert d[pair + "_" + rule][metric]["mean"] == pytest.approx(difference)
+    gain = d["raw_original"]["single"]["mean"]
+    assert d["reduction"] == pytest.approx(gain - d["raw_lottery"]["single"]["mean"])
+    assert d["missing_part"] == pytest.approx(d["reduction"])
+    assert x["decision"]["h71a"] == (gain > 0 and d["reduction"] >= gain / 2)
+    assert x["decision"]["h71b"] == (d["reduction"] > 0 and d["missing_part"] >= .8 * d["reduction"])
+    for key, test, low, high in (("links", "h71c", .01, .01), ("overlap", "h71d", .02, .04)):
+        assert x["decision"][test] == (d[key + "_adjustment"]["single"]["mean"] >= low
+                                       and d[key + "_vs_degree"]["single"]["mean"] >= high)

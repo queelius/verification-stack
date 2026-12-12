@@ -2,7 +2,7 @@
 
 Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). Each section links to its protocol and raw counts. See [the research note](NAVIGATION.md) for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html).
 
-A mission is a start article and a goal article. A shortest route may have several valid openings. Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. Brackets give paired 95% percentile intervals from resampling whole destinations. They describe variation in the mix of goals for the fitted models on this graph.
+A mission is a start article and a goal article. A shortest route may have several valid openings. Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. Brackets give paired 95% percentile intervals. The journey studies resample whole destinations. The opposed-goal studies resample starting pages, holding the learners and sampled goal pairs fixed. These intervals concern a single graph.
 
 ## First clicks
 
@@ -213,7 +213,7 @@ Mean paired differences in points with intervals resampling starts. Positive see
 
 The maximum selection retained 32,429 unique pairs per source. Of these, 6,003 were present in both selections. The two corpora have identical role counts for 3,068 source articles and 3,300 contexts. The simple random samples have the same size but can differ in repetition and coverage.
 
-2,290 fresh opposed goals on odd starts. No outgoing candidate had appeared with either goal in training. Both goals were represented in both roles in 531 tasks. The primary panel keeps all tasks. The last four rows are direct references. Tied refers to offered matching, a different event from a tie at the top of a page.
+2,290 fresh pairs of opposed goals on odd starts. No outgoing candidate had appeared with either goal in the click training records. Both goals were represented in both roles in 531 tasks. The primary panel keeps all tasks. The last four rows are direct references. Tied refers to offered matching, a different event from a tie at the top of a page.
 
 | Source | Cosine match | Tied | Single | Both | Logit match | Single |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -235,3 +235,42 @@ Paired differences in points on the primary readout. Intervals resample starts.
 | Matched links minus clicks | +2.29 [+1.51, +3.07] | +1.08 [+0.58, +1.60] | +0.71 [+0.24, +1.17] |
 | Matched links minus shuffle | +2.65 [+1.94, +3.38] | +1.47 [+1.01, +1.95] | +0.94 [+0.52, +1.38] |
 | Matched clicks minus shuffle | +0.36 [-0.38, +1.11] | +0.39 [-0.07, +0.88] | +0.24 [-0.17, +0.65] |
+
+## How ties change action choices
+
+[EXP-071](prereg/EXP-071.md) · [Metrics](../phase1_pilot/results/exp071_fallback.json) · Code `ea0e22c5f0` · 184.57 s on CPU
+
+Replay of 25 fits on the same 2,290 pairs as EXP-070. Maximum absolute discrepancies were 0 for training losses and 0 for scores. Top tie counts goals with multiple leading candidates. Missing counts goals with no source vector. The last row uses the graph directly.
+
+The three individual-choice rates use outdegree for exact ties, a random order shared across goals for exact ties, or an additive preference for outdegree on all choices. We selected the strength of that preference on 2,271 other starts. All three rules give identical matching scores.
+
+| Rule | Top tie | Missing | Original | Random | Additive | Match |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sampled clicks | 74.8% | 74.8% | 31.3% | 19.7% | 35.7% | 51.6% |
+| Sampled links | 6.3% | 6.3% | 21.6% | 20.7% | 36.4% | 57.1% |
+| Matched clicks | 52.1% | 52.1% | 25.6% | 18.5% | 35.7% | 50.7% |
+| Matched links | 52.1% | 52.1% | 26.7% | 19.6% | 35.9% | 53.0% |
+| Shared shuffle | 52.1% | 52.1% | 25.2% | 18.1% | 35.6% | 50.4% |
+| Full link overlap | 12.3% | 0.0% | 39.2% | 38.1% | 44.2% | 70.1% |
+
+Click minus link vectors on individual choices, in percentage points. The first two rows use equal sample sizes. The last two also match article frequencies.
+
+| Samples | Tie break | Single | Both |
+| --- | ---: | ---: | ---: |
+| Sampled | Degree | +9.72 [+8.69, +10.72] | -1.77 [-2.31, -1.24] |
+| Sampled | Random | -0.93 [-1.53, -0.35] | -2.19 [-2.58, -1.80] |
+| Matched | Degree | -1.08 [-1.61, -0.59] | -0.71 [-1.16, -0.26] |
+| Matched | Random | -1.08 [-1.61, -0.59] | -0.42 [-0.73, -0.12] |
+
+On the sampled sets, the change from degree to a random tie break removes 10.66 points from the signed click advantage. Decisions with a missing goal vector account for 10.66 points of that change.
+
+Adding a shared preference for connected pages. The first two columns give changes in individual choice rates in points. Both requires two optimal openings. Gains and losses count starts on which the fraction of fits solving both increased or decreased from the original rule.
+
+| Rule | Vs original | Vs degree | Both original | Both additive | Gains | Losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sampled clicks | +4.41 [+3.90, +4.98] | +0.12 [-0.05, +0.29] | 2.6% | 0.5% | 28 | 190 |
+| Sampled links | +14.83 [+13.93, +15.69] | +0.81 [+0.35, +1.28] | 4.4% | 3.4% | 214 | 321 |
+| Matched clicks | +10.13 [+9.28, +11.03] | +0.15 [-0.04, +0.35] | 3.2% | 0.3% | 15 | 213 |
+| Matched links | +9.23 [+8.37, +10.14] | +0.33 [+0.10, +0.59] | 3.9% | 0.6% | 34 | 259 |
+| Shared shuffle | +10.42 [+9.55, +11.31] | +0.05 [-0.13, +0.23] | 3.0% | 0.4% | 23 | 221 |
+| Full link overlap | +5.04 [+3.97, +6.20] | +8.67 [+7.29, +10.04] | 14.1% | 15.8% | 129 | 91 |
