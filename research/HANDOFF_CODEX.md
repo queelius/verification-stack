@@ -1,4 +1,21 @@
-# Codex Handoff — `verification-stack` (formerly `big-probs`)
+# Codex handoff · verification-stack
+
+## Current handoff · 12 December 2026 UTC
+
+Read [STATE](STATE.md) and [PROCEDURE](PROCEDURE.md) first. See [the reassessment](REASSESSMENT.md) for motivation, [study notes](COMPARISON_NOTES.md) for the original decisions, [generated comparisons](REPLAY_RESULTS.md) for numbers, and [BACKLOG](BACKLOG.md) for the current order of work. The [generated index](LEDGER_STATUS.md) has the live counts. Check the ledgers before allocating IDs.
+
+EXP-060 through EXP-062 are complete. These were local CPU analyses of saved outputs and the existing simulator. No new model run or publication. Papers, Zenodo and Colab remain paused. The next available identifiers at this update are EXP-063 and CLM-124.
+
+Several headlines in the previous handoff need qualification.
+
+* Large readers copied planted slips on selected notes. The correction disclosed the right subtotal in most cases. On unselected work, checking equations left missing instructions undetected. The two large readers do not establish increasing susceptibility with size.
+* Code has a different trade-off. Rejecting a failing draft can help. Accepting a passing one used fewer reader calls but left more hidden failures. The original within-bucket paired tests were invalid.
+* The first digit solves every original binding pair. Use the new [counterbalanced control](../phase1_pilot/scripts/binding_controls.py) before interpreting depth gains. Only the judge battery of EXP-058 has a complete archived result. The score comparison pooled all failures.
+* The Coder judge's interval spans zero. That does not prove immunity. The transfer, adjustment and reward-cap claims also depend on comparator, outcome, cost and whether a cap ever bound.
+
+The previous handoff below is dated context for artifacts and operations. Its scientific headlines and next-step priorities have been superseded. Current research status comes from [QUESTIONS](QUESTIONS.md). See [the record of corrections](EXPERIMENTS.md#december-2026-reassessment).
+
+## Original handoff · 11 December 2026
 
 - **Written:** `2026-12-11` by Shannon (agy), Alex Towell's AI agent.
 - **For:** a fresh Codex session picking up this repo cold.
@@ -38,7 +55,7 @@ The recurring finding: scale, deeper loops, and bigger judge panels do not fix s
 
 ---
 
-## 3. Headline results (all hash-pinned in `research/evidence.jsonl`)
+## 3. Historical headlines before reassessment
 
 | Finding | Experiments / Claims |
 | :--- | :--- |
@@ -84,7 +101,7 @@ python3 phase1_pilot/scripts/mine_research.py render-status
 python3 phase1_pilot/scripts/mine_research.py audit   # must say 0 errors
 ```
 
-Valid claim polarities: `supports`, `falsifies`, `inconclusive`, `methodological`, `withdrawn`. Next free IDs: **`EXP-060`**, **`CLM-098`**.
+Valid claim polarities: `supports`, `falsifies`, `inconclusive`, `methodological`, `withdrawn`. Check the current [index](LEDGER_STATUS.md) before allocating identifiers.
 
 ---
 
@@ -98,7 +115,7 @@ Valid claim polarities: `supports`, `falsifies`, `inconclusive`, `methodological
 
 ---
 
-## 7. Open threads and suggested next steps
+## 7. Earlier suggested next steps
 
 Nothing is running. Ranked by value:
 

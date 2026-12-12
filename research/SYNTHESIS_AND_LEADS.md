@@ -1,4 +1,8 @@
-# Program Synthesis, Experiment Metadata, Corrections & Next Leads (`EXP-001`–`EXP-059`)
+# Program synthesis and prior leads through EXP-059
+
+> **Historical synthesis.** The 12 December [reassessment](REASSESSMENT.md) supersedes the interpretations and rankings below where they differ. Consult [the decision notes](COMPARISON_NOTES.md) before using a row. [EXP-060](prereg/EXP-060.md), [EXP-061](prereg/EXP-061.md) and [EXP-062](prereg/EXP-062.md) add a review, a simulator sensitivity analysis and a code routing replay. See [the new comparisons](REPLAY_RESULTS.md), [live index](LEDGER_STATUS.md) and [current priorities](BACKLOG.md).
+>
+> The archived scores remain useful. A supported score does not establish the proposed mechanism. In particular, keep selected edits separate from natural errors, note use separate from training, score correlation separate from coincident failures, and reward changes separate from changes in behavior.
 
 - **Last Updated:** `2026-12-11`
 - **Program Totals (see auto-generated [`research/LEDGER_STATUS.md`](LEDGER_STATUS.md) for live counts):** `55` completed + `4` planned (`59` ledger records; `97` SHA-256-pinned claims in [`research/evidence.jsonl`](evidence.jsonl), `0` audit errors; `119.72` GPU-hrs + `18.25` CPU-hrs), `3` curated HF benchmark datasets (`queelius/verification-stack-data`, rev `a3b6c346b8e8`), `3` promoted track-champion checkpoints (`queelius/verification-stack-models`: Track 1 `d62d74019876`, Track 2 `705dad3726de`, Track 3 `8c6607cf0bbb`), `4` completed `32B`–`70B` HF ZeroGPU `xlarge` (`95 GB` Blackwell) scaling experiments (`EXP-053`, `EXP-054`, `EXP-055`, `EXP-059`), `4` independently audited 4-page workshop papers in `papers/` (**paper writing paused by user request**).
@@ -7,7 +11,7 @@
 
 ## 1. Master Experiment-to-RQ Metadata Matrix (`EXP-012`–`EXP-059`)
 
-| Exp ID | Track / RQ / H | Status | Hardware / Cost | Primary Artifact | Core Verified Result | Linked Claims |
+| Exp ID | Track / RQ / H | Status | Hardware / Cost | Primary Artifact | Original interpretation | Linked Claims |
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | `EXP-001`–`011` | Track 1 (`RQ-01`, `H1a–c`) | Done | CPU / T4 / A100 | `phase1_pilot/results/exp001..011*.json` | Built & verified pipeline; caught micro-scale floor (`DE-007`), `<ans>k` vs `k<ans>` delimiter cliff (`DE-008`), and pause-step grokking break (`DE-010`). | `CLM-001`–`014` |
 | `EXP-012`, `014`, `016`, `018`, `020`, `022`, `024`, `037` | Track 1 / Paper 1B (`RQ-01`, `H1`) | Done | `clab` A100 (`$0`) | `exp014..024`, `exp037_causal_induction_head_ablation_summary.json` | **Placement Law & Causal Tag-Echo:** Prepending scratchpads before prompts eliminates repeated-prefix `<` tag echo (`0%` vs `55–100%` inline across 4 families) and catastrophic English-cloze forgetting (`84–86%` vs `10%` RLP). Disjointly localized Olsson induction heads causally drive echo (`Qwen` $K{=}8$: echo `100%->32%` vs `94.3%` rand, GSM8K `0%->14%`; `SmolLM2` $K{=}32$: `100%->11%`), while heavy ablation hurts clean math (`23%->4%`). | `CLM-018`–`024`, `028`–`029`, `033`–`044`, `052`–`053`, `075` |

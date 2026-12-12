@@ -8,7 +8,7 @@ Think of a model writing software. A test can reject a bad program in a moment. 
 
 That is the motivation for this project. We want a learner that can decide **when to spend more effort, which evidence to trust, and when to pay for a fresh observation**. These are three decisions in the life of one answer. A better score at one decision can leave the final outcome unchanged or make it worse.
 
-[Worked comparisons](REPLAY_RESULTS.md) · [Experiment-by-experiment reading](COMPARISON_NOTES.md) · [Review plan](prereg/EXP-060.md) · [Simulation plan](prereg/EXP-061.md)
+[Worked comparisons](REPLAY_RESULTS.md) · [Experiment-by-experiment reading](COMPARISON_NOTES.md) · [Review plan](prereg/EXP-060.md) · [Simulation plan](prereg/EXP-061.md) · [Routing plan](prereg/EXP-062.md)
 
 ## Start with the missing subtraction
 
@@ -61,7 +61,7 @@ That suggested a different use for the test. **Let it decide who gets to see the
 * **Accept a passing draft immediately.** This skips 70 of 160 reader calls. Qwen breaks even against solving everything directly, with five rescues and five losses. Phi breaks even with seven of each. Llama gains 47 passes on its much lower baseline. For every reader the number of final programs that pass the visible test but fail a hidden one rises by five. A team that ships visible passes could see more bad programs even at unchanged accuracy.
 * **Have the reader review a passing draft with the execution message.** This recovers three more full passes on balance for each reader, at the cost of the 70 calls. Compared with showing every draft and its execution message, it gains ten passes for Qwen, seven for Phi and loses five for Llama.
 
-The first rule is attractive if a draft already exists. From scratch it requires 160 drafts and 160 checks. For Phi, extra costs worth just 22 reader output tokens per incoming task would erase the decode saving. We do not know the full cost. These are exploratory choices on familiar tasks. The replay assumes the same answers under rerouting and uses the evaluator's first-test result. The separately generated message could differ. [Rules, assumptions and bounds](COMPARISON_NOTES.md#using-the-test-to-decide-who-sees-a-draft).
+The first rule is attractive if a draft already exists. From scratch it requires 160 drafts and 160 checks. For Phi, extra costs worth a little over 22 reader output tokens per incoming task would erase the decode saving. We do not know the full cost. These are exploratory choices on familiar tasks. The replay assumes the same answers under rerouting and uses the evaluator's first-test result. The separately generated message could differ. [Rules, assumptions and bounds](COMPARISON_NOTES.md#using-the-test-to-decide-who-sees-a-draft).
 
 ## When does more thinking help?
 

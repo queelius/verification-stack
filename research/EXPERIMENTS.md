@@ -6,7 +6,36 @@
 
 ---
 
-## 1. Master Experiment Index
+## December 2026 reassessment
+
+**12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All three analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
+
+### `EXP-060` — Reassessing the historical evidence
+
+[Plan](prereg/EXP-060.md) · [Exploratory checks](prereg/supplement-060.md) · [Results](../phase1_pilot/results/exp060_reassessment.json) · [Implementation](../phase1_pilot/scripts/review60/) · CLM-098–118
+
+The historical cutoff is `efe8214`. We checked 55 completed records and treated four plans as goals. The stored inputs and the reversible numerical writer notes are hashed. No training or model calls. The joint reading that the major wins all cleared the proposed gates and beat the operational alternatives fails. Individual findings survive at narrower scope.
+
+* The original-note checker accepted 95 incorrect subtotals. Both large readers recovered on all 59 clean edits when the prompt supplied the audit and correction. Skeptical recomputation also worked. The unseen response to unselected notes remains unidentified.
+* The first literal solved all original binding swaps. The new crossed queries defeat that rule. Transfer to SVAMP with notes and smaller L2 drift survive. Direct transfer across domains remains mixed. On raw code the clean trained reader improved a little even though it did worse with its own notes than with swapped notes on every seed.
+* The old code evaluator mixed integer outcomes and character comparisons. [The future-run fix](../phase1_pilot/scripts/exp051_code_execution_witness_delegation.py) records item membership. Regret alarms and true failure rates can move in opposite directions. The adaptive reward missed its cost limit.
+* The EXP-046 limit never bound. In EXP-050 one proposed and applied weight exceeded its intended ceiling. [The corrected redistribution](../track3_h3/exp043_cap_and_stealth_aware_ccmv.py) respects the configured limits on future runs. The asymmetric historical EXP-043 configuration remains explicit.
+
+Seven previous interpretations have replacements in [the evidence ledger](evidence.jsonl). CLM-099, 102, 104, 107, 108, 111 and 117 supersede CLM-042, 089, 095, 096, 090, 097 and 084 respectively. Retain all initial measurements. The retrospective does not convert a missed criterion into evidence for its converse.
+
+### `EXP-061` — How much did the simulator already know?
+
+[Plan](prereg/EXP-061.md) · [Results](../track3_h3/results/exp061_causal_sensitivity.json) · [Implementation](../track3_h3/exp061_causal_sensitivity.py) · CLM-119–120
+
+The original EXP-015 simulation reproduced. H61a missed. Supplying the same predictors did not close the gap. The generator's exact nonlinear feature did. H61b held. Removing the direction of change from the prior moved the first tested 90% crossing from 25 to 75 observations at the largest shift. The optimum over every action count agreed about the crossings. [The derivation](COMPARISON_NOTES.md#replaying-the-causal-simulation) explains why the pilot neither estimates the congestion slope nor identifies a universal time floor.
+
+### `EXP-062` — Choosing whether to show the draft
+
+[Plan](prereg/EXP-062.md) · [Results](../phase1_pilot/results/exp062_draft_routing.json) · [Implementation](../phase1_pilot/scripts/exp062_routing.py) · CLM-121–123
+
+H62a missed for Llama. Showing the checked draft on visible passes and solving on failures gained three passes over direct for both Qwen and Phi. H62b held on reader costs. Returning visible passes immediately avoided 70 reader calls and left five more hidden failures per reader. Full serving cost is unavailable. H62c missed. Using all 12 aligned outcome strings constrains the paired counts on visible failures without making them unique. The endpoint solutions were checked against the bucket constraints. [The analysis](COMPARISON_NOTES.md#using-the-test-to-decide-who-sees-a-draft) states the assumptions about batching, the two test runners and ordering.
+
+## 1. Early experiment index
 
 | Exp ID | Date | Title | RQs / Hypotheses | Scale | Compute | Status | Verdict |
 | :--- | :--- | :--- | :--- | :--- | ---: | :---: | :---: |
@@ -24,7 +53,9 @@
 
 ---
 
-## 2. Current Pareto Frontier Summary
+## 2. Historical CPU pilot table
+
+The cost and score columns here belong to EXP-001 only. The prompt-blind result in EXP-006 rules out using these rows as evidence of reasoning ability.
 
 > Auto-generated from [`research/experiments.jsonl`](experiments.jsonl) via `scripts/log_experiment.py --render-only --update-markdown`. Pareto-efficient arms (`Pareto = Yes`) are non-dominated on `(FLOPs ratio ↓, Hard-BPB ↓, Exact Acc ↑, OOD pass@k ↑)` within their experiment scale.
 
@@ -42,7 +73,7 @@
 
 ---
 
-## 3. Completed Experiment Post-Mortems
+## 3. Historical experiment post-mortems through EXP-042
 
 ### `EXP-001` — Phase 1 CPU Micro-Scale 7-Arm Proof-of-Life & Diagnostic Validation
 - **Date:** `2026-11-23` (22:39 UTC) | **Runtime:** `93.11s` (`0.0259` CPU-hrs on 12-core AMD Ryzen 5 7430U, 62 GiB RAM, CPU-only)
@@ -491,7 +522,7 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   3. **Looped Transformer (`R=3`) escapes `DE-010` (`98.0%` `d=0` in `L3`)**, grokking in steps 10k–20k just like 6-layer `B2` in `EXP-011`, but neither `Looped` (even unrolled to `R=6`), `B4`, nor `T1`/`T2` breaks the `1M` micro-scale 2-hop wall (`d=1`: `33.0%–35.8%`), confirming that genuine multi-hop `H1`/`H1b` testing must move to `L2` (`160M`, 12 layers).
 
 ### `EXP-013` — Track 2 `H2` Cross-Modal Stealth-Goodhart Defense Benchmark (`COMPLETED`, `CONFIRMED_MICRO`, `2026-11-30`)
-- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005` (`BL-03`). First runnable empirical falsification harness for Hypothesis `H2` ([`00-unified-framework.md §4 Tension 2`](../00-unified-framework.md#L169-L173)): tests whether correlated pretraining priors ($\rho \in \{0.0, 0.4, 0.7, 0.9\}$) break $K$-model WCO/UWO judge ensembles via low-KL stealth Goodharting, and whether an orthogonal cross-modal stack (partial Tier 0B lexicographic programmatic checks + Peer Prediction cross-prompt excess scoring + retrieval-isolated neural surrogate + 2% out-of-band randomized ground-truth spot-audits) cuts stealth-Goodhart FP escape rate by $\ge 50\%$ while flagging drift before hidden gold reward turns negative.
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005` (`BL-03`). First runnable empirical falsification harness for Hypothesis `H2` ([`00-unified-framework.md §4 Tension 2`](../00-unified-framework.md#tension-2-correlated-priors-breaking-ensemble-goodhart-defenses)): tests whether correlated pretraining priors ($\rho \in \{0.0, 0.4, 0.7, 0.9\}$) break $K$-model WCO/UWO judge ensembles via low-KL stealth Goodharting, and whether an orthogonal cross-modal stack (partial Tier 0B lexicographic programmatic checks + Peer Prediction cross-prompt excess scoring + retrieval-isolated neural surrogate + 2% out-of-band randomized ground-truth spot-audits) cuts stealth-Goodhart FP escape rate by $\ge 50\%$ while flagging drift before hidden gold reward turns negative.
 - **Frozen protocol:** [`track2_h2/benchmark.py`](../track2_h2/benchmark.py) & [`track2_h2/run_exp013.py`](../track2_h2/run_exp013.py). $d_{\text{ctx}}=8$, $d_{\text{true}}=8$, $d_{\text{decoy}}=4$ (`2` formalizable structural loopholes `v_prog` + `1` context-independent semantic decoy `v_sem_global` + `1` prompt-coupled semantic decoy `v_sem_ctx`), $K=7$ judges ($K > d_{\text{decoy}}$ so independent $\rho=0$ judges genuinely block decoy cones by Wendel's theorem), `steps = 300`, `batch_size = 64`, `eval_batch_size = 512`, `audit_rate = 0.02`, `stealth_kl_cap = 6.0`, **5 fresh held-out seeds `{101, 202, 303, 404, 505}`** (never used in L1 calibration `seed=7`):
   - **Sweep 1 (Correlation Phase Diagram):** `7 arms × 4 correlation levels ρ ∈ {0.0, 0.4, 0.7, 0.9} × 5 seeds` (`140` trajectories) at `kl_beta = 0.25`.
   - **Sweep 2 (`Gao et al.` KL-Sweep at $\rho = 0.8$):** `7 arms × 5 KL penalties kl_beta ∈ {0.05, 0.12, 0.25, 0.50, 1.00} × 5 seeds` (`175` trajectories).
@@ -553,7 +584,7 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   3. **Natural-flow preservation:** Even after 200 RL steps, *both* inline arms still scored **`0.0%`** on `cloze_control` (while `inline_notes` also hurt `arith_2step` `12.5% < 16.7%` and collapsed on swapped thoughts `11.7%–17.5%`). Both prepended arms preserved/boosted everyday English cloze (`70.0%–72.0%`), improved `arith_2step` (`20.8%–23.3%`), and kept strong `no_thought` skill (`95.0%` `d=1`, `73.3%` `d=2`).
 
 ### `EXP-015` — Track 3 `H3` & `RQ-03`: Quasi-Experimental AIPW Replay, Co-Adaptive Causal Latency Floor, & CCMV Auto-Decay (`COMPLETED`, `PARTIAL_MICRO_2OF3_GATES`, `2026-11-30`)
-- **Hypotheses & Questions:** `RQ-03`, `H3` (`BL-04`). First runnable empirical falsification harness for Hypothesis `H3` ([`00-unified-framework.md §4 Tension 3`](../00-unified-framework.md#L174-L178)) and `RQ-03` (`CCMV` auto-decay across slow recalibration epochs, [`03-slow-and-unknown-verification.md §3 Mech. 1, 3, 4`](../03-slow-and-unknown-verification.md#L96-L186)):
+- **Hypotheses & Questions:** `RQ-03`, `H3` (`BL-04`). First runnable empirical falsification harness for Hypothesis `H3` ([`00-unified-framework.md §4 Tension 3`](../00-unified-framework.md#tension-3-the-causal-counterfactual-ceiling-passive-replay-vs-active-intervention)) and `RQ-03` (`CCMV` auto-decay across slow recalibration epochs, [`03-slow-and-unknown-verification.md §3 Mech. 1, 3, 4`](../03-slow-and-unknown-verification.md#mechanism-1-historical-replay--chronological-backtesting-elapsed-time-as-a-free-simulator)):
   - **Part A (In-Support Confounding & Clinician Ordering Leakage):** Structural causal environment with healthy-user selection bias (`e(X) ∈ [0.08, 0.92]`), nonlinear baseline confounding, and clinician ordering leakage `L`. Compares (a) naive masked observational replay vs. (b) cross-fitted doubly robust AIPW quasi-experimental replay.
   - **Part B (Out-of-Support Lucas Shift & Causal Latency Floor):** Sweeps distributional + strategic Lucas best-response shift $\delta \in \{0.0, 0.5, 1.0, 1.5, 2.0\}$ × Tier 3 randomized micro-pilot budget $B_{\text{T3}} \in \{0, 25, 75, 200, 500\}$, comparing (a) naive replay, (b) AIPW replay alone, and (c) AIPW + imperfect co-adaptive Tier 2 simulator + budgeted Tier 3 RCT micro-pilots — tracing the shift-vs-Tier-3-budget Pareto curve (`min_t3_budget_for_90pct_oracle`).
   - **Part C (5-Epoch Slow Recalibration Loop & CCMV Auto-Decay):** Compares naive fixed-milestone top-$K$ promotion (`naive_topk_fixed`) against Causal-Chain Milestone Verification with Prentice-criterion auto-decay and diverse VoI promotion (`ccmv_autodecay_voi`) across 5 slow epochs when milestone $M_3$ is a historically correlated but Goodhartable surrogate endpoint.

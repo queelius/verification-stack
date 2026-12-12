@@ -1,10 +1,20 @@
 # Frontier Exploration Queue, Missing Pieces & Dead-Ends Graveyard
 
+## What to do next after the 12 December review
+
+The [reassessment](REASSESSMENT.md) and [worked comparisons](REPLAY_RESULTS.md) take priority over the historical queue below. These are research suggestions. Preregister before a new run.
+
+1. **Find the mistakes that a check can repair.** Use untouched writer outputs on held-out templates, including omitted instructions. Compare solving alone, accepting a draft, recomputing, a shuffled flag, a real flag, a correction and a check that reads the task. Separate planted faults. Save identities and both directions of outcome changes for all incoming problems. On code, include the inexpensive fallback from [EXP-062](REPLAY_RESULTS.md#draft-routing), run the actual gate, and record the extra hidden failures and cost of producing a draft.
+2. **Resolve two cheaper questions before training a larger model.** Test the [counterbalanced queries](../phase1_pilot/scripts/binding_controls.py) at fixed depths before interpreting an exit score. For raw continuation prediction, isolate the direct training loss, the reader's conditional loss and the note policy update. Compare own, permuted, shortened and empty notes against equal training and serving budgets. Use separate code sources for tuning and evaluation.
+3. **Measure the value of an audit.** Separate an alarm's accuracy from the effect of acting on it. Match the probability of false alarms and the actual cost of labels. Randomize enough full audits to observe failures outside top-ranked items. Hold initial policy, sample order and random draws fixed through the first intervention. Compare an actively binding cap with a no-op version. Record proposed and used weights, behavior, label probabilities, label delays and held-out outcomes. In simulation, vary the adoption rate separately from the prior on the new effect.
+
+Avoid scaling any of these on the strength of the old headlines alone. The older suggestions remain useful for their implementation details. See DE-015 through DE-019 before applying their conclusions.
+
 > **Prioritization Rule:** Rank work by **Value of Information per Compute-Dollar** ($\text{VoI} / (\$ \cdot \tau)$). De-risk mechanisms cheaply on local CPU (12 cores / 62 GiB RAM) before committing H100 GPU-hours.
 
 ---
 
-## 1. Prioritized Exploration Queue
+## 1. Historical exploration queue
 
 ### Tier A — Runnable Immediately on Local CPU ($0 GPU Cost, Highest VoI/$)
 
@@ -59,13 +69,13 @@ Honest inventory of every methodological, statistical, and engineering gap curre
 > **Rule (see [`research/PROCEDURE.md`](PROCEDURE.md)):** Never silently delete a failed idea or caught bug. Log every dead end here with its exact failure signature and mandatory defense so no future human or AI session wastes compute rediscovering it.
 
 ### `DE-001` — Binary Exact-Match Reward (`R1`) on Low-Accuracy Small Models
-- **Observed In:** `EXP-001` (`RL-R1`, `micro-small` 0.98M) & theoretical analysis ([`01-ssl-as-rl-latent-cot.md §1.3`](../01-ssl-as-rl-latent-cot.md#L56-L79)).
+- **Observed In:** `EXP-001` (`RL-R1`, `micro-small` 0.98M) & theoretical analysis ([`01-ssl-as-rl-latent-cot.md §1.3`](../01-ssl-as-rl-latent-cot.md#13-reward-design-taxonomy-for-ssl-as-rl-established-literature--original-synthesis)).
 - **Failure Signature:** `zero_var_frac = 1.00`, `active_group_frac = 0.00`, `reward_std = 0.000`, `loss_pg = 0.000`. All $G$ rollouts in every group produce identical binary rewards, starving GRPO of gradient signal; also non-strictly-proper (mode-collapsing on high-entropy tokens).
 - **Mandatory Defense:** Default to bounded strictly proper **Brier-score gain (`R3_brier`)** or clipped log-likelihood gain (`R2_log`, $\tau=5.0$) with dynamic $\sigma=0$ group filtering; keep `R1_exact` strictly as a negative-control ablation arm.
 
 ### `DE-002` — Un-Anchored Live No-Thought Baseline in Shared-$\theta$ SSL-as-RL
-- **Observed In:** Theoretical derivation ([`00-unified-framework.md §3.3`](../00-unified-framework.md#L134-L135)) & locked via anti-sabotage unit tests (`tests/test_rl.py`).
-- **Failure Signature:** When the same parameters $\theta$ compute both $p_\theta(y_t \mid x_{<t}, z_t)$ and the live baseline $p_\theta(y_t \mid x_{<t}, \varnothing)$, optimization inflates advantage by *degrading* no-thought prediction (positive `nothought_nll_drift` blowup) instead of improving thought quality.
+- **Observed In:** Theoretical derivation ([`00-unified-framework.md §3.3`](../00-unified-framework.md#33-a-training-reference-and-an-independent-check)) & locked via anti-sabotage unit tests (`tests/test_rl.py`).
+- **Failure mechanism.** Differentiating a gain $s_\theta(\text{note})-s_\theta(\text{direct})$ can reward making the direct path worse. A common detached baseline cancels in a centered group update without clipping. Direct prediction can still drift when parameters are shared. Drift by itself does not identify the cause.
 - **Mandatory Defense:** Always compute counterfactual gain against a **frozen, stop-gradiented reference anchor** $p_{\theta_{\text{ref}}}$ (`requires_grad=False`, `ref_ema_decay=1.0`) AND retain auxiliary no-thought NTP loss $\lambda_{\text{ntp}} \mathcal{L}_{\text{NTP}}(\theta)$ (`lambda_ntp = 0.2`), monitoring `nothought_nll_drift` in telemetry.
 
 ### `DE-003` — Train-vs-Eval Latent Interface & Delimiter Skew (`I2-Hybrid` Bug)
@@ -79,9 +89,9 @@ Honest inventory of every methodological, statistical, and engineering gap curre
 - **Mandatory Defense:** Require explicit 2-rank Gloo distributed unit test covering gradient synchronization whenever modifying `train.py` or `SSLRLTrainer`.
 
 ### `DE-005` — Multiplicative Zero-FP Hard Gating Without Cold-Start Shaping
-- **Observed In:** Track 2 analysis ([`00-unified-framework.md §3.2`](../00-unified-framework.md#L127-L128); [`02-verification-asymmetry-and-inversion.md §4`](../02-verification-asymmetry-and-inversion.md#L247-L323)).
-- **Failure Signature:** Multiplying $m$ binary zero-FP structural gates $\prod_{j=1}^m \mathbb{I}[I_j(x,y)]$ drives reward identically to zero at initialization ($\sigma=0$ collapse) whenever any single gate has low initial pass rate.
-- **Mandatory Defense:** Use **lexicographic staged gating** (Transform 3): bounded partial-credit shaping $\frac{\lambda_{\text{gate}}}{m}\sum_j s_j(x,y)$ unlocked strictly below the product-gated continuous residual / invariance bonus.
+- **Observed In:** Track 2 analysis ([`00-unified-framework.md §3.2`](../00-unified-framework.md#32-what-kind-of-error-can-the-learner-exploit); [`02-verification-asymmetry-and-inversion.md §4`](../02-verification-asymmetry-and-inversion.md#4-the-verification-design-playbook-original-proposal)).
+- **Failure mechanism.** Multiplying the residual score by a binary gate gives zero across a group if no candidate passes all the tests. A low pass rate makes this likely. For $G$ independent candidates with joint pass probability $p$, the chance of no pass is $(1-p)^G$.
+- **Mandatory defense.** Use partial credit to rank candidates when no one passes. For strict priority, rank by the joint pass bit first and then by the secondary score. Adding that bit to a secondary score in $[0,1)$ also works. Multiplying the residual by the bit alone gives no such guarantee.
 
 ### `DE-006` — Raw $\Delta\text{NLL}_{\text{swap}}$ Alone or Uncontrolled Pause-Token Compute Comparisons
 - **Observed In:** Track 1 §5.3 & §5.5 + `EXP-001` (`B3` pause control `0.0%` acc at `1.71×` `B2` FLOPs).
@@ -127,3 +137,33 @@ Honest inventory of every methodological, statistical, and engineering gap curre
 - **Observed In:** `EXP-020` (identified via `gpt-6.2-astra` audit) and empirically proven in `EXP-022` (`2026-12-02`, [`exp022_placement_boundary_and_fair_b5_summary.json`](../phase1_pilot/results/exp022_placement_boundary_and_fair_b5_summary.json), `CLM-050`, `CLM-051`).
 - **Failure Signature:** (1) On multi-step arithmetic (`GSM8K`), first-token predictive entropy at the direct answer boundary is *anti-correlated* with thinking benefit (models are confidently wrong on hard multi-step problems), causing entropy-gated routing to perform **worse than random routing** (`rl_prepend_log` `budget_050`: `23.0%` = `-4.80` pp below random!); (2) truncating `B5_gold_sft` rationales at `120` tokens and evaluating only in the 96-token prepend interface artificially depressed Gold-CoT SFT (`39.3%` in `EXP-020` vs. **`62.0%`** true native 256-token ceiling in `EXP-022` with `99.97%` full answers preserved).
 - **Mandatory Defense:** (1) Replace raw first-token entropy with a validation-frozen **benefit-predicted routing gate** (even 4 cheap features `[entropy, max_prob, prompt_len, digit_count]` beat first-token entropy on **15/15** `(arm × budget)` cells in `EXP-022`, lifting `rl_prepend_log` `budget_050` from `23.0%` to **`37.0%` [`+8.30` pp over random]**) and report exact end-to-end FLOPs including prefill + decode + replay; (2) always preserve complete gold rationales + final answers (`>99.5%`) and evaluate supervised `B5` baselines in **both** their native generation format and any matched-interface format.
+
+### `DE-015` — Selecting the right answer before evaluating the check
+
+[EXP-060, CLM-105–108](REPLAY_RESULTS.md#arithmetic) and [EXP-062, CLM-121–123](REPLAY_RESULTS.md#draft-routing). Filtering on any occurrence of the correct value removed every warehouse problem. Local arithmetic consistency missed solutions to the wrong problem. Code outcomes without bucket membership also made the original paired tests unreliable.
+
+Keep the original population, record task IDs and every decision at the time it occurs, and use ground truth only for scoring. Distinguish the check from the information disclosed with its result. Verify both the implemented rule and the cheapest fallback on the same tasks.
+
+### `DE-016` — A control that leaves the shortcut intact
+
+[EXP-060, CLM-099–104](REPLAY_RESULTS.md#reading-and-routing). Swapping two digits preserved a fixed-position solution. Rescuing a broken inline format could look like useful reasoning. Teacher and RL recipes used different example filters and budgets.
+
+Run the simplest shortcut without the query. Cross value order with the requested variable and alias relation. Keep a direct baseline, length controls, identical evaluation formats and actual compute accounting. Preserve the specific within-format findings.
+
+### `DE-017` — Treating a score change or a quiet alarm as reliability
+
+[EXP-060, CLM-109–114](REPLAY_RESULTS.md#monitoring). A style shift may move both classes. A group containing only bad choices has zero avoidable selection regret. A nominal fraction of groups and the same fraction of visible passes fund different numbers of checks.
+
+Report availability, choice quality given availability, final accuracy, the joint rate of escaping bugs and the rate conditional on a visible pass. Record actual audit costs and measure both false alarms and missed changes on a defined horizon.
+
+### `DE-018` — Attributing behavior to a reward weight
+
+[EXP-060, CLM-115–118](REPLAY_RESULTS.md#delayed-feedback). A coefficient that shrinks can coexist with more of the rewarded behavior. An idle cap or a proposal made after the last update cannot cause the recorded gain. The older redistribution routine could violate a configured cap.
+
+Record paired initial states, pre-constraint weights, binding events, applied weights, behavior and fresh outcomes. Test the projection's bounds and mass conservation. Keep audit yield distinct from a policy's held-out accuracy.
+
+### `DE-019` — Treating a simulator's prior knowledge as evidence acquired
+
+[EXP-061, CLM-119–120](REPLAY_RESULTS.md#causal-replay). A noisy multiple of the true shift direction changed how many pilot observations sufficed. A single pilot saturation did not separate the response to adoption from an intercept.
+
+State every source of information supplied to each method. Include a misspecified prior and a correctly specified positive control. Use common draws for contrasts and independent settings to test generalization. Sample counts become times only under a specified collection process.
