@@ -213,7 +213,7 @@ def analyze(deadline: float) -> Record:
                       "decisions": decisions(routes, comparisons["visible_exec_vs_coop"])}
     gates = {k: all(result["decisions"][k] for result in results.values()) for k in ("h62a", "h62b", "h62c")}
     verdict = "_".join(k.upper() + ("_MET" if value else "_MISSED") for k, value in gates.items())
-    return {"schema_type": "diagnostic_summary", "exp_id": "EXP-062", "preregistration_commit": PREREG,
+    return {"arms": [], "schema_type": "diagnostic_summary", "exp_id": "EXP-062", "preregistration_commit": PREREG,
             "history": HISTORY, "inputs": inputs, "decision": {"verdict": verdict, **gates},
             "pattern_count": len(assignment.patterns), "sizes": sizes, "results": results}
 
