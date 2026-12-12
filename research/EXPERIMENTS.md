@@ -20,6 +20,12 @@ Both thresholds met. Imitation frequently conflicts with the shortest path on co
 
 All three decision thresholds met on test fold 0. Goal pairing helped both prediction and actual navigation. Outdegree with exhaustive two-click checks finished more often, while using more checks. The two policies reached and converted different numbers of opportunities. Verify the value of a limited set of checks before preferring either source.
 
+### `EXP-066` — A fixed allowance of two link checks
+
+[Registration and post-mortem](prereg/EXP-066.md) · [Metrics](../phase1_pilot/results/exp066_probes.json) · [Comparisons](NAVIGATION_RESULTS.md#two-checks)
+
+The reversal replicated on fold 1. Goal pairing helped aim the checks. Masking title words preserved much of the gain from text. Combining outdegree guidance with the paired probe rule missed the joint threshold. The best descriptive lexical rule searched candidate articles for the destination title. The study measures value per verification opportunity, with unequal access to records and unequal indexing costs.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
