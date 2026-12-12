@@ -34,13 +34,18 @@ def git_head() -> str:
 def record(
     exp: str, prereg: str, code: str, started: float, result: dict[str, Any],
     path: Path, *, seconds_limit: float = 30, extra_inputs: dict[str, str] | None = None,
+    default_archive: bool = True,
 ) -> None:
     duration = time.monotonic() - started
     if duration > seconds_limit:
         raise TimeoutError(f"Exceeded {seconds_limit:g} seconds")
+    inputs = {URL: SHA256} if default_archive else {}
+    inputs.update(extra_inputs or {})
+    if not inputs:
+        raise ValueError("Missing registered inputs")
     metrics = {
         "schema_type": "diagnostic_summary", "arms": [], "exp_id": exp,
-        "preregistration_commit": prereg, "inputs": {URL: SHA256, **(extra_inputs or {})},
+        "preregistration_commit": prereg, "inputs": inputs,
         "hardware": "CPU / " + platform.machine(), "compute_hours": duration / 3600,
         "elapsed_seconds": duration,
         "execution": {"git_sha": code, "python": platform.python_version(), "numpy": np.__version__},
