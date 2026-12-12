@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import gc
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -30,6 +29,7 @@ for _p in (str(REPO_ROOT), str(PILOT_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from scripts.paired_outcomes import mcnemar_exact_bits
 from scripts.exp028_unleakable_twostage_and_singlepass_router import extract_final_int
 from scripts.exp034_auditable_trust_ladder import (
     DEFAULT_READERS,
@@ -45,17 +45,6 @@ from scripts.exp040_error_propagation_defenses import (
     audit_arithmetic_equations,
     format_defense_chat,
 )
-
-
-def mcnemar_exact_bits(a_bits: str, b_bits: str) -> dict[str, Any]:
-    a1b0 = sum(1 for a, b in zip(a_bits, b_bits) if a == "1" and b == "0")
-    a0b1 = sum(1 for a, b in zip(a_bits, b_bits) if a == "0" and b == "1")
-    n = a1b0 + a0b1
-    if n == 0:
-        return {"n": len(a_bits), "a1_b0": 0, "a0_b1": 0, "p_two_sided": 1.0}
-    k = min(a1b0, a0b1)
-    p = min(1.0, 2.0 * sum(math.comb(n, i) for i in range(k + 1)) / (2 ** n))
-    return {"n": len(a_bits), "a1_b0": a1b0, "a0_b1": a0b1, "p_two_sided": p}
 
 
 @torch.no_grad()

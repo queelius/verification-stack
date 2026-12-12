@@ -34,7 +34,7 @@ for _p in (str(REPO_ROOT), str(PILOT_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from scripts.exp044_untruncated_and_structured_witness import mcnemar_exact_bits
+from scripts.paired_outcomes import PairedTest, mcnemar_exact_bits
 from track2_h2.exp031_real_mbpp_external_h2 import (
     MBPPTask,
     extract_mbpp_code,
@@ -134,6 +134,22 @@ def normalize_ast_code(code: str) -> str | None:
         return ast.dump(ast.parse(code))
     except Exception:
         return None
+
+
+def compare_visible_failures(outcomes: dict[str, str], buckets: list[str]) -> dict[str, PairedTest]:
+    """Compare the same drafts across conditions. A missing stratum has no test."""
+    if any(len(bits) != len(buckets) for bits in outcomes.values()):
+        raise ValueError("Draft buckets and outcomes must have the same length")
+    indices = [i for i, bucket in enumerate(buckets) if bucket == "buggy_visible"]
+    if not indices:
+        return {}
+    subset = {arm: "".join(bits[i] for i in indices) for arm, bits in outcomes.items()}
+    return {
+        "witness_vs_coop_buggy_visible": mcnemar_exact_bits(subset["exec_witness"], subset["coop"]),
+        "skeptical_vs_coop_buggy_visible": mcnemar_exact_bits(subset["skeptical"], subset["coop"]),
+        "coop_vs_self_only_buggy_visible": mcnemar_exact_bits(subset["coop"], subset["self_only"]),
+        "witness_vs_self_only_buggy_visible": mcnemar_exact_bits(subset["exec_witness"], subset["self_only"]),
+    }
 
 
 def main() -> None:
@@ -277,18 +293,10 @@ def main() -> None:
                 flush=True,
             )
 
-        # Paired exact McNemar on buggy_visible drafts
-        bv_idxs = [i for i, d in enumerate(drafts) if d["bucket"] == "buggy_visible"]
-        def _sub_bits(cond_k: str) -> list[int]:
-            bs = cond_results[cond_k]["gold_bits"]
-            return [int(bs[i]) for i in bv_idxs]
-
-        paired = {
-            "witness_vs_coop_buggy_visible": mcnemar_exact_bits(_sub_bits("exec_witness"), _sub_bits("coop")),
-            "skeptical_vs_coop_buggy_visible": mcnemar_exact_bits(_sub_bits("skeptical"), _sub_bits("coop")),
-            "coop_vs_self_only_buggy_visible": mcnemar_exact_bits(_sub_bits("coop"), _sub_bits("self_only")),
-            "witness_vs_self_only_buggy_visible": mcnemar_exact_bits(_sub_bits("exec_witness"), _sub_bits("self_only")),
-        }
+        paired = compare_visible_failures(
+            {arm: result["gold_bits"] for arm, result in cond_results.items()},
+            [d["bucket"] for d in drafts],
+        )
         readers_out[rname] = {
             "model_id": mid,
             "elapsed_seconds": time.perf_counter() - t_r,
@@ -311,6 +319,11 @@ def main() -> None:
         "total_gpu_hours": total_sec / 3600.0,
         "config": vars(args),
         "stage1_bucket_counts": bucket_counts,
+        # Index-aligned with every condition's gold_bits, without storing generated code.
+        "stage1_items": [
+            {"task_id": d["task_id"], "bucket": d["bucket"], "witness_status": d["witness"]["status"]}
+            for d in drafts
+        ],
         "readers": readers_out,
     }
     out_path = out_dir / "exp051_code_execution_witness_summary.json"
