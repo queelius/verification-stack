@@ -14,6 +14,12 @@
 
 Both thresholds met. Imitation frequently conflicts with the shortest path on completed training attempts. Even random first moves often allow a finish within one additional click given an optimal continuation. See DE-020. Test the whole policy.
 
+### `EXP-065` — Goal conditioning, shuffling and local checks
+
+[Registration and post-mortem](prereg/EXP-065.md) · [Metrics](../phase1_pilot/results/exp065_pairing.json) · [Comparisons](NAVIGATION_RESULTS.md#destination-pairing)
+
+All three decision thresholds met on test fold 0. Goal pairing helped both prediction and actual navigation. Outdegree with exhaustive two-click checks finished more often, while using more checks. The two policies reached and converted different numbers of opportunities. Verify the value of a limited set of checks before preferring either source.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
