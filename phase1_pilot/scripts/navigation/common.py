@@ -1,0 +1,41 @@
+"""Provenance shared by navigation diagnostics. Run from phase1_pilot."""
+
+from __future__ import annotations
+
+import json
+import platform
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .archive import SHA256, URL
+
+
+def git_head() -> str:
+    if subprocess.check_output(["git", "status", "--porcelain"], text=True):
+        raise RuntimeError("Commit the implementation and inputs before running")
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+
+
+def record(
+    exp: str, prereg: str, code: str, started: float, result: dict[str, Any],
+    path: Path, *, seconds_limit: float = 30,
+) -> None:
+    duration = time.monotonic() - started
+    if duration > seconds_limit:
+        raise TimeoutError(f"Exceeded {seconds_limit:g} seconds")
+    metrics = {
+        "schema_type": "diagnostic_summary", "arms": [], "exp_id": exp,
+        "preregistration_commit": prereg, "inputs": {URL: SHA256},
+        "hardware": "CPU / " + platform.machine(), "compute_hours": duration / 3600,
+        "elapsed_seconds": duration,
+        "execution": {"git_sha": code, "python": platform.python_version(), "numpy": np.__version__},
+        **result,
+    }
+    output = json.dumps(metrics, allow_nan=False, sort_keys=True, indent=2) + "\n"
+    with path.open("x", encoding="utf-8") as f:
+        f.write(output)
+    print(json.dumps({"decision": metrics["decision"], "elapsed_seconds": duration}))
