@@ -1,0 +1,24 @@
+{
+  "arms": [],
+  "compute_hours": 0.0002777777777777778,
+  "decision": {
+    "analysis_started": false,
+    "verdict": "ABORTED_MISSING_STAGED_ARCHIVE"
+  },
+  "elapsed_seconds": 1,
+  "execution": {
+    "exit_code": 1,
+    "git_sha": "925d43020f1c374fbb2ae7adc194faf92cd6e36e",
+    "job_id": "j-e8cd82db",
+    "lines": [
+      "FileNotFoundError: [Errno 2] No such file or directory: 'cora.zip'",
+      "job j-e8cd82db finished rc=1 on siue-cn19-7454 in 1s"
+    ],
+    "log_sha256": "14e550ef18664c4418d35664dd3cd9173a48fd748f42fe6096d24f900172dd74"
+  },
+  "exp_id": "EXP-075a",
+  "hardware": "1 CPU / siue-cn19-7454",
+  "parent": "EXP-075",
+  "preregistration_commit": "d5ef3028aaa1d4fe4489c304bb1f565a531d5eff",
+  "schema_type": "diagnostic_summary"
+}
