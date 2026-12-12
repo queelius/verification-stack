@@ -206,7 +206,8 @@ def render(root: Path) -> str:
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
                      ("exp068_openings", openings), ("exp069_embeddings", learned),
                      ("exp070_margins", margins), ("exp071_fallback", fallback),
-                     ("exp072_intent", intent), ("exp073_transfer", transfer)):
+                     ("exp072_intent", intent), ("exp073_transfer", transfer),
+                     ("exp074_window", window)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -477,4 +478,51 @@ def transfer(x: dict) -> list[str]:
          f"The four-component index used {index['table_bytes']:,} bytes. Its sums agreed with "
          f"the masked scores to {index['mask_error']:.2g} across {index['mask_checks']:,} checks. "
          f"{x['rollout_checks']:,} route checks agreed with the earlier implementation."),
+    ]
+
+
+def window(x: dict) -> list[str]:
+    stages, changes, events, tests = [], [], [], []
+    for code, name in (("replay", "Recorded"), ("new", "Other goals")):
+        v = x[code]
+        if not v["n"]:
+            continue
+        n, z, d = v["n"], v["totals"], v["differences"]
+        stages.append([name, f"{n:,}", f"{v['goals']:,}",
+                       *(pct(z[k] / n) for k in ("pp", "fp", "pf", "ff"))])
+        changes.append([name, *(interval(d[k]) for k in ("early", "late", "total", "interaction"))])
+        for k, label in (("p", "Plain"), ("f", "Fitted")):
+            def count(field: str, prefix: str = k, counts: dict = z) -> int:
+                return counts[prefix + "_" + field]
+            events.append([name, label, count("checked"), count("same"),
+                           count("suggested_hit"), count("suggested_rescue"),
+                           count("second_hit"), count("second_rescue")])
+            tests.append([name, label, pct(z[k * 2] / n), pct(count("suggested") / n),
+                          pct(count("second") / n), pct(count("exhaustive") / n),
+                          interval(d[k + "_vs_second"])])
+    c = x["coverage"]
+    return [
+        "## Switching guides and checking disagreements", source(x, "exp074_window"),
+        (f"The recorded missions repeat EXP-073. Of {c['articles']:,} articles, {c['seen']:,} "
+         f"appeared as destinations in attempt records. Of the rest, {c['skipped']:,} lacked 24 eligible "
+         f"starts. The other panel uses 24 starts per remaining destination. Only {x['new']['goals']:,} "
+         "destinations qualified, below the required 100. Its results are descriptive. "
+         "All outcomes count finishes within one extra click."),
+        ("P adds the four word scores equally. F uses the weights fitted on unfinished detours. "
+         "The first letter governs the early moves. The second governs the last three available "
+         "clicks, starting when a two-click finish can first be possible."),
+        table("Missions|Count|Goals|PP|FP|PF|FF", stages),
+        ("Loss in percentage points when replacing P with F. Positive favors P. "
+         "Average each change over the two orders of replacement. Early and late sum to the total "
+         "before rounding. Interaction is the early loss under late P minus the early loss under late F."),
+        table("Missions|Early|Late|Total|Interaction", changes),
+        ("Each guide and its rival rank unvisited options on the same page. At the first disagreement "
+         "with two or three clicks left, check either the rival’s suggestion or the guide’s second choice. "
+         "Same counts identical proposals. Hits link directly to the goal. Saves count hits that turn a "
+         "miss into a finish. Within a row both rules use exactly the stated number of checks."),
+        table("Missions|Guide|Checks|Same|Rival hits|Rival saves|Second hits|Second saves", events),
+        ("Completion on all missions. Exhaustive checks every eligible option at both opportunities. "
+         "The final column compares the two one-query policies in percentage points. "
+         "The disagreement trigger requires both guides."),
+        table("Missions|Guide|Unaided|Rival|Second|Exhaustive|Rival minus second", tests),
     ]

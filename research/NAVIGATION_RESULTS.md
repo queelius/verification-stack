@@ -341,3 +341,41 @@ Fitted word groups minus each alternative on all journeys, in percentage points.
 | Fixed order | +31.73 [+30.60, +32.85] | +45.50 [+43.88, +47.07] | +13.39 [+12.25, +14.55] | 5198 | 58 |
 
 The separate calculation reproduced 12 detour panels. The four-component index used 678,298,112 bytes. Its sums agreed with the masked scores to 1.2e-15 across 26,706 checks. 6,496 route checks agreed with the earlier implementation.
+
+## Switching guides and checking disagreements
+
+[EXP-074](prereg/EXP-074.md) · [Metrics](../phase1_pilot/results/exp074_window.json) · Code `71646c6282` · 35.06 s on CPU
+
+The recorded missions repeat EXP-073. Of 4,604 articles, 3,973 appeared as destinations in attempt records. Of the rest, 543 lacked 24 eligible starts. The other panel uses 24 starts per remaining destination. Only 88 destinations qualified, below the required 100. Its results are descriptive. All outcomes count finishes within one extra click.
+
+P adds the four word scores equally. F uses the weights fitted on unfinished detours. The first letter governs the early moves. The second governs the last three available clicks, starting when a two-click finish can first be possible.
+
+| Missions | Count | Goals | PP | FP | PF | FF |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded | 11,296 | 2,955 | 49.7% | 49.6% | 47.3% | 47.4% |
+| Other goals | 2,112 | 88 | 28.1% | 28.6% | 26.8% | 27.1% |
+
+Loss in percentage points when replacing P with F. Positive favors P. Average each change over the two orders of replacement. Early and late sum to the total before rounding. Interaction is the early loss under late P minus the early loss under late F.
+
+| Missions | Early | Late | Total | Interaction |
+| --- | ---: | ---: | ---: | ---: |
+| Recorded | -0.02 [-0.47, +0.46] | +2.33 [+1.71, +2.96] | +2.31 [+1.52, +3.12] | +0.26 [-0.07, +0.56] |
+| Other goals | -0.40 [-1.75, +1.02] | +1.44 [-0.40, +3.36] | +1.04 [-1.33, +3.65] | -0.14 [-0.81, +0.47] |
+
+Each guide and its rival rank unvisited options on the same page. At the first disagreement with two or three clicks left, check either the rival’s suggestion or the guide’s second choice. Same counts identical proposals. Hits link directly to the goal. Saves count hits that turn a miss into a finish. Within a row both rules use exactly the stated number of checks.
+
+| Missions | Guide | Checks | Same | Rival hits | Rival saves | Second hits | Second saves |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded | Plain | 2833 | 2123 | 357 | 121 | 378 | 139 |
+| Recorded | Fitted | 2839 | 1946 | 612 | 339 | 505 | 251 |
+| Other goals | Plain | 603 | 420 | 13 | 4 | 20 | 11 |
+| Other goals | Fitted | 579 | 406 | 49 | 33 | 27 | 11 |
+
+Completion on all missions. Exhaustive checks every eligible option at both opportunities. The final column compares the two one-query policies in percentage points. The disagreement trigger requires both guides.
+
+| Missions | Guide | Unaided | Rival | Second | Exhaustive | Rival minus second |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded | Plain | 49.7% | 50.8% | 51.0% | 73.7% | -0.16 [-0.34, +0.00] |
+| Recorded | Fitted | 47.4% | 50.4% | 49.6% | 73.9% | +0.78 [+0.51, +1.05] |
+| Other goals | Plain | 28.1% | 28.3% | 28.6% | 45.3% | -0.33 [-0.95, +0.00] |
+| Other goals | Fitted | 27.1% | 28.6% | 27.6% | 46.0% | +1.04 [+0.24, +2.08] |

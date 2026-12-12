@@ -110,3 +110,13 @@ On [different starting pages](NAVIGATION_RESULTS.md#learning-from-unfinished-tri
 We then asked the learner to navigate. For this test we excluded training starts and training destinations in their respective roles. The other articles, vocabulary and graph were still familiar. Of 11,296 missions the fitted rule finished 47.4% within one extra click. It beat the mean of 24 fits with scrambled assignments by 34.72 points. Some scrambled fits reversed the entire ranking. The simple rule of adding the four parts equally, without fitting anything, finished **49.7%**.
 
 The fitted rule actually found more shortest openings than plain overlap. When we used the fitted rule for just the first click and gave both policies the same continuation, the difference in finishes was small and uncertain. Using the fitted rule throughout rescued 569 trips and spoiled 830. The counts explain why the apparent gain against shuffled training is poor evidence for changing the policy.
+
+## Where the loss occurred
+
+We [exchanged the two rules](NAVIGATION_RESULTS.md#switching-guides-and-checking-disagreements) when three clicks remained. This is the earliest moment a two-click finish can be possible with our deadline. Averaging over both orders of replacement, the late decisions accounted for a loss of 2.33 points. The early decisions gained 0.02 points, with considerable uncertainty about the sign. When allowed to check every possible two-click finish, the two guides reached nearly the same fraction of destinations.
+
+There is a cheaper question. When the two guides first disagree with two or three clicks left, spend one check. Should we look up the other guide's favorite or our own second choice?
+
+For the fitted guide, checking the plain alternative rescued 339 trips, compared with 251 for its own second choice. For the plain guide, checking the fitted alternative rescued 121 trips, compared with 139 for its own second choice. Within each comparison, the checks happen on identical pages and missions. Choosing when to check still costs two rankings.
+
+We also set aside every destination absent from the human attempts. Only 88 offered enough reachable starts. We required 100. That comparison remains inconclusive. Collecting more starts per destination cannot fill this gap.

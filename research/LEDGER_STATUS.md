@@ -13,11 +13,11 @@
 | `H2` | 25 | 3 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
 | `RQ-01` | 43 | 13 | 5 | 29 | 7 |
-| `RQ-02` | 36 | 8 | 1 | 15 | 1 |
+| `RQ-02` | 37 | 8 | 2 | 16 | 1 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 18 | 9 | 0 | 3 | 0 |
+| `RQ-04` | 19 | 9 | 1 | 4 | 0 |
 
-## Ledger Totals: 69 completed, 4 planned/preregistered (73 total records), 156 structured claims (148 active), 119.72 GPU-hours + 19.16 CPU-hours (138.88 total logged compute-hours).
+## Ledger Totals: 70 completed, 4 planned/preregistered (74 total records), 159 structured claims (151 active), 119.72 GPU-hours + 19.16 CPU-hours (138.89 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -32,10 +32,11 @@ _None — every preregistered experiment is logged._
 | `EXP-004` | `planned` | Phase 3 Cross-Domain Tier 0B-2 Stack Prototype & H2 Stealth-Goodhart Defense |
 | `EXP-005` | `planned` | Phase 4 Causal Interventional Replay & H3 Causal Latency Floor Loop |
 
-## Completed Experiments (69 Verified)
+## Completed Experiments (70 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-074` | 2026-12-12 | 0.01 | CPU-hr | `CLM-157`, `CLM-158`, `CLM-159` | `phase1_pilot/results/exp074_window.json` | `H74A_MET_H74B_INSUFFICIENT_H74C_INSUFFICIENT_H74D_INSUFFICIENT` |
 | `EXP-073` | 2026-12-12 | 0.01 | CPU-hr | `CLM-154`, `CLM-155`, `CLM-156` | `phase1_pilot/results/exp073_transfer.json` | `H73A_MET_H73B_MET_H73C_MISSED_H73D_MISSED` |
 | `EXP-072` | 2026-12-12 | 0.01 | CPU-hr | `CLM-151`, `CLM-152`, `CLM-153` | `phase1_pilot/results/exp072_intent.json` | `H72A_MET_H72B_MET_H72C_MET_H72D_MET` |
 | `EXP-071` | 2026-12-12 | 0.31 | CPU-hr | `CLM-148`, `CLM-149`, `CLM-150` | `phase1_pilot/results/exp071_fallback.json` | `H71A_MET_H71B_MET_H71C_MISSED_H71D_MET` |

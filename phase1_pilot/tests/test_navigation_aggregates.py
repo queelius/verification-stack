@@ -298,3 +298,38 @@ def test_detour_learning_against_control_scores_and_transfer_criteria() -> None:
     ):
         met = all(z["mean"] >= threshold and z["low"] > 0. for z, threshold in comparisons)
         assert x["decision"][criterion] == ("met" if met else "missed")
+
+
+def test_window_substitution_and_equal_probe_accounts() -> None:
+    x = load(74)
+    earlier = load(73)["navigation"]["all"]
+    assert x["replay"]["n"] == earlier["n"]
+    for k, arm, field in (("pp", "plain", "finish1"), ("ff", "learned", "finish1"),
+                          ("one", "learned", "first1")):
+        actual = x["replay"]["totals"][k]
+        assert actual / earlier["n"] == pytest.approx(earlier["scores"][arm][field])
+    c = x["coverage"]
+    assert c["articles"] == c["seen"] + c["skipped"] + x["new"]["goals"]
+    assert x["new"]["n"] == 24 * x["new"]["goals"]
+    for group in ("new", "replay"):
+        a = x[group]
+        if not a["n"]:
+            continue
+        d, z = a["differences"], a["totals"]
+        n = a["n"]
+        assert sum(a["distance"].values()) == n
+        assert (z["pp"] - z["ff"]) / n == pytest.approx(d["total"]["mean"])
+        assert d["early"]["mean"] + d["late"]["mean"] == pytest.approx(d["total"]["mean"])
+        assert (z["pp"] + z["pf"] - z["fp"] - z["ff"]) / (2*n) == pytest.approx(d["early"]["mean"])
+        for guide in ("p", "f"):
+            check = z[guide + "_checked"]
+            for mode in ("suggested", "second"):
+                name = guide + "_" + mode
+                assert z[name] == z[guide * 2] + z[name + "_rescue"]
+                assert z[name + "_rescue"] <= z[name + "_hit"] <= check
+                assert z[guide * 2] <= z[name] <= z[guide + "_exhaustive"] <= n
+            contrast = d[guide + "_vs_second"]
+            delta = z[guide + "_suggested"] - z[guide + "_second"]
+            assert contrast["mean"] == pytest.approx(delta / n)
+            assert contrast["positive"] - contrast["negative"] == delta
+            assert contrast["positive"] + contrast["negative"] <= check - z[guide + "_same"]

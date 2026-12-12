@@ -68,6 +68,12 @@ All four criteria met. Article similarity excluding both titles recovered the ac
 
 Fitting word weights on failed detours cleared the assignment threshold over chance. Much of the log loss advantage came from scaling all scores together. On new destinations, the fitted policy beat the shuffle mean and lost to plain word overlap. The outdegree comparison also missed its opening criterion. Count gains and losses at both stages. See DE-024.
 
+### `EXP-074` — Exchanging early and late choices
+
+[Registration and post-mortem](prereg/EXP-074.md) · [Metrics](../phase1_pilot/results/exp074_window.json) · [Comparisons](NAVIGATION_RESULTS.md#switching-guides-and-checking-disagreements)
+
+On the recorded panel the late window accounted for the loss averaged over both substitution orders. Checking the plain suggestion helped the fitted guide more than its own second choice. Checking the fitted suggestion gave the plain guide no such benefit. The panel of destinations absent from human attempts had too few eligible goals. All three new-panel hypotheses remain inconclusive.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.
