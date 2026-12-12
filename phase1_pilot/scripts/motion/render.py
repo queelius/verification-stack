@@ -84,6 +84,67 @@ def readout(data: dict[str, Any]) -> list[str]:
     ]
 
 
+def replication(data: dict[str, Any]) -> list[str]:
+    audit, scores = data["audit"], data["scores"]
+    labels = {"A": "Synchronized", "B": "Shifts averaged", "E": "Balanced target blocks",
+              "S": "Means and log SDs", "P": "Principal components",
+              "summary": "All summaries", "full": "All inputs"}
+    activities = ("Walking", "Upstairs", "Downstairs", "Sitting", "Standing", "Jogging")
+    metrics = {"match": "Match", "explained": "Gyro", "recall": "Activity"}
+    accuracy, tests, pairs = [], [], []
+    for key, label in labels.items():
+        row = scores[key]
+        accuracy.append([f"{key} · {label}", pct(row.get("explained")), pct(row.get("match")),
+                         pct(row["accuracy"]), pct(scores.get(key + "_q", {}).get("accuracy")),
+                         pct(scores.get(key + "_pool", {}).get("accuracy"))])
+    for test, items in data["tests"].items():
+        for item in items:
+            passed = item["passed"]
+            tests.append([test.upper() if test != "context" else "Other",
+                          f"{item['a']} minus {item['b']}", metrics[item["metric"]], variation(item),
+                          item["people"], item["groups"],
+                          "—" if item["margin"] is None else f"{100 * item['margin']:.0f}",
+                          "—" if passed is None else ("yes" if passed else "no")])
+    for i, label in enumerate(activities):
+        pairs.append([label, f"{audit['windows_by_activity'][i]:,}", f"{audit['pairs_by_activity'][i]:,}",
+                      *[pct(scores[k]["matching_by_activity"][i]) for k in ("A", "B")],
+                      *[pct(scores[k]["recall"][i]) for k in ("A", "B", "A_q", "B_q", "S")]])
+    return [
+        "## A second phone archive",
+        ("[EXP-078](prereg/EXP-078.md) · [Metrics](../phase1_pilot/results/exp078_motion_sense.json) · "
+         f"Code `{data['execution']['git_sha'][:10]}` · {data['elapsed_seconds']:.2f} s on CPU"),
+        (f"[MotionSense](https://github.com/mmalekzadeh/motion-sense) supplied {audit['trials']} trials, "
+         f"{audit['rows']:,} rows and {audit['windows']:,} complete usable windows. "
+         f"Excluded {audit['invalid']:,} complete windows and left {audit['tail_rows']:,} trailing "
+         f"rows outside the last complete windows. Across {audit['fits']} fits, each of "
+         f"{audit['people']} people supplied test outcomes in only one group. "
+         "The phone was carried in a front pocket. Jogging replaces lying down. "
+         "Activity labels are the instructed trial activities."),
+        ("Gyro measures explained error. Match assigns two real gyro windows to two acceleration "
+         "windows from the same person, trial and activity. The two windows share no samples. "
+         "The last three columns measure activity accuracy with each reader. Every method "
+         "was fit anew on this collection. The same people and windows enter all comparisons."),
+        table("Representation|Gyro|Match|Linear|Quadratic|Pooled", accuracy),
+        "## Matched comparisons on MotionSense",
+        ("Units are percentage points. The suffix _q indicates a quadratic reader. Intervals "
+         "resample whole test triples holding fitted models fixed. People and groups count "
+         "positive differences out of 24 and eight. Each requirement needs its mean margin, "
+         "19 people and six groups. The last two comparisons have no decision threshold."),
+        table("Test|Contrast|Outcome|Difference|People|Groups|Margin|Passed", tests),
+        ("Registered conjunctions. "
+         + " · ".join(f"{k.upper()} {v}" for k, v in data["decision"].items()) + "."),
+        "## Matching within each activity",
+        (f"There are {audit['pairs']:,} nonoverlapping pairs. Each activity and each person "
+         "receives equal weight. The last five columns are activity recalls."),
+        table("Activity|Windows|Pairs|A match|B match|A|B|A_q|B_q|S", pairs),
+        ("Walking, stairs and jogging count as moving. Sitting and standing count as stationary. "
+         "Contributions use the total null error as the common denominator."),
+        table("Arm|Moving match|Stationary match|Summary contribution|Temporal contribution|Correct phase",
+              ([k, *[pct(scores[k][f]) for f in ("moving", "stationary", "summary_gain", "signed_gain", "timing")]]
+               for k in ("A", "B", "E"))),
+    ]
+
+
 def render(root: Path) -> str:
     data = json.loads((root / "phase1_pilot/results/exp076_motion.json").read_text())
     audit, scores, comparisons = data["audit"], data["scores"], data["differences"]
@@ -153,4 +214,7 @@ def render(root: Path) -> str:
     follow_up = root / "phase1_pilot/results/exp077_readout.json"
     if follow_up.exists():
         sections.extend(readout(json.loads(follow_up.read_text())))
+    external = root / "phase1_pilot/results/exp078_motion_sense.json"
+    if external.exists():
+        sections.extend(replication(json.loads(external.read_text())))
     return "\n\n".join(sections) + "\n"

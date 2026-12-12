@@ -7,6 +7,7 @@ import hashlib
 import json
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -122,9 +123,12 @@ def verify_replay(scores: Detail, diffs: Detail, ref: Detail, sizes: list[int], 
     return checks
 
 
-def collect(train: Windows, test: Windows) -> tuple[dict[str, Float], dict[str, dict[str, Float]], list[int]]:
+def collect(
+    train: Windows, test: Windows, *, test_people: int = 9,
+    match: Callable[[Float, Float], Float] | None = None,
+) -> tuple[dict[str, Float], dict[str, dict[str, Float]], list[int]]:
     train.validate(21)
-    test.validate(9)
+    test.validate(test_people)
     if np.intersect1d(train.person, test.person).size:
         raise ValueError("Participant leakage")
     held = np.arange(len(train.label), len(train.label) + len(test.label))
@@ -166,6 +170,8 @@ def collect(train: Windows, test: Windows) -> tuple[dict[str, Float], dict[str, 
         for name, forecast in forecasts.items():
             parts = total_and_parts(y[held], forecast, means)
             parts["timing"] = cell_means(means, orientation(forecast, temporal)).mean(axis=1)
+            if match is not None:
+                parts["match"] = match(forecast, y[held])
             for field, values in parts.items():
                 if not np.isfinite(values).all():
                     raise ValueError("Nonfinite gyro score")
