@@ -33,14 +33,14 @@ def git_head() -> str:
 
 def record(
     exp: str, prereg: str, code: str, started: float, result: dict[str, Any],
-    path: Path, *, seconds_limit: float = 30,
+    path: Path, *, seconds_limit: float = 30, extra_inputs: dict[str, str] | None = None,
 ) -> None:
     duration = time.monotonic() - started
     if duration > seconds_limit:
         raise TimeoutError(f"Exceeded {seconds_limit:g} seconds")
     metrics = {
         "schema_type": "diagnostic_summary", "arms": [], "exp_id": exp,
-        "preregistration_commit": prereg, "inputs": {URL: SHA256},
+        "preregistration_commit": prereg, "inputs": {URL: SHA256, **(extra_inputs or {})},
         "hardware": "CPU / " + platform.machine(), "compute_hours": duration / 3600,
         "elapsed_seconds": duration,
         "execution": {"git_sha": code, "python": platform.python_version(), "numpy": np.__version__},

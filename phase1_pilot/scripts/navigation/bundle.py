@@ -38,21 +38,30 @@ def prepare() -> Path:
     return stage
 
 
-def fetch() -> None:
-    ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
-    if not ARCHIVE.exists():
-        with urlopen(URL, timeout=40) as response:
-            payload = response.read(16_000_000)
-        if hashlib.sha256(payload).hexdigest() != SHA256:
+def download(path: Path, url: str, checksum: str, max_size: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        with urlopen(url, timeout=60) as response:
+            payload = response.read(max_size)
+        if hashlib.sha256(payload).hexdigest() != checksum:
             raise ValueError("Unexpected archive contents")
-        ARCHIVE.write_bytes(payload)
+        path.write_bytes(payload)
+
+
+def fetch(text: bool = False) -> None:
+    download(ARCHIVE, URL, SHA256, 16_000_000)
+    if text:
+        from .text import TEXT_PATH, TEXT_SHA, TEXT_URL
+        download(TEXT_PATH, TEXT_URL, TEXT_SHA, 50_000_000)
     Path("results").mkdir(exist_ok=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["prepare", "fetch"])
-    if parser.parse_args().action == "prepare":
+    parser.add_argument("--text", action="store_true")
+    args = parser.parse_args()
+    if args.action == "prepare":
         print(prepare())
     else:
-        fetch()
+        fetch(args.text)

@@ -123,3 +123,15 @@ def test_audit_by_intersecting_links(synthetic: Archive, capsys) -> None:
     from scripts.navigation.conflicts import diagnose
     audit(synthetic, diagnose(synthetic), experiment(synthetic))
     assert "page ok" in capsys.readouterr().out
+
+
+def test_probes_on_held_out_synthetic(synthetic: Archive) -> None:
+    from scripts.navigation.probes import experiment as probe_experiment
+    from scripts.navigation.text import TextIndex
+    n = len(synthetic.graph.names)
+    empty = TextIndex([{}] * n, [{}] * n, np.zeros((n, n)), {})
+    result = probe_experiment(synthetic, empty, [set()] * n)
+    a = result["results"]["paired"]["all"]
+    assert a["ordinary"] == a["exhaustive"] == a["n"]
+    assert result["results"]["degree"]["all"]["ordinary"] < a["n"]
+    assert not result["decision"]["h66a"]
