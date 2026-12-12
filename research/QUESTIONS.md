@@ -18,6 +18,7 @@ Updated 12 December 2026 UTC. This registry keeps the original decision rules. T
 | `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `open` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-024`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-032`, `EXP-033`, `EXP-034`, `EXP-036`, `EXP-037`, `EXP-040`, `EXP-044`, `EXP-047`, `EXP-049`, `EXP-051`, `EXP-053`, `EXP-055`, `EXP-056`, `EXP-057`, `EXP-058`, `EXP-059`, `EXP-060`, `EXP-062`, `EXP-063` |
 | `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `open` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-023`, `EXP-025`, `EXP-027`, `EXP-029`, `EXP-031`, `EXP-035`, `EXP-038`, `EXP-039`, `EXP-041`, `EXP-045`, `EXP-048`, `EXP-052`, `EXP-054`, `EXP-058`, `EXP-060`, `EXP-062`, `EXP-063` |
 | `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `open` | `EXP-015`, `EXP-042`, `EXP-043`, `EXP-046`, `EXP-050`, `EXP-060`, `EXP-061` |
+| `RQ-04` | Learning decisions from observed sequences | Cross-track | `open` | `EXP-064` |
 | `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `open` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-032`, `EXP-033`, `EXP-036`, `EXP-037`, `EXP-040`, `EXP-044`, `EXP-047`, `EXP-049`, `EXP-051`, `EXP-053`, `EXP-055`, `EXP-056`, `EXP-057`, `EXP-059`, `EXP-060`, `EXP-062`, `EXP-063` |
 | `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `micro-validated` | `EXP-001`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-024`, `EXP-002`, `EXP-060` |
 | `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `open` | `EXP-001`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-056`, `EXP-002`, `EXP-060` |
@@ -51,6 +52,12 @@ Use the [generated index](LEDGER_STATUS.md) for complete counts and the [priorit
 - **Falsification Criterion:** Falsified if, across $\ge 3$ slow recalibration epochs in a realistic simulator or live anchor (`EXP-005`), the multi-tier funnel fails to (a) outperform naive top-$K$ proxy promotion in real hit-rate per dollar-day, or (b) automatically detect and decay a Goodharted proxy milestone via CCMV / Anchor-and-Drift before terminal objective turns negative.
 - **Current evidence.** [EXP-042/043/046/050](REPLAY_RESULTS.md#delayed-feedback) restrict controller access to labels. [EXP-061](REPLAY_RESULTS.md#causal-replay) varies a prior in a synthetic intervention problem. These studies did not run the full EXP-005 comparison with top-$K$ promotion on real hit-rate per dollar-day. Missing a component study’s own threshold does not decide RQ-03.
 - **Still needed.** Define label arrivals and the estimand. Compare matched evidence budgets and interventions with independent outcomes.
+
+### `RQ-04` — What does predicting a record of decisions teach?
+- **Current status** is `open`. [EXP-064](prereg/EXP-064.md) starts with the targets themselves.
+- **Question.** When do the relationships preserved in a record let a learner make better decisions on new tasks? A human author can condense years of work into a few sentences. A trajectory, a sequence of measurements and the links an editor adds between articles can carry different parts of that information. Specify what was observed, how it was selected, and which independently scored decisions it should improve.
+- **Test.** Preserve the observations and the cost of using them. Break the relationship to the goal, or change what is recorded, and test both predictive loss and decisions under a new constraint. Compare a policy that can exploit local regularities. Give each goal and budget an explicit score.
+- **Failure criterion.** Reject a proposed transfer mechanism for the tested setting if it improves prediction but misses its registered decision threshold on unseen tasks. A successful comparison within one archive leaves generalization across sources, tasks and scales open.
 
 ---
 
