@@ -6,6 +6,14 @@
 
 ---
 
+## Decisions in observed sequences
+
+### `EXP-064` — First clicks under different budgets
+
+[Registration and post-mortem](prereg/EXP-064.md) · [Metrics](../phase1_pilot/results/exp064_navigation.json) · [Comparisons](NAVIGATION_RESULTS.md#first-clicks)
+
+Both thresholds met. Imitation frequently conflicts with the shortest path on completed training attempts. Even random first moves often allow a finish within one additional click given an optimal continuation. See DE-020. Test the whole policy.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

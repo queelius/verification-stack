@@ -167,3 +167,7 @@ Record paired initial states, pre-constraint weights, binding events, applied we
 [EXP-061, CLM-119–120](REPLAY_RESULTS.md#causal-replay). A noisy multiple of the true shift direction changed how many pilot observations sufficed. A single pilot saturation did not separate the response to adoption from an intercept.
 
 State every source of information supplied to each method. Include a misspecified prior and a correctly specified positive control. Use common draws for contrasts and independent settings to test generalization. Sample counts become times only under a specified collection process.
+
+### `DE-020` — Giving the learner a perfect continuation
+
+[EXP-064](prereg/EXP-064.md) found that even choosing uniformly at random usually left a path within one extra click. A policy can keep that possibility alive without knowing how to finish. Report first-action compatibility, the actual rollout under the learner's information limits and its cost separately. A human's recorded move, a modal forecast and a shortest-path action answer different questions.
