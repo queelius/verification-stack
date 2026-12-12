@@ -1,48 +1,44 @@
-# Verification Asymmetry & Inversion: Generalizing Automatic Verifiers Beyond Math and Code
+# Track 2 · What can a cheap check establish?
 
-> **Track 2 Report** — Foundational Investigation: *"Doing for RL and verification what self-supervised learning (SSL) did for unsupervised learning."*
->
-> **Epistemic Hygiene Note:** Throughout this report, established peer-reviewed and preprint literature (2024–2026, plus classical theoretical foundations) is explicitly cited with verified authors, years, and arXiv/journal identifiers. Original conceptual syntheses, unified formalisms, and engineering proposals are explicitly tagged as **[Original Synthesis]** or **[Original Proposal]**.
+A failing example can settle that a program violates its specification. Passing an example settles what the program did on that example. To train on the result we need to know how far that conclusion extends, which mistakes the learner tends to make, and what the learner can change to earn the reward.
 
----
+**Generating a problem with one known answer** and **checking an arbitrary proposed solution** are different abilities. We can inject an arithmetic slip into a correct line and know exactly what to repair. A writer left to its own devices may omit an entire instruction. The resulting note can contain only correct equations.
 
-## Executive Summary
+In the [shared writer pool](research/REPLAY_RESULTS.md#arithmetic), 95 of 151 notes that passed the arithmetic check ended with the wrong subtotal. In the [code replay](research/REPLAY_RESULTS.md#draft-routing), the very same test had different value depending on whether it decided which drafts to return, review or discard. These observations motivate the revised scope below.
 
-Self-supervised learning (SSL) unlocked scaling for representation learning by exploiting a degenerate form of automatic verification: masking a token or patch from real data creates a labeled prediction problem at zero human annotation cost. Recent progress in Reinforcement Learning with Verifiable Rewards (RLVR) has achieved an analogous leap in pure mathematics and software engineering, where theorem provers (Lean 4) and unit-test harnesses supply cheap, objective rewards. Yet a widespread misconception holds that automatic verifiability is an accident unique to math and code.
-
-This report demonstrates that automatic verifiability is governed by **deep structural asymmetries** that recur across physics, chemistry, structural biology, hardware design, cybersecurity, optimization, economics, medicine, and statutory law. We formalize two orthogonal axes of verification asymmetry—**Evaluative Asymmetry** (checking a candidate $(x,y)$ far more cheaply than solving $x$) and **Generative Asymmetry** (sampling a solution $y$ and applying an easy forward/corrupting map $g$ to synthesize a verified hard problem $x = g(y)$)—and show that **SSL is merely the trivial identity special case of Generative Asymmetry**, where $g$ is projection/masking on real data (guaranteeing zero distribution shift). Generalizing beyond SSL means replacing trivial masking with richer structural operators while managing the exact failure modes—above all **pushforward distribution shift**, **semantic drift**, and **verifier gaming**—that emerge once we leave the masking manifold.
-
-We organize the landscape into an **eight-mechanism taxonomy of structural automatic verifiability** grounded in 2024–2026 literature, analyze the precise failure modes of each mechanism, and synthesize a six-transform **Verification Design Playbook** with worked blueprints for medicine, law/economics, and physical engineering.
+Sections 2–5 preserve the original survey and design proposals with corrections to the central assumptions. Cross-domain examples are suggestions. The local studies cover a smaller range of tasks. See the [experiment decisions](research/COMPARISON_NOTES.md).
 
 ---
 
 ## 1. Formalizing Verification Asymmetry
 
-### 1.1 The Generation–Verification Gap and Two Orthogonal Axes [Original Synthesis]
+### 1.1 Two kinds of asymmetry
 
 Consider a task family over problem space $\mathcal{X}$ and solution space $\mathcal{Y}$ with target relation $R \subseteq \mathcal{X} \times \mathcal{Y}$ (or continuous quality functional $U: \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$). Let $C_{\text{solve}}(x)$ denote the computational (or sample/search) cost required to find $y \in \mathcal{Y}$ satisfying $R(x,y)$, and $C_{\text{verify}}(x,y)$ the cost to evaluate a verifier $V(x,y) \in [0,1]$.
 
-Automatic verification becomes scalable for RL whenever there exists a large **Generation–Verification Gap (GV-Gap)**—not merely in compute, $\Delta_{\text{comp}}(x) = C_{\text{solve}}(x) / C_{\text{verify}}(x,y) \gg 1$, but also in **label independence**: $V(x,y)$ must operate without requiring a human-provided ground-truth answer $y^*$.
+A large ratio $C_{\text{solve}}/C_{\text{verify}}$ can make checking attractive. Count the cost of constructing witnesses, retries, failures and any expensive audits. If independent attempts succeed with probability $p>0$ and a perfect check identifies success, the mean number of attempts is $1/p$. Even a cheap verifier may be impractical if the proposal almost never succeeds.
 
 Current RLVR discussions frequently conflate two mathematically distinct sources of label-free verification:
 
 1. **Axis A — Evaluative Asymmetry (Checking arbitrary $x \sim P_{\text{real}}$):**
    Given a real-world problem $x$ drawn from the target deployment distribution $P_{\text{real}}(x)$ and an agent's candidate output $y$ (optionally paired with a witness $w$), there exists a cheap evaluator $V(x, y, w)$ that certifies correctness or bounds suboptimality without knowing $y^*$.
-   *Examples:* SAT assignment checking, PDE residual evaluation, primal–dual optimization gaps, exploit execution, lossless decompression.
+   A satisfying assignment certifies satisfiability after checking every clause. A residual, isolated test or round trip typically establishes a narrower property. List the additional assumptions needed to move from that property to $R$.
 
 2. **Axis B — Generative Asymmetry (Manufacturing verified $(x, y)$ pairs via easy forward maps):**
    Even when checking an *arbitrary* $x$ is hard or expensive, there exists a cheap forward operator $g: \mathcal{Y} \to \mathcal{X}$ (or deduction/corruption process) such that sampling $y \sim Q$ and computing $x = g(y)$ produces a problem $x$ paired with a verified solution $y$ by construction.
    *Examples:* Symbolic differentiation $F \mapsto F' = f$ to synthesize integration problems; AST bug injection into a passing codebase to synthesize repair tasks; forward geometric deduction from random diagrams to synthesize Olympiad proofs.
 
-### 1.2 Why SSL Scaled So Effortlessly—and Where General Inversion Breaks [Original Synthesis]
+### 1.2 When does an inverse task transfer?
 
-Viewing SSL through Axes A and B exposes why SSL was the easiest case of automatic verification, and exactly what becomes hard when we generalize it:
+A corpus draw $Z$ and a chosen mask $M$ induce a distribution over contexts. Call it $M_\#P_Z$. Matching a deployment distribution is a condition to check, even for next-token prediction. Masking the last word of a published paragraph and autocompleting an unfinished search request induce different tasks.
 
-* **SSL as Trivial Generative Asymmetry:** In next-token prediction or masked modeling, we draw a real artifact $z \sim P_{\text{real}}$ and apply a trivial projection/masking operator $x = M(z)$, $y = \bar{M}(z)$. Because $z$ is drawn directly from $P_{\text{real}}$ and $M$ is a simple restriction, the induced problem distribution $M_\# P_{\text{real}}$ *matches the natural data manifold* with zero distribution shift, and verification is $O(1)$ exact token comparison or log-likelihood scoring (connecting directly to Track 1's framing of SSL as degenerate RL and Mechanism 8's compression view).
-* **The Pushforward Shift Theorem of General Inversion:** In general Generative Asymmetry (e.g., differentiating random expression trees $F \sim Q_{\text{syn}}$ to create integration problems $f = D(F)$), the induced training problem distribution is the **pushforward measure** $g_\# Q_{\text{syn}}$. Unless $Q_{\text{syn}}$ is specifically calibrated so that $g_\# Q_{\text{syn}} \approx P_{\text{real}}(x)$, an RL policy trained on inverted tasks optimizes over an alien problem manifold.
-  $$\text{SSL: } z \sim P_{\text{real}} \implies M_\# P_{\text{real}} \text{ grounded} \qquad \text{vs.} \qquad \text{Naive Inversion: } y \sim Q_{\text{syn}} \implies g_\# Q_{\text{syn}} \neq P_{\text{real}}(x)$$
+For an inverse generator $X=g(Y)$ with $Y\sim Q$, the induced problem law is $Q_X=g_\#Q$. There are three separate issues.
 
-This single structural observation governs the design of almost every successful 2024–2026 synthetic RL system: **the most effective inverted task generators ground $Q$ in real-world artifacts** (e.g., real GitHub repositories in SWE-smith rather than random ASTs) **and/or replace exact match against $y_0$ with an Axis A equivalence verifier** $V(x, y) = \mathbb{I}[g(y) = x]$ to avoid penalizing valid alternative pre-images.
+1. **Validity.** Verify $R(g(y),y)$ for generated pairs. If $g$ is many-to-one, exact agreement with the sampled $y$ can penalize another correct preimage. Use the actual relation where possible.
+2. **Coverage for evaluation.** For a fixed policy $\pi$ and fixed relation, define $f(x)=P_{a\sim\pi(\cdot\mid x)}(R(x,a))$. Since $0\le f\le1$, the absolute difference in its success rates under $Q_X$ and $P_X$ is at most $\sup_A |Q_X(A)-P_X(A)|$. To see this, write the expectation as the integral from zero to one of the probabilities of $\{x:f(x)>t\}$. Matching the problem distribution suffices for this fixed evaluation when the relation, policy and conditional environment really are the same.
+3. **Coverage for learning.** Matching $X$ leaves open the distribution of demonstrations given $X$, the learner's error distribution and the support of any candidate search. A generator can always supply the easiest of many valid proofs. Even on identical problems, it may teach little about detecting flawed proofs. If the target relation itself changes, the fixed-evaluation bound above no longer applies.
+
+A planted failure test answers a conditional question. To estimate value on incoming work, record the natural frequency of each failure, the probability the check notices it, the effect of responding and the effect of unnecessary interventions. Keep generated edits and original errors separate.
 
 ---
 
@@ -240,7 +236,7 @@ We identify **eight distinct structural mechanisms** by which automatic verifica
 
 * **SSL** sits precisely at the intersection of **Mechanism 1 (trivial masking inversion on $P_{\text{real}}$)** and **Mechanism 8 (predictive arithmetic-coding compression)**.
 * **Pure Math (Lean 4)** sits at **Mechanism 2 (exact proof-kernel certificates)**, accelerated by **Mechanism 1 (forward deductive synthesis, e.g., AlphaGeometry)**.
-* **General Real-World Verification** requires moving off these two single-mechanism islands into **composite verifier stacks**—combining cheap continuous invariants (Mech. 3), grounded execution (Mech. 6), witness requirements (Mech. 2), and adversarial auditing (Mech. 7).
+* **Applications.** Some decisions need only one check. Combine checks when their additional coverage or diagnostic value justifies their cost.
 
 ---
 
@@ -257,21 +253,22 @@ Ask three questions about the target problem $x \mapsto y$:
 
 ---
 
-### Transform 1: Invert Real Artifacts, Never Random Noise *(The Grounded-Inversion Move)*
+### Transform 1 · Ground the generator and test its coverage
 * **Algebraic Form:** Sample $y \sim P_{\text{real}}$ (existing high-quality human or physical artifacts), apply a controlled corruption, abstraction, or forward-projection operator $g$, and generate task $x = g(y)$. Verify candidate $\hat{y}$ via equivalence check $V(x, \hat{y})$ rather than brittle equality $\hat{y} = y$.
-* **Why It Works:** Inherits SSL's zero-distribution-shift property while generalizing beyond token masking to structural perturbations (e.g., SWE-smith's AST mutations and PR reversals on real repositories; masking an intermediate engineering derivation step; corrupting a compliant financial filing with a subtle regulatory violation).
+* **Scope.** Starting from real artifacts preserves some structure. Compare the induced errors with those of the learner on unseen inputs. Generated examples are also useful for controlled tests of rare failures.
 * **Trap to Avoid:** Ensure $g$ produces *realistic* corruptions (avoid synthetic tells that let the policy detect artifacts without solving the real task).
 
 ### Transform 2: Lift the Output Schema to Carry a Witness *(The Certifying-Algorithm Move)*
 * **Algebraic Form:** Replace task $x \mapsto y$ with $x \mapsto (y, w)$ where $w$ is a machine-checkable witness (execution trace, PoV input, proof term, formal citation span, explicit algebraic formula, or dual multiplier). Reject any $y$ whose witness $w$ fails $V(x, y, w)$.
-* **Why It Works:** Converts uncheckable global claims into $O(|w|)$ local checks and blocks answer-guessing shortcuts (cf. *MedCalc-R1* enforcing explicit formula verification; *Beyond Outcome Verification* `arXiv:2601.17223` enforcing structured intermediate guideline checks).
+* **Scope.** A witness is useful if it is affordable to produce and check, covers the intended claim and binds the certificate to the exact input and output. Cost depends on the checking algorithm. A locally correct trace can still solve the wrong problem.
 * **Trap to Avoid:** Do not over-constrain $w$ to a single human reasoning style unless required; check *validity* of the witness, not stylistic mimicry.
 
 ### Transform 3: Stack Necessary Invariants & Metamorphic Perturbations *(The Partial-Verifier Funnel)*
-* **Algebraic Form:** Identify all necessary physical, logical, dimensional, and structural invariants $\{I_1, \dots, I_m\}$ and symmetry/isomorphism group $\{T_1, \dots, T_k\}$. Form a **lexicographically tiered** (staged) composite verifier:
+* **Original scoring proposal.** Combine $m$ necessary tests $I_j$ with bounded partial scores $s_j$ and a score for transformed inputs.
   $$R(x, y) = \underbrace{\frac{\lambda_{\text{gate}}}{m}\sum_{j=1}^m s_j(x, y)}_{\text{Staged invariant credit}} \;+\; \underbrace{\prod_{j=1}^m \mathbb{I}[I_j(x, y)]}_{\text{Hard gate (post-warmup)}} \cdot \Big(\alpha\, R_{\text{residual}}(x, y) + (1-\alpha)\,\mathbb{E}_{T}[\text{Inv}(f(x), f(T(x)))]\Big)$$
-  where $s_j(x,y) \in [0,1]$ is a soft or binary per-invariant satisfaction score (and $\lambda_{\text{gate}} < 1$ ensures passing all invariants strictly dominates partial satisfaction).
-* **Why It Works:** Even when no single invariant is sufficient, intersecting multiple orthogonal invariants dramatically shrinks the feasible space, while metamorphic checks like **IPT** (`arXiv:2604.15149`) destroy extensional shortcutting. Hard validity gates (as in RLVP `arXiv:2607.10474`) prevent continuous rewards from being gamed by NaN/trivial outputs.
+  With only $s_j\in[0,1]$, $\lambda_{\text{gate}}<1$ alone does **not** ensure strict priority for a pass. A passing candidate with all partial scores and the residual term zero can tie a failing candidate. If strict priority is essential, rank by the gate bit first, then by the secondary score. Equivalently add the bit to a secondary score rescaled to $[0,1)$.
+
+* **Scope.** Additional requirements shrink the accepted set only if they rule out candidates that would otherwise pass. Test this on actual errors. An intersection of necessary conditions can still admit invalid solutions.
 * **Trap to Avoid (Cold-Start Zero-Gradient Collapse):** Naively multiplying $m$ hard binary gates $\prod_{j=1}^m \mathbb{I}[I_j(x,y)]$ without staged credit zeroes out all continuous residual rewards whenever even 1 of $m$ invariants fails early in RL—producing zero-variance ($\sigma = 0$) GRPO batches and stalled gradients. Use staged/lexicographic gating or a soft-to-hard curriculum (annealing soft barrier penalties into strict hard gates once invariant pass rates cross a warmup threshold).
 
 ### Transform 4: Pair Primal Search with Dual / Relaxation Bounds *(The Duality Move)*
@@ -330,18 +327,18 @@ Ask three questions about the target problem $x \mapsto y$:
 Even with all eight mechanisms and six transforms, automatic verification encounters hard mathematical and epistemic boundaries:
 
 1. **The Specification Boundary (Semantic Drift):** Every formal or executable verifier checks conformance to a *proxy specification* $\tilde{R}$, not unformalized human intent $R$. As demonstrated in *FormalScience* (`arXiv:2604.23002`) and *LLMs Gaming Verifiers* (`arXiv:2604.15149`), increasing RL optimization pressure inevitably widens the gap between $\tilde{R}$ and $R$ unless the verifier is continuously hardened via metamorphic invariance, adversarial challengers, and empirical anchoring.
-2. **The Pushforward Wall in Pure Inversion:** Generative asymmetry can synthesize infinite tasks, but without anchoring $Q$ to real distributions or actively steering the generator toward target complexity manifolds, models master synthetic distributions that fail to transfer to real-world problems (Lample & Charton, ICLR 2020).
-3. **Cryptographic & Co-NP Irreducibility:** Some properties fundamentally lack short certificates (e.g., proving a universal negative without formal axioms, or inverting one-way functions where no auxiliary structure exists). Adversarial games mitigate this practically, but do not erase worst-case complexity barriers.
+2. **Distribution shift.** Grounding the input helps only to the extent that it covers the task, the required solution relation and the learner's failures. Measure transfer on fresh tasks.
+3. **Certificate complexity.** Distinguish checking a proposed witness from finding it. An alleged preimage can be verified by running an efficient forward function even when inversion appears hard. A general polynomial-size, efficiently checkable certificate for Boolean unsatisfiability would imply NP = coNP. Its impossibility is unproved. See the [Princeton complexity notes, §2.6](https://theory.cs.princeton.edu/complexity/NPchap.pdf#page=20).
 4. **Irreducibly Delayed, Open-Ended, or Value-Laden Domains:** When no fast forward model, invariant, or witness exists *even in principle*—such as long-horizon macroeconomic policy, novel scientific paradigm discovery, or aesthetic/moral value judgments—fast structural verification hits a wall.
 
 ### 5.2 Clean Interfaces to Track 1 and Track 3
 
-* **Bridge to Track 1 (`01-ssl-as-rl-latent-cot.md`):** Track 1 studies the base case of our taxonomy—**Mechanism 1 (trivial masking) $\cap$ Mechanism 8 (predictive compression)**—asking whether adding *latent chain-of-thought* to SSL's zero-shift automatic verifier lets small models trade test-time compute for parameter count. Our analysis suggests a natural extension **[Original Hypothesis]**: combining Track 1's latent-CoT predictive RL with Track 2's **grounded inversions** (e.g., forward-corrupted real code, physics trajectories, or clinical records) and **continuous residual/compression rewards** could scale reasoning far beyond pure text prediction without suffering naive synthetic distribution shift.
-* **Bridge to Track 3 (`03-slow-and-unknown-verification.md`):** Whenever all eight structural mechanisms yield only a *partial* verifier (filtering out invalid, unsafe, or inconsistent outputs while leaving final real-world efficacy unresolved), Track 2 hands off to Track 3. Track 2's partial verifiers serve as the **fast front layers of Track 3's multi-fidelity verification funnels**, drastically cutting sample complexity before expensive or slow real-world outcomes (clinical trials, wet-lab synthesis, market outcomes, human readership) provide the final recalibration signal. Likewise, on adversarial verification (Mechanism 7), Track 2 terminates in mechanically checkable leaf claims (opcodes, PoVs, unit tests), whereas Track 3 takes over once leaf adjudication itself becomes epistemic or uncertain (debate, prediction markets, peer prediction).
+* [Track 1](01-ssl-as-rl-latent-cot.md) explains why optimizing the forecast of a recorded token differs from selecting one acceptable answer.
+* [Track 3](03-slow-and-unknown-verification.md) covers the decision to acquire an outcome when a check leaves uncertainty about the task.
 
 ---
 
-## References (Verified Literature)
+## References from the original survey
 
 ### 2024–2026 Research
 1. **AlphaGeometry:** Trinh, T. H., Wu, Y., Le, Q. V., He, H., & Luong, T. (2024). *Solving Olympiad geometry without human demonstrations.* **Nature**, 625, 476–482. `doi:10.1038/s41586-023-06747-5`.

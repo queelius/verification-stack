@@ -46,28 +46,15 @@ phase1_pilot/
 4. **Distributional Calibration (`evaluate_calibration`):** 10-bin ECE, strictly proper Brier score $\text{BS}(q, v^*) = 2q(v^*) - \sum_v q(v)^2 - 1 \in [-2, 0]$, and overconfidence gap evaluated on both Regime 1/2 and **Regime 3 (Aleatoric Negative Control)**.
 5. **Falsification Verdict Engine (`compute_pilot_verdict`):** Evaluates the exact Strong Confirmation / Partial Confirmation / Falsification criteria from Track 1 §5.5.
 
-## Verified CPU Micro-Pilot Results
+## How to read the CPU pilot
 
-> **Scope Notice:** Proof-of-life & pipeline validation on CPU (`seed=42`, `600` train / `64` Regime 1 eval / `48` Regime 3 eval samples, `80` supervised + `20` RL steps, **93.1s** total runtime, **50/50 pytest passed**). Distinct from the full `160M` / `410M` / `1.0B` H100 Stage 1 run. Full report in [`results/micro_pilot_report.md`](results/micro_pilot_report.md).
+The [original micro run](results/micro_pilot_metrics.json) exercised the seven training arms and the diagnostics. Its automated verdict means that no arm passed the configured conjunction. A [subsequent learnability check](results/exp006_learnability_summary.json) found that every arm trailed a prompt-blind prediction on both accuracy and negative log likelihood. Withdraw the old ranking of small models. The pilot still illustrates the difference between a group with variation in rewards and one with a constant binary reward.
 
-**Track 1 §5.5 Verdict (CPU Micro-Scale):** `FALSIFIED` — no small-model arm simultaneously beat pause control `B3` (`0.0%`) and FLOPs-matched `B2` (`6.2%`); best candidate `I2-Hybrid` reached `3.1%` at `2.51×` `B2` FLOPs.
-
-| Arm | Params | FLOPs/tok (vs B2) | Exact Acc | Hard-BPB | OOD `pass@16` | $\Delta\text{NLL}_{\text{swap}}$ | $\Delta\text{NLL}_{\text{trunc}}$ | Mono Depth | Reg3 ECE | Reg3 Brier | `sigma=0` Frac |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
-| `B1` | 984,192 | 0.34× | 3.1% | 2.318 | 31.2% | — | — | — | 0.005 | -0.994 | — |
-| `B2` | 2,853,312 | 1.00× | 6.2% | 2.266 | 31.2% | — | — | — | 0.040 | -1.006 | — |
-| `B3` | 984,704 | 1.71× | 0.0% | 2.317 | 31.2% | — | — | — | 0.032 | -1.003 | — |
-| `B4` | 1,000,704 | 1.74× | 3.1% | 2.272 | 18.8% | -0.001 | +2.909 | No | 0.045 | -0.989 | — |
-| `RL-R1` | 984,192 | 3.10× | 3.1% | 2.326 | 31.2% | -0.002 | +0.001 | No | 0.026 | -0.997 | 1.00 |
-| `RL-R3` | 984,192 | 3.10× | 1.6% | 2.309 | 25.0% | +0.000 | -0.001 | No | 0.040 | -1.005 | 0.00 |
-| `I2-Hybrid` | 1,033,600 | 2.51× | 3.1% | 2.271 | 37.5% | -0.003 | +2.732 | No | 0.032 | -0.998 | 0.00 |
-
-- **`I2-Hybrid`** is the strongest small-model arm (`Hard-BPB = 2.271`, `OOD pass@16 = 37.5%` vs. `31.2%` for `B1`/`B2`/`B3`, $\Delta\text{NLL}_{\text{trunc}} = +2.732$ nats, `Reg3 ECE = 0.0325` / `Reg3 Brier = -0.9982`).
-- **`RL-R1` vs. `RL-R3` variance collapse:** Binary exact-match (`RL-R1`) hits `sigma=0` fraction `1.00`, whereas strictly proper Brier (`RL-R3` and `I2-Hybrid`) eliminates zero-variance collapse (`sigma=0` fraction `0.00`).
+Read the [reassessment](../research/REASSESSMENT.md) and [numeric comparisons](../research/REPLAY_RESULTS.md#reading-and-routing) before citing the pilot. The [replay commands](../research/COMPARISON_NOTES.md#how-to-check-this-review) require no training.
 
 ## HuggingFace Hub Artifacts & Publishing
 
-Trained checkpoints and stratified benchmark splits are published on HuggingFace Hub (keeping large `.pt` and `.parquet` binaries out of Git):
+The current archives are [verification-stack-models](https://huggingface.co/queelius/verification-stack-models) and [verification-stack-data](https://huggingface.co/datasets/queelius/verification-stack-data). The links and publication examples below document the original micro-pilot. Follow [the current storage policy](../AGENTS.md) for promoted runs.
 
 - **Models:** [`queelius/big-probs-phase1-models`](https://huggingface.co/queelius/big-probs-phase1-models) *(26 files, 33.88 MB — all 7 `micro-pilot-v1/` arm checkpoints, configs, metrics, and Model Card)*
 - **Datasets:** [`queelius/big-probs-phase1-data`](https://huggingface.co/datasets/queelius/big-probs-phase1-data) *(23 files, 3.52 MB — `micro_pilot` [792 rows] & `stage1_benchmark` [3,200 rows] Parquet/JSONL splits with zero train/OOD leakage)*
@@ -102,14 +89,14 @@ cd phase1_pilot
 # 1. Create environment and install dependencies (CPU PyTorch by default)
 uv sync
 
-# 2. Run the full 50-test unit test suite across data, models, RL, and diagnostics
-uv run pytest -v
+# 2. Run tests including the optional integer solver
+uv run --with scipy==1.18.1 pytest -v
 
-# 3. Run the 7-arm CPU micro-scale end-to-end pilot (~93s on 12 cores)
-uv run python scripts/run_micro_pilot.py
+# 3. For a separately registered training run, use a fresh directory
+uv run python scripts/run_micro_pilot.py --output-dir "runs/micro-$(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
-Outputs are written to `results/micro_pilot_report.md` and `results/micro_pilot_metrics.json`.
+The new directory contains the metrics, report and training outputs. Keep the checked-in historical inputs unchanged.
 
 ## Scaling to H100 Stage 1 (~30–45 H100 GPU-Hours)
 

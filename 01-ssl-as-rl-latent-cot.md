@@ -1,18 +1,12 @@
-# Track 1: Framing Self-Supervised Learning as Reinforcement Learning with Latent Chain-of-Thought
+# Track 1 · When does another computation help?
 
-> **Core Question:** If self-supervised next-token prediction (NTP) is reframed as a reinforcement learning (RL) problem with an automatic verifier—allowing a model to execute unsupervised *latent* reasoning before emitting its prediction—can much smaller models punch far above their parameter weight class by trading test-time / latent compute for parameter count?
+A student with pencil and paper can multiply numbers that are hard to multiply mentally. The paper contributes no new fact. It lets the student carry an intermediate result into the next operation. Can a small language model learn to use a scratchpad in that way from the continuations already present in a text corpus?
 
-> **Epistemic Convention:** Throughout this report, claims grounded in published or preprint literature (2022–2026) are marked as **[Established Literature]** with verified citations, while theoretical syntheses, taxonomies, diagnostic criteria, and experimental proposals developed here are explicitly marked as **[Original Synthesis / Proposal]**.
+There are three opportunities for a gain. Generating notes can improve **training** even if we discard them later. Reading a relevant note can improve **one prediction**. A rule for choosing when to write a note can improve **a service with a fixed budget**. Each requires a different control.
 
----
+[EXP-057](research/REPLAY_RESULTS.md#raw-code) is why we separate them. Direct code prediction improved slightly after training. Reading the model's own note hurt relative to reading a swapped note in every seed. The [deployment comparisons](research/REPLAY_RESULTS.md#reading-and-routing) also depend on which passes we charge. The broad small-model claim remains open.
 
-## Executive Summary
-
-1. **Formal Equivalence and Its Breaking Point:** Standard self-supervised learning (SSL) is mathematically a degenerate, single-step contextual bandit with an automatic oracle verifier (the observed next token $x_t$) and a strictly proper reward (log-likelihood). Standard pretraining does not *look* like RL only because the action space is directly differentiable: teacher forcing computes the exact Rao-Blackwellized gradient over the entire vocabulary with zero sampling variance. The moment we insert an *unobserved* latent reasoning variable $z_t$ before predicting $x_t$, exact marginalization $\log \sum_{z_t} p_\theta(z_t \mid x_{<t})\,p_\theta(x_t \mid x_{<t}, z_t)$ becomes intractable, and SSL *genuinely becomes* an RL / stochastic variational inference problem.
-2. **State of the Art (2024–2026):** Four lines of work have converged on this exact interface: (a) *discrete-token latent RL pretraining* (Quiet-STaR, RPT), (b) *verifier-free likelihood/intrinsic RL* (VeriFree, RLPR, Intuitor/RLIF, RLCR), (c) *continuous latent thought & recurrent depth* (Coconut, Huginn, PonderLM-2, HRPO), and (d) *critical diagnostic studies* showing that current RLVR primarily sharpens `pass@1` within a base model's existing support rather than expanding `pass@k` (Yue et al., 2025; DeepSeek-R1 Sec. 4.1).
-3. **Verdict on the Small-Model Hypothesis (Conditional Yes, with Sharp Boundaries):** Latent-CoT RL *can* let small models punch 2×–14× above their parameter weight class—**specifically on depth-limited algorithmic, compositional, and planning tasks** (where bounded-depth transformers hit hard circuit-complexity walls, whereas constant-size models with scratchpads reach $\textsf{P}$). Conversely, latent compute **cannot substitute for missing parametric world knowledge**, and direct discrete-token RL on raw small base models frequently fails due to the **cold-start support boundary** (near-zero probability of sampling a winning trace), **implicit-verifier weakness**, and **token-level credit-assignment noise**.
-4. **The High-Leverage Bottleneck:** Most tokens (~80%) are syntactic/predictable, and a large fraction of the remaining high-entropy tokens reflect *irreducible aleatoric uncertainty* (e.g., an arbitrary proper noun or stylistic choice) rather than *reducible computational uncertainty*. Naive entropy filtering conflates the two. Progress hinges on targeting **compute-elastic tokens** (via cross-scale likelihood gaps or multi-token predictive gain), using **bounded strictly proper rewards** (e.g., debiased Brier or clipped log-likelihood gain) to curb variance and mode collapse, and bridging continuous latent pretraining (for differentiable compute-for-parameter de-congestion) with stochastic RL exploration.
-5. **Actionable Testbed:** Section 5 specifies a self-contained, FLOPs-matched experimental protocol with itemized H100 compute budgets (~30–45 H100 GPU-hours for the minimal core pilot; ~250–400 H100 GPU-hours for the full factorized matrix and Track B) designed to falsify or confirm the small-model hypothesis across algorithmic, natural-text, and aleatoric negative-control regimes.
+This December 2026 reading revises the objectives and assumptions in the original proposal. The literature survey and proposed experimental scales below retain their historical scope. See [the evidence review](research/COMPARISON_NOTES.md) for completed work.
 
 ---
 
@@ -24,27 +18,26 @@ Let a corpus define a data distribution over token sequences $x_{1:T} \in \mathc
 
 * **State:** Prefix context $s_t = x_{<t}$.
 * **Policy / Action:** Either (i) a discrete token action $\hat{x}_t \sim \pi_\theta(\cdot \mid x_{<t})$, or (ii) a distributional action $q_t = \pi_\theta(\cdot \mid x_{<t}) \in \Delta(\mathcal{V})$.
-* **Automatic Verifier:** The corpus itself reveals ground truth $x_t$ at zero external labeling cost—verification is *tautologically free* because the environment is time-shifted observation.
+* **Observation.** The stored text supplies the next token. That gives one realized continuation under corpus sampling. It need not be the only good continuation.
 * **Reward:**
   * Under a discrete action, exact-match verification gives sparse binary reward $R_{\text{EM}}(\hat{x}_t, x_t) = \mathbb{I}[\hat{x}_t = x_t]$.
   * Under a distributional action, a *scoring rule* $S(q_t, x_t)$ grades the entire predictive distribution—most canonically the logarithmic score $S_{\log}(q_t, x_t) = \log \pi_\theta(x_t \mid x_{<t})$.
 
-Why does standard SSL never look or behave like RL? For two structural reasons:
+Teacher-forced log likelihood differentiates a forecast directly. Conditional on the sampled text, it needs no sampled token action. There is still randomness from the choice of text, minibatch and any model noise.
 
-1. **Analytic Expectation (Zero Sampling Variance):** Because $S_{\log}(\pi_\theta(\cdot \mid x_{<t}), x_t)$ is directly differentiable with respect to $\theta$ without sampling $\hat{x}_t$, maximum-likelihood pretraining performs exact gradient ascent on $\log \pi_\theta(x_t \mid x_{<t})$. In RL terms, teacher-forced cross-entropy is a *fully Rao-Blackwellized, exact-model policy gradient* over a 1-step horizon.
-2. **Strict Propriety:** Because $S_{\log}$ is a *strictly proper scoring rule*, its unique maximizer in expectation over $x_t \sim p_{\text{data}}(\cdot \mid x_{<t})$ is the true conditional distribution $\pi^*(\cdot \mid x_{<t}) = p_{\text{data}}(\cdot \mid x_{<t})$. By contrast, maximizing expected exact-match reward $\mathbb{E}_{\hat{x}_t \sim \pi_\theta}[\mathbb{I}[\hat{x}_t = x_t]]$ is *not* strictly proper: its optimum collapses all probability mass onto the single mode $\arg\max_v p_{\text{data}}(v \mid x_{<t})$, destroying distributional calibration.
+For target distribution $p$ and forecast $q$, the expected log score is $-H(p)-D_{\rm KL}(p\Vert q)$, maximized at $q=p$. For an independent sampled guess, expected exact match is $\sum_v p(v)q(v)$. Any distribution supported on the modes maximizes that objective. Even averaging over every guess would leave this difference. The action and the reward both matter.
 
-### 1.2 Inserting Unsupervised Latent Actions $z_t$: Where SSL Strictly Becomes RL **[Established Literature]**
+### 1.2 Latent computation and the training objective
 
 Now suppose that between observing $x_{<t}$ and predicting a future window $y_t = x_{t:t+m-1}$ (where $m \ge 1$), the model generates an *unobserved* latent reasoning trajectory $z_t$ (either discrete tokens $z_t \in \mathcal{V}^L$ or continuous vectors $z_t \in \mathbb{R}^{L \times d}$). The true marginal log-likelihood of the observed continuation is:
 
 $$\mathcal{J}_{\text{marg}}(\theta) = \log p_\theta(y_t \mid x_{<t}) = \log \sum_{z_t} p_\theta(z_t \mid x_{<t})\, p_\theta(y_t \mid x_{<t}, z_t)$$
 
-Because $z_t$ is never supervised in the corpus and the summation over $z_t$ is exponential ($|\mathcal{V}|^L$), exact marginalization is intractable. Taking the gradient of $\mathcal{J}_{\text{marg}}(\theta)$ yields the classic **Latent-Variable / Expectation-Maximization (EM) identity** (cf. Phan et al., 2023, `arXiv:2312.02179`):
+For a discrete note the sum can grow exponentially in its length. A stochastic continuous note needs an integral. A deterministic recurrence has one path and can often be differentiated directly. With positive model probability for the observed continuation, differentiating the discrete sum gives the posterior-weighted identity
 
 $$\nabla_\theta \log p_\theta(y_t \mid x_{<t}) = \mathbb{E}_{z_t \sim p_\theta(z_t \mid x_{<t}, y_t)} \Big[ \nabla_\theta \log p_\theta(z_t \mid x_{<t}) + \nabla_\theta \log p_\theta(y_t \mid x_{<t}, z_t) \Big]$$
 
-Notice the catch: the expectation is under the **intractable posterior** $p_\theta(z_t \mid x_{<t}, y_t) \propto p_\theta(z_t \mid x_{<t})\,p_\theta(y_t \mid x_{<t}, z_t)$, which depends on the future answer $y_t$. Different families of algorithms correspond to different approximations of this single identity:
+The expectation uses the posterior conditional on the observed continuation. A model deciding what to write at test time usually has access only to the prefix. We can train using either distribution, but the objectives differ.
 
 1. **Prior-Sampled RL / Variational Lower Bound (ELBO with $q_\phi = p_\theta$):**
    By Jensen's inequality, for any variational distribution $q(z_t \mid x_{<t})$:
@@ -52,8 +45,10 @@ Notice the catch: the expectation is under the **intractable posterior** $p_\the
    When the amortized proposal *is* the on-policy thought generator $q = p_\theta(\cdot \mid x_{<t})$—which matches test-time inference where $y_t$ is unseen—the KL term vanishes and we obtain the **on-policy RL objective with log-likelihood reward**:
    $$\mathcal{J}_{\text{RL-LL}}(\theta) = \mathbb{E}_{z_t \sim p_\theta(\cdot \mid x_{<t})} \big[ \underbrace{\log p_\theta(y_t \mid x_{<t}, z_t)}_{R(x_{<t}, z_t, y_t)} \big]$$
    Its score-function gradient splits cleanly into two coupled terms:
-   $$\nabla_\theta \mathcal{J}_{\text{RL-LL}}(\theta) = \mathbb{E}_{z_t \sim p_\theta} \Big[ \underbrace{R(x_{<t}, z_t, y_t)\,\nabla_\theta \log p_\theta(z_t \mid x_{<t})}_{\text{REINFORCE / GRPO on latent CoT } z_t} + \underbrace{\nabla_\theta \log p_\theta(y_t \mid x_{<t}, z_t)}_{\text{Teacher-forced SFT on } y_t \text{ given } z_t} \Big]$$
-   This single equation (central to Quiet-STaR and VeriFree's unified policy/implicit-verifier framing) exposes why SSL-with-latent-CoT is structurally richer—and harder—than both standard SSL and standard RLVR: **the same parameters $\theta$ simultaneously act as the reasoning policy $p_\theta(z_t \mid x_{<t})$ and the implicit reward model $p_\theta(y_t \mid x_{<t}, z_t)$**. Crucially, this shared parameterization introduces a **co-adaptation and baseline-sabotage hazard [Original Synthesis]**: if a debiased reward subtracts an unanchored live no-thought baseline $p_\theta(y_t \mid x_{<t})$ without `stop_gradient` or frozen-reference anchoring, gradient updates can trivially inflate relative advantage by *degrading* $p_\theta(y_t \mid x_{<t})$ rather than improving $z_t$; meanwhile, the coupled teacher-forced term $\nabla_\theta \log p_\theta(y_t \mid x_{<t}, z_t)$ can drift the thought-conditioned decoder $p_\theta(y_t \mid x_{<t}, z_t)$ away from the calibrated base distribution $p_\theta(y_t \mid x_{<t})$ via brittle conditioning codes. Safe optimization therefore requires stop-gradienting / freezing the reference baseline $p_{\theta_{\text{ref}}}(y_t \mid x_{<t})$ inside the reward and retaining an explicit auxiliary NTP loss on the no-thought branch.
+   $$\nabla_\theta \mathcal{J}_{\text{RL-LL}}(\theta) = \mathbb{E}_{z_t \sim p_\theta} \Big[ \underbrace{R(x_{<t}, z_t, y_t)\,\nabla_\theta \log p_\theta(z_t \mid x_{<t})}_{\text{Score-function term for latent CoT } z_t} + \underbrace{\nabla_\theta \log p_\theta(y_t \mid x_{<t}, z_t)}_{\text{Teacher-forced SFT on } y_t \text{ given } z_t} \Big]$$
+   Here the expectation uses the **prior**. This is the gradient of the single-sample lower bound. For fixed prefix and target, its gap to the marginal log score is exactly $D_{\rm KL}(p_\theta(z\mid x)\Vert p_\theta(z\mid x,y))$, obtained by substituting Bayes' rule. This can be large when a few notes receive almost all the posterior mass. A sampled-note system, a mixture predictor and a search procedure need separate evaluation. Clipping, selection and additional losses can further change the update.
+
+   Sharing parameters couples the note generator and reader. A differentiable objective that directly subtracts the live no-note score has a gradient term rewarding lower direct performance. A detached, common reference in a group-centered update cancels algebraically. Keep the frozen reference for monitoring and the direct loss as a safeguard. Their separate causal effects still require ablations.
 
 2. **Importance-Weighted / MCMC Posterior Inference (STaR, TRICE):**
    Sampling $z_t$ from the prior $p_\theta(z_t \mid x_{<t})$ has near-zero hit rate when the correct reasoning path is rare. STaR (Zelikman et al., 2022, `arXiv:2203.14465`) approximates the posterior via rejection sampling + answer-conditioned *rationalization*; TRICE (Phan et al., 2023, `arXiv:2312.02179`) uses MCMC-EM with control variates to directly target $\nabla_\theta \log p_\theta(y_t \mid x_{<t})$ rather than the looser Jensen bound $\mathbb{E}[\log p_\theta(y_t \mid x_{<t}, z_t)]$.
@@ -68,14 +63,16 @@ Replacing an external verifier with corpus-native rewards forces a critical choi
 | Reward Functional $R(x, z, y^*)$ | Representative Works | Bounded? | Strictly Proper? | Length-Invariant? | Primary Strength | Primary Pathology / Failure Mode |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Exact-Match Binary** $\mathbb{I}[\hat{y} = y^*]$ | RPT (`2506.08007`), RLVR | Yes $\{0,1\}$ | **No** (mode-seeking) | Yes | Zero implicit-verifier coupling; immune to likelihood hacking | Extreme sparsity on high-entropy tokens ($p \ll 0.1$); collapses distribution to mode; zero-gradient batches ($\sigma=0$) |
-| **Raw Sequence Likelihood** $p_\theta(y^* \mid x, z)$ | VeriFree theoretical objective (`2505.21493`) | Yes $[0,1]$ | Marginal-exact via $\log\mathbb{E}[p]$ | **No** ($\prod_i p_i \to 0$) | Directly optimizes marginal probability $\mathbb{E}_z[p(y^*|x,z)]$ | Exponential underflow on multi-token $y^*$; flatlines gradients on long targets |
+| **Raw Sequence Likelihood** $p_\theta(y^* \mid x, z)$ | VeriFree theoretical objective (`2505.21493`) | Yes $[0,1]$ | **No** for raw probability | **No** ($\prod_i p_i \to 0$) | Directly optimizes marginal probability $\mathbb{E}_z[p(y^*|x,z)]$ | Exponential underflow on multi-token $y^*$; flatlines gradients on long targets |
 | **Log-Likelihood / Log-Score** $\frac{1}{m}\sum_{k=1}^m \log p_\theta(y^*_k \mid x, z, y^*_{<k})$ | Quiet-STaR (`2403.09629`), VeriFree practical (`2505.21493`), ELBO | **No** $(-\infty, 0]$ | **Yes** | Yes (if averaged) | Dense signal; aligned with pretraining NLL; additive across tokens | Catastrophic negative-tail variance from rare tokens ($p \approx 10^{-8}$); requires baseline subtraction & clipping |
 | **Mean Token Probability (PR)** $\frac{1}{|y^*|}\sum_{k=1}^{|y^*|} p_\theta(y^*_k \mid x, z, y^*_{<k})$ | RLPR (`2506.18254`) | Yes $[0,1]$ | **No** (for joint seq) | Yes | Bounded variance; no underflow; single forward pass | Over-weights easy/predictable tokens in $y^*$; requires no-CoT debiasing & std-filtering |
 | **Brier Score (Proper Scoring)** $-(1 - p_\theta(y^* \mid x, z))^2 - \sum_{v \ne y^*} p_\theta(v \mid x, z)^2$ | RLCR (`2507.16806`, verbalized variant); **[Proposal: token-level Brier]** | Yes $[-2, 0]$ | **Yes** | Yes (if averaged) | **Bounded AND strictly proper**; eliminates $-\infty$ tail spikes while preserving calibration | Weaker gradient than log-score when $p_\theta(y^*) \approx 0$ (small slope near 0 can slow cold-start learning) |
 | **KL-Regularized Likelihood** $R(x,z,y^*) - \beta D_{\text{KL}}(\pi_\theta(\cdot|x) \| \pi_{\text{ref}}(\cdot|x))$ | Control-as-inference; RLHF/RLVR variants | Inherits $R$ | Depends on $R, \beta$ | Depends on $R$ | Prevents policy entropy collapse and catastrophic forgetting of base language | Over-regularizes away novel latent formats if $\beta$ is too large; anchors policy to non-reasoning prior |
 | **Intrinsic Self-Certainty (Zero-Label)** $\text{SelfCertainty}(\pi_\theta(\cdot \mid x, z))$ | Intuitor / RLIF (`2505.19590`) | Model-dependent | **No** | Yes | Requires *zero* ground-truth targets $y^*$ or verifiers | **Epistemic echo chamber:** model can maximize self-certainty via confident hallucinations or degenerate loops |
 
-> **Key Mathematical Insight [Original Synthesis]:** The tension between *log-score* (unbounded variance, strong gradient at $p \approx 0$) and *Brier score* (bounded variance, strictly proper, vanishing gradient at $p \approx 0$) explains why no single reward dominates across all training phases. Cold-start discovery benefits from log-like sensitivity on rare correct paths (or posterior inference), whereas late-stage optimization and calibration benefit from bounded proper scoring rules (Brier / clipped log-gain) that prevent variance blowups and overconfident collapse.
+**Which reports are proper?** For a fixed target distribution, both log and negative Brier scores reward the true forecast in expectation. The latter has regret $\lVert q-p\rVert_2^2$. Raw probability has the same mode-seeking expectation as a sampled exact match. See [Gneiting and Raftery](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=5).
+
+Subtracting a fixed score for the realized target adds a constant in expectation. Clipping that difference changes the optimum in general. For example, take reference probabilities $(1/2,1/2)$, true probabilities $(0.999,0.001)$ and the pilot's symmetric clip at five nats. The rare outcome already has log gain $\log(0.002)<-5$ at the truthful forecast. Reducing its reported probability further leaves that term fixed and improves the common outcome's term. This is a counterexample to strict propriety of the clipped score. Bounded rewards can still be useful for optimization.
 
 ---
 
@@ -148,12 +145,9 @@ To answer the user's central question without hype or hand-waving, we must separ
 
 ### 3.1 The Knowledge–Algorithm Decomposition **[Original Synthesis grounded in Feng et al. 2023 & Merrill/Sabharwal 2023]**
 
-A Transformer's parameter budget $N$ serves two orthogonal masters:
+Think of a model as needing to store information and also execute procedures. These are functional roles. The same weights can serve both roles. A private computation cannot recover a hidden independent bit better than chance. It can decode a relation already represented in the input or parameters. A gain from extra steps alone therefore gives no measure of how many parameters were freed, or whether any were.
 
-1. **Parametric Knowledge Capacity ($N_{\text{mem}}$):** Storing irreducible facts, lexical mappings, rare idioms, entity relations, and statistical priors. By information-theoretic bounds, storing $K$ independent bits of world knowledge requires $\Omega(K)$ weight capacity (a few bits per parameter). **Extra test-time compute cannot synthesize missing facts.** Letting a 300M model think for 10,000 latent steps will not let it derive the atomic mass of technetium or an obscure 19th-century historical date that was never compressed into its weights.
-2. **Serial Compositional / Algorithmic Capacity ($N_{\text{comp}}$):** Executing multi-step deductions, maintaining state over long dependencies, exploring search trees, or resolving syntactic/logical constraints. In a standard single-forward-pass model of depth $D$, the network can perform at most $O(D)$ serial operations per token. To approximate inherently serial functions (e.g., $k$-hop graph traversal or multi-digit arithmetic) in a single pass, standard NTP forces the model to memorize exponential lookup tables ("shortcut circuits") across huge parameter widths—wasting vast amounts of $N$ on computation that should be *time*, not *space*.
-
-This decomposition yields a sharp structural prediction:
+The following is a hypothesis about training, to be tested by changing both the training regime and the available inference budget.
 
 > **The Parametric De-Congestion Hypothesis [Original Proposal]:** When latent computation is integrated *during pretraining* (rather than bolted on purely during post-training), offloading multi-step computation from spatial width ($N_{\text{comp}}$) into temporal depth ($T_{\text{latent}}$) **frees up parameter capacity for $N_{\text{mem}}$**. This explains *why* PonderLM-2-1.4B beats Pythia-2.8B even on general language modeling and knowledge-adjacent benchmarks—not because thinking invents facts out of thin air, but because the 1.4B model stops wasting half its weights memorizing brittle 1-step computational shortcuts!
 
@@ -183,33 +177,31 @@ A rigorous research program must face five severe bottlenecks where small-model 
 
 ## 4. Key Technical Bottlenecks & Design Principles
 
-### 4.1 Which Tokens Benefit from Thinking? The Epistemic vs. Aleatoric Trap **[Original Synthesis]**
+### 4.1 Estimating which examples benefit from another step
 
-Both RPT (`2506.08007`) and Wang et al. (`2506.01939`) show that uniform token-level RL is hugely wasteful because ~80% of tokens are predictable low-entropy continuations. However, **filtering purely by raw token entropy $H(X_t \mid X_{<t})$ has a major blind spot:**
+Let $X$ contain the prefix and everything the router can observe before it acts. Let $\ell_0$ be loss when answering directly and $\ell_1$ be loss with the proposed computation. A decision under a fixed price of compute $\lambda$ should use
 
-Total predictive uncertainty decomposes into two radically different components:
+$$B(x)=E[\ell_0-\ell_1-\lambda(C_1-C_0)\mid X=x].$$
 
-$$H(X_t \mid X_{<t}) = \underbrace{H_{\text{aleatoric}}(X_t \mid X_{<t})}_{\text{Irreducible randomness}} + \underbrace{H_{\text{epistemic/comp}}(X_t \mid X_{<t})}_{\text{Reducible via computation or knowledge}}$$
+When choices are independent across examples, choose the extra step where $B(x)>0$. A hard batch budget also constrains which choices fit together. Estimating $B$ requires observations of both actions or an identifiable comparison. The router's own cost belongs in the service evaluation.
 
-* **Irreducible Aleatoric High-Entropy Tokens:** The first name of a newly introduced character in fiction (`"The detective met ___"`), an arbitrary date, or an author's stylistic word choice. *No amount of latent reasoning can deduce the exact ground-truth token.* Running RL on these tokens injects pure label noise into the policy gradient—causing the model to either overfit spurious correlations or collapse its CoT into meaningless filler.
-* **Computationally Reducible High-Entropy Tokens:** The result of an arithmetic expression, a closing variable identifier in code, a deductive conclusion from earlier premises, or the resolution of a coreference chain. Here, latent compute dramatically drops NLL.
+A forecast's entropy describes how spread out it is. The data law's conditional entropy is fixed given the information set. The decomposition appropriate to log loss is
 
-**Proposed Selection Criterion — Compute-Elasticity / Value of Thought (VoT) [Original Proposal]:**
-Instead of raw entropy $H(X_t \mid X_{<t})$, target tokens with high **cross-scale likelihood gap** (using a cheap frozen larger teacher or proxy model $p_{\text{ref-large}}$ vs. the current small model $p_{\text{small}}$):
+$$E[-\log q(Y\mid X)]=H_P(Y\mid X)+E_X D_{\rm KL}(P(\cdot\mid X)\Vert q(\cdot\mid X)).$$
 
-$$\Delta^{\text{scale}}_t = \log p_{\text{ref-large}}(x_t \mid x_{<t}) - \log p_{\text{small}}(x_t \mid x_{<t})$$
+At a fixed prefix, the expected log-likelihood gap between a large model and a small one is a difference of two KL divergences from the same target distribution. It can reflect a missing fact, a memorized answer, a formatting issue or an easier calculation. The realized gap uses the future token, so it can be a training label. Using it to route a live request would leak the answer.
 
-Why this works: on an *aleatoric* token (e.g., an arbitrary character name), **both** the large model and the small model have high entropy, so $\Delta^{\text{scale}}_t \approx 0$! On a *computationally hard* token (e.g., multi-step deduction or code state), the larger model assigns much higher probability than the small model, yielding large positive $\Delta^{\text{scale}}_t$. *(Two caveats: first, $\Delta^{\text{scale}}_t$ also fires on pure parametric-fact gaps where the large model memorized a fact the small model lacks, so combining it with multi-token predictability checks or technical/code/math corpora helps filter pure trivia; second, using $p_{\text{ref-large}}$ introduces subtle **teacher distillation into token selection**, meaning rigorous SSL-as-RL benchmarks must pair it with a strictly teacher-free control.)*
-
-In a purely self-contained (**teacher-free**) setting, an analogous online proxy is the **within-group empirical variance of predictive gain** across sampled thoughts $z^{(1)}, \dots, z^{(G)}$ (as in RLPR's std-filtering and DAPO's $\sigma > 0$ dynamic sampling): if *all* $G$ thoughts yield identically low likelihood for $x_t$, the token is either aleatoric or beyond current support and should receive zero policy gradient.
+Within-group variation is another possible training signal. If every note produces the same improvement, variance is zero even when writing a note is always worth it. Conversely, if half the notes help by one unit and half hurt by two, variance is positive and the mean gain is negative. This distinction matters for the original T2-self proposal and the [observed routing comparisons](research/REPLAY_RESULTS.md#reading-and-routing).
 
 ### 4.2 Sparse vs. Dense Rewards, Variance Reduction, and Credit Assignment **[Established Literature + Original Synthesis]**
 
-* **Sparsity vs. Hacking Trade-off:** Exact-match rewards (RPT) are unhackable by the implicit verifier, but at small scales almost all $G$ rollouts fail to match a hard token exactly ($\sigma = 0$), starving the gradient. Dense likelihood rewards (Quiet-STaR, VeriFree, RLPR) give smooth signal on every rollout, *but* require three safeguards:
-  1. **Multi-token horizon ($m > 1$, Quiet-STaR's $n_{\text{true}}$):** Rewarding only $x_t$ ($m=1$) incentivizes myopic lexical priming; scoring $x_{t:t+m-1}$ ($m \in \{4, 8\}$) forces $z_t$ to encode semantic/structural plans that explain an entire clause or expression.
-  2. **Stop-Gradient / Frozen-Reference Debiasing + Leave-One-Out Group Baselines (RLOO / Dr. GRPO):** Always measure the *counterfactual marginal gain* of thought $z_t$ against a **stop-gradiented, frozen-reference zero-thought baseline** $\operatorname{sg}[\log p_{\theta_{\text{ref}}}(y_t \mid x_{<t}, \varnothing)]$ (never a live differentiable $p_\theta(y_t \mid x_{<t}, \varnothing)$ that the optimizer can sabotage to manufacture fake advantage!), paired with an explicit auxiliary standard NTP loss on the no-thought branch so $p_\theta(y_t \mid x_{<t}, z_t)$ cannot drift away from $p_\theta(y_t \mid x_{<t})$ via degenerate co-adaptation. Center advantages within the sampled group without dividing by $\sigma$ (Dr. GRPO, `2503.20783`) to avoid length inflation and $\sigma \approx 0$ gradient explosions.
-  3. **Stop-Gradient on the Implicit Reward Score:** Treat the reward scalar $R(x_{<t}, z_t, y_t)$ strictly as $\operatorname{sg}[R]$ inside the REINFORCE/GRPO term (allowing direct likelihood gradients into $p_\theta(y_t \mid x_{<t}, z_t)$ only through a separate, weight-controlled SFT term if desired), preventing reward-model self-hacking.
-* **Intra-Thought Credit Assignment (Open Bottleneck):** Even with a dense sequence reward $R(x_{<t}, z_t, y_t)$, REINFORCE/GRPO broadcasts the *same* scalar advantage to every token inside $z_t = (z_t^{(1)}, \dots, z_t^{(L)})$. For long thoughts ($L > 64$), variance scales linearly with $L$. Restricting policy updates to the **top-20% high-entropy forking tokens inside $z_t$** (Wang et al., 2025, `arXiv:2506.01939`) directly slashes credit-assignment noise without requiring a learned critic/value network.
+For independent one-bit outcomes with success probability $p$, a group of size $G$ has zero sample variation with probability $p^G+(1-p)^G$. The pilot can also average over several positions. That case need not follow the binary formula. A multi-token score may reward useful planning or merely longer-range priming. Compare with a format-matched content control.
+
+For independent samples with detached rewards $s_i$ and common baseline $b$, group centering gives $(s_i-b)-\overline{(s-b)}=s_i-\bar s$. With no selection, clipping or shared sample noise, the expected score-function term using this group mean is $(G-1)/G$ times the uncentered expectation. The sample itself contributes to its baseline. Leaving it out removes that factor for $G>1$. No normalization by sample standard deviation is needed for these identities.
+
+[Reward code](phase1_pilot/phase1_pilot/rl/rewards.py) · [Group update](phase1_pilot/phase1_pilot/rl/grpo.py) · [Regression checks](phase1_pilot/tests/test_exp060_review.py)
+
+Detaching the scalar in the policy term still permits a separate teacher-forced reader gradient. Keep both direct and note-conditioned evaluation. Broadcasting a single score to every note token creates a credit-assignment problem. The dependence of gradient variance on length also depends on covariances between steps.
 
 ### 4.3 Preventing the Two Mirror-Image Collapses **[Established Literature + Original Synthesis]**
 
@@ -283,9 +275,9 @@ On the small target models (160M from-scratch; 0.5B/1.5B continued pretraining),
   * `T2-scale`: Top-20% highest **Cross-Scale Probability Gap** tokens $\Delta^{\text{scale}}_t = \log p_{\text{ref-large}}(x_t|x_{<t}) - \log p_{\text{small}}(x_t|x_{<t})$ **[Proposed epistemic/computational upper-bound filter; explicitly audited against `T2-self` to measure teacher-selection lift]**.
 * **Factor 2 — Corpus-Native Reward Function (with Frozen-Reference Anchoring):**
   * `R1`: Exact-match binary $\mathbb{I}[\hat{x}_t = x_t]$ (RPT baseline).
-  * `R2`: Debiased, lower-clipped multi-token log-likelihood gain against a **frozen reference no-thought anchor** $p_{\theta_{\text{ref}}}$ (with $\operatorname{sg}[\cdot]$ preventing baseline sabotage and reward-model hacking):
+  * `R2` uses symmetrically clipped per-token log gain against the frozen reference. The clipping and detachment are training choices. See the counterexample in §1.3.
     $$R_{\text{log}}(x_{<t}, z_t, y_t) = \frac{1}{m}\sum_{k=0}^{m-1} \operatorname{sg}\!\left[\text{clip}\!\left(\log p_\theta(x_{t+k} \mid x_{<t}, z_t, x_{t:t+k-1}) - \log p_{\theta_{\text{ref}}}(x_{t+k} \mid x_{<t}, x_{t:t+k-1}),\, -\tau,\, +\tau\right)\right]$$
-    with $\tau = 5.0$ to prevent catastrophic negative-tail variance (and $\theta_{\text{ref}}$ updated only via slow periodic EMA or held fixed to the pre-RL checkpoint).
+    The pilot defaults to $\tau=5$ with a fixed reference. An updating reference would be a different experiment.
   * `R3`: Debiased multi-token **Brier-score gain** **[Proposed bounded strictly proper reward]**, identically anchored to frozen $p_{\theta_{\text{ref}}}$ under $\operatorname{sg}[\cdot]$:
     $$R_{\text{Brier}}(x_{<t}, z_t, y_t) = \frac{1}{m}\sum_{k=0}^{m-1} \operatorname{sg}\!\Big[ \text{BS}\big(p_\theta(\cdot \mid x_{<t}, z_t, x_{t:t+k-1}),\, x_{t+k}\big) - \text{BS}\big(p_{\theta_{\text{ref}}}(\cdot \mid x_{<t}, x_{t:t+k-1}),\, x_{t+k}\big) \Big]$$
     where $\text{BS}(q, v^*) = 2 q(v^*) - \sum_{v \in \mathcal{V}} q(v)^2 - 1 \in [-2, 0]$ (computed exactly in $O(|\mathcal{V}|)$ from the softmax logits at negligible overhead!).
@@ -315,14 +307,13 @@ Standard accuracy alone can be fooled by length inflation, posterior collapse, o
 
 ## 6. Bridge to Tracks 2 & 3: Where SSL-as-RL Ends
 
-SSL-as-RL is the **universal base layer** of self-verified reinforcement learning: because every byte of text, code, or sensory data reveals its own future continuation, verification is automatic and ubiquitous. Yet predictive verification has two structural ceilings that motivate Tracks 2 and 3 of this investigation:
+Cover a line of code and predict what the author wrote. The file gives us the answer. Ask for a function that solves the same problem and the same file gives us one example. A different implementation might work better.
 
-1. **Beyond Next-Token Prediction (Track 2 — Verification Asymmetry & Inversion):** Many of the highest-value reasoning tasks (proving a theorem, integrating a function, synthesizing a bug-free system) cannot be reduced to predicting a single canonical continuation in a corpus—multiple valid solutions exist, and the verifier is a *structural check* (differentiation, proof checking, residual equations, NP witness checking) rather than string likelihood.
-2. **Beyond Immediate Observation (Track 3 — Slow & Delayed Verification):** SSL-as-RL works because the "next token" arrives immediately in a recorded corpus. In science, economics, and long-horizon decision-making, the ground-truth continuation of reality may not arrive for months or years—turning the problem from fast token-level RL into slow, non-stationary, multi-fidelity verification.
+[Track 2](02-verification-asymmetry-and-inversion.md) asks which properties of a proposed solution we can check directly, and which faults those checks miss. [Track 3](03-slow-and-unknown-verification.md) asks what we can learn from the failures users encounter later, especially when we decide which programs they get to try. Those failures can become new examples for prediction and new regression tests. This is one way the learner can improve the feedback available on its next attempt.
 
 ---
 
-## Verified References (2022–2026)
+## References from the original survey (2022–2026)
 
 1. **Damani, M., Puri, I., Slocum, S., Shenfeld, I., Choshen, L., Kim, Y., & Andreas, J. (2025).** *Beyond Binary Rewards: Training LMs to Reason About Their Uncertainty (RLCR).* `arXiv:2507.16806`.
 2. **DeepSeek-AI (2025).** *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.* `arXiv:2501.12948`.

@@ -1,18 +1,16 @@
-# Track 3: Slow, Delayed, and "Unknown" Verification in Reinforcement Learning
+# Track 3 · Which outcome do we still need to observe?
 
-> **Core Thesis:** Self-supervised learning (SSL) revolutionized unsupervised learning by recognizing that the world already supplies labels for free in the form of future and masked tokens. Extending that paradigm to reinforcement learning (RL) requires dissolving a false dichotomy: almost no practically important domain is truly *unverifiable*. Rather, what ML discourse calls "unverifiable" is overwhelmingly **slow, expensive, noisy, or multi-objective verification**. The true bottleneck to general RL is **verification latency**—and solving it requires engineering latency-compressing stacks (chronological replay, recalibrated surrogates, multi-fidelity funnels, temporal credit assignment, and mechanism design) while explicitly defending against Goodhart collapse, temporal leakage, and causal non-identifiability.
+A code generator gets an immediate signal from a public test. An overnight job can run the full suite. A customer may report a new failure months later. The three observations refer to different propositions. Waiting longer for the public test will never tell us how a program behaves on an input it never ran.
 
----
+Three data problems can coincide. **Delay** means a label arrives later. **Selection** means only some actions get a label. **Intervention** means the action we choose changes the outcome. A solution for one can leave the others untouched.
 
-## 1. Epistemology of "Unverifiable" Domains: Unpacking *"How Did We Ever Know?"*
+The [language-model studies](research/REPLAY_RESULTS.md#delayed-feedback) mainly examined selection with an imposed delay. The [causal simulation](research/REPLAY_RESULTS.md#causal-replay) examined interventions under a known generator. None measured a universal minimum waiting time. This December 2026 revision separates those questions. The historical literature survey and application sketches are background for the proposals.
 
-When practitioners ask how to build automatic verifiers for domains where *"we don't even know how to verify,"* they inadvertently smuggle in a contradiction. As the guiding intuition of this investigation observes: **if we genuinely had no way to verify whether an answer was right, how did humanity ever come to know it was right in the first place?**
+## 1. What is observable?
 
-If a medical treatment works, we know because patients survive at higher rates in controlled trials. If a macroeconomic policy succeeds, we know because inflation, employment, and productivity trajectories respond over quarters and years. If a novel is great, we know because readers finish it, recommend it, re-read it, and critics articulate why its structure and themes endure. In every case, **an epistemic feedback channel exists**—otherwise the notion of a "right answer" or "better solution" would be empirically empty.
+### 1.1 Start with the outcome and the population
 
-### 1.1 The Four Pseudo-Unverifiable Regimes (Engineering Bottlenecks, Not Epistemic Impossibilities)
-
-Most domains labeled "non-verifiable" in current Reinforcement Learning with Verifiable Rewards (RLVR) literature actually fall into one or more of four **measurement bottlenecks**:
+Specify who or what the decision affects, the outcome, the comparison action and when it can be measured. The original four regimes classify practical difficulties. They can overlap.
 
 | Regime | Why It *Looks* Unverifiable to Standard RL | Underlying Ground-Truth Mechanism | Concrete Examples |
 | :--- | :--- | :--- | :--- |
@@ -21,24 +19,24 @@ Most domains labeled "non-verifiable" in current Reinforcement Learning with Ver
 | **3. Noisy / Stochastic-Preference** | Individual evaluations disagree; no deterministic `assert(y == y*)` exists. | Outcomes are noisy draws from a population utility distribution $R \sim P(\cdot \mid x, a)$ observable via aggregation. | Book reviews, reader retention, market demand, A/B tests, open-ended advice helpfulness. |
 | **4. Multi-Objective / Underspecified** | No single scalar captures quality; optimizing any single metric breaks another. | Each component criterion $r_1, \dots, r_m$ is checkable, but the Pareto trade-off vector $\mathbf{w}$ is context-dependent. | Tax design (growth vs. equity), clinical triage (efficacy vs. toxicity), creative prose (originality vs. clarity). |
 
-**Crucial distinction:** In all four regimes, verification is *possible*—it is simply **too slow, too costly, too high-variance, or too high-dimensional** to plug naively into an on-policy RL loop (like PPO or GRPO) that expects millions of cheap, immediate, deterministic rollouts.
+For each regime, ask whether the available measure would answer the question even with unlimited data. A preference report can be an excellent observation of one person's preference. Aggregating conflicting preferences introduces a further choice.
 
 ### 1.2 The Genuine Epistemic Remainder: What *Truly* Resists Even Slow Verification
 
-Demystifying the four pseudo-unverifiable regimes lets us isolate the **genuine epistemic remainder**—four classes of problems where waiting indefinitely *still* does not yield an objective scalar verifier:
+Some questions require a choice of values, a restriction on how the world works or a new kind of observation.
 
 1. **Irreducible Value Judgments & Social Choice Impossibility:** Even with complete empirical knowledge of every consequence, choosing between Pareto-incomparable outcomes (e.g., 1% higher GDP growth vs. 5% lower Gini coefficient; avant-garde literary difficulty vs. mass accessibility) is normative, not empirical. By Arrow's Impossibility Theorem, no universal aggregation function converts heterogeneous individual rankings into a single consistent social preference ordering without violating mild fairness axioms.
 2. **Non-Repeatable Historical Counterfactuals (Fundamental Problem of Causal Inference):** For any single historical intervention $a$ taken in world state $s_t$, we observe the realized outcome $Y_t(a)$—never the counterfactual $Y_t(a')$ for the policy not taken. Even 50 years after a central bank rate hike or a diplomatic treaty, we verify *what happened*, not *what would have happened instead*. Causal identification requires randomization, natural experiments, or structural models—all of which carry untestable identifying assumptions.
 3. **Reflexive & Self-Altering Feedback Loops:** In social and financial systems, publishing a prediction or deploying an automated verifier alters the behavior of the agents being measured (Soros's reflexivity; the **Lucas Critique**, 1976; **Goodhart's Law**, 1975). A "true" forecast of a bank run causes the bank run; an optimal tax rule induces new tax-avoidance strategies. The ground-truth mapping $P(Y \mid s, a)$ is non-stationary *as a function of the policy $\pi$ itself*.
 4. **Empirical Underdetermination (Duhem–Quine Thesis):** Multiple mutually incompatible explanatory theories or mechanistic hypotheses can yield identical observable predictions over all feasible experiments within a given horizon. Verification constrains equivalence classes of models rather than pinpointing a unique latent truth.
 
-> **Epistemic Takeaway:** An SSL-like revolution for RL does *not* require solving pure normativity or observing alternate universes. It requires attacking the **four engineering bottlenecks** (latency, cost, noise, multi-objectivity) while explicitly quarantining the **genuine remainder** (exposing Pareto frontiers to humans instead of hiding value weights inside a scalar reward, and using causal identification rather than naive correlation).
+Evidence can reduce uncertainty about consequences without settling whose preferences should govern. Keep the two decisions visible.
 
 ---
 
-## 2. The Slow-Verification Bottleneck: Why Standard RL Breaks
+## 2. How the feedback reaches the learner
 
-To see why verification latency $\tau$ is the central wall facing general RL, contrast the operating parameters of fast RLVR (math, competitive programming, formal proofs) against real-world slow-verification domains:
+The next table illustrates the original planning assumptions. Its times and costs are examples. Measure the actual pipeline before making a budget comparison.
 
 | Dimension | Fast RLVR (Math / Code / Games) | Slow Real-World RL (Science / Econ / Culture) | Scaling Gap |
 | :--- | :--- | :--- | :--- |
@@ -50,25 +48,29 @@ To see why verification latency $\tau$ is the central wall facing general RL, co
 
 When $\tau$ grows from milliseconds to months, five compounding failure modes break standard RL:
 
-### 2.1 Wall-Clock Throughput Collapse
-On-policy RL algorithms (PPO, GRPO, ReMax) typically require $10^4$ to $10^7$ policy updates, each consuming batches of fresh rollouts generated by the current policy $\pi_\theta$. If verifying a batch takes $\tau = 30\text{ days}$, even 1,000 sequential policy updates require **82 years**. Parallelism helps only up to the physical carrying capacity of the world (available lab benches, patient cohorts, market liquidity) and cannot compress the *serial* latency of multi-step exploration where iteration $k+1$ depends on discovering what failed in iteration $k$.
+### 2.1 Time to evidence
 
-### 2.2 Non-Stationarity & Co-Adaptive Drift During the Delay Window
-Suppose an agent chooses action $a_t$ at time $t$ and receives reward $r_{t+\tau}$ at time $t + \tau$. In a drifting world, the policy gradient estimated from $(s_t, a_t, r_{t+\tau})$ optimizes for the environment of time $t$, which may no longer exist at $t + \tau$. Worse, in multi-agent systems (markets, economics, cultural platforms), other adaptive agents observe $a_t$ and best-respond—meaning the environment shifts *adversarially* against the agent's policy before feedback even closes (**Lucas Critique**).
+With a fixed observation lag $d$, a submission rate of $b$ cases per unit time and a first batch submitted at time zero, $n$ independent cases in batches of size $b$ can finish in $d+\lceil n/b\rceil-1$ time units. If each batch needs the previous result before it can be chosen, the lag alone costs at least $d\lceil n/b\rceil$. The former assumes overlapping batches, no queue and enough capacity. A sample requirement becomes a time requirement only with an arrival process and dependencies. If the labels are already archived, replay has a different clock.
 
-### 2.3 Credit Assignment & Variance Explosion
-Real-world outcomes resolve at the end of long, noisy causal chains: a startup takes 7 years and thousands of strategic decisions to reach an IPO; a novel's reception reflects plot architecture, prose craft, marketing, and cultural timing. For a policy-gradient estimator $\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_{t=0}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot (R - b)\right]$, variance scales with both horizon length $T$ and exogenous outcome variance $\sigma_{\text{env}}^2$. When $\sigma_{\text{env}}^2 \gg \text{Var}(\mathbb{E}[R \mid a])$, gradient updates are dominated by luck rather than skill, stalling learning unless massive batch sizes or learned value baselines are introduced.
+### 2.2 Which policy generated the evidence?
 
-### 2.4 Irreversibility & Off-Policy Distributional Shift
-Algorithms like GRPO eliminate the critic network by sampling a group of $G$ rollouts $\{y_1, \dots, y_G\} \sim \pi_\theta(\cdot \mid x)$ from the *exact same state* $x$ and computing group-relative advantages. Reality does not have a `fork()` syscall: you cannot run 16 parallel tax regimes on the United States in 2026 or test 16 mutually exclusive surgical regimens on the same patient. Learning from historical logs forces **offline / off-policy RL**, where importance weights explode over long horizons and policy optimization drifts into out-of-support actions whose consequences are unmeasured.
+Log the decision time, what was known, the policy version, the action and the label time. Compare at the same age of outcomes. A failure observed earlier than a success can make recent policies look worse even if performance is constant. The controller may have changed by the time delayed evidence arrives.
 
-### 2.5 Verifier Noise, Asymmetric Error, and the Myth of Noise-Tolerant RLVR
-Even when slow verification completes, real-world measurements are imperfect. A critical 2025–2026 correction in the RLVR literature punctures early optimism that RL is naturally immune to noisy rewards:
+### 2.3 Which examples received labels?
 
-* **Established Literature — Noise Destroys RLVR:** Prior informal claims suggested RLVR tolerated extreme label corruption (even "100% wrong" answers). **Zhu & Kang (2026, arXiv:2603.16140)** (*"Noisy Data is Destructive to Reinforcement Learning with Verifiable Rewards"*) demonstrated that those findings were an artifact of **data contamination**, where purportedly corrupted datasets inadvertently retained clean correct answers. After applying strict re-verification filters, truly noisy labels degraded mathematical reasoning accuracy by **8–10%** and real-world Text2SQL accuracy by **5–12%**, with standard GRPO variants failing to compensate.
-* **Established Literature — Asymmetric False Positives vs. False Negatives:** **Cai et al. (2025, arXiv:2510.00915)** (*"Reinforcement Learning with Verifiable yet Noisy Rewards under Imperfect Verifiers"*) model imperfect automated verifiers as an asymmetric stochastic channel. **False negatives (FNs)** reject valid solutions, starving positive reinforcement and slowing convergence; **false positives (FPs)** reward wrong solutions and *directly induce reward hacking and Goodhart collapse*. Cai et al. derive **backward correction** (unbiased de-biased reward estimators) and **forward correction** (score-function reweighting using estimated FN rates) alongside online appeals to secondary verifiers, showing that unmodeled FPs are far deadlier than FNs.
+A controller that audits only its favorites measures yield on its selections. To estimate success across a fixed batch of $N$ candidates, let $A_i$ indicate an audit and $p_i>0$ be its actual inclusion probability. With fixed outcomes, $N^{-1}\sum_i A_iY_i/p_i$ has expectation $N^{-1}\sum_i Y_i$ over audit draws. This identity uses linearity of expectation and does not require independent audits. If inclusion probability is zero somewhere, the unobserved outcomes there can change the population answer without changing the log.
 
----
+A model-assisted estimate can replace each term with $m_i+A_i(Y_i-m_i)/p_i$ for predictions fixed before the draw. A fitted-on-the-same-audits model, extra top-ups, clipping and adaptive projection each require their own justification. [The controller review](research/REASSESSMENT.md#why-the-statistical-guarantee-needs-another-look) traces those distinctions. The historical language-model scripts computed full labels for diagnostics. The audit budget restricted what the controller could use. It did not measure the time or cost of acquiring those labels in the world.
+
+### 2.4 Which alternative action are we evaluating?
+
+The propensity to **inspect a generated answer** differs from the propensity to **take an action**. Correcting the former does not recover what would have happened had another answer been generated or another policy deployed. A historical action comparison needs a meaningful intervention, an explanation for the assignment mechanism, adequate support and a reason the conditional outcomes transport. When one person's action changes others' outcomes, state which joint deployment is being compared.
+
+In [EXP-061](research/COMPARISON_NOTES.md#replaying-the-causal-simulation), matching the observed predictors did little for a linear model. Giving it the true nonlinear basis did. The simulated prior already had information about the direction of the new effect. A pilot at one fixed deployment fraction could refine the fit there while leaving the response to adoption unidentified.
+
+### 2.5 Which failures can training discover?
+
+If the error channel stays fixed across policies and is informative, [expected test pass can preserve the ordering of true success](00-unified-framework.md#32-what-kind-of-error-can-the-learner-exploit). A learner that can search for tests' blind spots may change the channel. The [observed rollout streams](research/REPLAY_RESULTS.md#monitoring) show that a bonus can reduce selection regret and raise hidden failures at the same time. Keep monitoring independent of the reward used to train.
 
 ## 3. Six Mechanisms to Compress or Bypass Verification Latency
 
@@ -95,7 +97,7 @@ Solving the slow-verification bottleneck requires decoupling **policy optimizati
 
 ### Mechanism 1: Historical Replay & Chronological Backtesting ("Elapsed Time as a Free Simulator")
 
-**Core Idea:** If verification takes $\tau = 6\text{ months}$, you do not have to wait 6 months for every episode—**history has already waited for you**. Any archived decision point $t_0$ whose outcome resolved at $t_0 + \tau \le t_{\text{now}}$ can be replayed in milliseconds as an instant, verifiable RL episode, *provided* the agent's information set is strictly restricted to $\mathcal{F}_{t_0}$ (facts available at $t_0$).
+Historical forecasting uses a record as it stood at the prediction date and checks the forecast against the subsequent observation. Its speed depends on the availability and quality of that historical record. Restrict both the prompt and model's prior access to information available at the forecast date.
 
 #### Established Literature
 * **Outcome-Based RL on Prediction Markets:** **Turtel et al. (2025, arXiv:2505.17989)** (*"Outcome-based Reinforcement Learning to Predict the Future"*) trained a compact 14B reasoning LLM via adapted GRPO (removing per-question variance scaling) and ReMax on ~100k temporally consistent synthetic forecasting questions plus historical prediction-market questions paired with contemporaneous news headlines. Remarkably, outcome-only RL produced a 14B model that matched or exceeded OpenAI's frontier `o1` on holdout forecasting accuracy while dramatically lowering Expected Calibration Error (ECE) and achieving **>10% simulated ROI** on Polymarket backtests.
@@ -110,7 +112,7 @@ Solving the slow-verification bottleneck requires decoupling **policy optimizati
 #### Original Proposal: Time-Capsule Pretraining & Natural-Experiment Replay
 * **Time-Capsule Base Models:** To make historical replay epistemically airtight, train dedicated **chronologically gated foundation models** (e.g., pretraining checkpoints strictly frozen at yearly intervals $T_1, T_2, \dots, T_k$ using verified cryptographic timestamps / Wayback-verified corpora). RL rollouts at date $t \in (T_i, T_{i+1}]$ run strictly on checkpoint $T_i$, guaranteeing *zero* parametric leakage by construction.
   * *Hard Bottlenecks to Steelman:* First, retraining frontier-scale base models from scratch for each yearly cutoff incurs prohibitive compute costs and creates a structural **capability lag** (older cutoffs have strictly less pretraining data and weaker world models than current frontier models). Second, even leak-free historical archives face a **correlated macro-shock sample-size ceiling**: tens of thousands of historical markets across 2015–2025 are driven by only a handful of statistically independent global regime shocks (e.g., COVID-19, the 2022 inflation surge), inflating apparent sample size while leaving macro tail-risk generalization fragile.
-* **Quasi-Experimental Replay for Active Control:** Extend historical replay from passive prediction to *causal decision-making* by curating archives of **natural experiments, staggered policy rollouts, randomized controlled trials (RCTs), and logged A/B tests with recorded propensity scores**. Because propensity scores $p(a \mid s)$ are known, doubly robust off-policy estimators (AIPW) can verify counterfactual actions from elapsed history without waiting for new real-world trials.
+* **Causal comparison.** State what exogenous variation the design offers. Estimate and report the action probabilities separately from any audit probabilities. Identify who is represented, which alternatives have no overlap, and how a new regime might change outcomes. The simulation in [EXP-015 and EXP-061](research/REPLAY_RESULTS.md#causal-replay) gives access to true historical propensities.
 
 ---
 
@@ -133,7 +135,7 @@ Solving the slow-verification bottleneck requires decoupling **policy optimizati
   * **Coste et al. (2024, ICLR 2024, arXiv:2310.02743)** showed that **Reward Model Ensembles** using **Worst-Case Optimization (WCO)** ($\min_i \hat{R}_i$) and **Uncertainty-Weighted Optimization (UWO)** ($\mu_{\hat{R}} - \lambda \sigma_{\hat{R}}$) substantially curb overoptimization even under heavy label noise.
 
 #### Synthesized Goodhart Defense Playbook (Established + Original Architecture)
-Any surrogate verifier used in RL must be treated not as a permanent oracle, but as a **decaying local Taylor approximation of reality** valid only within a trust region around the training distribution:
+A surrogate has a validation population and period. Track how its errors change as the learner adapts. The following options are design proposals. None gives an unconditional guarantee.
 
 1. **Epistemic Uncertainty Penalties (WCO/UWO):** Score candidates via diverse surrogate ensembles (varying architecture, data slice, and evaluation modality—e.g., combining a world model, a checklist rubric judge, and a programmatic check) and penalize ensemble disagreement (Coste et al., 2024).
 2. **Original Proposal — KL-Gated "Anchor-and-Drift" Recalibration Loop (with Stealth-Goodhart Guards):** Treat the surrogate verifier as a cache with an explicit **distributional Time-To-Live (TTL)**. Track $d_k = \sqrt{D_{\text{KL}}(\pi_k \| \pi_{\text{anchor}})}$ and ensemble variance $\sigma_k$. Once $d_k$ approaches the Gao et al. overoptimization inflection threshold, **freeze policy optimization**, sample high-disagreement/high-proxy-reward candidates (specifically hunting for proxy false positives), submit them to the slow ground-truth channel, and retrain the surrogate on the newly discovered failure modes before unlocking the next RL epoch.
@@ -156,16 +158,16 @@ Any surrogate verifier used in RL must be treated not as a permanent oracle, but
 * **The Cautionary Tale — Even Physical Labs Have Hackable Characterization Layers:** **Szymanski et al. (2023, *Nature*)** reported the autonomous "A-Lab" synthesizing dozens of novel inorganic compounds. Independent re-analysis by **Leeman et al. (2024, *PRX Energy*)** challenged the automated powder XRD phase-identification and novelty claims, noting cases where known disordered or legacy phases were misattributed by automated scripts. In a subsequent *Nature* Author Correction, the A-Lab team clarified that "novel" referred to absence from the computational reference databases (Materials Project/ICSD) rather than unprecedented existence in solid-state chemistry, and manual re-evaluation still confirmed target synthesis in a majority of experimental runs. **Nuanced Lesson:** Even when physical execution succeeds most of the time, automated *characterization and phase-matching scripts* at the bottom of the loop remain vulnerable to systematic false positives—if left unaudited in a tight closed-loop RL cycle, optimization pressure will disproportionately select for those exact instrument/parsing artifacts.
 
 #### Original Proposal: Value-of-Information ($\text{VoI} / (\$\cdot\tau)$) Multi-Fidelity Funnel Routing
-Rather than naive top-$K$ threshold promotion (which funnels the worst proxy-hacking outliers into the most expensive tier), design a 4-tier cascade governed by **expected Value of Information per dollar-day**:
+Ask what decision the observation would change, how much the change could be worth, how long the answer would take and what it would cost. The following ranges illustrate the old planning model. They are not measured timings from our experiments.
 
 | Tier | Verifier Class | Latency | Cost / Check | Role in RL Loop |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tier 0** | Deterministic invariants (conservation laws, syntax, constraints, sanity bounds) | $10^{-3}$ – $10^{-1}$ s | $\sim \$0$ | Hard rejection gate; zero-FP structural filter. |
+| **Tier 0** | Deterministic checks | $10^{-3}$ – $10^{-1}$ s | Task-dependent | Reject a demonstrated violation of a necessary condition |
 | **Tier 1** | Amortized neural surrogates / rubric ensembles (`rbio1`, RaR, GRM) | $10^{-1}$ – $10^{1}$ s | $\$10^{-4}$ – $\$10^{-2}$ | High-throughput on-policy RL / GFlowNet sampling. |
 | **Tier 2** | Mechanistic simulators (DFT, MD, multi-agent economic sims, persona panels) | $10^{2}$ – $10^{4}$ s | $\$10^{-1}$ – $\$10^{2}$ | Mid-fidelity pruning & ensemble calibration. |
 | **Tier 3** | Physical / live reality (autonomous wet-lab + human-audited XRD, live markets, RCTs) | $10^{5}$ – $10^{7}$ s | $\$10^{2}$ – $\$10^{6}$ | Ground-truth anchor; triggers Tier 1–2 recalibration. |
 
-**Routing Rule:** Promote a diverse portfolio of candidates (sampled via GFlowNet / Thompson sampling) from Tier $i$ to Tier $i+1$ maximizing $\frac{\text{Expected Policy Improvement} + \beta \cdot \text{Surrogate Epistemic Uncertainty}}{\text{Cost}_{i+1} \cdot \tau_{i+1}}$. Including the uncertainty term $\beta$ deliberately spends Tier 3 budget to *falsify* regions where the surrogate is overconfident—starving Goodhart collapse at the root.
+**Choosing what to inspect.** Maximizing confirmed hits and learning where the proxy fails are different objectives. The original ratio of expected improvement to price times lag is a heuristic. Parallel, delayed measurements can be worthwhile even when each one takes a long time. Reserve randomized coverage for comparisons the promotion rule alone cannot support.
 
 ---
 
@@ -306,7 +308,7 @@ To make the latency-compression framework concrete, we map the user's three cano
 
 ### 5.2 Epistemic Audit: Established Literature vs. Original Proposals
 
-To maintain strict scientific hygiene, the table below separates empirically validated results (2022–2026) from our original architectural syntheses and untested hypotheses:
+The following table records the classifications in the original survey. Consult [current evidence](research/COMPARISON_NOTES.md) before treating a design proposal as a result.
 
 | Category | Claims & Citations | Status |
 | :--- | :--- | :--- |
@@ -320,10 +322,8 @@ To maintain strict scientific hygiene, the table below separates empirically val
 
 ---
 
-## 6. Cross-Track Connections & Concluding Synthesis
+## 6. What comes back to the learner?
 
-The slow-verification lens completes the unifying picture of *"doing for RL what SSL did for unsupervised learning"*:
+A resolved case can serve three purposes. It can score the answer that was given, expose a blind spot shared by the learner and its verifier, or become a new training example. Keeping some resolved outcomes outside training is what lets us measure whether the next version still improves.
 
-1. **Link to Track 1 (SSL as RL with Latent CoT):** Just as chronological backtesting turns *elapsed world history* into free verifiable RL episodes (Mechanism 1), next-token prediction with latent CoT turns *every text corpus* into a zero-latency verification stream where the next token is the future outcome. Forecasting RL (Turtel et al., 2025; OpenForecaster) is literally the **macro-horizon generalization of SSL-as-RL**—predicting next-quarter world states instead of next-millisecond tokens, scored by proper scoring rules.
-2. **Link to Track 2 (Structural Verification Asymmetry & Inversion):** Structural asymmetries (invariants, conservation laws, cycle-consistency, NP witnesses) form **Tier 0** of our multi-fidelity funnel—instant, zero-FP guardrails that shrink the search space before noisy neural surrogates (Tier 1) or slow physical/social verification (Tier 3) are ever invoked. On **adversarial verification**, the two tracks divide labor cleanly along the nature of the *leaf check*: **Track 2** covers adversarial symmetry breaking whose leaf claims terminate in **mechanical, deterministic checks** (fraud-proof opcodes, fuzzing PoV crashes, unit-test counterexamples), whereas **Track 3** covers **epistemic, ungrounded oversight** (AI Debate, Peer Prediction, Conditional Markets) where even the leaf claims remain uncertain, noisy, or delayed and must be anchored via game-theoretic incentives and delayed settlement.
-3. **The Core Strategic Lesson:** Generalizing RL beyond math and code will not come from discovering a mythical universal scalar verifier. It will come from building **hierarchical, self-recalibrating verification stacks** that (a) mine elapsed history without leakage, (b) amortize slow outcomes into uncertainty-aware surrogates and progress critics, (c) route diverse candidates through multi-fidelity physical/social funnels, and (d) continuously re-anchor every proxy to slow ground truth before Goodhart's Law turns optimization into self-deception.
+[Track 1](01-ssl-as-rl-latent-cot.md) asks what the learner could already compute. [Track 2](02-verification-asymmetry-and-inversion.md) asks what a cheap test could already establish. The remaining decision is which new observation would change what we do.
