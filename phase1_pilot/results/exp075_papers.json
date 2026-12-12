@@ -1,0 +1,1729 @@
+{
+  "arms": [],
+  "compute_hours": 0.00202328194773549,
+  "decision": {
+    "h75a": [
+      "missed",
+      "insufficient"
+    ],
+    "h75b": [
+      "missed",
+      "insufficient"
+    ],
+    "h75c": [
+      "missed",
+      "insufficient"
+    ],
+    "h75d": [
+      "missed",
+      "insufficient"
+    ],
+    "verdict": "H75A_INSUFFICIENT_H75B_INSUFFICIENT_H75C_INSUFFICIENT_H75D_INSUFFICIENT"
+  },
+  "elapsed_seconds": 7.283815011847764,
+  "execution": {
+    "git_sha": "70f5b8f0145b63a90a9bf582450da04b3b5ad718",
+    "numpy": "2.5.5",
+    "python": "3.13.17"
+  },
+  "exp_id": "EXP-075",
+  "hardware": "CPU / x86_64",
+  "inputs": {
+    "https://linqs-data.soe.ucsc.edu/public/datasets/citeseer-doc-classification/citeseer-doc-classification.zip": "db08e4de29d75478f894598038bab1014d480c8c980916a05c05e5b6a8edaa3a",
+    "https://linqs-data.soe.ucsc.edu/public/datasets/cora/cora.zip": "4c4f5cf1a62fd6e610ad209072fc7dee3c1d0d9e8c88fc903a7bf03c7a88cd20",
+    "phase1_pilot/results/exp073_transfer.json": "10a045e15eaa67c1e7f1a6959260d87f7ba6e2973444d5ca222fd0c32173e98b"
+  },
+  "preregistration_commit": "d5ef3028aaa1d4fe4489c304bb1f565a531d5eff",
+  "results": {
+    "citeseer": {
+      "coverage": {
+        "branching": 1079,
+        "full": 11,
+        "none": 3039,
+        "papers": 3312,
+        "sparse": 262
+      },
+      "decision": {
+        "h75a": "insufficient",
+        "h75b": "insufficient",
+        "h75c": "insufficient",
+        "h75d": "insufficient"
+      },
+      "inclusive": {
+        "checks": 100,
+        "differences": {
+          "early": {
+            "goals": 273,
+            "high": 0.013888888888888888,
+            "low": -0.010944105991601111,
+            "mean": 0.0007662835249042146,
+            "n": 1305,
+            "negative": 27,
+            "positive": 27
+          },
+          "early_fitted": {
+            "goals": 273,
+            "high": 0.012546972269383123,
+            "low": -0.012866563179708376,
+            "mean": -0.0007662835249042146,
+            "n": 1305,
+            "negative": 27,
+            "positive": 26
+          },
+          "early_plain": {
+            "goals": 273,
+            "high": 0.015095482267578873,
+            "low": -0.009002573179794944,
+            "mean": 0.0022988505747126436,
+            "n": 1305,
+            "negative": 24,
+            "positive": 27
+          },
+          "f_vs_base": {
+            "goals": 273,
+            "high": 0.02298069322425939,
+            "low": 0.0063728170832287444,
+            "mean": 0.013793103448275862,
+            "n": 1305,
+            "negative": 0,
+            "positive": 18
+          },
+          "f_vs_plain": {
+            "goals": 273,
+            "high": 0.029090595264497428,
+            "low": -0.009689956459483942,
+            "mean": 0.007662835249042145,
+            "n": 1305,
+            "negative": 27,
+            "positive": 37
+          },
+          "f_vs_second": {
+            "goals": 273,
+            "high": 0.002398081534772182,
+            "low": 0.0,
+            "mean": 0.0007662835249042146,
+            "n": 1305,
+            "negative": 0,
+            "positive": 1
+          },
+          "ff_optimal_vs_pp": {
+            "goals": 273,
+            "high": 0.0085537815668008,
+            "low": -0.024188688848329486,
+            "mean": -0.007662835249042145,
+            "n": 1305,
+            "negative": 49,
+            "positive": 39
+          },
+          "ff_shortest_vs_pp": {
+            "goals": 273,
+            "high": 0.013141508852119736,
+            "low": -0.02684602388911495,
+            "mean": -0.007662835249042145,
+            "n": 1305,
+            "negative": 43,
+            "positive": 33
+          },
+          "ff_vs_pp": {
+            "goals": 273,
+            "high": 0.016827835160202354,
+            "low": -0.025684873927674916,
+            "mean": -0.006130268199233717,
+            "n": 1305,
+            "negative": 45,
+            "positive": 37
+          },
+          "interaction": {
+            "goals": 273,
+            "high": 0.007542048589481176,
+            "low": 0.0,
+            "mean": 0.0030651340996168583,
+            "n": 1305,
+            "negative": 0,
+            "positive": 4
+          },
+          "late": {
+            "goals": 273,
+            "high": 0.018721851432213273,
+            "low": -0.011868061979648474,
+            "mean": 0.0053639846743295016,
+            "n": 1305,
+            "negative": 13,
+            "positive": 19
+          },
+          "late_fitted": {
+            "goals": 273,
+            "high": 0.01803377444203041,
+            "low": -0.01491488116443585,
+            "mean": 0.0038314176245210726,
+            "n": 1305,
+            "negative": 13,
+            "positive": 18
+          },
+          "late_plain": {
+            "goals": 273,
+            "high": 0.01966961602455792,
+            "low": -0.008572660098522167,
+            "mean": 0.006896551724137931,
+            "n": 1305,
+            "negative": 10,
+            "positive": 19
+          },
+          "one_optimal_vs_pp": {
+            "goals": 273,
+            "high": 0.0085537815668008,
+            "low": -0.024188688848329486,
+            "mean": -0.007662835249042145,
+            "n": 1305,
+            "negative": 49,
+            "positive": 39
+          },
+          "one_shortest_vs_pp": {
+            "goals": 273,
+            "high": 0.009455928709184006,
+            "low": -0.013568388249154411,
+            "mean": -0.0015325670498084292,
+            "n": 1305,
+            "negative": 25,
+            "positive": 23
+          },
+          "one_vs_pp": {
+            "goals": 273,
+            "high": 0.009033328957640982,
+            "low": -0.013252569877649969,
+            "mean": -0.0015325670498084292,
+            "n": 1305,
+            "negative": 25,
+            "positive": 23
+          },
+          "p_vs_base": {
+            "goals": 273,
+            "high": 0.020481311200105393,
+            "low": 0.0,
+            "mean": 0.006896551724137931,
+            "n": 1305,
+            "negative": 0,
+            "positive": 9
+          },
+          "p_vs_plain": {
+            "goals": 273,
+            "high": 0.020481311200105393,
+            "low": 0.0,
+            "mean": 0.006896551724137931,
+            "n": 1305,
+            "negative": 0,
+            "positive": 9
+          },
+          "p_vs_second": {
+            "goals": 273,
+            "high": 0.0,
+            "low": -0.004000133511348465,
+            "mean": -0.0015325670498084292,
+            "n": 1305,
+            "negative": 2,
+            "positive": 0
+          },
+          "total": {
+            "goals": 273,
+            "high": 0.02568487392767489,
+            "low": -0.01682783516020236,
+            "mean": 0.006130268199233717,
+            "n": 1305,
+            "negative": 37,
+            "positive": 45
+          }
+        },
+        "digest": "2b34dca5bd2e221f5c9f31e38a2c3465f15635905073d6e1c9b79d43b8ac9d40",
+        "distance": {
+          "3": 916,
+          "4": 278,
+          "5": 77,
+          "6": 27,
+          "7": 6,
+          "8": 1
+        },
+        "goals": 273,
+        "guides": {
+          "checks": 104,
+          "differences": {
+            "blind": {
+              "goals": 273,
+              "high": 0.1707133498658199,
+              "low": 0.08332797772065124,
+              "mean": 0.12720306513409962,
+              "n": 1305,
+              "negative": 98,
+              "positive": 264
+            },
+            "degree": {
+              "goals": 273,
+              "high": -0.17038250448028677,
+              "low": -0.2886303617695039,
+              "mean": -0.22911877394636015,
+              "n": 1305,
+              "negative": 445,
+              "positive": 146
+            },
+            "learned": {
+              "goals": 273,
+              "high": 0.02568487392767489,
+              "low": -0.01682783516020236,
+              "mean": 0.006130268199233717,
+              "n": 1305,
+              "negative": 37,
+              "positive": 45
+            }
+          },
+          "no_overlap": 7,
+          "opening_options": 5476,
+          "scores": {
+            "blind": {
+              "finish0": 0.13409961685823754,
+              "finish1": 0.1409961685823755,
+              "first0": 0.18084291187739462,
+              "first1": 0.19310344827586207,
+              "first_scored": 6.509578544061303,
+              "optimal": 0.2727969348659004,
+              "scored": 6.432950191570881,
+              "top_tie": 1.0
+            },
+            "degree": {
+              "finish0": 0.4099616858237548,
+              "finish1": 0.49731800766283524,
+              "first0": 0.3731800766283525,
+              "first1": 0.39080459770114945,
+              "first_scored": 10.155555555555555,
+              "optimal": 0.7233716475095785,
+              "scored": 12.689655172413794,
+              "top_tie": 0.16934865900383142
+            },
+            "learned": {
+              "finish0": 0.24444444444444444,
+              "finish1": 0.2620689655172414,
+              "first0": 0.25057471264367814,
+              "first1": 0.26666666666666666,
+              "first_scored": 7.144061302681992,
+              "optimal": 0.41762452107279696,
+              "scored": 7.209961685823755,
+              "top_tie": 0.007662835249042145
+            },
+            "plain": {
+              "finish0": 0.25210727969348656,
+              "finish1": 0.2681992337164751,
+              "first0": 0.25210727969348656,
+              "first1": 0.2681992337164751,
+              "first_scored": 7.109578544061303,
+              "optimal": 0.42528735632183906,
+              "scored": 7.109578544061303,
+              "top_tie": 0.007662835249042145
+            }
+          }
+        },
+        "n": 1305,
+        "starts": 359,
+        "totals": {
+          "f_checked": 71,
+          "f_early_slot": 57,
+          "f_exhaustive": 482,
+          "f_same": 62,
+          "f_second": 359,
+          "f_second_hit": 18,
+          "f_second_rescue": 17,
+          "f_suggested": 360,
+          "f_suggested_hit": 19,
+          "f_suggested_rescue": 18,
+          "ff": 342,
+          "ff_optimal": 545,
+          "ff_shortest": 319,
+          "fp": 347,
+          "fp_optimal": 545,
+          "fp_shortest": 324,
+          "one": 348,
+          "one_optimal": 545,
+          "one_shortest": 327,
+          "p_checked": 68,
+          "p_early_slot": 54,
+          "p_exhaustive": 487,
+          "p_same": 62,
+          "p_second": 361,
+          "p_second_hit": 12,
+          "p_second_rescue": 11,
+          "p_suggested": 359,
+          "p_suggested_hit": 10,
+          "p_suggested_rescue": 9,
+          "pf": 341,
+          "pf_optimal": 555,
+          "pf_shortest": 322,
+          "pp": 350,
+          "pp_optimal": 555,
+          "pp_shortest": 329
+        }
+      },
+      "index": {
+        "band_terms": [
+          1903,
+          1573,
+          227,
+          0
+        ],
+        "body_nonzeros_after_own_title": 105165,
+        "empty": 0,
+        "error": 9.992007221626409e-16,
+        "papers": 3312,
+        "table_bytes": 351019008,
+        "width": 3703
+      },
+      "links": {
+        "duplicates": 0,
+        "kept": 4591,
+        "missing": 17,
+        "self_links": 124
+      },
+      "primary": {
+        "alternate": [
+          {
+            "checks": 24,
+            "scores": {
+              "blind": {
+                "finish0": 0.125,
+                "finish1": 0.14772727272727273,
+                "first0": 0.23863636363636365,
+                "first1": 0.26515151515151514,
+                "first_scored": 7.295454545454546,
+                "optimal": 0.4166666666666667,
+                "scored": 7.446969696969697,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.32575757575757575,
+                "finish1": 0.4318181818181818,
+                "first0": 0.39015151515151514,
+                "first1": 0.42803030303030304,
+                "first_scored": 9.844696969696969,
+                "optimal": 0.7462121212121212,
+                "scored": 13.261363636363637,
+                "top_tie": 0.17803030303030304
+              },
+              "learned": {
+                "finish0": 0.2196969696969697,
+                "finish1": 0.23484848484848486,
+                "first0": 0.22727272727272727,
+                "first1": 0.24242424242424243,
+                "first_scored": 6.712121212121212,
+                "optimal": 0.3560606060606061,
+                "scored": 6.731060606060606,
+                "top_tie": 0.007575757575757576
+              },
+              "plain": {
+                "finish0": 0.22348484848484848,
+                "finish1": 0.24242424242424243,
+                "first0": 0.22348484848484848,
+                "first1": 0.24242424242424243,
+                "first_scored": 6.659090909090909,
+                "optimal": 0.36363636363636365,
+                "scored": 6.659090909090909,
+                "top_tie": 0.007575757575757576
+              }
+            }
+          },
+          {
+            "checks": 24,
+            "scores": {
+              "blind": {
+                "finish0": 0.12878787878787878,
+                "finish1": 0.15151515151515152,
+                "first0": 0.14393939393939395,
+                "first1": 0.17424242424242425,
+                "first_scored": 6.465909090909091,
+                "optimal": 0.23106060606060605,
+                "scored": 6.606060606060606,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.3446969696969697,
+                "finish1": 0.4090909090909091,
+                "first0": 0.3977272727272727,
+                "first1": 0.42424242424242425,
+                "first_scored": 9.776515151515152,
+                "optimal": 0.7348484848484849,
+                "scored": 13.068181818181818,
+                "top_tie": 0.17803030303030304
+              },
+              "learned": {
+                "finish0": 0.22348484848484848,
+                "finish1": 0.23863636363636365,
+                "first0": 0.23106060606060605,
+                "first1": 0.24621212121212122,
+                "first_scored": 6.704545454545454,
+                "optimal": 0.35984848484848486,
+                "scored": 6.723484848484849,
+                "top_tie": 0.007575757575757576
+              },
+              "plain": {
+                "finish0": 0.22727272727272727,
+                "finish1": 0.24621212121212122,
+                "first0": 0.22727272727272727,
+                "first1": 0.24621212121212122,
+                "first_scored": 6.651515151515151,
+                "optimal": 0.36742424242424243,
+                "scored": 6.651515151515151,
+                "top_tie": 0.007575757575757576
+              }
+            }
+          },
+          {
+            "checks": 24,
+            "scores": {
+              "blind": {
+                "finish0": 0.10606060606060606,
+                "finish1": 0.12121212121212122,
+                "first0": 0.17045454545454544,
+                "first1": 0.18181818181818182,
+                "first_scored": 6.712121212121212,
+                "optimal": 0.2765151515151515,
+                "scored": 6.803030303030303,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.3522727272727273,
+                "finish1": 0.44696969696969696,
+                "first0": 0.4015151515151515,
+                "first1": 0.42803030303030304,
+                "first_scored": 9.829545454545455,
+                "optimal": 0.7386363636363636,
+                "scored": 13.181818181818182,
+                "top_tie": 0.17803030303030304
+              },
+              "learned": {
+                "finish0": 0.22348484848484848,
+                "finish1": 0.23863636363636365,
+                "first0": 0.23106060606060605,
+                "first1": 0.24621212121212122,
+                "first_scored": 6.704545454545454,
+                "optimal": 0.35984848484848486,
+                "scored": 6.723484848484849,
+                "top_tie": 0.007575757575757576
+              },
+              "plain": {
+                "finish0": 0.22727272727272727,
+                "finish1": 0.24621212121212122,
+                "first0": 0.22727272727272727,
+                "first1": 0.24621212121212122,
+                "first_scored": 6.651515151515151,
+                "optimal": 0.36742424242424243,
+                "scored": 6.651515151515151,
+                "top_tie": 0.007575757575757576
+              }
+            }
+          },
+          {
+            "checks": 24,
+            "scores": {
+              "blind": {
+                "finish0": 0.2196969696969697,
+                "finish1": 0.23863636363636365,
+                "first0": 0.20833333333333334,
+                "first1": 0.22348484848484848,
+                "first_scored": 6.643939393939394,
+                "optimal": 0.3787878787878788,
+                "scored": 6.890151515151516,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.4090909090909091,
+                "finish1": 0.4962121212121212,
+                "first0": 0.42045454545454547,
+                "first1": 0.44696969696969696,
+                "first_scored": 9.829545454545455,
+                "optimal": 0.7840909090909091,
+                "scored": 13.18939393939394,
+                "top_tie": 0.17803030303030304
+              },
+              "learned": {
+                "finish0": 0.22348484848484848,
+                "finish1": 0.23863636363636365,
+                "first0": 0.23106060606060605,
+                "first1": 0.24621212121212122,
+                "first_scored": 6.704545454545454,
+                "optimal": 0.35984848484848486,
+                "scored": 6.723484848484849,
+                "top_tie": 0.007575757575757576
+              },
+              "plain": {
+                "finish0": 0.22727272727272727,
+                "finish1": 0.24621212121212122,
+                "first0": 0.22727272727272727,
+                "first1": 0.24621212121212122,
+                "first_scored": 6.651515151515151,
+                "optimal": 0.36742424242424243,
+                "scored": 6.651515151515151,
+                "top_tie": 0.007575757575757576
+              }
+            }
+          }
+        ],
+        "checks": 20,
+        "differences": {
+          "early": {
+            "goals": 11,
+            "high": 0.03787878787878788,
+            "low": -0.030303030303030304,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 6,
+            "positive": 6
+          },
+          "early_fitted": {
+            "goals": 11,
+            "high": 0.03787878787878788,
+            "low": -0.030303030303030304,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 6,
+            "positive": 6
+          },
+          "early_plain": {
+            "goals": 11,
+            "high": 0.03787878787878788,
+            "low": -0.030303030303030304,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 6,
+            "positive": 6
+          },
+          "f_vs_base": {
+            "goals": 11,
+            "high": 0.01893939393939394,
+            "low": 0.0,
+            "mean": 0.007575757575757576,
+            "n": 264,
+            "negative": 0,
+            "positive": 2
+          },
+          "f_vs_plain": {
+            "goals": 11,
+            "high": 0.030303030303030304,
+            "low": -0.03787878787878788,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 6,
+            "positive": 6
+          },
+          "f_vs_second": {
+            "goals": 11,
+            "high": 0.011363636363636364,
+            "low": 0.0,
+            "mean": 0.003787878787878788,
+            "n": 264,
+            "negative": 0,
+            "positive": 1
+          },
+          "ff_optimal_vs_pp": {
+            "goals": 11,
+            "high": 0.03409090909090909,
+            "low": -0.05303030303030303,
+            "mean": -0.007575757575757576,
+            "n": 264,
+            "negative": 9,
+            "positive": 7
+          },
+          "ff_shortest_vs_pp": {
+            "goals": 11,
+            "high": 0.022727272727272728,
+            "low": -0.03787878787878788,
+            "mean": -0.003787878787878788,
+            "n": 264,
+            "negative": 7,
+            "positive": 6
+          },
+          "ff_vs_pp": {
+            "goals": 11,
+            "high": 0.01893939393939394,
+            "low": -0.041666666666666664,
+            "mean": -0.007575757575757576,
+            "n": 264,
+            "negative": 8,
+            "positive": 6
+          },
+          "interaction": {
+            "goals": 11,
+            "high": 0.0,
+            "low": 0.0,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 0,
+            "positive": 0
+          },
+          "late": {
+            "goals": 11,
+            "high": 0.01893939393939394,
+            "low": 0.0,
+            "mean": 0.007575757575757576,
+            "n": 264,
+            "negative": 0,
+            "positive": 2
+          },
+          "late_fitted": {
+            "goals": 11,
+            "high": 0.01893939393939394,
+            "low": 0.0,
+            "mean": 0.007575757575757576,
+            "n": 264,
+            "negative": 0,
+            "positive": 2
+          },
+          "late_plain": {
+            "goals": 11,
+            "high": 0.01893939393939394,
+            "low": 0.0,
+            "mean": 0.007575757575757576,
+            "n": 264,
+            "negative": 0,
+            "positive": 2
+          },
+          "one_optimal_vs_pp": {
+            "goals": 11,
+            "high": 0.03409090909090909,
+            "low": -0.05303030303030303,
+            "mean": -0.007575757575757576,
+            "n": 264,
+            "negative": 9,
+            "positive": 7
+          },
+          "one_shortest_vs_pp": {
+            "goals": 11,
+            "high": 0.030303030303030304,
+            "low": -0.026515151515151516,
+            "mean": 0.003787878787878788,
+            "n": 264,
+            "negative": 4,
+            "positive": 5
+          },
+          "one_vs_pp": {
+            "goals": 11,
+            "high": 0.026515151515151516,
+            "low": -0.030303030303030304,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 5,
+            "positive": 5
+          },
+          "p_vs_base": {
+            "goals": 11,
+            "high": 0.0,
+            "low": 0.0,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 0,
+            "positive": 0
+          },
+          "p_vs_plain": {
+            "goals": 11,
+            "high": 0.0,
+            "low": 0.0,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 0,
+            "positive": 0
+          },
+          "p_vs_second": {
+            "goals": 11,
+            "high": 0.0,
+            "low": 0.0,
+            "mean": 0.0,
+            "n": 264,
+            "negative": 0,
+            "positive": 0
+          },
+          "total": {
+            "goals": 11,
+            "high": 0.041666666666666664,
+            "low": -0.01893939393939394,
+            "mean": 0.007575757575757576,
+            "n": 264,
+            "negative": 6,
+            "positive": 8
+          }
+        },
+        "digest": "f8d51c17b84436c5a22312f6e4e3a20e2cfde87c41a386e10528795ff0d5de3d",
+        "distance": {
+          "3": 169,
+          "4": 59,
+          "5": 26,
+          "6": 8,
+          "7": 1,
+          "8": 1
+        },
+        "goals": 11,
+        "guides": {
+          "checks": 24,
+          "differences": {
+            "blind": {
+              "goals": 11,
+              "high": 0.23484848484848486,
+              "low": 0.06439393939393939,
+              "mean": 0.14772727272727273,
+              "n": 264,
+              "negative": 13,
+              "positive": 52
+            },
+            "degree": {
+              "goals": 11,
+              "high": -0.01126893939393991,
+              "low": -0.2840909090909091,
+              "mean": -0.1553030303030303,
+              "n": 264,
+              "negative": 72,
+              "positive": 31
+            },
+            "learned": {
+              "goals": 11,
+              "high": 0.041666666666666664,
+              "low": -0.01893939393939394,
+              "mean": 0.007575757575757576,
+              "n": 264,
+              "negative": 6,
+              "positive": 8
+            }
+          },
+          "no_overlap": 2,
+          "opening_options": 1187,
+          "scores": {
+            "blind": {
+              "finish0": 0.08333333333333333,
+              "finish1": 0.0946969696969697,
+              "first0": 0.20075757575757575,
+              "first1": 0.22727272727272727,
+              "first_scored": 6.6856060606060606,
+              "optimal": 0.26515151515151514,
+              "scored": 6.693181818181818,
+              "top_tie": 1.0
+            },
+            "degree": {
+              "finish0": 0.32196969696969696,
+              "finish1": 0.3977272727272727,
+              "first0": 0.3787878787878788,
+              "first1": 0.4166666666666667,
+              "first_scored": 9.833333333333334,
+              "optimal": 0.7007575757575758,
+              "scored": 13.265151515151516,
+              "top_tie": 0.17803030303030304
+            },
+            "learned": {
+              "finish0": 0.2196969696969697,
+              "finish1": 0.23484848484848486,
+              "first0": 0.22727272727272727,
+              "first1": 0.24242424242424243,
+              "first_scored": 6.712121212121212,
+              "optimal": 0.3560606060606061,
+              "scored": 6.731060606060606,
+              "top_tie": 0.007575757575757576
+            },
+            "plain": {
+              "finish0": 0.22348484848484848,
+              "finish1": 0.24242424242424243,
+              "first0": 0.22348484848484848,
+              "first1": 0.24242424242424243,
+              "first_scored": 6.659090909090909,
+              "optimal": 0.36363636363636365,
+              "scored": 6.659090909090909,
+              "top_tie": 0.007575757575757576
+            }
+          }
+        },
+        "n": 264,
+        "starts": 158,
+        "totals": {
+          "f_checked": 5,
+          "f_early_slot": 4,
+          "f_exhaustive": 77,
+          "f_same": 4,
+          "f_second": 63,
+          "f_second_hit": 1,
+          "f_second_rescue": 1,
+          "f_suggested": 64,
+          "f_suggested_hit": 2,
+          "f_suggested_rescue": 2,
+          "ff": 62,
+          "ff_optimal": 94,
+          "ff_shortest": 58,
+          "fp": 64,
+          "fp_optimal": 94,
+          "fp_shortest": 60,
+          "one": 64,
+          "one_optimal": 94,
+          "one_shortest": 60,
+          "p_checked": 6,
+          "p_early_slot": 4,
+          "p_exhaustive": 79,
+          "p_same": 6,
+          "p_second": 64,
+          "p_second_hit": 0,
+          "p_second_rescue": 0,
+          "p_suggested": 64,
+          "p_suggested_hit": 0,
+          "p_suggested_rescue": 0,
+          "pf": 62,
+          "pf_optimal": 96,
+          "pf_shortest": 57,
+          "pp": 64,
+          "pp_optimal": 96,
+          "pp_shortest": 59
+        }
+      }
+    },
+    "cora": {
+      "coverage": {
+        "branching": 1579,
+        "full": 148,
+        "none": 2233,
+        "papers": 2708,
+        "sparse": 327
+      },
+      "decision": {
+        "h75a": "missed",
+        "h75b": "missed",
+        "h75c": "missed",
+        "h75d": "missed"
+      },
+      "inclusive": {
+        "checks": 416,
+        "differences": {
+          "early": {
+            "goals": 475,
+            "high": 0.012878558470987907,
+            "low": -0.0036720889595806285,
+            "mean": 0.004547108039287013,
+            "n": 5498,
+            "negative": 105,
+            "positive": 128
+          },
+          "early_fitted": {
+            "goals": 475,
+            "high": 0.012399076285879017,
+            "low": -0.005074733024784115,
+            "mean": 0.0036376864314296106,
+            "n": 5498,
+            "negative": 99,
+            "positive": 119
+          },
+          "early_plain": {
+            "goals": 475,
+            "high": 0.013904241685617718,
+            "low": -0.002766247041212711,
+            "mean": 0.005456529647144416,
+            "n": 5498,
+            "negative": 89,
+            "positive": 119
+          },
+          "f_vs_base": {
+            "goals": 475,
+            "high": 0.008685597039263315,
+            "low": 0.002674294776519621,
+            "mean": 0.005456529647144416,
+            "n": 5498,
+            "negative": 0,
+            "positive": 30
+          },
+          "f_vs_plain": {
+            "goals": 475,
+            "high": 0.013178125732676847,
+            "low": -0.006791314543657065,
+            "mean": 0.0030920334667151692,
+            "n": 5498,
+            "negative": 119,
+            "positive": 136
+          },
+          "f_vs_second": {
+            "goals": 475,
+            "high": 0.0,
+            "low": 0.0,
+            "mean": 0.0,
+            "n": 5498,
+            "negative": 0,
+            "positive": 0
+          },
+          "ff_optimal_vs_pp": {
+            "goals": 475,
+            "high": 0.007470395691280998,
+            "low": -0.009145980090965906,
+            "mean": -0.0010913059294288831,
+            "n": 5498,
+            "negative": 176,
+            "positive": 170
+          },
+          "ff_shortest_vs_pp": {
+            "goals": 475,
+            "high": 0.004624901620632676,
+            "low": -0.015094599490291117,
+            "mean": -0.0052746453255729355,
+            "n": 5498,
+            "negative": 155,
+            "positive": 126
+          },
+          "ff_vs_pp": {
+            "goals": 475,
+            "high": 0.007719339364645781,
+            "low": -0.01288534947712748,
+            "mean": -0.002364496180429247,
+            "n": 5498,
+            "negative": 148,
+            "positive": 135
+          },
+          "interaction": {
+            "goals": 475,
+            "high": 0.006204527324050757,
+            "low": -0.0021797097662547946,
+            "mean": 0.0018188432157148053,
+            "n": 5498,
+            "negative": 15,
+            "positive": 25
+          },
+          "late": {
+            "goals": 475,
+            "high": 0.0028842972015709215,
+            "low": -0.0074540100213380325,
+            "mean": -0.0021826118588577663,
+            "n": 5498,
+            "negative": 63,
+            "positive": 39
+          },
+          "late_fitted": {
+            "goals": 475,
+            "high": 0.002452825862151274,
+            "low": -0.00934151329256962,
+            "mean": -0.0030920334667151692,
+            "n": 5498,
+            "negative": 49,
+            "positive": 32
+          },
+          "late_plain": {
+            "goals": 475,
+            "high": 0.004002456444893982,
+            "low": -0.00648313139863348,
+            "mean": -0.0012731902510003637,
+            "n": 5498,
+            "negative": 45,
+            "positive": 38
+          },
+          "one_optimal_vs_pp": {
+            "goals": 475,
+            "high": 0.007470395691280998,
+            "low": -0.009145980090965906,
+            "mean": -0.0010913059294288831,
+            "n": 5498,
+            "negative": 176,
+            "positive": 170
+          },
+          "one_shortest_vs_pp": {
+            "goals": 475,
+            "high": 0.0031553945476586495,
+            "low": -0.009382643330051477,
+            "mean": -0.0030920334667151692,
+            "n": 5498,
+            "negative": 94,
+            "positive": 77
+          },
+          "one_vs_pp": {
+            "goals": 475,
+            "high": 0.0035184676930751285,
+            "low": -0.008215429424818097,
+            "mean": -0.002364496180429247,
+            "n": 5498,
+            "negative": 87,
+            "positive": 74
+          },
+          "p_vs_base": {
+            "goals": 475,
+            "high": 0.009925128856348957,
+            "low": 0.00291304570125933,
+            "mean": 0.006002182611858858,
+            "n": 5498,
+            "negative": 0,
+            "positive": 33
+          },
+          "p_vs_plain": {
+            "goals": 475,
+            "high": 0.009925128856348957,
+            "low": 0.00291304570125933,
+            "mean": 0.006002182611858858,
+            "n": 5498,
+            "negative": 0,
+            "positive": 33
+          },
+          "p_vs_second": {
+            "goals": 475,
+            "high": 0.0005495738877470248,
+            "low": -0.0005286951883417828,
+            "mean": 0.0,
+            "n": 5498,
+            "negative": 1,
+            "positive": 1
+          },
+          "total": {
+            "goals": 475,
+            "high": 0.012885349477127479,
+            "low": -0.007719339364645783,
+            "mean": 0.002364496180429247,
+            "n": 5498,
+            "negative": 135,
+            "positive": 148
+          }
+        },
+        "digest": "56aad2dcafaa17c47fa7fb8dce8ba032d3739131ba0275876005ff1a61ab61cb",
+        "distance": {
+          "10": 127,
+          "11": 87,
+          "12": 34,
+          "13": 16,
+          "14": 3,
+          "15": 1,
+          "3": 1998,
+          "4": 1251,
+          "5": 793,
+          "6": 475,
+          "7": 334,
+          "8": 211,
+          "9": 168
+        },
+        "goals": 475,
+        "guides": {
+          "checks": 440,
+          "differences": {
+            "blind": {
+              "goals": 475,
+              "high": 0.11334573081845632,
+              "low": 0.06218757060754325,
+              "mean": 0.0878501273190251,
+              "n": 5498,
+              "negative": 351,
+              "positive": 834
+            },
+            "degree": {
+              "goals": 475,
+              "high": -0.05509421577318919,
+              "low": -0.12391550880209522,
+              "mean": -0.08948708621316842,
+              "n": 5498,
+              "negative": 1119,
+              "positive": 627
+            },
+            "learned": {
+              "goals": 475,
+              "high": 0.012885349477127479,
+              "low": -0.007719339364645783,
+              "mean": 0.002364496180429247,
+              "n": 5498,
+              "negative": 135,
+              "positive": 148
+            }
+          },
+          "no_overlap": 367,
+          "opening_options": 18230,
+          "scores": {
+            "blind": {
+              "finish0": 0.08621316842488178,
+              "finish1": 0.11076755183703164,
+              "first0": 0.1289559839941797,
+              "first1": 0.16133139323390325,
+              "first_scored": 8.079119679883593,
+              "optimal": 0.35594761731538743,
+              "scored": 7.8313932339032375,
+              "top_tie": 1.0
+            },
+            "degree": {
+              "finish0": 0.23208439432520916,
+              "finish1": 0.2881047653692252,
+              "first0": 0.1953437613677701,
+              "first1": 0.2337213532193525,
+              "first_scored": 10.19407057111677,
+              "optimal": 0.6251364132411786,
+              "scored": 14.276646053110222,
+              "top_tie": 0.18388504910876682
+            },
+            "learned": {
+              "finish0": 0.16187704619861767,
+              "finish1": 0.1962531829756275,
+              "first0": 0.16405965805747544,
+              "first1": 0.1962531829756275,
+              "first_scored": 8.053655874863587,
+              "optimal": 0.415969443433976,
+              "scored": 8.056747908330301,
+              "top_tie": 0.06675154601673336
+            },
+            "plain": {
+              "finish0": 0.16715169152419063,
+              "finish1": 0.19861767915605674,
+              "first0": 0.16715169152419063,
+              "first1": 0.19861767915605674,
+              "first_scored": 8.038741360494726,
+              "optimal": 0.41706074936340487,
+              "scored": 8.038741360494726,
+              "top_tie": 0.06675154601673336
+            }
+          }
+        },
+        "n": 5498,
+        "starts": 995,
+        "totals": {
+          "f_checked": 264,
+          "f_early_slot": 199,
+          "f_exhaustive": 1583,
+          "f_same": 234,
+          "f_second": 1109,
+          "f_second_hit": 31,
+          "f_second_rescue": 30,
+          "f_suggested": 1109,
+          "f_suggested_hit": 31,
+          "f_suggested_rescue": 30,
+          "ff": 1079,
+          "ff_optimal": 2287,
+          "ff_shortest": 890,
+          "fp": 1062,
+          "fp_optimal": 2287,
+          "fp_shortest": 885,
+          "one": 1079,
+          "one_optimal": 2287,
+          "one_shortest": 902,
+          "p_checked": 251,
+          "p_early_slot": 195,
+          "p_exhaustive": 1600,
+          "p_same": 235,
+          "p_second": 1125,
+          "p_second_hit": 38,
+          "p_second_rescue": 33,
+          "p_suggested": 1125,
+          "p_suggested_hit": 38,
+          "p_suggested_rescue": 33,
+          "pf": 1099,
+          "pf_optimal": 2293,
+          "pf_shortest": 917,
+          "pp": 1092,
+          "pp_optimal": 2293,
+          "pp_shortest": 919
+        }
+      },
+      "index": {
+        "band_terms": [
+          526,
+          805,
+          100,
+          1
+        ],
+        "body_nonzeros_after_own_title": 49216,
+        "empty": 0,
+        "error": 7.771561172376096e-16,
+        "papers": 2708,
+        "table_bytes": 234664448,
+        "width": 1433
+      },
+      "links": {
+        "duplicates": 0,
+        "kept": 5429,
+        "missing": 0,
+        "self_links": 0
+      },
+      "primary": {
+        "alternate": [
+          {
+            "checks": 288,
+            "scores": {
+              "blind": {
+                "finish0": 0.05855855855855856,
+                "finish1": 0.08108108108108109,
+                "first0": 0.09487612612612613,
+                "first1": 0.12978603603603603,
+                "first_scored": 8.208896396396396,
+                "optimal": 0.3519144144144144,
+                "scored": 7.809121621621622,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.1866554054054054,
+                "finish1": 0.27111486486486486,
+                "first0": 0.1545608108108108,
+                "first1": 0.19594594594594594,
+                "first_scored": 10.642173423423424,
+                "optimal": 0.6359797297297297,
+                "scored": 16.35247747747748,
+                "top_tie": 0.1875
+              },
+              "learned": {
+                "finish0": 0.11683558558558559,
+                "finish1": 0.15230855855855857,
+                "first0": 0.11711711711711711,
+                "first1": 0.15174549549549549,
+                "first_scored": 8.35135135135135,
+                "optimal": 0.40653153153153154,
+                "scored": 8.340371621621621,
+                "top_tie": 0.08333333333333333
+              },
+              "plain": {
+                "finish0": 0.11908783783783784,
+                "finish1": 0.15343468468468469,
+                "first0": 0.11908783783783784,
+                "first1": 0.15343468468468469,
+                "first_scored": 8.348254504504505,
+                "optimal": 0.40878378378378377,
+                "scored": 8.348254504504505,
+                "top_tie": 0.08333333333333333
+              }
+            }
+          },
+          {
+            "checks": 288,
+            "scores": {
+              "blind": {
+                "finish0": 0.06362612612612613,
+                "finish1": 0.09177927927927929,
+                "first0": 0.09656531531531531,
+                "first1": 0.12865990990990991,
+                "first_scored": 8.147804054054054,
+                "optimal": 0.3519144144144144,
+                "scored": 8.05123873873874,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.19622747747747749,
+                "finish1": 0.26013513513513514,
+                "first0": 0.1545608108108108,
+                "first1": 0.19284909909909909,
+                "first_scored": 10.70382882882883,
+                "optimal": 0.6351351351351351,
+                "scored": 15.880067567567568,
+                "top_tie": 0.1875
+              },
+              "learned": {
+                "finish0": 0.12021396396396396,
+                "finish1": 0.1570945945945946,
+                "first0": 0.12134009009009009,
+                "first1": 0.1570945945945946,
+                "first_scored": 8.444256756756756,
+                "optimal": 0.41413288288288286,
+                "scored": 8.41722972972973,
+                "top_tie": 0.08333333333333333
+              },
+              "plain": {
+                "finish0": 0.12359234234234234,
+                "finish1": 0.15906531531531531,
+                "first0": 0.12359234234234234,
+                "first1": 0.15906531531531531,
+                "first_scored": 8.442286036036036,
+                "optimal": 0.41638513513513514,
+                "scored": 8.442286036036036,
+                "top_tie": 0.08333333333333333
+              }
+            }
+          },
+          {
+            "checks": 288,
+            "scores": {
+              "blind": {
+                "finish0": 0.04617117117117117,
+                "finish1": 0.05686936936936937,
+                "first0": 0.09769144144144144,
+                "first1": 0.1258445945945946,
+                "first_scored": 8.242961711711711,
+                "optimal": 0.3490990990990991,
+                "scored": 7.566441441441442,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.1759572072072072,
+                "finish1": 0.24634009009009009,
+                "first0": 0.14977477477477477,
+                "first1": 0.19115990990990991,
+                "first_scored": 10.631193693693694,
+                "optimal": 0.6188063063063063,
+                "scored": 15.675112612612613,
+                "top_tie": 0.1875
+              },
+              "learned": {
+                "finish0": 0.1196509009009009,
+                "finish1": 0.15512387387387389,
+                "first0": 0.12077702702702703,
+                "first1": 0.1554054054054054,
+                "first_scored": 8.406813063063064,
+                "optimal": 0.4115990990990991,
+                "scored": 8.393862612612613,
+                "top_tie": 0.08333333333333333
+              },
+              "plain": {
+                "finish0": 0.12274774774774774,
+                "finish1": 0.15737612612612611,
+                "first0": 0.12274774774774774,
+                "first1": 0.15737612612612611,
+                "first_scored": 8.399211711711711,
+                "optimal": 0.41385135135135137,
+                "scored": 8.399211711711711,
+                "top_tie": 0.08333333333333333
+              }
+            }
+          },
+          {
+            "checks": 288,
+            "scores": {
+              "blind": {
+                "finish0": 0.05827702702702703,
+                "finish1": 0.07207207207207207,
+                "first0": 0.10810810810810811,
+                "first1": 0.13851351351351351,
+                "first_scored": 8.219031531531531,
+                "optimal": 0.36092342342342343,
+                "scored": 7.925112612612613,
+                "top_tie": 1.0
+              },
+              "degree": {
+                "finish0": 0.18074324324324326,
+                "finish1": 0.25,
+                "first0": 0.15962837837837837,
+                "first1": 0.19679054054054054,
+                "first_scored": 10.699605855855856,
+                "optimal": 0.6379504504504504,
+                "scored": 16.12865990990991,
+                "top_tie": 0.1875
+              },
+              "learned": {
+                "finish0": 0.11993243243243243,
+                "finish1": 0.15625,
+                "first0": 0.1204954954954955,
+                "first1": 0.15596846846846846,
+                "first_scored": 8.442567567567568,
+                "optimal": 0.40822072072072074,
+                "scored": 8.42623873873874,
+                "top_tie": 0.08333333333333333
+              },
+              "plain": {
+                "finish0": 0.12274774774774774,
+                "finish1": 0.1579391891891892,
+                "first0": 0.12274774774774774,
+                "first1": 0.1579391891891892,
+                "first_scored": 8.441722972972974,
+                "optimal": 0.41047297297297297,
+                "scored": 8.441722972972974,
+                "top_tie": 0.08333333333333333
+              }
+            }
+          }
+        ],
+        "checks": 272,
+        "differences": {
+          "early": {
+            "goals": 148,
+            "high": 0.014080095720720701,
+            "low": -0.0015484234234234234,
+            "mean": 0.00563063063063063,
+            "n": 3552,
+            "negative": 36,
+            "positive": 58
+          },
+          "early_fitted": {
+            "goals": 148,
+            "high": 0.014921171171171171,
+            "low": -0.0019707207207207205,
+            "mean": 0.0059121621621621625,
+            "n": 3552,
+            "negative": 36,
+            "positive": 57
+          },
+          "early_plain": {
+            "goals": 148,
+            "high": 0.013795045045045045,
+            "low": -0.0016891891891891893,
+            "mean": 0.005349099099099099,
+            "n": 3552,
+            "negative": 33,
+            "positive": 52
+          },
+          "f_vs_base": {
+            "goals": 148,
+            "high": 0.0033783783783783786,
+            "low": 0.0,
+            "mean": 0.0014076576576576576,
+            "n": 3552,
+            "negative": 0,
+            "positive": 5
+          },
+          "f_vs_plain": {
+            "goals": 148,
+            "high": 0.008445945945945946,
+            "low": -0.009860641891891892,
+            "mean": -0.00028153153153153153,
+            "n": 3552,
+            "negative": 54,
+            "positive": 53
+          },
+          "f_vs_second": {
+            "goals": 148,
+            "high": 0.0,
+            "low": 0.0,
+            "mean": 0.0,
+            "n": 3552,
+            "negative": 0,
+            "positive": 0
+          },
+          "ff_optimal_vs_pp": {
+            "goals": 148,
+            "high": 0.005349099099099099,
+            "low": -0.010698198198198198,
+            "mean": -0.0022522522522522522,
+            "n": 3552,
+            "negative": 102,
+            "positive": 94
+          },
+          "ff_shortest_vs_pp": {
+            "goals": 148,
+            "high": 0.0059121621621621625,
+            "low": -0.011831362612612613,
+            "mean": -0.002533783783783784,
+            "n": 3552,
+            "negative": 60,
+            "positive": 51
+          },
+          "ff_vs_pp": {
+            "goals": 148,
+            "high": 0.00731981981981982,
+            "low": -0.011549831081081081,
+            "mean": -0.0016891891891891893,
+            "n": 3552,
+            "negative": 59,
+            "positive": 53
+          },
+          "interaction": {
+            "goals": 148,
+            "high": 0.0022522522522522522,
+            "low": -0.004786036036036036,
+            "mean": -0.0005630630630630631,
+            "n": 3552,
+            "negative": 6,
+            "positive": 4
+          },
+          "late": {
+            "goals": 148,
+            "high": 0.0004222972972972973,
+            "low": -0.008727477477477477,
+            "mean": -0.003941441441441441,
+            "n": 3552,
+            "negative": 26,
+            "positive": 8
+          },
+          "late_fitted": {
+            "goals": 148,
+            "high": 0.0005630630630630631,
+            "low": -0.008445945945945946,
+            "mean": -0.00365990990990991,
+            "n": 3552,
+            "negative": 20,
+            "positive": 7
+          },
+          "late_plain": {
+            "goals": 148,
+            "high": 0.0005630630630630631,
+            "low": -0.009853603603603604,
+            "mean": -0.004222972972972973,
+            "n": 3552,
+            "negative": 23,
+            "positive": 8
+          },
+          "one_optimal_vs_pp": {
+            "goals": 148,
+            "high": 0.005349099099099099,
+            "low": -0.010698198198198198,
+            "mean": -0.0022522522522522522,
+            "n": 3552,
+            "negative": 102,
+            "positive": 94
+          },
+          "one_shortest_vs_pp": {
+            "goals": 148,
+            "high": 0.0022522522522522522,
+            "low": -0.00731981981981982,
+            "mean": -0.0022522522522522522,
+            "n": 3552,
+            "negative": 36,
+            "positive": 28
+          },
+          "one_vs_pp": {
+            "goals": 148,
+            "high": 0.0022522522522522522,
+            "low": -0.006482263513513513,
+            "mean": -0.0019707207207207205,
+            "n": 3552,
+            "negative": 34,
+            "positive": 27
+          },
+          "p_vs_base": {
+            "goals": 148,
+            "high": 0.010135135135135136,
+            "low": 0.0016891891891891893,
+            "mean": 0.005349099099099099,
+            "n": 3552,
+            "negative": 0,
+            "positive": 19
+          },
+          "p_vs_plain": {
+            "goals": 148,
+            "high": 0.010135135135135136,
+            "low": 0.0016891891891891893,
+            "mean": 0.005349099099099099,
+            "n": 3552,
+            "negative": 0,
+            "positive": 19
+          },
+          "p_vs_second": {
+            "goals": 148,
+            "high": 0.0,
+            "low": -0.0008445945945945946,
+            "mean": -0.00028153153153153153,
+            "n": 3552,
+            "negative": 1,
+            "positive": 0
+          },
+          "total": {
+            "goals": 148,
+            "high": 0.011549831081081043,
+            "low": -0.00731981981981982,
+            "mean": 0.0016891891891891893,
+            "n": 3552,
+            "negative": 53,
+            "positive": 59
+          }
+        },
+        "digest": "0996f4b4efe75e0434ceea0529d9323aa08ec0811a9246191d604d49112ca7f1",
+        "distance": {
+          "10": 127,
+          "11": 87,
+          "12": 34,
+          "13": 16,
+          "14": 3,
+          "15": 1,
+          "3": 790,
+          "4": 744,
+          "5": 622,
+          "6": 423,
+          "7": 326,
+          "8": 211,
+          "9": 168
+        },
+        "goals": 148,
+        "guides": {
+          "checks": 288,
+          "differences": {
+            "blind": {
+              "goals": 148,
+              "high": 0.08558558558558559,
+              "low": 0.02195945945945946,
+              "mean": 0.054335585585585586,
+              "n": 3552,
+              "negative": 218,
+              "positive": 411
+            },
+            "degree": {
+              "goals": 148,
+              "high": -0.0495425112612613,
+              "low": -0.1266891891891892,
+              "mean": -0.08783783783783784,
+              "n": 3552,
+              "negative": 599,
+              "positive": 287
+            },
+            "learned": {
+              "goals": 148,
+              "high": 0.011549831081081043,
+              "low": -0.00731981981981982,
+              "mean": 0.0016891891891891893,
+              "n": 3552,
+              "negative": 53,
+              "positive": 59
+            }
+          },
+          "no_overlap": 296,
+          "opening_options": 11696,
+          "scores": {
+            "blind": {
+              "finish0": 0.07347972972972973,
+              "finish1": 0.09853603603603604,
+              "first0": 0.10472972972972973,
+              "first1": 0.13710585585585586,
+              "first_scored": 8.502252252252251,
+              "optimal": 0.37894144144144143,
+              "scored": 8.04222972972973,
+              "top_tie": 1.0
+            },
+            "degree": {
+              "finish0": 0.17792792792792791,
+              "finish1": 0.24070945945945946,
+              "first0": 0.15033783783783783,
+              "first1": 0.18862612612612611,
+              "first_scored": 10.690878378378379,
+              "optimal": 0.6396396396396397,
+              "scored": 15.660472972972974,
+              "top_tie": 0.1875
+            },
+            "learned": {
+              "finish0": 0.1151463963963964,
+              "finish1": 0.15118243243243243,
+              "first0": 0.11542792792792793,
+              "first1": 0.15090090090090091,
+              "first_scored": 8.42454954954955,
+              "optimal": 0.41019144144144143,
+              "scored": 8.40259009009009,
+              "top_tie": 0.08333333333333333
+            },
+            "plain": {
+              "finish0": 0.11768018018018019,
+              "finish1": 0.15287162162162163,
+              "first0": 0.11768018018018019,
+              "first1": 0.15287162162162163,
+              "first_scored": 8.421734234234235,
+              "optimal": 0.4124436936936937,
+              "scored": 8.421734234234235,
+              "top_tie": 0.08333333333333333
+            }
+          }
+        },
+        "n": 3552,
+        "starts": 855,
+        "totals": {
+          "f_checked": 137,
+          "f_early_slot": 100,
+          "f_exhaustive": 799,
+          "f_same": 118,
+          "f_second": 542,
+          "f_second_hit": 6,
+          "f_second_rescue": 5,
+          "f_suggested": 542,
+          "f_suggested_hit": 6,
+          "f_suggested_rescue": 5,
+          "ff": 537,
+          "ff_optimal": 1457,
+          "ff_shortest": 409,
+          "fp": 524,
+          "fp_optimal": 1457,
+          "fp_shortest": 397,
+          "one": 536,
+          "one_optimal": 1457,
+          "one_shortest": 410,
+          "p_checked": 138,
+          "p_early_slot": 107,
+          "p_exhaustive": 822,
+          "p_same": 128,
+          "p_second": 563,
+          "p_second_hit": 25,
+          "p_second_rescue": 20,
+          "p_suggested": 562,
+          "p_suggested_hit": 24,
+          "p_suggested_rescue": 19,
+          "pf": 558,
+          "pf_optimal": 1465,
+          "pf_shortest": 432,
+          "pp": 543,
+          "pp_optimal": 1465,
+          "pp_shortest": 418
+        }
+      }
+    }
+  },
+  "schema_type": "diagnostic_summary",
+  "scipy": "1.18.1"
+}
