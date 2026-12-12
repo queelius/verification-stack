@@ -66,3 +66,22 @@ def test_compare_with_every_subset_and_every_direction_of_gain() -> None:
         code_lotteries(Screen(3, 1, 1, 1), {**routes, "draft_self": {**gate, "reader_tokens": 100}})
     with pytest.raises(ValueError, match="conditional"):
         code_lotteries(Screen(3, 1, 1, 1), {**routes, "draft_self": {**gate, "full": 0}})
+
+
+def test_pinned_replay_and_input_drift(monkeypatch: pytest.MonkeyPatch) -> None:
+    import json
+
+    from scripts import exp063_allocation as replay
+
+    computed = replay.analyze()
+    saved = json.loads(replay.REPORT.read_text())
+    assert computed == {k: saved[k] for k in computed}
+    for row in computed["results"].values():
+        for key in ("tokens", "calls"):
+            compare = row[key]
+            assert compare["lottery"]["reader_" + key] == row["gate"]["reader_" + key]
+            assert compare["lottery"]["writer_calls"] + compare["lottery"]["reader_calls"] == pytest.approx(160)
+            assert compare["lottery"]["gate_checks"] == 0
+    monkeypatch.setitem(replay.INPUTS, next(iter(replay.INPUTS)), "bad")
+    with pytest.raises(ValueError, match="Different source"):
+        replay.analyze()

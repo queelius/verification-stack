@@ -418,20 +418,61 @@ def delayed(x: Record, y: Record) -> list[str]:
     return out
 
 
+def budgets(doc: Record) -> list[str]:
+    screens = doc["screens"]
+    k = screens["arithmetic"]["common"]
+    rows, deltas = [], []
+    for reader, result in doc["results"].items():
+        for name, vals in [("First test", result["gate"]), ("Random, calls", result["calls"]["lottery"]),
+                           ("Random, tokens", result["tokens"]["lottery"])]:
+            rows.append((READERS[reader], name, *[dec(vals[key], 2) for key in
+                         ("full", "escapes", "reader_calls", "reader_tokens", "writer_calls", "gate_checks")]))
+        for budget in ("calls", "tokens"):
+            comparison = result[budget]
+            deltas.append((READERS[reader], budget, comparison["q"], dec(result["allocation"]),
+                           *[dec(comparison[key]) for key in ("volume", "extra_passes", "extra_escapes", "penalty_tie")]))
+    return [
+        "### Equal review budgets",
+        "[EXP-063](../phase1_pilot/results/exp063_allocation.json) starts with the original subtotals and "
+        "the original code drafts. Keep every pass fixed. The possible totals range from replacing every "
+        "flag with a wrong answer to replacing every flag with a right answer. Random counts are expectations.",
+        table("Pool|N|Right|Flags|Wrong flagged|Right flagged|Wrong passed|Min right|Max right", [
+            (name.capitalize(), *[s[key] for key in ("n", "right", "flags", "wrong_flagged", "right_flagged",
+                                                     "wrong_passed", "min_right", "max_right")])
+            for name, s in screens.items()]),
+        f"The first comparison uses all flags. The last two columns take {k} reviews in each pool. "
+        "Draw uniformly from the flags or uniformly from all tasks. These are errors available for a perfect repair.",
+        table(f"Pool|Reviews|Errors flagged|Errors at random|Gain|Errors in {k} flags|Errors in {k} at random", [
+            (name.capitalize(), s["flags"], s["wrong_flagged"], *[dec(s[key], 5) for key in
+             ("random_wrong", "targeting_gain_perfect", "common_wrong", "common_random_wrong")])
+            for name, s in screens.items()]),
+        "For code, the first test sends failures to the direct reader. Each lottery chooses in advance between "
+        "the reader and the draft. One matches the call count exactly. The other matches expected reader output "
+        "tokens using the observed lengths. Writer counts assume a fresh start. If drafts already exist, their "
+        "cost is sunk. Escapes are final programs that pass the visible test and fail the full suite.",
+        table("Reader|Choice|Full passes|Escapes|Reader calls|Reader tokens|Writer calls|Gates", rows),
+        "First test minus lottery. Each task has probability q of going to the direct reader in the lottery. At equal calls the "
+        "difference in full passes comes entirely from which tasks reach the reader. Volume counts the change "
+        "from using a different number of calls at the average gain per call. The tie penalty is the extra "
+        "cost per escape in units of one full pass that cancels the gain before operating costs.",
+        table("Reader|Match|q|Allocation|Volume|Extra passes|Extra escapes|Tie penalty", deltas),
+    ]
+
+
 def render(root: Path) -> str:
     paths = ("phase1_pilot/results/exp060_reassessment.json", "track3_h3/results/exp061_causal_sensitivity.json",
-             "phase1_pilot/results/exp062_draft_routing.json")
-    a, b, c = [json.loads((root / path).read_text()) for path in paths]
-    if ((a["exp_id"], b["exp_id"], c["exp_id"]) != ("EXP-060", "EXP-061", "EXP-062")
-            or not a["history"] == b["history"] == c["history"]):
-        raise ValueError("Review requires all three diagnostics against a common snapshot")
+             "phase1_pilot/results/exp062_draft_routing.json", "phase1_pilot/results/exp063_allocation.json")
+    a, b, c, d = [json.loads((root / path).read_text()) for path in paths]
+    if ((a["exp_id"], b["exp_id"], c["exp_id"], d["exp_id"]) != ("EXP-060", "EXP-061", "EXP-062", "EXP-063")
+            or not a["history"] == b["history"] == c["history"] == d["history"]):
+        raise ValueError("Review requires all four diagnostics against a common snapshot")
     x, y = a["results"], b["results"]
     return "\n\n".join([
         "# What changed when we changed the comparison?",
         "Numerical appendix to the [reassessment](REASSESSMENT.md). Regenerate from the repository root with "
         "`python3 phase1_pilot/scripts/log_experiment.py --render-review`.",
         "[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Draft routing](#draft-routing) · "
-        "[Reading and routing](#reading-and-routing) · "
+        "[Review budgets](#equal-review-budgets) · [Reading and routing](#reading-and-routing) · "
         "[Transfer](#transfer) · [Raw code](#raw-code) · [Loops](#loop-controls) · "
         "[Judge scores](#judge-scores-and-selection) · [Policy outcomes](#policy-outcomes) · "
         "[Monitoring](#monitoring) · [Delayed feedback](#delayed-feedback) · [Causal replay](#causal-replay)",
@@ -439,10 +480,11 @@ def render(root: Path) -> str:
         "[numeric writer replay](../phase1_pilot/results/exp060_note_replay.json). The "
         f"[simulation](../{paths[1]}) uses the original generator. History ends at `{a['history']}`. "
         "See [EXP-060](prereg/EXP-060.md), its [exploratory supplement](prereg/supplement-060.md), "
-        "[EXP-061](prereg/EXP-061.md) and [EXP-062](prereg/EXP-062.md). No independent replication is claimed.",
+        "[EXP-061](prereg/EXP-061.md), [EXP-062](prereg/EXP-062.md) and [EXP-063](prereg/EXP-063.md). "
+        "No independent replication is claimed.",
         "EM means exact match. W/T/L counts paired wins, ties and losses in the stated direction. "
         "A signed pair such as +4 / −2 counts gains and losses on the same items. Parentheses after these "
         "counts give unadjusted exact two-sided McNemar p values. A dash indicates an unavailable or inapplicable "
         "comparison. Reused items, tasks, seeds and settings must stay separate.",
-        *delegation(x), *routes(c), *thinking(x), *judges(x), *delayed(x, y),
+        *delegation(x), *routes(c), *budgets(d), *thinking(x), *judges(x), *delayed(x, y),
     ]) + "\n"

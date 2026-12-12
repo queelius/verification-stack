@@ -2,9 +2,9 @@
 
 Numerical appendix to the [reassessment](REASSESSMENT.md). Regenerate from the repository root with `python3 phase1_pilot/scripts/log_experiment.py --render-review`.
 
-[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Draft routing](#draft-routing) · [Reading and routing](#reading-and-routing) · [Transfer](#transfer) · [Raw code](#raw-code) · [Loops](#loop-controls) · [Judge scores](#judge-scores-and-selection) · [Policy outcomes](#policy-outcomes) · [Monitoring](#monitoring) · [Delayed feedback](#delayed-feedback) · [Causal replay](#causal-replay)
+[Arithmetic](#arithmetic) · [Code delegation](#code-delegation) · [Draft routing](#draft-routing) · [Review budgets](#equal-review-budgets) · [Reading and routing](#reading-and-routing) · [Transfer](#transfer) · [Raw code](#raw-code) · [Loops](#loop-controls) · [Judge scores](#judge-scores-and-selection) · [Policy outcomes](#policy-outcomes) · [Monitoring](#monitoring) · [Delayed feedback](#delayed-feedback) · [Causal replay](#causal-replay)
 
-The [review](../phase1_pilot/results/exp060_reassessment.json) used 113 hashed inputs, including the [numeric writer replay](../phase1_pilot/results/exp060_note_replay.json). The [simulation](../track3_h3/results/exp061_causal_sensitivity.json) uses the original generator. History ends at `efe8214d0c6125ed8d89f883f04983e13b627760`. See [EXP-060](prereg/EXP-060.md), its [exploratory supplement](prereg/supplement-060.md), [EXP-061](prereg/EXP-061.md) and [EXP-062](prereg/EXP-062.md). No independent replication is claimed.
+The [review](../phase1_pilot/results/exp060_reassessment.json) used 113 hashed inputs, including the [numeric writer replay](../phase1_pilot/results/exp060_note_replay.json). The [simulation](../track3_h3/results/exp061_causal_sensitivity.json) uses the original generator. History ends at `efe8214d0c6125ed8d89f883f04983e13b627760`. See [EXP-060](prereg/EXP-060.md), its [exploratory supplement](prereg/supplement-060.md), [EXP-061](prereg/EXP-061.md), [EXP-062](prereg/EXP-062.md) and [EXP-063](prereg/EXP-063.md). No independent replication is claimed.
 
 EM means exact match. W/T/L counts paired wins, ties and losses in the stated direction. A signed pair such as +4 / −2 counts gains and losses on the same items. Parentheses after these counts give unadjusted exact two-sided McNemar p values. A dash indicates an unavailable or inapplicable comparison. Reused items, tasks, seeds and settings must stay separate.
 
@@ -156,6 +156,47 @@ The 70 distinct outcome patterns across 12 aligned responses constrain the unkno
 | Qwen 7B | Check / Self vs Self | +3 | 4–7 | 1–4 | 0.375–0.54883 |
 | Qwen 7B | Self / Check vs Self | -10 | 3–6 | 13–16 | 0.021271–0.052479 |
 | Qwen 7B | Check vs Coop on failures | +7 | 9–12 | 2–5 | 0.06543–0.14346 |
+
+### Equal review budgets
+
+[EXP-063](../phase1_pilot/results/exp063_allocation.json) starts with the original subtotals and the original code drafts. Keep every pass fixed. The possible totals range from replacing every flag with a wrong answer to replacing every flag with a right answer. Random counts are expectations.
+
+| Pool | N | Right | Flags | Wrong flagged | Right flagged | Wrong passed | Min right | Max right |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arithmetic | 160 | 59 | 9 | 6 | 3 | 95 | 56 | 65 |
+| Code | 160 | 59 | 90 | 90 | 0 | 11 | 59 | 149 |
+
+The first comparison uses all flags. The last two columns take 9 reviews in each pool. Draw uniformly from the flags or uniformly from all tasks. These are errors available for a perfect repair.
+
+| Pool | Reviews | Errors flagged | Errors at random | Gain | Errors in 9 flags | Errors in 9 at random |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arithmetic | 9 | 6 | 5.68125 | 0.31875 | 6.00000 | 5.68125 |
+| Code | 90 | 90 | 56.81250 | 33.18750 | 9.00000 | 5.68125 |
+
+For code, the first test sends failures to the direct reader. Each lottery chooses in advance between the reader and the draft. One matches the call count exactly. The other matches expected reader output tokens using the observed lengths. Writer counts assume a fresh start. If drafts already exist, their cost is sunk. Escapes are final programs that pass the visible test and fail the full suite.
+
+| Reader | Choice | Full passes | Escapes | Reader calls | Reader tokens | Writer calls | Gates |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama 8B | First test | 67.00 | 16.00 | 90.00 | 4761.00 | 160.00 | 160.00 |
+| Llama 8B | Random, calls | 37.06 | 11.00 | 90.00 | 4095.00 | 70.00 | 0.00 |
+| Llama 8B | Random, tokens | 33.49 | 11.00 | 104.64 | 4761.00 | 55.36 | 0.00 |
+| Phi 14B | First test | 107.00 | 22.00 | 90.00 | 6726.00 | 160.00 | 160.00 |
+| Phi 14B | Random, calls | 86.00 | 14.38 | 90.00 | 5780.81 | 70.00 | 0.00 |
+| Phi 14B | Random, tokens | 90.41 | 14.93 | 104.72 | 6726.00 | 55.28 | 0.00 |
+| Qwen 7B | First test | 100.00 | 19.00 | 90.00 | 8936.00 | 160.00 | 160.00 |
+| Qwen 7B | Random, calls | 82.06 | 12.69 | 90.00 | 7530.19 | 70.00 | 0.00 |
+| Qwen 7B | Random, tokens | 86.37 | 13.00 | 106.80 | 8936.00 | 53.20 | 0.00 |
+
+First test minus lottery. Each task has probability q of going to the direct reader in the lottery. At equal calls the difference in full passes comes entirely from which tasks reach the reader. Volume counts the change from using a different number of calls at the average gain per call. The tie penalty is the extra cost per escape in units of one full pass that cancels the gain before operating costs.
+
+| Reader | Match | q | Allocation | Volume | Extra passes | Extra escapes | Tie penalty |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama 8B | calls | 9/16 | 29.938 | 0.000 | 29.938 | 5.000 | 5.987 |
+| Llama 8B | tokens | 4761/7280 | 29.938 | 3.568 | 33.505 | 5.000 | 6.701 |
+| Phi 14B | calls | 9/16 | 21.000 | 0.000 | 21.000 | 7.625 | 2.754 |
+| Phi 14B | tokens | 6726/10277 | 21.000 | -4.415 | 16.585 | 7.073 | 2.345 |
+| Qwen 7B | calls | 9/16 | 17.938 | 0.000 | 17.938 | 6.312 | 2.842 |
+| Qwen 7B | tokens | 8936/13387 | 17.938 | -4.306 | 13.632 | 5.997 | 2.273 |
 
 ## Reading and routing
 

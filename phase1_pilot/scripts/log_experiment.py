@@ -433,7 +433,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--render-review", action="store_true",
-        help="Regenerate research/REPLAY_RESULTS.md from EXP-060 through EXP-062 without changing the ledger",
+        help="Regenerate research/REPLAY_RESULTS.md from EXP-060 through EXP-063 without changing the ledger",
     )
     parser.add_argument(
         "--dry-run",
