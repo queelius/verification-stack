@@ -440,6 +440,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Regenerate research/NAVIGATION_RESULTS.md without changing the ledger",
     )
     parser.add_argument(
+        "--render-motion", action="store_true",
+        help="Regenerate research/MOTION_RESULTS.md without changing the ledger",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Validate and print JSONL record + Pareto table without modifying any files",
@@ -449,25 +453,33 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    if args.render_review or args.render_navigation:
-        if (args.metrics or args.exp_id or args.render_only or args.update_markdown
-                or (args.render_navigation and args.render_review)):
+    reports = sum((args.render_review, args.render_navigation, args.render_motion))
+    if reports:
+        if args.metrics or args.exp_id or args.render_only or args.update_markdown or reports != 1:
             print("Use one report renderer separately from ledger operations", file=sys.stderr)
             return 2
-        if args.render_navigation:
+        if args.render_motion:
+            report = "MOTION_RESULTS.md"
+            if __package__:
+                from .motion.render import render
+            else:
+                from motion.render import render
+        elif args.render_navigation:
+            report = "NAVIGATION_RESULTS.md"
             if __package__:
                 from .navigation.render import render
             else:
                 from navigation.render import render
-        elif __package__:
-            from .review60.render import render
         else:
-            from review60.render import render
+            report = "REPLAY_RESULTS.md"
+            if __package__:
+                from .review60.render import render
+            else:
+                from review60.render import render
         content = render(REPO_ROOT)
         if args.dry_run:
             print(content, end="")
         else:
-            report = "NAVIGATION_RESULTS.md" if args.render_navigation else "REPLAY_RESULTS.md"
             path = REPO_ROOT / "research" / report
             path.write_text(content, encoding="utf-8")
             print(f"Regenerated {path}")

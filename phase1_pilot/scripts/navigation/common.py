@@ -21,7 +21,7 @@ def git_head() -> str:
     if manifest.exists() and not Path("../.git").exists():
         data = json.loads(manifest.read_text())
         files = {str(f): hashlib.sha256(f.read_bytes()).hexdigest()
-                 for f in sorted(Path("scripts/navigation").glob("*.py"))}
+                 for f in sorted(Path("scripts").rglob("*.py"))}
         if (not files or files != data["sha256"] or
                 not re.fullmatch("[0-9a-f]{40}", data["commit"])):
             raise ValueError("Invalid source bundle")
