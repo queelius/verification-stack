@@ -107,3 +107,19 @@ def test_synthetic_pipeline(synthetic: Archive) -> None:
     switches = result["results"]["paired"]["switch"]
     assert switches["n"] == switches["both_optimal"] > 0
     assert result["results"]["degree"]["all"]["unfinished_n"] == 0
+
+
+def test_audit_by_intersecting_links(synthetic: Archive, capsys) -> None:
+    from scripts.navigation.verify import arrival, audit, verify
+
+    links = [{1, 2}, {0}, {3}, set()]
+    incoming = [{1}, {0}, {0}, {2}]
+    order = [bytes([i]) for i in range(4)]
+    assert arrival(links, incoming, order, 0, 3, 3, lambda *a: 1.) == (INF, 2, 1)
+    assert arrival(links, incoming, order, 0, 3, 1, lambda *a: 1.) == (INF, INF, 1)
+    assert arrival(links, incoming, order, 0, 3, 3, lambda s, v, t: v) == (2, 2, 2)
+    with pytest.raises(ValueError):
+        verify(12., 0.)
+    from scripts.navigation.conflicts import diagnose
+    audit(synthetic, diagnose(synthetic), experiment(synthetic))
+    assert "page ok" in capsys.readouterr().out
