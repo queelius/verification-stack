@@ -46,6 +46,7 @@ def test_exp046_noncode_milestones() -> None:
     assert len(sc) == 6
     assert sc[0] > sc[4] > sc[5]
     assert sc[5] == -0.5
+    assert compute_self_consistency_milestones(["48"] * 6) == [1.5] * 6
     assert abs(sc[0] - (2.0 * (4.0 / 6.0) - 0.5)) < 1e-9
 
 

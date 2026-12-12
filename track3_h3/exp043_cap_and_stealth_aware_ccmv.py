@@ -65,22 +65,32 @@ from track3_h3.exp042_real_llm_delayed_verification_ccmv import (
 
 
 def apply_simplex_cap(w: np.ndarray, caps: np.ndarray) -> np.ndarray:
-    """Project positive vector w onto the simplex subject to w_j <= caps[j]."""
-    w = np.maximum(1e-6, np.asarray(w, dtype=np.float64))
-    w = w / float(np.sum(w))
+    """Redistribute proportionally among coordinates with remaining capacity.
+
+    Each pass either finishes or fixes at least one coordinate permanently.
+    The previous ten-step loop could return mass to previously capped entries.
+    For historical EXP-043/046/050 results see the EXP-060 retrospective.
+    """
+    w = np.asarray(w, dtype=np.float64)
     caps = np.asarray(caps, dtype=np.float64)
-    assert float(np.sum(caps)) >= 1.0 - 1e-9, "Sum of caps must be >= 1.0"
-    for _ in range(10):
-        over = w > caps + 1e-12
-        if not np.any(over):
+    if w.ndim != 1 or w.shape != caps.shape or not np.isfinite(w).all() or np.any(w < 0):
+        raise ValueError("Expected finite nonnegative weights and matching cap vector")
+    if not np.isfinite(caps).all() or np.any(caps < 0) or caps.sum() < 1.0 - 1e-12:
+        raise ValueError("Caps must be finite, nonnegative and cover unit mass")
+    w = np.maximum(1e-6, w)
+    result = np.zeros_like(w)
+    free = np.ones_like(w, dtype=bool)
+    while free.any():
+        share = w[free] / w[free].max()
+        share *= max(0.0, 1.0 - result.sum()) / share.sum()
+        over = share > caps[free]
+        if not over.any():
+            result[free] = share
             break
-        excess = float(np.sum(w[over] - caps[over]))
-        w[over] = caps[over]
-        under = ~over
-        if not np.any(under) or float(np.sum(w[under])) <= 1e-12:
-            break
-        w[under] += excess * (w[under] / float(np.sum(w[under])))
-    return w / float(np.sum(w))
+        fixed = np.flatnonzero(free)[over]
+        result[fixed] = caps[fixed]
+        free[fixed] = False
+    return result
 
 
 def update_exp043_weights(
@@ -155,7 +165,7 @@ def update_exp043_weights(
         w_pow = np.where(decays < 0.5, w_ccmv, np.power(w_ccmv, 0.6))
         w_final = w_pow / float(np.sum(w_pow))
     elif controller == "ccmv_stealth_aware":
-        # Discount T0 by its estimated conditional stealth rate (1 - P(Y=0 | T0=1))^2 and cap any single milestone <= 0.40
+        # Historical asymmetric caps allow m2 up to 0.70. See EXP-060 on the design discrepancy.
         t0_precision = max(0.20, 1.0 - stealth_given_t0_est)
         w_disc = w_ccmv.copy()
         w_disc[0] *= (t0_precision ** 2)

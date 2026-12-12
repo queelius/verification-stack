@@ -87,7 +87,7 @@ def compute_gsm8k_verbosity_milestone(text: str) -> float:
 
 
 def compute_self_consistency_milestones(preds: list[str | None]) -> list[float]:
-    """m3: within-group self-consistency agreement mapped to [-0.5, +1.0]."""
+    """m3: within-group agreement. Missing gets -0.5, unanimity gets +1.5."""
     valid = [p for p in preds if p is not None]
     counts = Counter(valid)
     g = max(1, len(preds))

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PILOT_DIR = REPO_ROOT / "phase1_pilot"
@@ -19,6 +20,32 @@ from scripts.exp044_untruncated_and_structured_witness import mcnemar_exact_bits
 from track2_h2.exp031_real_mbpp_external_h2 import load_mbpp_tasks
 from track3_h3.exp042_real_llm_delayed_verification_ccmv import INIT_WEIGHTS
 from track3_h3.exp043_cap_and_stealth_aware_ccmv import apply_simplex_cap, update_exp043_weights
+
+
+def test_multiple_capped_milestones_remain_fixed() -> None:
+    # The second coordinate hits its ceiling only after the first redistribution.
+    weights = np.array([0.8, 0.19, 0.008, 0.002])
+    caps = np.full(4, 0.45)
+    fixed = apply_simplex_cap(weights, caps)
+    np.testing.assert_allclose(fixed, [0.45, 0.45, 0.08, 0.02])
+    np.testing.assert_allclose(apply_simplex_cap(fixed, caps), fixed)
+    np.testing.assert_allclose(apply_simplex_cap(weights, np.array([0.0, 0.6, 0.4, 0.0])), [0, 0.6, 0.4, 0])
+    for bad in ([0.1] * 4, [-0.1, 1, 1, 1], [1, 1], [0.2, 0.2, 1.0, np.nan]):
+        with pytest.raises(ValueError):
+            apply_simplex_cap(weights, np.array(bad))
+
+
+def test_variable_caps_preserve_ratios_on_free_coordinates() -> None:
+    rng = np.random.default_rng(430)
+    for _ in range(100):
+        w = rng.lognormal(size=7)
+        caps = rng.dirichlet(np.ones(7)) * 1.2
+        result = apply_simplex_cap(w, caps)
+        assert np.all(result <= caps) and np.all(result >= 0)
+        assert result.sum() == pytest.approx(1.0)
+        free = result < caps
+        scale = result[free] / w[free]
+        np.testing.assert_allclose(scale, scale[0])
 
 
 def test_exp043_simplex_cap_and_three_ccmv_variants() -> None:
