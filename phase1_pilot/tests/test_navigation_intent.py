@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.navigation import intent
+from scripts.navigation import detours, intent
 from scripts.navigation.archive import Archive, Attempt, Graph
 from scripts.navigation.text import TextIndex
 
@@ -83,6 +83,14 @@ def test_equal_start_weights_and_detour_assignment() -> None:
     check = intent.experiment(archive, text, [set()] * 8)
     assert check["evaluations"] == 4
     assert check["results"]["all"]["all"]["scores"]["masked_tie"]["mean"] == 1.
+    rows = list(detours.detours(archive))
+    assert len(rows) == 2 and sum(r.n for r in rows if r.unfinished) == 10
+    assert detours.audit(rows, text, check["results"]) == 12
+    assert detours.cosine({0: .6, 1: .8}, {1: .5}, {0}) == pytest.approx(1.)
+    changed = check["results"]["all"]["detour"]
+    changed["scores"]["masked"]["mean"] = 0.
+    with pytest.raises(ValueError, match="Failed replication"):
+        detours.audit(rows, text, check["results"])
 
 
 def test_orientation_information_and_rule_thresholds() -> None:

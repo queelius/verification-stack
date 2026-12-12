@@ -56,6 +56,12 @@ Only H70b cleared the joint criteria. At matched coverage, link vectors beat cli
 
 The original fits reproduced exactly on the recorded measures. The advantage for sampled clicks on single decisions reversed when a random order broke ties. Missing goal vectors account for the full swing. A degree preference added to all scores improved individual decisions for matched link vectors but missed the margin over degree alone and hurt solving both goals. For full link overlap it cleared both margins and improved solving both. All three policies preserved matching. See DE-023.
 
+### `EXP-072` — Recovering goals from equally costly detours
+
+[Registration and post-mortem](prereg/EXP-072.md) · [Metrics](../phase1_pilot/results/exp072_intent.json) · [Comparisons](NAVIGATION_RESULTS.md#destinations-revealed-by-detours)
+
+All four criteria met. Article similarity excluding both titles recovered the actual goal pairing when neither move preserved a shortest route to either goal and distance could not distinguish the assignments. The pattern held on pairs of unfinished trips. Examples beyond four clicks were scarce. The decoder sees both proposed goals. Whether these records help train a policy is a further question.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

@@ -205,7 +205,8 @@ def render(root: Path) -> str:
     for file, fn in (("exp064_navigation", first_clicks), ("exp065_pairing", fold_zero),
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
                      ("exp068_openings", openings), ("exp069_embeddings", learned),
-                     ("exp070_margins", margins), ("exp071_fallback", fallback)):
+                     ("exp070_margins", margins), ("exp071_fallback", fallback),
+                     ("exp072_intent", intent)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -374,4 +375,44 @@ def fallback(x: dict) -> list[str]:
          "choice rates in points. Both requires two optimal openings. Gains and losses count starts on "
          "which the fraction of fits solving both increased or decreased from the original rule."),
         table("Rule|Vs original|Vs degree|Both original|Both additive|Gains|Losses", changed),
+    ]
+
+
+def intent(x: dict) -> list[str]:
+    rows = []
+    for dist, label, subset, description in (
+        ("three", "3", "all", "All"), ("far", "4+", "all", "All"),
+        ("far", "4+", "distinct", "Different moves"), ("five_plus", "5+", "all", "All"),
+        ("all", "3+", "detour", "Detours"), ("three", "3", "detour", "Detours"),
+        ("far", "4+", "detour", "Detours"), ("five_plus", "5+", "detour", "Detours"),
+        ("all", "3+", "finished_detour", "Two finished detours"),
+        ("all", "3+", "unfinished_detour", "Two unfinished detours"),
+        ("far", "4+", "unfinished_detour", "Two unfinished detours"),
+    ):
+        z = x["results"][dist][subset]
+        values = ["—"] * 4
+        if z["starts"]:
+            s = z["scores"]
+            masked = s["masked"]
+            acc = f"{pct(masked['mean'])} [{pct(masked['low'])}, {pct(masked['high'])}]"
+            values = [acc, pct(s["links"]["mean"]), pct(s["title"]["mean"]),
+                      f"{100 * s['gain']['mean']:+.2f}"]
+        rows.append([label, description, f"{z['starts']:,}", f"{z['pairs']:,}", *values])
+    comparison = x["results"]["far"]["distinct"]["scores"]["masked_vs_links"]
+    return [
+        "## Destinations revealed by detours", source(x, "exp072_intent"),
+        (f"{x['flow']['long']:,} attempts with legal first clicks at distances of three or more. "
+         "Pair actual observations from one start to different goals at equal distance. "
+         "Each mission pair has equal total weight before restricting to a subset. Average within "
+         "each qualifying start, then equally across starts. Pair counts include repeats. "
+         "Some groups overlap. Intervals resample starts."),
+        ("Match two actual first clicks to the two supplied goals, giving ties half credit. "
+         "Masked uses the article bodies without either title's words. Links compares outgoing sets. "
+         "Title searches candidate bodies for goal words. Progress is the gain in shortest openings "
+         "in points from scoring the real pairing instead of the exchanged one."),
+        table("Distance|Clicks|Starts|Pairs|Masked [95%]|Links|Title|Progress", rows),
+        ("Detours are distinct moves that each leave the same remaining distance to either goal "
+         "and rule out both shortest routes. A goal-independent preference always ties. "
+         f"At distance four or more on distinct clicks, masked similarity minus link overlap "
+         f"is {interval(comparison)} points. Treat groups with fewer than 100 starts as descriptive."),
     ]

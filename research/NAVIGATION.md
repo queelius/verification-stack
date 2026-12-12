@@ -88,3 +88,15 @@ We [reconstructed all 25 fits](NAVIGATION_RESULTS.md#how-ties-change-action-choi
 Busy pages really were useful. We gave them a bonus on every choice, selecting its size on separate starting pages. For the matched link vectors, optimal individual choices rose from 26.7% to 35.9%. A policy using only outdegree already scored 35.6%. Worse, the fraction getting both goals right fell from 3.9% to 0.6%. Using the full outgoing lists and scoring their overlap gave a different result. Adding the bonus raised individual accuracy from 39.2% to 44.2% and improved the fraction solving both.
 
 In every case, the scores on offered moves stayed fixed. To see why, try adding ten points to one of two offered moves. Both possible assignments collect that bonus. On an open page the bonus can change which move wins for either goal. The [same distinction applies to a reader given drafts to compare](../00-unified-framework.md#when-does-a-decision-actually-require-the-goal).
+
+## What a detour gives away
+
+The first study counted clicks that made a shortest route impossible. What would we throw away by discarding them?
+
+[West and Leskovec](https://cs.stanford.edu/people/jure/pubs/wayfinding-www12.pdf) predicted a player's target from a path prefix. In one test they supplied an alternative target at the same remaining distance. We can go further by taking two actual trips that started on the same page, toward two equally distant goals. Show the first clicks and the goals in separate random orders. Can we recover who was going where?
+
+Consider only pairs in which the players chose different links. Each choice has to give up a shortest route to **both** goals. It must also leave exactly the same remaining distance to either one. No advantage in shortest-path progress can reveal the pairing. Any preference for popular pages cancels too.
+
+[Comparing the words in the articles](NAVIGATION_RESULTS.md#destinations-revealed-by-detours) after removing the words of both titles recovered the pairing 59.5% of the time at distances of four or more. Chance is 50%. Across distances of three or more, even when **neither trip finished**, it recovered 64.7%. We averaged each starting page equally. Most eligible pairs were three steps out. Just seven starts supplied such a pair at five or more steps.
+
+This separates two learning targets. A shortest-path score treats the two actions as equally bad. A predictor of the recorded destination can still use which action the player took. A player might simply have recognized a related topic. This observation alone cannot tell us how far ahead the player thought, or whether learning from such examples will help a policy finish a trip.

@@ -274,3 +274,27 @@ Adding a shared preference for connected pages. The first two columns give chang
 | Matched links | +9.23 [+8.37, +10.14] | +0.33 [+0.10, +0.59] | 3.9% | 0.6% | 34 | 259 |
 | Shared shuffle | +10.42 [+9.55, +11.31] | +0.05 [-0.13, +0.23] | 3.0% | 0.4% | 23 | 221 |
 | Full link overlap | +5.04 [+3.97, +6.20] | +8.67 [+7.29, +10.04] | 14.1% | 15.8% | 129 | 91 |
+
+## Destinations revealed by detours
+
+[EXP-072](prereg/EXP-072.md) · [Metrics](../phase1_pilot/results/exp072_intent.json) · Code `d82088bd19` · 28.68 s on CPU
+
+54,509 attempts with legal first clicks at distances of three or more. Pair actual observations from one start to different goals at equal distance. Each mission pair has equal total weight before restricting to a subset. Average within each qualifying start, then equally across starts. Pair counts include repeats. Some groups overlap. Intervals resample starts.
+
+Match two actual first clicks to the two supplied goals, giving ties half credit. Masked uses the article bodies without either title's words. Links compares outgoing sets. Title searches candidate bodies for goal words. Progress is the gain in shortest openings in points from scoring the real pairing instead of the exchanged one.
+
+| Distance | Clicks | Starts | Pairs | Masked [95%] | Links | Title | Progress |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | All | 3,734 | 532,149 | 67.4% [66.7%, 68.0%] | 64.1% | 56.6% | +13.78 |
+| 4+ | All | 2,184 | 42,839 | 62.6% [61.2%, 63.9%] | 58.1% | 54.0% | +7.79 |
+| 4+ | Different moves | 2,043 | 32,924 | 64.8% [63.3%, 66.4%] | 59.6% | 54.7% | +8.97 |
+| 5+ | All | 137 | 395 | 53.1% [46.4%, 59.5%] | 50.7% | 51.5% | +2.51 |
+| 3+ | Detours | 2,193 | 58,881 | 65.2% [63.7%, 66.7%] | 60.3% | 55.2% | +0.00 |
+| 3 | Detours | 2,078 | 58,223 | 65.9% [64.4%, 67.4%] | 60.8% | 55.0% | +0.00 |
+| 4+ | Detours | 295 | 658 | 59.5% [54.4%, 64.9%] | 53.9% | 58.5% | +0.00 |
+| 5+ | Detours | 7 | 8 | 42.9% [14.3%, 85.7%] | 50.0% | 64.3% | +0.00 |
+| 3+ | Two finished detours | 1,413 | 22,618 | 68.5% [66.6%, 70.4%] | 61.7% | 55.2% | +0.00 |
+| 3+ | Two unfinished detours | 829 | 8,283 | 64.7% [61.9%, 67.8%] | 59.2% | 56.4% | +0.00 |
+| 4+ | Two unfinished detours | 140 | 193 | 59.7% [51.5%, 67.3%] | 48.8% | 62.1% | +0.00 |
+
+Detours are distinct moves that each leave the same remaining distance to either goal and rule out both shortest routes. A goal-independent preference always ties. At distance four or more on distinct clicks, masked similarity minus link overlap is +5.27 [+3.36, +7.15] points. Treat groups with fewer than 100 starts as descriptive.
