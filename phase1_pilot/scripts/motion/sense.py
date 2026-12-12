@@ -164,6 +164,15 @@ def comparison(values: Float, draws: Int, margin: float | None) -> Detail:
             "margin": margin, "passed": None if margin is None else mean >= margin and people >= 19 and groups >= 6}
 
 
+def check_roles_and_null(sizes: list[int], rows: int, averages: Float) -> None:
+    if len(sizes) != FOLDS or sum(sizes) != rows:
+        raise ValueError("Training role mismatch")
+    # Exact 1/16 credit is checked for every window in collect. Unequal cell
+    # counts can introduce roundoff in the mean of those identical values.
+    if not np.allclose(averages, CHANCE, rtol=0, atol=1e-12):
+        raise ValueError("Averaged temporal null mismatch")
+
+
 def analyze(data: Archive) -> Detail:
     data.validate()
     groups = np.random.default_rng(7800).permutation(np.arange(1, N + 1)).reshape(-1, GROUP)
@@ -180,8 +189,7 @@ def analyze(data: Archive) -> Detail:
             return cell_means(weights, matching(p, y, index))
 
         correct, errors, sizes = collect(train, test, test_people=GROUP, match=match)
-        if len(sizes) != FOLDS or sum(sizes) != len(train.person) or not np.all(errors["B"]["timing"] == CHANCE):
-            raise ValueError("Training role or temporal null mismatch")
+        check_roles_and_null(sizes, len(train.person), errors["B"]["timing"])
         for arm, rows in correct.items():
             out = collected.setdefault(arm, {})
             cells = np.stack([cell_means(means, row) for row in rows]).mean(axis=0)

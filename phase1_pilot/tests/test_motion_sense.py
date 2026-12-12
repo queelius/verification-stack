@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 import pytest
 from scripts.motion import sense
+from scripts.motion.learning import balance
 from scripts.motion.sense import (
     FIELDS,
     TRIALS,
@@ -20,6 +21,7 @@ from scripts.motion.sense import (
     read_csv,
     segment,
 )
+from scripts.motion.study import cell_means
 from scripts.motion.windows import AXES, LENGTH, Windows
 
 
@@ -87,6 +89,17 @@ def test_known_matches_ties_and_swaps() -> None:
     diff = comparison(left - right, draws, .05)
     assert diff["mean"] == pytest.approx(.1)
     assert diff["people"] == 18 and diff["groups"] == 6 and not diff["passed"]
+
+
+def test_aggregate_uniform_credit_allows_only_roundoff() -> None:
+    matrix = balance(np.ones(6 * 21, dtype=int), np.repeat(np.arange(6), 21))
+    mean = cell_means(matrix, np.full(6 * 21, 1 / 16)).mean(axis=1)
+    sense.check_roles_and_null([1] * 7, 7, mean)
+    sense.check_roles_and_null([1] * 7, 7, np.nextafter(mean, 0.))
+    with pytest.raises(ValueError, match="temporal null"):
+        sense.check_roles_and_null([1] * 7, 7, mean + 1e-9)
+    with pytest.raises(ValueError, match="role mismatch"):
+        sense.check_roles_and_null([1] * 7, 6, mean)
 
 
 def test_full_replication_on_new_synthetic_people() -> None:

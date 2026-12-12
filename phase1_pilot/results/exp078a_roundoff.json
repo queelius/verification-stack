@@ -1,0 +1,28 @@
+{
+  "arms": [],
+  "compute_hours": 0.0030555555555555557,
+  "decision": {
+    "analysis_started": true,
+    "scores_returned": false,
+    "verdict": "ABORTED_AGGREGATE_NULL_CHECK"
+  },
+  "elapsed_seconds": 11,
+  "execution": {
+    "exit_code": 1,
+    "git_sha": "05905bd47185dead3e93cb500ba2feb5140b223f",
+    "job_id": "j-58b3b7eb",
+    "lines": [
+      "ValueError: Training role or temporal null mismatch",
+      "job j-58b3b7eb finished rc=1 on siue-cn19-7454 in 11s"
+    ],
+    "log_sha256": "ad60a9939a93dc79e6a34b5b6b1c6340cddc195fe7b9d76ac6ed40010b58547a"
+  },
+  "exp_id": "EXP-078a",
+  "hardware": "1 CPU / siue-cn19-7454",
+  "inputs": {
+    "https://raw.githubusercontent.com/mmalekzadeh/motion-sense/261cb0d60611a049ab38127738e42cc510ed50f4/data/A_DeviceMotion_data.zip": "bc632abddbb1e92db31daa7b740710bc8f756f90febe385e6f1dc32ff8d92285"
+  },
+  "parent": "EXP-078",
+  "preregistration_commit": "8e297bbc0db553da431d580079ab1aa87109381a",
+  "schema_type": "diagnostic_summary"
+}

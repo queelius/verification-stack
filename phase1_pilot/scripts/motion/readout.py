@@ -169,7 +169,10 @@ def collect(
             correct[name].append((chosen == test.label).astype(float))
         for name, forecast in forecasts.items():
             parts = total_and_parts(y[held], forecast, means)
-            parts["timing"] = cell_means(means, orientation(forecast, temporal)).mean(axis=1)
+            timing = orientation(forecast, temporal)
+            if name == "B" and not np.all(timing == 1 / BLOCKS):
+                raise ValueError("Uniform timing credit failed before averaging")
+            parts["timing"] = cell_means(means, timing).mean(axis=1)
             if match is not None:
                 parts["match"] = match(forecast, y[held])
             for field, values in parts.items():
