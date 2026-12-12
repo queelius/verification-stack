@@ -26,6 +26,16 @@ log_exp = _load("log_experiment")
 miner = _load("mine_research")
 
 
+def test_ledger_paths_can_pin_decimal_parameter_values() -> None:
+    obj = {"by_shift": {"2.0": [{"a/b": 0.832, "~1": 2}]}, "": 1}
+    assert miner.resolve_json_path(obj, "/by_shift/2.0/0/a~1b") == 0.832
+    assert miner.resolve_json_path(obj, "/by_shift/2.0/0/~01") == 2
+    assert miner.resolve_json_path(obj, "/") == 1
+    for path in ("~", "~2", "0/missing", "00", "-1", "1", "100", "0/a~1b/key"):
+        with pytest.raises(KeyError):
+            miner.resolve_json_path(obj, "/by_shift/2.0/" + path)
+
+
 def test_repo_research_ledger_and_evidence_graph_pass_live_audit():
     """Enforces zero drift across experiments.jsonl, evidence.jsonl, Git SHAs, and raw JSON metrics."""
     rqs = miner.registered_rq_ids(REPO_ROOT / "research" / "QUESTIONS.md")

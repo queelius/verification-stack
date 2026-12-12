@@ -82,14 +82,35 @@ def git_commit_exists(sha: str, repo_root: Path = REPO_ROOT) -> bool:
         return False
 
 
+def _resolve_pointer(obj: Any, path: str) -> Any:
+    """Resolve a slash-prefixed JSON Pointer, including keys such as '2.0'."""
+    cur = obj
+    for part in path[1:].split("/"):
+        if re.search(r"~(?![01])", part):
+            raise KeyError(f"Invalid escape in {path!r}")
+        key = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(cur, dict) and key in cur:
+            cur = cur[key]
+        elif isinstance(cur, list) and re.fullmatch(r"0|[1-9][0-9]*", key):
+            if len(key) > len(str(len(cur))) or int(key) >= len(cur):
+                raise KeyError(f"Index out of range in {path!r}")
+            cur = cur[int(key)]
+        else:
+            raise KeyError(f"Key {key!r} not found while resolving {path!r}")
+    return cur
+
+
 def resolve_json_path(obj: Any, path: str) -> Any:
     """Resolve a structured path inside a parsed JSON document.
 
     Supports:
+      - JSON Pointer for literal keys: `/results/by_shift/2.0/budgets`
       - dotted keys: `arms.I2-Hybrid.pareto.hard_bpb`
       - list index:  `arms[0].final_test_acc`
       - list filter: `arms[arm=F8].primary_d0.acc` or `mcnemar_tests[arm_a=F5,arm_b=F8].p_bonf10`
     """
+    if path.startswith("/"):
+        return _resolve_pointer(obj, path)
     cur = obj
     for seg in path.split("."):
         m = _SEGMENT_RE.match(seg)
