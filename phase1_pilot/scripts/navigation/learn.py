@@ -25,6 +25,7 @@ class Config:
     negatives: int = 8
     epochs: int = 10
     lr: float = .01
+    keep_final: bool = False
 
 
 @dataclass
@@ -85,7 +86,8 @@ def objective(u: torch.Tensor, v: torch.Tensor, sources: torch.Tensor,
 
 def train(pairs: np.ndarray, size: int, seed: int, cfg: Config = Config(),
           checkpoint: Path | None = None, stopping: Callable[[], bool] = lambda: False) -> Fit:
-    if not len(pairs) or len(pairs) % cfg.batch or pairs.min() < 0 or pairs.max() >= size:
+    if (not len(pairs) or (len(pairs) % cfg.batch and not cfg.keep_final)
+            or pairs.min() < 0 or pairs.max() >= size):
         raise ValueError("Invalid corpus shape or index")
     data = torch.as_tensor(pairs, dtype=torch.long)
     # Sorting makes noise draws identical within a paired set of controls.
@@ -121,8 +123,8 @@ def train(pairs: np.ndarray, size: int, seed: int, cfg: Config = Config(),
             if not torch.isfinite(u.grad.norm() + v.grad.norm()):
                 raise ValueError("Nonfinite gradient")
             opt.step()
-            total += loss.item()
-        history.append(total / (len(data) // cfg.batch))
+            total += loss.item() * len(labels[ix])
+        history.append(total / len(data))
         stop = stopping()
         if checkpoint is not None and (stop or time.monotonic() - last > 45):
             state = {"u": u.detach(), "v": v.detach(), "optimizer": opt.state_dict(),

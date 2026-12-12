@@ -64,7 +64,9 @@ def choose(blocks: list[Block], rng: np.random.Generator) -> tuple[int, tuple[in
     raise ValueError("Lost pair")
 
 
-def splits(data: Archive, events: list[Event], parity: int) -> tuple[dict, dict[str, list[Task]]]:
+def splits(data: Archive, events: list[Event], parity: int, *,
+           more_exclusions: np.ndarray | None = None,
+           seed_base: int = 68000) -> tuple[dict, dict[str, list[Task]]]:
     g = data.graph
     counts = Counter(t for _, _, t in events)
     prior = queries(data, counts)
@@ -77,13 +79,15 @@ def splits(data: Archive, events: list[Event], parity: int) -> tuple[dict, dict[
     tasks: dict[str, list[Task]] = {"three": [], "far": []}
     ts = np.array(sorted(counts), dtype=int)
     excluded = np.zeros_like(g.distance, dtype=bool)
+    if more_exclusions is not None:
+        excluded |= more_exclusions
     for t, ss in forbidden.items():
         excluded[list(ss), t] = True
     bands = {t: n.bit_length() - 1 for t, n in counts.items()}
     for s, row in enumerate(g.edges):
         if hashlib.sha256(g.names[s].encode()).digest()[-1] % 2 != parity:
             continue
-        rng = np.random.Generator(np.random.PCG64(68000 + s))
+        rng = np.random.Generator(np.random.PCG64(seed_base + s))
         ds = g.distance[s, ts]
         ok = (ds >= 3) & (ds < INF) & ~excluded[s, ts]
         goals = ts[ok]

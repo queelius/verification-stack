@@ -50,6 +50,7 @@ class Job:
     panels: dict[str, PanelData]
     checkpoint: Path
     config: Config
+    corpora: dict[str, np.ndarray] | None = None
 
 
 def prepare_panel(archive: Archive, cases: list[Task], fit: Counts) -> PanelData:
@@ -120,7 +121,8 @@ def fit_one(key: tuple[int, str]) -> str:
         return name
     if stopping():
         return "stopped"
-    pairs = sample(job.events, job.edges, seed, source, job.config.batch)
+    pairs = (sample(job.events, job.edges, seed, source, job.config.batch)
+             if job.corpora is None else job.corpora[name])
     info = pair_stats(pairs)
     started = time.monotonic()
     try:
@@ -144,14 +146,14 @@ def summarize(array: np.ndarray) -> dict:
     return dict(zip(METRICS, array.mean(axis=0).tolist(), strict=True)) if len(array) else {}
 
 
-def contrast(left: np.ndarray, right: np.ndarray) -> dict:
+def contrast(left: np.ndarray, right: np.ndarray, seed: int = 6900) -> dict:
     # Shapes [seed, start, score]. A reference without a seed axis broadcasts.
     result = {}
     for key in ("match", "single", "both"):
         k = METRICS.index(key)
         differences = (left - right)[:, :, k]
         point = differences.mean(axis=0)
-        row = paired(range(len(point)), point, 6900)
+        row = paired(range(len(point)), point, seed)
         row["starts"] = row.pop("goals")
         row["by_seed"] = differences.mean(axis=1).tolist()
         row["positive_seeds"] = int((differences.mean(axis=1) > 0).sum())
@@ -177,11 +179,11 @@ def decide(diffs: dict, n: int) -> dict:
                                            for k, v in results.items())}
 
 
-def aggregate(job: Job) -> dict:
+def read_fits(job: Job, seeds: tuple[int, ...], sources: tuple[str, ...]) -> tuple[dict, dict]:
     arrays: dict[tuple[int, str], ScoreArrays] = {}
     training_info = {}
-    for seed in SEEDS:
-        for source in SOURCES:
+    for seed in seeds:
+        for source in sources:
             name = f"{seed}_{source}"
             with np.load(job.checkpoint / (name + ".npz"), allow_pickle=False) as f:
                 info = json.loads(str(f["info"]))
@@ -190,6 +192,11 @@ def aggregate(job: Job) -> dict:
                 raise ValueError("Incomplete training")
             training_info[name] = {**info, "scores": {k: summarize(v) for k, v in data.items()}}
             arrays[seed, source] = data
+    return arrays, training_info
+
+
+def aggregate(job: Job) -> dict:
+    arrays, training_info = read_fits(job, SEEDS, SOURCES)
     summaries, diffs = {}, {}
     for label, panel in job.panels.items():
         refs = {k: summarize(v) for k, v in panel.references.items()}
@@ -232,6 +239,11 @@ def run(archive: Archive, workers: int, folder: Path) -> dict:
     job = Job(len(g.names), np.asarray(events), np.array([(s, v) for s, row in enumerate(g.edges)
                                                           for v in row]), panels, folder, Config())
     print("Panels ready", {k: len(v.tasks) for k, v in panels.items()}, flush=True)
+    execute(job, workers, SEEDS, SOURCES)
+    return {"coverage": coverage, "torch": torch.__version__, **aggregate(job)}
+
+
+def execute(job: Job, workers: int, seeds: tuple[int, ...], sources: tuple[str, ...]) -> None:
     ctx = mp.get_context("spawn")
     event = ctx.Event()
 
@@ -239,7 +251,7 @@ def run(archive: Archive, workers: int, folder: Path) -> dict:
         event.set()
 
     signal.signal(signal.SIGTERM, stop_all)
-    keys = [(seed, source) for seed in SEEDS for source in SOURCES]
+    keys = [(seed, source) for seed in seeds for source in sources]
     with ProcessPoolExecutor(max_workers=workers, initializer=worker_ready,
                              initargs=(job, event), mp_context=ctx) as executor:
         for done in executor.map(fit_one, keys, chunksize=1):
@@ -249,7 +261,6 @@ def run(archive: Archive, workers: int, folder: Path) -> dict:
                 print("Finished", done, flush=True)
     if event.is_set():
         raise SystemExit(75)
-    return {"coverage": coverage, "torch": torch.__version__, **aggregate(job)}
 
 
 def main() -> None:
