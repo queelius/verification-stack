@@ -9,7 +9,7 @@ import tarfile
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, Sequence
+from typing import AbstractSet, Iterator, Sequence, TypeVar
 from urllib.parse import unquote
 
 import numpy as np
@@ -22,6 +22,7 @@ TEXT_PATH = Path("runs/navigation/articles.tar.gz")
 WORD = re.compile(r"[^\W_]{2,}", re.UNICODE)
 PARA = re.compile(r"\n[ \t]*\n+")
 Vector = dict[int, float]
+Feature = TypeVar("Feature")
 
 
 def terms(document: str) -> list[str]:
@@ -84,7 +85,7 @@ def categories(g: Graph, path: Path = ARCHIVE, expected: str = SHA256) -> list[s
     return cats
 
 
-def jaccard(a: set[str], b: set[str]) -> float:
+def jaccard(a: AbstractSet[Feature], b: AbstractSet[Feature]) -> float:
     intersection = len(a & b)
     return intersection / (len(a) + len(b) - intersection) if intersection else 0.
 

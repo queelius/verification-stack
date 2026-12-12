@@ -49,7 +49,7 @@ def witnesses(data: Archive, events: list[Event]) -> list[bool]:
     return mask
 
 
-def queries(data: Archive, targets: Counter[int]) -> list[Mission]:
+def previous_queries(data: Archive, targets: Counter[int]) -> dict[int, set[int]]:
     g = data.graph
     earlier = alternative_goals(g, list(panel(data, 0).missions), targets, 0)
     forbidden: dict[int, set[int]] = defaultdict(set)
@@ -58,6 +58,12 @@ def queries(data: Archive, targets: Counter[int]) -> list[Mission]:
     for a in data.attempts:
         if a.target >= 0:
             forbidden[a.target].update(u for u in a.steps if u >= 0)
+    return forbidden
+
+
+def queries(data: Archive, targets: Counter[int]) -> list[Mission]:
+    g = data.graph
+    forbidden = previous_queries(data, targets)
     fresh = []
     for t in sorted(targets):
         rng = np.random.Generator(np.random.PCG64(67000 + t))
