@@ -14,11 +14,17 @@ People can preserve it in other forms too. A sequence of design drawings, failed
 
 [How much of that hard-won judgment can a learner acquire through prediction?](00-unified-framework.md#14-why-human-text-is-such-a-rich-source) To find out, we need to check what it does when it faces a problem of its own.
 
+## What does a model learn to think about?
+
+Let a model read a paragraph and write a private note. Put the note **above the original paragraph** and let the model read both. Reward the writer for making the actual continuation easier to predict. The author of the paragraph has supplied a target without ever specifying what kind of thought might help.
+
+The note might recall a fact, work out a consequence, anticipate a phrase or just get out of the reader's way. [Our results and the closest published work](01-ssl-as-rl-latent-cot.md#what-the-writer-gets-paid-for) give reasons to take all four possibilities seriously. Can the same note help with two different things the author could say next? A separate [compression question](01-ssl-as-rl-latent-cot.md#when-the-note-replaces-the-background) asks what survives if we remove the older text.
+
 ## What a shared clock can teach
 
 A phone records the motion of a walk with an accelerometer and a gyroscope. Hide the gyroscope readings. What does a learner keep about the walk if it has room for only six numbers to predict the missing recording?
 
-We [kept the same recordings and varied how precisely the instruments lined up](research/MEASUREMENTS.md). Synchronized training helped predict the gyroscope. Ask which activity a new person was doing, and the order [reversed for every test person](research/MOTION_RESULTS.md#paired-differences). A [different classifier](research/MEASUREMENTS.md#what-the-six-numbers-still-contain) extracted more from the same six numbers. The alternative representation benefited too.
+We [kept the same recordings and varied how precisely the instruments lined up](research/MEASUREMENTS.md). Synchronized training helped predict the gyroscope. Ask which activity a new person was doing, and the order [reversed for every test person](research/MOTION_RESULTS.md#paired-differences). A [different classifier](research/MEASUREMENTS.md#what-the-six-numbers-still-contain) extracted more from the same six numbers. The alternative representation benefited too. [A second archive](research/MEASUREMENTS.md#what-replicated-on-a-different-phone) reproduced both findings with a different phone.
 
 Preserving timestamps gives us the choice. A prediction task then determines how much the learner is rewarded for getting the exact time right. The person using it may care more about whether someone climbed the stairs.
 

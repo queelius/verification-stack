@@ -1,0 +1,252 @@
+{
+  "repository": "https://github.com/queelius/verification-stack",
+  "repository_id": 1469399356,
+  "retrieved_utc": "2026-12-12T05:35:41+00:00",
+  "scope": "Selected fields of public GitHub events and activity matched on push ID, branch and commit. Hashes are SHA-256 of public file bytes. A local extract carries no independent timestamp. The source links are the verification route.",
+  "sources": {
+    "earliest_main_pushes": "https://api.github.com/repos/queelius/verification-stack/activity?ref=main&activity_type=push&direction=asc&per_page=4",
+    "activity": "https://api.github.com/repos/queelius/verification-stack/activity?per_page=100&time_period=month",
+    "events": "https://api.github.com/repos/queelius/verification-stack/events?per_page=100"
+  },
+  "public_pushes": [
+    {
+      "description": "Prediction reward and pilot",
+      "repository_activity": {
+        "id": 51584580632,
+        "activity_type": "push",
+        "timestamp": "2026-11-23T23:52:25Z",
+        "ref": "refs/heads/main",
+        "before": "19a138133d7b2d2dbbda07d2f947e40b563fbcb6",
+        "after": "f03ff4177accf78c0d59b853d9cfd4c2b0185b9e"
+      },
+      "push_event": {
+        "id": "28083510868",
+        "type": "PushEvent",
+        "created_at": "2026-11-23T23:52:26Z",
+        "public": true,
+        "repository": "queelius/verification-stack",
+        "actor": "queelius",
+        "payload": {
+          "repository_id": 1469399356,
+          "push_id": 51584580632,
+          "ref": "refs/heads/main",
+          "head": "f03ff4177accf78c0d59b853d9cfd4c2b0185b9e",
+          "before": "19a138133d7b2d2dbbda07d2f947e40b563fbcb6"
+        }
+      },
+      "commit_url": "https://github.com/queelius/verification-stack/commit/f03ff4177accf78c0d59b853d9cfd4c2b0185b9e",
+      "files": [
+        {
+          "path": "01-ssl-as-rl-latent-cot.md",
+          "sha256": "a88fd05da4996dae17c04b5e5f3782245d910039b20fcebaea9c5a459d54eced",
+          "link": "https://github.com/queelius/verification-stack/blob/f03ff4177accf78c0d59b853d9cfd4c2b0185b9e/01-ssl-as-rl-latent-cot.md?plain=1#L37-L56"
+        },
+        {
+          "path": "phase1_pilot/phase1_pilot/rl/rewards.py",
+          "sha256": "ee98cfb02da3d8b1a570b61d621b44768c61f7065db54c5de94a9d4b0e9fb7f3",
+          "link": "https://github.com/queelius/verification-stack/blob/f03ff4177accf78c0d59b853d9cfd4c2b0185b9e/phase1_pilot/phase1_pilot/rl/rewards.py#L117-L181"
+        }
+      ]
+    },
+    {
+      "description": "Prepending versus inserting a note on lookup tasks",
+      "repository_activity": {
+        "id": 52503009923,
+        "activity_type": "push",
+        "timestamp": "2026-11-30T15:33:51Z",
+        "ref": "refs/heads/main",
+        "before": "e949082d14ed2d94871946da4c849dcf5438592c",
+        "after": "5bf37912a5b20924ce0cf534b9ac7fd77558d719"
+      },
+      "push_event": {
+        "id": "28897966440",
+        "type": "PushEvent",
+        "created_at": "2026-11-30T15:33:52Z",
+        "public": true,
+        "repository": "queelius/verification-stack",
+        "actor": "queelius",
+        "payload": {
+          "repository_id": 1469399356,
+          "push_id": 52503009923,
+          "ref": "refs/heads/main",
+          "head": "5bf37912a5b20924ce0cf534b9ac7fd77558d719",
+          "before": "e949082d14ed2d94871946da4c849dcf5438592c"
+        }
+      },
+      "commit_url": "https://github.com/queelius/verification-stack/commit/5bf37912a5b20924ce0cf534b9ac7fd77558d719",
+      "files": [
+        {
+          "path": "research/EXPERIMENTS.md",
+          "sha256": "bd86385ffc6a363174ee2fd21c60ea71fd97193abf225f1d5ff94ac6cc7a2344",
+          "link": "https://github.com/queelius/verification-stack/blob/5bf37912a5b20924ce0cf534b9ac7fd77558d719/research/EXPERIMENTS.md?plain=1#L479-L486"
+        }
+      ]
+    },
+    {
+      "description": "Qwen2.5-0.5B pilot with intact text and single-token targets",
+      "repository_activity": {
+        "id": 52506521654,
+        "activity_type": "push",
+        "timestamp": "2026-11-30T15:59:47Z",
+        "ref": "refs/heads/main",
+        "before": "5bf37912a5b20924ce0cf534b9ac7fd77558d719",
+        "after": "e3500353d86ab024cdebbeb5f2ed62dfb8437d78"
+      },
+      "push_event": {
+        "id": "28770105669",
+        "type": "PushEvent",
+        "created_at": "2026-11-30T15:59:48Z",
+        "public": true,
+        "repository": "queelius/verification-stack",
+        "actor": "queelius",
+        "payload": {
+          "repository_id": 1469399356,
+          "push_id": 52506521654,
+          "ref": "refs/heads/main",
+          "head": "e3500353d86ab024cdebbeb5f2ed62dfb8437d78",
+          "before": "5bf37912a5b20924ce0cf534b9ac7fd77558d719"
+        }
+      },
+      "commit_url": "https://github.com/queelius/verification-stack/commit/e3500353d86ab024cdebbeb5f2ed62dfb8437d78",
+      "files": [
+        {
+          "path": "phase1_pilot/scripts/exp014_qwen_prepend_rl.py",
+          "sha256": "0746671bf80fe7e64cc89fdc133a549e6f0f423da67c0f30af3156b659a49ca1",
+          "link": "https://github.com/queelius/verification-stack/blob/e3500353d86ab024cdebbeb5f2ed62dfb8437d78/phase1_pilot/scripts/exp014_qwen_prepend_rl.py#L186-L203"
+        },
+        {
+          "path": "phase1_pilot/scripts/exp014_qwen_prepend_rl.py",
+          "sha256": "0746671bf80fe7e64cc89fdc133a549e6f0f423da67c0f30af3156b659a49ca1",
+          "link": "https://github.com/queelius/verification-stack/blob/e3500353d86ab024cdebbeb5f2ed62dfb8437d78/phase1_pilot/scripts/exp014_qwen_prepend_rl.py#L376-L451"
+        },
+        {
+          "path": "research/EXPERIMENTS.md",
+          "sha256": "74438b40f6fd0af6d7ac25dc0a63f77603b4a69c67f2cd8ca637e6bf386238d1",
+          "link": "https://github.com/queelius/verification-stack/blob/e3500353d86ab024cdebbeb5f2ed62dfb8437d78/research/EXPERIMENTS.md?plain=1#L519-L548"
+        },
+        {
+          "path": "phase1_pilot/results/exp014_qwen_prepend_summary.json",
+          "sha256": "090dfec67d493d1beb6b3a46299129055b7d7c8544a53bd5318cf9d5a699e0e6",
+          "link": "https://github.com/queelius/verification-stack/blob/e3500353d86ab024cdebbeb5f2ed62dfb8437d78/phase1_pilot/results/exp014_qwen_prepend_summary.json#L1191-L1292"
+        }
+      ]
+    },
+    {
+      "description": "GSM8K with multi-token answer scoring",
+      "repository_activity": {
+        "id": 52607429368,
+        "activity_type": "push",
+        "timestamp": "2026-12-01T07:38:41Z",
+        "ref": "refs/heads/main",
+        "before": "e3500353d86ab024cdebbeb5f2ed62dfb8437d78",
+        "after": "8500ff8ce04e7072662888c4ec895293bf8650b6"
+      },
+      "push_event": {
+        "id": "28810501123",
+        "type": "PushEvent",
+        "created_at": "2026-12-01T07:38:42Z",
+        "public": true,
+        "repository": "queelius/verification-stack",
+        "actor": "queelius",
+        "payload": {
+          "repository_id": 1469399356,
+          "push_id": 52607429368,
+          "ref": "refs/heads/main",
+          "head": "8500ff8ce04e7072662888c4ec895293bf8650b6",
+          "before": "e3500353d86ab024cdebbeb5f2ed62dfb8437d78"
+        }
+      },
+      "commit_url": "https://github.com/queelius/verification-stack/commit/8500ff8ce04e7072662888c4ec895293bf8650b6",
+      "files": [
+        {
+          "path": "phase1_pilot/scripts/exp016_gsm8k_prepend_vs_rlp.py",
+          "sha256": "787432f65058164463e5ddff53585f89a67bfa8a56b2b223e9037fa1c6197e60",
+          "link": "https://github.com/queelius/verification-stack/blob/8500ff8ce04e7072662888c4ec895293bf8650b6/phase1_pilot/scripts/exp016_gsm8k_prepend_vs_rlp.py#L159-L171"
+        },
+        {
+          "path": "phase1_pilot/scripts/exp016_gsm8k_prepend_vs_rlp.py",
+          "sha256": "787432f65058164463e5ddff53585f89a67bfa8a56b2b223e9037fa1c6197e60",
+          "link": "https://github.com/queelius/verification-stack/blob/8500ff8ce04e7072662888c4ec895293bf8650b6/phase1_pilot/scripts/exp016_gsm8k_prepend_vs_rlp.py#L388-L438"
+        },
+        {
+          "path": "research/EXPERIMENTS.md",
+          "sha256": "86a267193251cc8dd5502699cf469d159e74255023022ed12627c37f770d4c49",
+          "link": "https://github.com/queelius/verification-stack/blob/8500ff8ce04e7072662888c4ec895293bf8650b6/research/EXPERIMENTS.md?plain=1#L578-L598"
+        }
+      ]
+    },
+    {
+      "description": "Controls for placement and training updates",
+      "repository_activity": {
+        "id": 52786454678,
+        "activity_type": "push",
+        "timestamp": "2026-12-02T09:18:39Z",
+        "ref": "refs/heads/main",
+        "before": "b7fb6e65a270d950849a61c55e2e95b9bc81517d",
+        "after": "500713c522552746dbf8a5c5019ccfa4487a3983"
+      },
+      "push_event": {
+        "id": "29024871657",
+        "type": "PushEvent",
+        "created_at": "2026-12-02T09:18:39Z",
+        "public": true,
+        "repository": "queelius/verification-stack",
+        "actor": "queelius",
+        "payload": {
+          "repository_id": 1469399356,
+          "push_id": 52786454678,
+          "ref": "refs/heads/main",
+          "head": "500713c522552746dbf8a5c5019ccfa4487a3983",
+          "before": "b7fb6e65a270d950849a61c55e2e95b9bc81517d"
+        }
+      },
+      "commit_url": "https://github.com/queelius/verification-stack/commit/500713c522552746dbf8a5c5019ccfa4487a3983",
+      "files": [
+        {
+          "path": "research/EXPERIMENTS.md",
+          "sha256": "f2fb88d4faba46e9d704b74bbb4478f7e5081af71163102986dc1cc78325fa6a",
+          "link": "https://github.com/queelius/verification-stack/blob/500713c522552746dbf8a5c5019ccfa4487a3983/research/EXPERIMENTS.md?plain=1#L752-L782"
+        }
+      ]
+    },
+    {
+      "description": "Later Python continuation study after the preprint",
+      "repository_activity": {
+        "id": 54133943562,
+        "activity_type": "push",
+        "timestamp": "2026-12-10T22:38:25Z",
+        "ref": "refs/heads/main",
+        "before": "141c256ef8378bdce58f4f5417a016be96322510",
+        "after": "8dbc3b775c63ea7a8808797314f5b08c17329088"
+      },
+      "push_event": {
+        "id": "29756967727",
+        "type": "PushEvent",
+        "created_at": "2026-12-10T22:38:25Z",
+        "public": true,
+        "repository": "queelius/verification-stack",
+        "actor": "queelius",
+        "payload": {
+          "repository_id": 1469399356,
+          "push_id": 54133943562,
+          "ref": "refs/heads/main",
+          "head": "8dbc3b775c63ea7a8808797314f5b08c17329088",
+          "before": "141c256ef8378bdce58f4f5417a016be96322510"
+        }
+      },
+      "commit_url": "https://github.com/queelius/verification-stack/commit/8dbc3b775c63ea7a8808797314f5b08c17329088",
+      "files": [
+        {
+          "path": "phase1_pilot/results/exp057_raw_corpus_rl_3seed_summary.json",
+          "sha256": "e663612137beb0b2f4783e96a4483544678e71e60dab5702b923257b3cb4a3c9",
+          "link": "https://github.com/queelius/verification-stack/blob/8dbc3b775c63ea7a8808797314f5b08c17329088/phase1_pilot/results/exp057_raw_corpus_rl_3seed_summary.json#L978-L1039"
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "title": "Thoughtful Prediction for Data-Efficient Pretraining",
+    "arxiv_v1": "https://arxiv.org/abs/2612.05253v1",
+    "v1_submission_date": "2026-12-03"
+  }
+}

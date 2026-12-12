@@ -8,6 +8,8 @@ There are three opportunities for a gain. Generating notes can improve **trainin
 
 [EXP-057](research/REPLAY_RESULTS.md#raw-code) is why we separate them. Direct code prediction improved slightly after training. Reading the model's own note hurt relative to reading a swapped note in every seed. The [deployment comparisons](research/REPLAY_RESULTS.md#reading-and-routing) also depend on which passes we charge. The broad small-model claim remains open.
 
+Alex's primary question is [what a writer learns when we reward the next observed words](#what-the-writer-gets-paid-for). Keep the original text visible. In the [second proposal](#when-the-note-replaces-the-background), replace an old part of the text with a summary and retain the more recent words. These choices about access to the text are separate from the choice of how to reward the writer.
+
 This December 2026 reading revises the objectives and assumptions in the original proposal. The literature survey and proposed experimental scales below retain their historical scope. See [the evidence review](research/COMPARISON_NOTES.md) for completed work.
 
 ---
@@ -57,6 +59,91 @@ The expectation uses the posterior conditional on the observed continuation. A m
 
 3. **Pathwise Continuous Latent Transitions (Coconut, PonderLM-2, Huginn):**
    If $z_t = f_\theta(x_{<t}) \in \mathbb{R}^{L \times d}$ is a deterministic continuous recurrence (feeding hidden states directly back into the transformer), the expectation collapses to a Dirac delta and $\nabla_\theta \log p_\theta(y_t \mid x_{<t}, f_\theta(x_{<t}))$ is computed via **backpropagation through time (BPTT)**—eliminating REINFORCE variance at the cost of losing discrete stochastic exploration unless stochasticity is re-introduced (e.g., HRPO, `arXiv:2505.18454`).
+
+#### What the writer gets paid for
+
+Number each thought by the last **observed** block. After reading $X_{1:t}$, generate $Z_t$ using the prefix and a fixed invitation to work out what is going on. Restart the causal reader on the following sequence.
+
+~~~text
+[Z_t]  [X_1] ... [X_t]  |  [X_(t+1)] ... [X_(t+h)]
+         retain all       |  score these blocks only
+~~~
+
+This is Alex's first proposal. Indexing the thought by the first unseen block would call it $Z_{t+1}$ instead. Keep the information boundary the same. Prepending lets the reader interpret **each old word** in light of the note on a second pass. Generating a note at the end and keeping the old attention cache is a different computation.
+
+For a fixed reader $p$, one possible reward for a sampled thought is
+
+$$
+R_t(z)=\sum_{i=1}^{h} w_i\log p(X_{t+i}\mid [z,X_{1:t+i-1}]).
+$$
+
+Each block log score sums token log probabilities, with the earlier **observed** tokens of that block supplied to the reader. The writer sees none of these blocks before committing. In particular, never count the repeated prefix toward this reward. The writer has already seen it and can leak later words of that prefix into the prediction of earlier ones. To train on every block, move the cut and make a fresh thought from each eligible prefix. To measure persistence, fix the cut and retain the **same** thought while revealing successive blocks. Report separate scores by distance. Repeatedly rewarding a token at overlapping cuts changes its effective weight.
+
+A writer trained by policy gradient gets credit for changes in these scores. A reader can separately take ordinary next-token gradients on the observed continuation. No one supplies correct thoughts. If the parameters are shared, separate the updates experimentally. The writer might infer a motive, work out a quantity, retrieve a term, guess a phrase or find a generic preamble that interferes less with the reader.
+
+There is a useful identity here. For fixed prefix $x$, let $P$ be the true distribution of the next block, $p_0$ the direct reader and $p_z$ the same reader with the note. Assume positive support and no access to the realized continuation. Subtracting the two cross-entropies gives
+
+$$
+\mathbb{E}_{Y\sim P}\left[\log p_z(Y)-\log p_0(Y)\right]
+= D_{\rm KL}(P\Vert p_0)-D_{\rm KL}(P\Vert p_z).
+$$
+
+A physically earlier note changes what the reader computes from the evidence. An ideal direct reader has zero divergence, so there is no gain available. A limited reader might have a great deal to gain. If the reader is fixed and the writer has no regularizer, an optimal single sampled note can just be the one with lowest divergence. The note itself need never be a faithful description of the past. Also, rising reward alone could mean the writer has found a less damaging note while both versions still lose to silence.
+
+##### What has been tried
+
+* [Quiet-STaR](https://arxiv.org/html/2403.09629) used the likelihood of several subsequent tokens to reinforce thoughts. [RLP](https://arxiv.org/html/2510.01265v1) trained on predictive improvements over a reference. [Learning to Plan Long-Term for Language Modeling](https://arxiv.org/abs/2409.00070) studied latent plans for multiple sentences. Longer horizons alone are familiar territory.
+* Our repository records the prepend implementation on 30 November 2026 in `5056d70524b8b653dffc6098f9334700e1a2b2ad` and [EXP-014](phase1_pilot/scripts/exp014_qwen_prepend_rl.py#L186-L204) at `d13e7c6bf5996f71e8490bf29c21f090b4128049`. In the [same trained model](research/REPLAY_RESULTS.md#reading-and-routing), a matching thought helped on three-hop lookup and unrelated text did just as well on simple sentence completion. The later [raw Python experiment](research/REPLAY_RESULTS.md#raw-code) was negative for reading the thought. Dates document the project history. They do not establish publication priority.
+* Hsieh, Band, Ma and Hashimoto's [TRIP preprint](https://arxiv.org/abs/2612.05253), submitted 3 December 2026, directly studies the proposed layout. Its [training procedure](https://arxiv.org/html/2612.05253v1#S3) prepares a reader on thought-conditioned continuations, holds it fixed for writer RL, then trains it on the new thoughts. The [input formatting](https://arxiv.org/html/2612.05253v1#A1.SS7) puts one thought ahead of the intact prefix to score eight tokens. Their [fixed-reader gain](https://arxiv.org/html/2612.05253v1#S5.SS1) is especially informative. The headline data equivalents use a fitted loss curve and extra inference compute. In their [cold-reader ablation](https://arxiv.org/html/2612.05253v1#A4.SS2), the unregularized writer collapsed to one repeated string. That gives us a hypothesis for our own result. Our code, model, data and updates also differ.
+* [TRIP's examples](https://arxiv.org/html/2612.05253v1#A3.SS2) include recovering terminology and doing a small calculation. Selected examples cannot give their frequency. [Repeating the recent context](https://arxiv.org/html/2612.05253v1#A2.SS3) did worse in that control. The paper's per-chunk evaluation gives each new chunk a new thought.
+
+##### Would the same thought help with a different continuation?
+
+In one story, two objects have **independent** locations. A key can be in the red or blue drawer. So can a coin. Both may be in the same drawer. Let events change each location independently. Commit to a single thought before revealing which item the next sentence mentions. Now make two copies of the reader input, including the same thought and the entire original story. One ending asks where the key is. The other asks where the coin is. The two relevant facts vary independently, so one answer does not reveal the other.
+
+Measure both branches for **each sampled thought**. Two notes, each useful to a different query, can have the same mean reward as two notes each useful to both. Report the fraction of individual notes helping on both branches as well as the average log gain. Keep the text and actual continuation fixed and substitute a note from a story that changes just one object's location. If a key edit hurts predictions about the key and leaves the coin alone, we have evidence about what the reader uses. If both predictions worsen equally, a generic conflict with the paragraph may explain the penalty. Also require gains over the intact text alone. A swap can hurt even when the right note is useless.
+
+Compare against a literal extract, a factual summary and a forecast of the immediate wording at the same length. Include unknown wording, new assignments and further events after the note is written. A successful result would establish reuse in this test. A lookup table could pass it. Testing whether the model actually formed a plan requires other interventions. Prior work on [branch awareness](https://arxiv.org/abs/2509.25260) and [distinguishing possible futures](https://arxiv.org/abs/2611.25170) gives additional reasons for caution. We make no claim of priority for this diagnostic.
+
+#### When the note replaces the background
+
+Alex's second proposal compresses $X_{1:k}$ into $S_k$ and predicts $X_{n+1}$ from $[S_k,X_{k+1:n}]$. Paragraph boundaries are a natural candidate for a cut. [AutoCompressors](https://arxiv.org/abs/2305.14788) learned continuous summary vectors from subsequent language modeling. Here the summary could also be ordinary text. A free-form writer can be tested with either reader. A request to summarize constrains the writer's task. Deleting old text constrains what the reader knows.
+
+Consider a pair of short stories.
+
+> Nia puts a key in the blue box and a coin in the red box. She swaps the contents of the boxes once.
+
+In the second story she swaps them twice. Stop here. Let the model write a short note, then take the story away. Only now reveal the beginning of the next sentence.
+
+> To get the key, Nia opens the …
+
+The answer is *red* in one story and *blue* in the other. The two colors appear in the same order in both backgrounds. A rule that always copies the last color gets half right under balanced sampling. A note that preserves the current locations could also help with a different sentence about the coin. Ask both questions of the **same** note. Writing after seeing the question would let the writer simply predict a particular answer.
+
+This is a constructed example. With equally likely stories and a deterministic continuation restricted to these two colors, a reader given only the sentence stem has one bit of uncertainty. A single bit indicating whether the contents were swapped an odd number of times can remove all of it if the initial assignment is known. That code can earn full reward. It does not establish that the model produced an explanatory chain of thought. Vary the assignment, operation, object queried and wording independently, including held-out combinations.
+
+Call the old background $B$, the new local text $L$, the next token or span $Y$ and the generated note $Z$. For a reusable note, draw $Z$ from the writer given $B$ alone, with independent randomness. A writer that also sees $L$ answers a different, query-specific question. In either case the writer cannot see $Y$.
+
+For an ideal log-loss predictor the following decomposition is exact.
+
+$$
+I(Y;B\mid L) = I(Y;Z\mid L) + I(Y;B\mid L,Z).
+$$
+
+Apply the chain rule to $I(Y;B,Z\mid L)$ in both orders. The term $I(Y;Z\mid B,L)$ vanishes because the writer has no additional access to the continuation. The left side is the prediction gain available from the background. The first term on the right is the amount carried by the note. The second is the amount the reader could still gain by reopening the background. A note can be **completely redundant next to the full text and a perfect substitute for it**. With a bounded reader the observed loss differences also include modeling error. A useful computation can even make a short note easier to use than the source.
+
+The [raw-code study](research/prereg/EXP-057.md) sampled a note from the prefix with a request for a brief plan. The [sequence builder](phase1_pilot/scripts/exp016_gsm8k_prepend_vs_rlp.py#L159-L172) retained that entire prefix on either side of the note, including in the [swapped-note evaluation](phase1_pilot/scripts/exp057_raw_corpus_prepend_rl_ntp.py#L163-L181). See code revision `141c256ef8378bdce58f4f5417a016be96322510`. The [training update](phase1_pilot/scripts/exp049_h1_fullft_sft_vs_rl_transfer.py#L239-L268) also trained ordinary next-token prediction and continued the text under the best sampled note. The [small improvement when reading directly](research/REPLAY_RESULTS.md#raw-code) cannot be assigned to the policy gradient alone. On [sentence completion](research/REPLAY_RESULTS.md#reading-and-routing) the large gain over a bare prompt also occurred with unrelated text.
+
+The central intervention is to **restart the reader** on $Z,L$. Discard all old attention keys, values and hidden states. If the note is discrete, serialize its tokens and read them afresh. A cached representation of a retained token can encode the discarded background. Give the writer the log probability of the actual continuation under this reader. For a multi-token continuation, feed the same observed earlier target tokens to each arm and report the first-token effect separately. The text supplies the reward. There are no reference notes.
+
+For a frozen reader, subtracting its local-only log score can make the gain interpretable. With an unclipped reward this subtraction is identical for every candidate note for that example, so it cancels when centering rewards within the group. Changing a baseline alone cannot force use of a note. Changing the information available to the reader can. [The existing reward](phase1_pilot/phase1_pilot/rl/rewards.py) clips per-token differences, which breaks exact cancellation in general.
+
+On the same unseen continuations compare local text alone, full text, the correct note, a same-length note from the counterfactual background, an equal-length literal excerpt and full text plus note. Keep the sentence boundary and note format fixed. Look for three distinct effects.
+
+1. The full background should help relative to local text. Otherwise there is little evidence that the examples require remembering anything.
+2. The right note should help relative to local text and the matched swap. A swap penalty alone could mean the wrong note misled the reader. Compare to copying and test reuse on new continuations.
+3. To credit RL, hold the reader updates, direct text loss, sampled candidates and training budget fixed while turning the writer's policy update on or off. Charge for writing, replay and every read. A cheaper summary can be valuable even if it loses a little accuracy on a single use. Measure the number of uses at which that happens.
+
+This is a proposed discriminator. Neither the original code study nor the [sensor readout result](research/MEASUREMENTS.md#what-the-six-numbers-still-contain) establishes that a learned thought can replace a paragraph.
 
 ### 1.3 Reward Design Taxonomy for SSL-as-RL **[Established Literature + Original Synthesis]**
 

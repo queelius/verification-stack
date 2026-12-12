@@ -64,6 +64,16 @@ Finally we asked whether the sheer number of timing coordinates had dictated the
 
 All four proposed improvements missed at least one registered requirement. The two studies use the same people, one device placement, a prescribed set of activities, handcrafted inputs and small linear encoders. The choice of weighting and the two classifier families cover only a few possibilities. The measurements can support many other questions, including tasks where knowing exactly when something happened might be essential.
 
+## What replicated on a different phone
+
+We kept the learning procedure fixed and refit it on [MotionSense](https://github.com/mmalekzadeh/motion-sense/tree/261cb0d60611a049ab38127738e42cc510ed50f4), collected by [Malekzadeh and colleagues](https://doi.org/10.1145/3302505.3310068). These participants carried a different phone in a front pocket. Jogging replaced lying down. Here the activity label tells us what the person was asked to do during the trial. No participant helped train their own test model.
+
+The [reversal replicated](MOTION_RESULTS.md#matched-comparisons-on-motionsense). With the linear reader, activity accuracy rose from 35.4% to 63.2% when we averaged the timing of the training targets. The change favored that learner for all 24 people. Adding squares and products helped the synchronized learner considerably. Its accuracy still trailed by 13.59 points under matched quadratic readers. The relative strength of the simple summary changed across archives. Here the phase-averaged representation beat the summary with both readers. Those comparisons were descriptive.
+
+We added a use where timing might matter. Given two adjacent, nonoverlapping moments from the same trial, pair each acceleration recording with its corresponding gyroscope recording. The person and activity are identical. In [5,331 pairs](MOTION_RESULTS.md#matching-within-each-activity), synchronized training won by 3.28 points on average, short of the five we required. The difference favored synchronized training for walking, stairs and jogging. It went the other way for sitting and standing. Even without precise timing a distinctive change in the strength of a signal can help us tell two moments apart.
+
+The new cohort tests how well a procedure travels. It does not isolate the effect of moving the phone, changing instruments or changing activities. The processed channels can reflect shared device computations.
+
 ## A lesson for collecting observations
 
 Keep the timestamps. They let us construct both training problems from the same recordings. For a particular use, choose which relationships to reward and test the choices against an outcome recorded separately. A bird recorder could preserve the timing between microphones even if the first classifier only has to identify a species. A later study of where the caller stood could depend on that very timing.
@@ -72,11 +82,11 @@ The [navigation studies](NAVIGATION.md#what-a-detour-gives-away) suggest the sam
 
 ## Reproduction
 
-Use a clone with history. Regenerating the numerical report needs only the tracked JSON. The execution records for [EXP-076](prereg/EXP-076.md#6-execution) and [EXP-077](prereg/EXP-077.md#6-execution) give the code revision and environment for each rerun. The [source archive](https://doi.org/10.24432/C54S4K) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts verify both archive hashes and read only the designated files. The Git history contains derived aggregate results. Independent review is pending.
+Use a clone with history. Regenerating the numerical report needs only the tracked JSON. The execution records for [EXP-076](prereg/EXP-076.md#6-execution), [EXP-077](prereg/EXP-077.md#6-execution) and [EXP-078](prereg/EXP-078.md#6-execution) give the code revision and environment for each rerun. [UCI HAR](https://doi.org/10.24432/C54S4K) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [MotionSense](https://github.com/mmalekzadeh/motion-sense/tree/261cb0d60611a049ab38127738e42cc510ed50f4) provides the second source. The scripts verify the hashes and read only the designated files. The Git history contains derived aggregate results. Independent review is pending.
 
 ~~~bash
 python3 phase1_pilot/scripts/log_experiment.py --render-motion --dry-run | diff - research/MOTION_RESULTS.md
 cd phase1_pilot
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-uv run pytest -v tests/test_motion.py
+uv run pytest -v tests/test_motion*.py
 ~~~

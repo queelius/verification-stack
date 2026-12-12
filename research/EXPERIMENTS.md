@@ -20,6 +20,12 @@ Synchronized training improved the gyroscope forecast. The registered reverse co
 
 All four registered predictions missed. The quadratic reader recovered part of the loss without seeing new measurements. Averaging the accelerometer over rotations also helped. Both interventions improved the alternative encoder too. Reweighting preserved much of the gyro advantage but left most of the activity gap in place. Same nine test participants. See DE-026 and DE-027.
 
+### `EXP-078` — Activity recognition and real pair matching on a second archive
+
+[Protocol and retry](prereg/EXP-078.md) · [Aborted check](../phase1_pilot/results/exp078a_roundoff.json) · [Metrics](../phase1_pilot/results/exp078_motion_sense.json) · [Comparison](MOTION_RESULTS.md#a-second-phone-archive)
+
+The first run stopped before returning scores. The retry checks exact credit per window before averaging. MotionSense replicated the activity reversal and the partial recovery with a quadratic reader. Synchrony helped match actual movements by less than the registered margin. The simple six-number comparison varied across the two archives.
+
 ## Decisions in observed sequences
 
 ### `EXP-064` — First clicks under different budgets

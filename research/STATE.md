@@ -10,9 +10,11 @@ Updated 12 December 2026 UTC by Shannon (Codex) for Alexander Richard Towell. Fo
 
 ## Current phase
 
-The [index](LEDGER_STATUS.md) lists 73 completed studies, four plans, one aborted startup and 168 claims. EXP-064 through EXP-075 studied self-supervision from human choices, prose and curated links. Eleven studies use the same encyclopedia. The twelfth tests a frozen rule on two citation archives. [EXP-076 and EXP-077](MEASUREMENTS.md) change to physical measurements. We trained small article embeddings, lexical scores and sensor predictors on CPU. No new language-model run, GPU job, checkpoint promotion, release or manuscript change. No outstanding jobs for this work. The papers, Zenodo and Colab remain paused. Independent review is pending.
+**Alex is considering setting aside or redirecting work on prepended thoughts.** In his primary proposal put a thought written from the prefix before the intact text. Score only the subsequent observed words. Removing earlier text is a second, compression proposal. [The comparison with TRIP](../01-ssl-as-rl-latent-cot.md#what-has-been-tried) and [the dated public record](PREPEND_HISTORY.md) distinguish the early pilots from corpus pretraining. The decision is open.
 
-* **What did timing buy?** [Clock alignment](MOTION_RESULTS.md#paired-differences) helped predict the other sensor and hurt the activity judgment with a linear classifier. A [quadratic classifier](MOTION_RESULTS.md#changing-the-reader) recovered more from the same six numbers. Reweighting the two target groups left much of the loss intact. The follow-up uses the same people.
+The [index](LEDGER_STATUS.md) lists 74 completed studies, four plans, two aborted runs and 171 claims. EXP-064 through EXP-075 studied self-supervision from human choices, prose and curated links. Eleven studies use the same encyclopedia. The twelfth tests a frozen rule on two citation archives. [EXP-076 through EXP-078](MEASUREMENTS.md) use physical measurements from two independent archives. We trained small article embeddings, lexical scores and sensor predictors on CPU. No new language-model run, GPU job, checkpoint promotion, release or manuscript change. No outstanding jobs for this work. The papers, Zenodo and Colab remain paused. Independent review is pending.
+
+* **What did timing buy?** [Clock alignment](MOTION_RESULTS.md#paired-differences) helped predict the other sensor and hurt the activity judgment with a linear classifier. A [quadratic classifier](MOTION_RESULTS.md#changing-the-reader) recovered more from the same six numbers. Reweighting the two target groups left much of the loss intact. The follow-up uses the same people. [MotionSense](MOTION_RESULTS.md#a-second-phone-archive) replicated the activity reversal and partial recovery with new participants.
 * **What is in the observation?** [Pairs of unfinished trips](NAVIGATION_RESULTS.md#destinations-revealed-by-detours) revealed the goal even when either first click would lose a shortest route to either destination. Evidence about five or more steps was sparse. No inference about internal planning depth.
 * **What did fitting add?** [Learning from detours](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) improved probability estimates over chance. A scale-only fit recovered most of the gain. Giving the fitted vocabulary weights control of the route hurt completion relative to adding the scores equally. The [loss arose late](NAVIGATION_RESULTS.md#switching-guides-and-checking-disagreements) on the recorded missions.
 * **Who actually chose?** The [fallback replay](NAVIGATION_RESULTS.md#how-ties-change-action-choices) reproduced 25 fits. A preference for busy pages when the destination lacked a vector explained the entire swing between two tie rules. Data coverage and the deployment rule interacted.
@@ -33,11 +35,11 @@ Seven prior interpretations were superseded in [the evidence ledger](evidence.js
 
 ## First three decisions on resume
 
-1. **Separate the intended uses of a new record.** For a new sensor archive, specify both a decision requiring exact timing and a coarse judgment with independent labels. Freeze the representation comparisons. Include the six-number summary and compare readouts on the same features. Use fresh participants before generalizing.
+1. **Assess a narrower question before committing more compute.** Does a single note improve predictions across [two different continuations](../01-ssl-as-rl-latent-cot.md#would-the-same-thought-help-with-a-different-continuation) when written before the branch is known? Hold the full text and reader fixed. Measure help on both branches and the effect of changing one independent fact. Test replacing older text separately.
 2. **Measure what supervision adds.** Keep an unfitted rule, a scale-only fit and full fitting on matched evidence. Cross early decisions with fixed continuations. Check how often the fallback decides and how its contributions differ across arms.
 3. **Check whether an intervention can be tested.** On development cases count distinct proposals, eligible goals and the effect ceiling before scaling. The navigation evidence alone does not justify a larger model run.
 
-See [the priority queue](BACKLOG.md) and DE-020 through DE-027. Next identifiers here are EXP-078 and CLM-169. Check the ledgers before allocation.
+See [the priority queue](BACKLOG.md) and DE-020 through DE-027. Next identifiers here are EXP-079 and CLM-172. Check the ledgers before allocation.
 
 ## Outstanding questions from the historical review
 
