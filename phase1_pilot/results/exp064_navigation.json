@@ -1,0 +1,671 @@
+{
+  "arms": [],
+  "compute_hours": 0.0013624186422546499,
+  "decision": {
+    "h64a": true,
+    "h64b": true,
+    "verdict": "H64A_MET_H64B_MET"
+  },
+  "elapsed_seconds": 4.904707112116739,
+  "execution": {
+    "git_sha": "79589b4b22934feca5ef445e5c1d59f2ca82f2b6",
+    "numpy": "2.5.5",
+    "python": "3.13.15"
+  },
+  "exp_id": "EXP-064",
+  "flow": {
+    "finished": {
+      "direct": 888,
+      "long": 27164,
+      "malformed": 0,
+      "missing_link": 14,
+      "no_click": 7,
+      "reserved": 14100,
+      "two": 9145
+    },
+    "unfinished": {
+      "direct": 32,
+      "invalid_endpoint": 29,
+      "long": 13007,
+      "malformed": 0,
+      "missing_link": 35,
+      "no_click": 3836,
+      "reserved": 6508,
+      "two": 1423,
+      "unreachable": 5
+    }
+  },
+  "graph": {
+    "bellman_mismatches": 0,
+    "nodes": 4604,
+    "raw_links": 119882,
+    "unique_links": 119882
+  },
+  "hardware": "CPU / x86_64",
+  "inputs": {
+    "https://snap.stanford.edu/data/wikispeedia/wikispeedia_paths-and-graph.tar.gz": "97697096f5d2dcb77aa69e3992305c6c561de89edb9fb10b5ad9feaf8ba534d5"
+  },
+  "preregistration_commit": "ad9fa72a807dc492f4faf7816639830faa3178d5",
+  "results": {
+    "finished": {
+      "distance_2": {
+        "bins": {
+          "one": 4845,
+          "three_plus": 5,
+          "two": 928,
+          "unreachable": 0,
+          "zero": 3367
+        },
+        "budget": [
+          {
+            "conflicts": 5778,
+            "equal_mission": 0.5673692713464255,
+            "extra": 0,
+            "fraction": 0.6318206670311646,
+            "uniform_fraction": 0.9206462191369577
+          },
+          {
+            "conflicts": 933,
+            "equal_mission": 0.0826148506759251,
+            "extra": 1,
+            "fraction": 0.10202296336796063,
+            "uniform_fraction": 0.32124913118016857
+          },
+          {
+            "conflicts": 5,
+            "equal_mission": 0.0006226297617026094,
+            "extra": 2,
+            "fraction": 0.0005467468562055768,
+            "uniform_fraction": 0.006644762185554053
+          }
+        ],
+        "missions": 5889,
+        "n": 9145,
+        "repeat": {
+          "lost_matches": 1393,
+          "missions": 1478,
+          "modal_matches": 2530,
+          "n": 4734,
+          "optimal_modal_matches": 1137
+        }
+      },
+      "distance_3": {
+        "bins": {
+          "one": 10245,
+          "three_plus": 1,
+          "two": 486,
+          "unreachable": 0,
+          "zero": 11423
+        },
+        "budget": [
+          {
+            "conflicts": 10732,
+            "equal_mission": 0.40992839337224873,
+            "extra": 0,
+            "fraction": 0.48440532611148723,
+            "uniform_fraction": 0.7025992676334559
+          },
+          {
+            "conflicts": 487,
+            "equal_mission": 0.01957153006061028,
+            "extra": 1,
+            "fraction": 0.02198149401940871,
+            "uniform_fraction": 0.07071836452181722
+          },
+          {
+            "conflicts": 1,
+            "equal_mission": 9.347541596560104e-05,
+            "extra": 2,
+            "fraction": 4.513653802753329e-05,
+            "uniform_fraction": 0.00045497542801413676
+          }
+        ],
+        "missions": 10698,
+        "n": 22155,
+        "repeat": {
+          "lost_matches": 2348,
+          "missions": 3594,
+          "modal_matches": 7348,
+          "n": 15051,
+          "optimal_modal_matches": 5000
+        }
+      },
+      "distance_4": {
+        "bins": {
+          "one": 1176,
+          "three_plus": 0,
+          "two": 34,
+          "unreachable": 0,
+          "zero": 3484
+        },
+        "budget": [
+          {
+            "conflicts": 1210,
+            "equal_mission": 0.2671505776601318,
+            "extra": 0,
+            "fraction": 0.2577758841073711,
+            "uniform_fraction": 0.4393306921499516
+          },
+          {
+            "conflicts": 34,
+            "equal_mission": 0.008030869814309304,
+            "extra": 1,
+            "fraction": 0.007243289305496378,
+            "uniform_fraction": 0.017919071844347493
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 2,
+            "fraction": 0.0,
+            "uniform_fraction": 0.00019336677285930183
+          }
+        ],
+        "missions": 2826,
+        "n": 4694,
+        "repeat": {
+          "lost_matches": 220,
+          "missions": 883,
+          "modal_matches": 1630,
+          "n": 2751,
+          "optimal_modal_matches": 1410
+        }
+      },
+      "distance_5": {
+        "bins": {
+          "one": 43,
+          "three_plus": 0,
+          "two": 0,
+          "unreachable": 0,
+          "zero": 256
+        },
+        "budget": [
+          {
+            "conflicts": 43,
+            "equal_mission": 0.14682635940974328,
+            "extra": 0,
+            "fraction": 0.14381270903010032,
+            "uniform_fraction": 0.34633754980308773
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 1,
+            "fraction": 0.0,
+            "uniform_fraction": 0.013195902783802714
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 2,
+            "fraction": 0.0,
+            "uniform_fraction": 0.0
+          }
+        ],
+        "missions": 194,
+        "n": 299,
+        "repeat": {
+          "lost_matches": 4,
+          "missions": 60,
+          "modal_matches": 96,
+          "n": 165,
+          "optimal_modal_matches": 92
+        }
+      },
+      "distance_6": {
+        "bins": {
+          "one": 2,
+          "three_plus": 0,
+          "two": 0,
+          "unreachable": 0,
+          "zero": 14
+        },
+        "budget": [
+          {
+            "conflicts": 2,
+            "equal_mission": 0.14285714285714285,
+            "extra": 0,
+            "fraction": 0.125,
+            "uniform_fraction": 0.28593237294917967
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 1,
+            "fraction": 0.0,
+            "uniform_fraction": 0.005
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 2,
+            "fraction": 0.0,
+            "uniform_fraction": 0.0
+          }
+        ],
+        "missions": 14,
+        "n": 16,
+        "repeat": {
+          "lost_matches": 0,
+          "missions": 2,
+          "modal_matches": 3,
+          "n": 4,
+          "optimal_modal_matches": 3
+        }
+      },
+      "long": {
+        "bins": {
+          "one": 11466,
+          "three_plus": 1,
+          "two": 520,
+          "unreachable": 0,
+          "zero": 15177
+        },
+        "budget": [
+          {
+            "conflicts": 11987,
+            "equal_mission": 0.3765559130854456,
+            "extra": 0,
+            "fraction": 0.4412825798851421,
+            "uniform_fraction": 0.6529389960510044
+          },
+          {
+            "conflicts": 521,
+            "equal_mission": 0.016900048549639297,
+            "extra": 1,
+            "fraction": 0.019179796789868944,
+            "uniform_fraction": 0.06092265734614132
+          },
+          {
+            "conflicts": 1,
+            "equal_mission": 7.282260413632391e-05,
+            "extra": 2,
+            "fraction": 3.681342953909586e-05,
+            "uniform_fraction": 0.00040449286700982055
+          }
+        ],
+        "missions": 13732,
+        "n": 27164,
+        "repeat": {
+          "lost_matches": 2572,
+          "missions": 4539,
+          "modal_matches": 9077,
+          "n": 17971,
+          "optimal_modal_matches": 6505
+        }
+      },
+      "two": {
+        "bins": {
+          "one": 4845,
+          "three_plus": 5,
+          "two": 928,
+          "unreachable": 0,
+          "zero": 3367
+        },
+        "budget": [
+          {
+            "conflicts": 5778,
+            "equal_mission": 0.5673692713464255,
+            "extra": 0,
+            "fraction": 0.6318206670311646,
+            "uniform_fraction": 0.9206462191369577
+          },
+          {
+            "conflicts": 933,
+            "equal_mission": 0.0826148506759251,
+            "extra": 1,
+            "fraction": 0.10202296336796063,
+            "uniform_fraction": 0.32124913118016857
+          },
+          {
+            "conflicts": 5,
+            "equal_mission": 0.0006226297617026094,
+            "extra": 2,
+            "fraction": 0.0005467468562055768,
+            "uniform_fraction": 0.006644762185554053
+          }
+        ],
+        "missions": 5889,
+        "n": 9145,
+        "repeat": {
+          "lost_matches": 1393,
+          "missions": 1478,
+          "modal_matches": 2530,
+          "n": 4734,
+          "optimal_modal_matches": 1137
+        }
+      }
+    },
+    "unfinished": {
+      "distance_2": {
+        "bins": {
+          "one": 889,
+          "three_plus": 13,
+          "two": 397,
+          "unreachable": 0,
+          "zero": 124
+        },
+        "budget": [
+          {
+            "conflicts": 1299,
+            "equal_mission": 0.9041490857946555,
+            "extra": 0,
+            "fraction": 0.9128601546029516,
+            "uniform_fraction": 0.9456691399149276
+          },
+          {
+            "conflicts": 410,
+            "equal_mission": 0.2864573590239238,
+            "extra": 1,
+            "fraction": 0.2881236823612087,
+            "uniform_fraction": 0.41013694601959855
+          },
+          {
+            "conflicts": 13,
+            "equal_mission": 0.010970464135021098,
+            "extra": 2,
+            "fraction": 0.009135628952916374,
+            "uniform_fraction": 0.014193640443988555
+          }
+        ],
+        "missions": 1185,
+        "n": 1423,
+        "repeat": {
+          "lost_matches": 150,
+          "missions": 108,
+          "modal_matches": 168,
+          "n": 346,
+          "optimal_modal_matches": 18
+        }
+      },
+      "distance_3": {
+        "bins": {
+          "one": 5699,
+          "three_plus": 5,
+          "two": 546,
+          "unreachable": 0,
+          "zero": 2640
+        },
+        "budget": [
+          {
+            "conflicts": 6250,
+            "equal_mission": 0.6394278233463428,
+            "extra": 0,
+            "fraction": 0.703037120359955,
+            "uniform_fraction": 0.7875727578131289
+          },
+          {
+            "conflicts": 551,
+            "equal_mission": 0.0703007420237311,
+            "extra": 1,
+            "fraction": 0.061979752530933636,
+            "uniform_fraction": 0.10734095311659776
+          },
+          {
+            "conflicts": 5,
+            "equal_mission": 0.000892325996430696,
+            "extra": 2,
+            "fraction": 0.0005624296962879641,
+            "uniform_fraction": 0.0010711499004262964
+          }
+        ],
+        "missions": 5043,
+        "n": 8890,
+        "repeat": {
+          "lost_matches": 795,
+          "missions": 389,
+          "modal_matches": 1364,
+          "n": 4236,
+          "optimal_modal_matches": 569
+        }
+      },
+      "distance_4": {
+        "bins": {
+          "one": 1277,
+          "three_plus": 0,
+          "two": 64,
+          "unreachable": 1,
+          "zero": 2070
+        },
+        "budget": [
+          {
+            "conflicts": 1342,
+            "equal_mission": 0.4053360707712769,
+            "extra": 0,
+            "fraction": 0.39331770222743256,
+            "uniform_fraction": 0.5361227338122165
+          },
+          {
+            "conflicts": 65,
+            "equal_mission": 0.020244668182310275,
+            "extra": 1,
+            "fraction": 0.019050410316529893,
+            "uniform_fraction": 0.03681086679999054
+          },
+          {
+            "conflicts": 1,
+            "equal_mission": 0.0003247807729782397,
+            "extra": 2,
+            "fraction": 0.00029308323563892143,
+            "uniform_fraction": 0.0005521616496268915
+          }
+        ],
+        "missions": 3079,
+        "n": 3412,
+        "repeat": {
+          "lost_matches": 57,
+          "missions": 166,
+          "modal_matches": 277,
+          "n": 499,
+          "optimal_modal_matches": 220
+        }
+      },
+      "distance_5": {
+        "bins": {
+          "one": 171,
+          "three_plus": 0,
+          "two": 7,
+          "unreachable": 0,
+          "zero": 441
+        },
+        "budget": [
+          {
+            "conflicts": 178,
+            "equal_mission": 0.29110046457607436,
+            "extra": 0,
+            "fraction": 0.2875605815831987,
+            "uniform_fraction": 0.42237312955232226
+          },
+          {
+            "conflicts": 7,
+            "equal_mission": 0.012195121951219513,
+            "extra": 1,
+            "fraction": 0.011308562197092083,
+            "uniform_fraction": 0.023951084021944152
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 2,
+            "fraction": 0.0,
+            "uniform_fraction": 0.00017486151857566587
+          }
+        ],
+        "missions": 574,
+        "n": 619,
+        "repeat": {
+          "lost_matches": 6,
+          "missions": 28,
+          "modal_matches": 48,
+          "n": 73,
+          "optimal_modal_matches": 42
+        }
+      },
+      "distance_6": {
+        "bins": {
+          "one": 20,
+          "three_plus": 0,
+          "two": 1,
+          "unreachable": 0,
+          "zero": 51
+        },
+        "budget": [
+          {
+            "conflicts": 21,
+            "equal_mission": 0.2948717948717949,
+            "extra": 0,
+            "fraction": 0.2916666666666667,
+            "uniform_fraction": 0.45893121610224885
+          },
+          {
+            "conflicts": 1,
+            "equal_mission": 0.002564102564102564,
+            "extra": 1,
+            "fraction": 0.013888888888888888,
+            "uniform_fraction": 0.03395352009404991
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 2,
+            "fraction": 0.0,
+            "uniform_fraction": 0.0
+          }
+        ],
+        "missions": 65,
+        "n": 72,
+        "repeat": {
+          "lost_matches": 2,
+          "missions": 3,
+          "modal_matches": 7,
+          "n": 10,
+          "optimal_modal_matches": 5
+        }
+      },
+      "distance_7": {
+        "bins": {
+          "one": 7,
+          "three_plus": 0,
+          "two": 0,
+          "unreachable": 0,
+          "zero": 7
+        },
+        "budget": [
+          {
+            "conflicts": 7,
+            "equal_mission": 0.4,
+            "extra": 0,
+            "fraction": 0.5,
+            "uniform_fraction": 0.4883743695242645
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 1,
+            "fraction": 0.0,
+            "uniform_fraction": 0.0066481137909709335
+          },
+          {
+            "conflicts": 0,
+            "equal_mission": 0.0,
+            "extra": 2,
+            "fraction": 0.0,
+            "uniform_fraction": 0.0
+          }
+        ],
+        "missions": 10,
+        "n": 14,
+        "repeat": {
+          "lost_matches": 2,
+          "missions": 2,
+          "modal_matches": 3,
+          "n": 6,
+          "optimal_modal_matches": 1
+        }
+      },
+      "long": {
+        "bins": {
+          "one": 7174,
+          "three_plus": 5,
+          "two": 618,
+          "unreachable": 1,
+          "zero": 5209
+        },
+        "budget": [
+          {
+            "conflicts": 7798,
+            "equal_mission": 0.5316295300847909,
+            "extra": 0,
+            "fraction": 0.5995233335896056,
+            "uniform_fraction": 0.7020913231837891
+          },
+          {
+            "conflicts": 624,
+            "equal_mission": 0.04834416167206428,
+            "extra": 1,
+            "fraction": 0.04797416775582379,
+            "uniform_fraction": 0.08435636186496133
+          },
+          {
+            "conflicts": 6,
+            "equal_mission": 0.0006270664690457188,
+            "extra": 2,
+            "fraction": 0.00046129007457522875,
+            "uniform_fraction": 0.0008852723489901641
+          }
+        ],
+        "missions": 8771,
+        "n": 13007,
+        "repeat": {
+          "lost_matches": 862,
+          "missions": 588,
+          "modal_matches": 1699,
+          "n": 4824,
+          "optimal_modal_matches": 837
+        }
+      },
+      "two": {
+        "bins": {
+          "one": 889,
+          "three_plus": 13,
+          "two": 397,
+          "unreachable": 0,
+          "zero": 124
+        },
+        "budget": [
+          {
+            "conflicts": 1299,
+            "equal_mission": 0.9041490857946555,
+            "extra": 0,
+            "fraction": 0.9128601546029516,
+            "uniform_fraction": 0.9456691399149276
+          },
+          {
+            "conflicts": 410,
+            "equal_mission": 0.2864573590239238,
+            "extra": 1,
+            "fraction": 0.2881236823612087,
+            "uniform_fraction": 0.41013694601959855
+          },
+          {
+            "conflicts": 13,
+            "equal_mission": 0.010970464135021098,
+            "extra": 2,
+            "fraction": 0.009135628952916374,
+            "uniform_fraction": 0.014193640443988555
+          }
+        ],
+        "missions": 1185,
+        "n": 1423,
+        "repeat": {
+          "lost_matches": 150,
+          "missions": 108,
+          "modal_matches": 168,
+          "n": 346,
+          "optimal_modal_matches": 18
+        }
+      }
+    }
+  },
+  "schema_type": "diagnostic_summary"
+}
