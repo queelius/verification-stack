@@ -202,9 +202,46 @@ def render(root: Path) -> str:
         "They describe variation in the mix of goals for the fitted models on this graph.",
     ]
     for file, fn in (("exp064_navigation", first_clicks), ("exp065_pairing", fold_zero),
-                     ("exp066_probes", two_probes), ("exp067_last_link", final_links)):
+                     ("exp066_probes", two_probes), ("exp067_last_link", final_links),
+                     ("exp068_openings", openings)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
         parts.extend(fn(x))
     return "\n\n".join(parts) + "\n"
+
+
+def openings(x: dict) -> list[str]:
+    data = x["results"]["far"]
+    labels = {**LABEL, "links": "Common links", "permuted": "Within-page shuffle"}
+    coverage, scores = [], []
+    for panel, name in (("three", "Three"), ("far", "Four or more")):
+        a = x["coverage"][panel]
+        coverage.append([name, a["starts"], a["matched_starts"], a["disjoint_starts"],
+                         f"{a['matched_pairs']:,}", f"{a['disjoint_pairs']:,}",
+                         pct(a["disjoint_pairs"] / a["matched_pairs"])])
+    for key in ("page", "degree", "paired", "permuted", "categories", "title", "text", "masked", "links"):
+        z = data["models"][key]
+        scores.append([labels[key], *(pct(z[m]) for m in ("match", "tied", "single", "both", "changed")),
+                       pct(x["results"]["three"]["models"][key]["match"])])
+    return [
+        "## Opposed goals", source(x, "exp068_openings"),
+        "Each pair shares a start, distance and training frequency band. Disjoint means no opening is "
+        "optimal for both destinations. Draw one disjoint pair per qualifying start per panel. "
+        "The last column gives the fraction of matched pairs that qualify.",
+        table("Distance|Starts|With matches|With conflicts|Matched pairs|Disjoint pairs|Share", coverage),
+        f"The primary panel has {data['n']:,} starts, {data['goals']:,} distinct goals and "
+        f"{data['distance']['4']:,} pairs at exactly four clicks. Matching assigns two supplied "
+        "optimal moves to two goals, giving half credit on ties. Single and Both rank every outgoing "
+        "link, giving credit per goal or requiring two optimal choices. Changed counts different "
+        "first moves. Only the last column concerns shorter routes.",
+        table("Rule|Matching|Tied|Single|Both|Changed|Matching at 3", scores),
+        "Paired differences in points on distant pairs. Here brackets resample starts. "
+        "They describe variability conditional on the sampled goals.",
+        table("Comparison|Matching|Single|Both",
+              [[label, *(interval(x["differences"][key + "_" + m]) for m in ("match", "single", "both"))]
+               for key, label in (("paired_vs_permuted", "Paired clicks minus shuffle"),
+                                  ("masked_vs_paired", "Masked similarity minus paired clicks"),
+                                  ("links_vs_degree", "Common links minus degree"),
+                                  ("links_vs_masked", "Common links minus masked similarity"))]),
+    ]

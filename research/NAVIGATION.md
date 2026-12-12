@@ -1,0 +1,62 @@
+# What a record of a journey can teach
+
+Pick a destination in an encyclopedia. Start on a different page. You may follow only the links on the page in front of you. What would help you choose the first one?
+
+A history of human journeys can tell you which way people went when they wanted to get somewhere. The article bodies can tell you what candidate pages discuss. An editor's list of links or subjects offers another clue. The same people who wrote the articles helped shape the choices available to the players.
+
+This is a small version of [Alex's question about learning from human records](../00-unified-framework.md#14-why-human-text-is-such-a-rich-source). A person did the hard work of getting somewhere. If we hide a click and ask a learner to predict it, how much of that work carries over to a trip of its own?
+
+## What we can check
+
+The [Wikispeedia archive](https://snap.stanford.edu/data/wikispeedia.html) supplies both the paths and a directed link graph. A successful path supplies its own destination and its own prediction targets. The graph lets us check progress independently of what the person clicked. All shortest openings earn credit. A finish within one extra click is a different decision criterion. Human players had their own information, goals and ability to go back. These scores describe a forward-only policy.
+
+[West, Pineau and Precup](https://ijcai.org/proceedings/2009/267) used the game to study semantic distance. [West and Leskovec](https://cs.stanford.edu/people/jure/pubs/wayfinding-www12.pdf) studied human wayfinding and [compared navigation algorithms](https://dlab.epfl.ch/people/west/pub/West-Leskovec_ICWSM-12.pdf), including outdegree and article similarity. [Zaheer and colleagues](https://proceedings.neurips.cc/paper_files/paper/2022/hash/0a245311a23460d1846043d4156445d6-Abstract-Conference.html) learned navigation from random walks on a different Wikipedia graph. Here we ask which recorded relationships make a difference under a specified deadline and which checks substitute for them.
+
+## The first click and the rest of the trip
+
+On the [training records](NAVIGATION_RESULTS.md#first-clicks), suppose we knew exactly which link the person took. On completed journeys needing at least three clicks, that answer rules out a shortest route 44.1% of the time. Allow one extra click and the conflict falls to 1.9%.
+
+There is a catch. Even a uniform random click keeps the looser deadline within reach 93.9% of the time. All three figures grant the traveler a perfect continuation. We need to watch the learner make the rest of the decisions.
+
+Start with a simple forecast from page IDs. Prefer links often clicked on this page. Give a link more weight if people clicked it elsewhere when headed toward this destination. This uses a record of the goal and an observed action. It never asks a human to label a click good or bad. We picked weights on validation click loss, then used the rule greedily. In the control, shuffle the goals among clicks made on the same page. That preserves all destinations sought from the page, every click and every page count. It can preserve some topical signal.
+
+On [unseen missions](NAVIGATION_RESULTS.md#destination-pairing), keeping the pairing helped predict people and get to the destination. The paired rule finished 16.1% within one extra click. Shuffling averaged 4.9%. Choosing the link whose article had the most outgoing links finished 6.7%. The last rule made a shortest-path opening more often than either learned rule.
+
+## What a check replaces
+
+Suppose, before committing, we can check whether any candidate page links right to the destination. Once we find one, we know how to finish. Until then we take exactly the steps we would have taken anyway.
+
+This gives an exact way to split the result. Follow the ordinary guide once. Count the missions where it comes within reach in time, excluding routes through already visited articles. Then count how often it finishes those opportunities on its own. A direct finish always counts. The probability of completing a trip is the product of those two rates.
+
+* The outdegree guide came within reach on 57.1% of missions and converted 11.8% of those opportunities.
+* The paired guide came within reach on 49.1% and converted 32.8%.
+
+With the check, the first guide wins. It also visits busier pages. The [recorded work](NAVIGATION_RESULTS.md#destination-pairing) includes roughly twice as many adjacency tests for that guide on the full evaluation horizon.
+
+## What to look up
+
+The [reversal replicated on fresh missions](NAVIGATION_RESULTS.md#two-checks). Now grant just two checks on alternative links. With one extra click allowed, there are only two moments when a two-click finish can change the outcome. Earlier would contradict the shortest distance. Later would miss the deadline. Use one check at each moment. If it fails, continue as before.
+
+With the outdegree guide fixed, checking the most connected alternative finished 8.7% of missions. Subject overlap reached 14.6%, paired clicks 20.3%, article similarity 36.4% and searching candidate bodies for words in the destination title 43.1%. Removing the words of **both** titles from article similarity left 33.6%. These are different ways of ranking a link to check. A title can name exactly what we need to find. The same words can also survive as aliases and related terms.
+
+A plausible combination failed. Following outdegree and checking where people went finished 642 missions. Using the paired model for both jobs finished 670. The observed difference is uncertain. A method that finds more opportunities with exhaustive checks may need many tries to identify the winning link.
+
+## How early did the destination help?
+
+The record itself gives away some final connections. If the next recorded article after a click was the destination and the edge exists, count the click as a witness to that link. We held the page preferences and frequency denominators fixed and changed which goal pairings could add a positive score.
+
+On [constructed journeys](NAVIGATION_RESULTS.md#final-links), those witnesses alone preserved 51.2% of the improvement over a page-only guide. The parts interact. We cannot assign the other 48.8% to earlier decisions. When a two-click check was available, removing every positive association for a direct link preserved every finish outcome. Either a two-click finish is available, or none of those associations can affect the ranking.
+
+Even after that removal, the goal pairing improved completion over the within-page shuffle. It could help from three clicks away. To find out whether it helped earlier, we scored openings separately on journeys of at least four clicks. The difference from shuffling was close to zero. The longest journeys exposed a problem with the test. At five or more clicks the page-only guide already found an optimal opening in 2,764 of 2,817 cases. A long route can begin with an obvious choice.
+
+## When two destinations demand different actions
+
+Hold the starting page fixed and pick two destinations at the same distance. Match their frequency in training. Insist that **no opening works for both goals** on a shortest path. On [one half of the starting pages](NAVIGATION_RESULTS.md#opposed-goals), 5.2% of otherwise matched distant pairs have this property. Nearly every starting page has at least one such pair. These are two different ways to sample a task.
+
+Offer the learner one good move for each destination. Ask it to match them. A link's popularity helps equally with both assignments and cancels. Then take the offered moves away and ask it to choose directly from the page. The difficulty of finding the candidates now counts.
+
+* Using the goal pairing instead of shuffled goals raised matching by 2.19 percentage points. It raised individual optimal openings by 1.54 points, short of the registered two-point margin. The count rule tied on 80.2% of offered assignments.
+* Comparing the **links editors put in each article** matched at 71.2%. Comparing article words after masking both titles matched at 69.2%. The order reversed on unaided individual choices. The link rule narrowly missed the required improvement over outdegree there.
+* Of 2,271 distant pairs, 2,264 were exactly four clicks away. The test establishes a need to use the goal. It gives little evidence about longer horizons.
+
+A system may know which of two good candidates fits the request and still struggle to produce either candidate. That distinction was hidden by the easier openings and the average finish rate.

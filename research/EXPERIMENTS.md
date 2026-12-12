@@ -32,6 +32,12 @@ The reversal replicated on fold 1. Goal pairing helped aim the checks. Masking t
 
 The final-link-only and distant-choice predictions missed. Keeping the other destination relationships helped complete new journeys with a two-click lookup. A strong goal-blind opening on long routes makes distance alone an unreliable measure of how much a decision depends on the goal. See DE-021.
 
+### `EXP-068` — Offered moves and unaided selection
+
+[Registration and post-mortem](prereg/EXP-068.md) · [Metrics](../phase1_pilot/results/exp068_openings.json) · [Comparisons](NAVIGATION_RESULTS.md#opposed-goals)
+
+Matching offered moves benefited from observed goal pairing. The requirement for choosing from the whole page missed its margin. Masked prose beat the paired counts on both questions. Link overlap matched well but narrowly missed the improvement over outdegree on individual choices. Odd starting pages remain reserved.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

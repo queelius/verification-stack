@@ -134,3 +134,37 @@ First choices on 6,123 missions four or more clicks away. Counts of gains and lo
 | --- | ---: | ---: | ---: |
 | Page only | +13.70 [+12.94, +14.48] | +8.24 [+7.51, +8.94] | +0.51 [+0.23, +0.79] |
 | Within-page shuffle | +11.66 [+10.96, +12.44] | +5.36 [+4.72, +6.00] | -0.07 [-0.31, +0.19] |
+
+## Opposed goals
+
+[EXP-068](prereg/EXP-068.md) · [Metrics](../phase1_pilot/results/exp068_openings.json) · Code `464b1fdc71` · 90.28 s on CPU
+
+Each pair shares a start, distance and training frequency band. Disjoint means no opening is optimal for both destinations. Draw one disjoint pair per qualifying start per panel. The last column gives the fraction of matched pairs that qualify.
+
+| Distance | Starts | With matches | With conflicts | Matched pairs | Disjoint pairs | Share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Three | 2293 | 2282 | 2271 | 942,964,338 | 245,458,264 | 26.0% |
+| Four or more | 2293 | 2282 | 2271 | 173,289,562 | 8,959,442 | 5.2% |
+
+The primary panel has 2,271 starts, 772 distinct goals and 2,264 pairs at exactly four clicks. Matching assigns two supplied optimal moves to two goals, giving half credit on ties. Single and Both rank every outgoing link, giving credit per goal or requiring two optimal choices. Changed counts different first moves. Only the last column concerns shorter routes.
+
+| Rule | Matching | Tied | Single | Both | Changed | Matching at 3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Page only | 50.0% | 100.0% | 25.5% | 0.0% | 0.0% | 50.0% |
+| Outdegree | 50.0% | 100.0% | 37.3% | 0.0% | 0.0% | 50.0% |
+| Paired clicks | 55.0% | 80.2% | 29.7% | 3.0% | 23.3% | 57.9% |
+| Within-page shuffle | 52.8% | 76.3% | 28.2% | 2.4% | 33.0% | 53.5% |
+| Subject overlap | 51.7% | 95.5% | 38.8% | 2.6% | 13.5% | 54.0% |
+| Goal title in body | 56.7% | 39.5% | 32.2% | 5.7% | 73.3% | 61.3% |
+| Body similarity | 69.5% | 0.0% | 41.4% | 14.8% | 83.8% | 76.5% |
+| Both titles masked | 69.2% | 0.0% | 41.1% | 14.5% | 83.4% | 75.7% |
+| Common links | 71.2% | 7.9% | 39.1% | 13.9% | 88.3% | 80.8% |
+
+Paired differences in points on distant pairs. Here brackets resample starts. They describe variability conditional on the sampled goals.
+
+| Comparison | Matching | Single | Both |
+| --- | ---: | ---: | ---: |
+| Paired clicks minus shuffle | +2.19 [+1.52, +2.89] | +1.54 [+0.92, +2.22] | +0.64 [+0.02, +1.32] |
+| Masked similarity minus paired clicks | +14.17 [+12.70, +15.56] | +11.34 [+9.71, +12.88] | +11.49 [+9.91, +13.12] |
+| Common links minus degree | +21.19 [+19.87, +22.47] | +1.85 [+0.26, +3.48] | +13.87 [+12.51, +15.28] |
+| Common links minus masked similarity | +2.00 [+0.41, +3.67] | -1.96 [-3.72, -0.18] | -0.62 [-2.51, +1.28] |
