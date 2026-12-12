@@ -1,0 +1,1287 @@
+{
+  "arms": [],
+  "compute_hours": 0.01007632518808047,
+  "decision": {
+    "h66a": true,
+    "h66b": true,
+    "h66c": true,
+    "h66d": false,
+    "verdict": "H66A_MET_H66B_MET_H66C_MET_H66D_MISSED"
+  },
+  "differences": {
+    "categories_minus_degree": {
+      "goals": 2012,
+      "high": 0.07008156921166976,
+      "low": 0.04791670416488175,
+      "mean": 0.059065066329753634,
+      "n": 3166,
+      "negative": 22,
+      "positive": 209
+    },
+    "combined_minus_degree": {
+      "goals": 2012,
+      "high": 0.1310823644915596,
+      "low": 0.1006164627408091,
+      "mean": 0.11591914087176247,
+      "n": 3166,
+      "negative": 38,
+      "positive": 405
+    },
+    "combined_minus_paired": {
+      "goals": 2012,
+      "high": 0.008880996068548537,
+      "low": -0.02713828988220389,
+      "mean": -0.008843967150979154,
+      "n": 3166,
+      "negative": 365,
+      "positive": 337
+    },
+    "exhaustive_degree_minus_paired": {
+      "goals": 2012,
+      "high": 0.1165224635047957,
+      "low": 0.07547081588481626,
+      "mean": 0.09665192672141504,
+      "n": 3166,
+      "negative": 286,
+      "positive": 592
+    },
+    "masked_minus_degree": {
+      "goals": 2012,
+      "high": 0.26885969438001417,
+      "low": 0.23008014450456332,
+      "mean": 0.24952621604548325,
+      "n": 3166,
+      "negative": 21,
+      "positive": 811
+    },
+    "masked_minus_half": {
+      "goals": 2012,
+      "high": 0.12135130595448056,
+      "low": 0.10066582117945466,
+      "mean": 0.11102337334175616,
+      "n": 3166,
+      "negative": 108,
+      "positive": 811
+    },
+    "paired_minus_shuffled": {
+      "goals": 2012,
+      "high": 0.11307974251589886,
+      "low": 0.08666952201253389,
+      "mean": 0.10012634238787113,
+      "n": 3166,
+      "negative": 62,
+      "positive": 397
+    },
+    "text_minus_degree": {
+      "goals": 2012,
+      "high": 0.2965045744232897,
+      "low": 0.25686651239718455,
+      "mean": 0.2770056854074542,
+      "n": 3166,
+      "negative": 18,
+      "positive": 895
+    },
+    "text_minus_paired": {
+      "goals": 2012,
+      "high": 0.17992999660209197,
+      "low": 0.14245248049615364,
+      "mean": 0.1610865445356917,
+      "n": 3166,
+      "negative": 101,
+      "positive": 611
+    },
+    "title_minus_text": {
+      "goals": 2012,
+      "high": 0.08634738326856724,
+      "low": 0.047904536033099576,
+      "mean": 0.06727732154137714,
+      "n": 3166,
+      "negative": 181,
+      "positive": 394
+    },
+    "unaided_paired_minus_degree": {
+      "goals": 2012,
+      "high": 0.11107836822105362,
+      "low": 0.07946833602619205,
+      "mean": 0.09475679090334807,
+      "n": 3166,
+      "negative": 131,
+      "positive": 431
+    }
+  },
+  "elapsed_seconds": 36.27477067708969,
+  "execution": {
+    "git_sha": "e45538916204d8e9a0e036f93c7ce428f3a86d89",
+    "numpy": "2.5.5",
+    "python": "3.13.17"
+  },
+  "exp_id": "EXP-066",
+  "flow": {
+    "test": {
+      "long": 4747,
+      "malformed": 0,
+      "missing_link": 11,
+      "near": 1866,
+      "no_click": 418,
+      "other_fold": 69121,
+      "unknown_or_empty": 29,
+      "unreachable": 1
+    },
+    "training": {
+      "back": 14837,
+      "goal_visible": 44870,
+      "missions_including_repeats": 37218,
+      "reserved_interior": 34745,
+      "retained": 120243,
+      "skipped_after_invalid": 518,
+      "stopped_invalid": 33
+    }
+  },
+  "hardware": "CPU / x86_64",
+  "index": {
+    "articles_with_categories": 4598,
+    "body_nonzeros": 4594479,
+    "body_tokens": 14246852,
+    "category_assignments": 5204,
+    "headers_removed": 4599,
+    "missing_or_empty": 0,
+    "nonempty": 4604,
+    "pair_matrix_bytes": 169574528,
+    "title_nonzeros": 9335,
+    "uncompressed_bytes": 97986746,
+    "vocabulary_including_titles": 243360
+  },
+  "inputs": {
+    "https://snap.stanford.edu/data/wikispeedia/wikispeedia_articles_plaintext.tar.gz": "8e43d12822d05746a59f7de8987ffd6eafa57d248303d1c02cfe85b519359dc1",
+    "https://snap.stanford.edu/data/wikispeedia/wikispeedia_paths-and-graph.tar.gz": "97697096f5d2dcb77aa69e3992305c6c561de89edb9fb10b5ad9feaf8ba534d5"
+  },
+  "preregistration_commit": "163ee626b581f75aa523e445f5ca6e2220a37967",
+  "results": {
+    "degree": {
+      "all": {
+        "exhaustive": 1856,
+        "n": 3166,
+        "ordinary": 216,
+        "ordinary_candidates": 2426053,
+        "rules": {
+          "categories": {
+            "finishes": 462.0,
+            "mean_alternatives": 433.55085281111815,
+            "mean_probes": 1.8967150979153506,
+            "rate": 0.14592545799115603,
+            "rescued": 246.0,
+            "share": 0.15
+          },
+          "degree": {
+            "finishes": 275.0,
+            "mean_alternatives": 444.82659507264685,
+            "mean_probes": 1.9409349336702464,
+            "rate": 0.0868603916614024,
+            "rescued": 59.0,
+            "share": 0.03597560975609756
+          },
+          "masked": {
+            "finishes": 1065.0,
+            "mean_alternatives": 404.7169930511687,
+            "mean_probes": 1.779216677195199,
+            "rate": 0.33638660770688567,
+            "rescued": 849.0,
+            "share": 0.5176829268292683
+          },
+          "page": {
+            "finishes": 277.0,
+            "mean_alternatives": 446.5031585596968,
+            "mean_probes": 1.947252053063803,
+            "rate": 0.08749210360075806,
+            "rescued": 61.0,
+            "share": 0.03719512195121951
+          },
+          "paired": {
+            "finishes": 642.0,
+            "mean_alternatives": 430.6604548325963,
+            "mean_probes": 1.8837650031585598,
+            "rate": 0.20277953253316489,
+            "rescued": 426.0,
+            "share": 0.2597560975609756
+          },
+          "shuffle_101": {
+            "finishes": 324.0,
+            "mean_alternatives": 444.2049905243209,
+            "mean_probes": 1.9384080859128237,
+            "rate": 0.10233733417561591,
+            "rescued": 108.0,
+            "share": 0.06585365853658537
+          },
+          "shuffle_102": {
+            "finishes": 324.0,
+            "mean_alternatives": 444.34238787113077,
+            "mean_probes": 1.9390397978521794,
+            "rate": 0.10233733417561591,
+            "rescued": 108.0,
+            "share": 0.06585365853658537
+          },
+          "shuffle_103": {
+            "finishes": 337.0,
+            "mean_alternatives": 444.1850915982312,
+            "mean_probes": 1.938092229943146,
+            "rate": 0.10644346178142768,
+            "rescued": 121.0,
+            "share": 0.07378048780487804
+          },
+          "shuffle_104": {
+            "finishes": 318.0,
+            "mean_alternatives": 444.7252053063803,
+            "mean_probes": 1.9403032217308906,
+            "rate": 0.10044219835754896,
+            "rescued": 102.0,
+            "share": 0.06219512195121951
+          },
+          "shuffle_105": {
+            "finishes": 322.0,
+            "mean_alternatives": 444.566645609602,
+            "mean_probes": 1.9399873657612128,
+            "rate": 0.10170562223626027,
+            "rescued": 106.0,
+            "share": 0.06463414634146342
+          },
+          "text": {
+            "finishes": 1152.0,
+            "mean_alternatives": 399.47789008212254,
+            "mean_probes": 1.7580543272267846,
+            "rate": 0.3638660770688566,
+            "rescued": 936.0,
+            "share": 0.5707317073170731
+          },
+          "title": {
+            "finishes": 1365.0,
+            "mean_alternatives": 382.1133922931143,
+            "mean_probes": 1.6869867340492735,
+            "rate": 0.4311433986102337,
+            "rescued": 1149.0,
+            "share": 0.7006097560975609
+          },
+          "uniform": {
+            "finishes": 246.28571738107615,
+            "mean_alternatives": 448.1097061691821,
+            "mean_probes": 1.9537212940676085,
+            "rate": 0.07779081408119903,
+            "rescued": 30.285717381076154,
+            "share": 0.018466900842119605
+          }
+        }
+      },
+      "completed": {
+        "exhaustive": 1288,
+        "n": 1891,
+        "ordinary": 184,
+        "ordinary_candidates": 1368385,
+        "rules": {
+          "categories": {
+            "finishes": 371.0,
+            "mean_alternatives": 414.54891591750396,
+            "mean_probes": 1.8588048651507139,
+            "rate": 0.19619249074563722,
+            "rescued": 187.0,
+            "share": 0.1693840579710145
+          },
+          "degree": {
+            "finishes": 231.0,
+            "mean_alternatives": 428.7059756742464,
+            "mean_probes": 1.9148598625066102,
+            "rate": 0.12215758857747223,
+            "rescued": 47.0,
+            "share": 0.042572463768115944
+          },
+          "masked": {
+            "finishes": 812.0,
+            "mean_alternatives": 379.87308302485457,
+            "mean_probes": 1.7176097303014277,
+            "rate": 0.42940243257535693,
+            "rescued": 628.0,
+            "share": 0.5688405797101449
+          },
+          "page": {
+            "finishes": 238.0,
+            "mean_alternatives": 430.46007403490216,
+            "mean_probes": 1.9212057112638816,
+            "rate": 0.12585933368588048,
+            "rescued": 54.0,
+            "share": 0.04891304347826087
+          },
+          "paired": {
+            "finishes": 500.0,
+            "mean_alternatives": 412.37228979375993,
+            "mean_probes": 1.8482284505552617,
+            "rate": 0.26441036488630354,
+            "rescued": 316.0,
+            "share": 0.286231884057971
+          },
+          "shuffle_101": {
+            "finishes": 277.0,
+            "mean_alternatives": 427.2792173453199,
+            "mean_probes": 1.9090428344791115,
+            "rate": 0.14648334214701217,
+            "rescued": 93.0,
+            "share": 0.08423913043478261
+          },
+          "shuffle_102": {
+            "finishes": 276.0,
+            "mean_alternatives": 427.52882072977263,
+            "mean_probes": 1.9101004759386568,
+            "rate": 0.14595452141723955,
+            "rescued": 92.0,
+            "share": 0.08333333333333333
+          },
+          "shuffle_103": {
+            "finishes": 282.0,
+            "mean_alternatives": 427.52776308831307,
+            "mean_probes": 1.9095716552088842,
+            "rate": 0.1491274457958752,
+            "rescued": 98.0,
+            "share": 0.08876811594202899
+          },
+          "shuffle_104": {
+            "finishes": 264.0,
+            "mean_alternatives": 428.53992596509784,
+            "mean_probes": 1.913802221047065,
+            "rate": 0.13960867265996826,
+            "rescued": 80.0,
+            "share": 0.07246376811594203
+          },
+          "shuffle_105": {
+            "finishes": 271.0,
+            "mean_alternatives": 428.2199894235854,
+            "mean_probes": 1.9127445795875198,
+            "rate": 0.14331041776837652,
+            "rescued": 87.0,
+            "share": 0.07880434782608696
+          },
+          "text": {
+            "finishes": 866.0,
+            "mean_alternatives": 373.5134849286092,
+            "mean_probes": 1.6922263352723428,
+            "rate": 0.4579587519830777,
+            "rescued": 682.0,
+            "share": 0.6177536231884058
+          },
+          "title": {
+            "finishes": 976.0,
+            "mean_alternatives": 356.9962982548916,
+            "mean_probes": 1.6250661025912216,
+            "rate": 0.5161290322580645,
+            "rescued": 792.0,
+            "share": 0.717391304347826
+          },
+          "uniform": {
+            "finishes": 207.38517035046482,
+            "mean_alternatives": 433.1351205702957,
+            "mean_probes": 1.932240474752754,
+            "rate": 0.10966957712874924,
+            "rescued": 23.38517035046482,
+            "share": 0.02118221952034857
+          }
+        }
+      },
+      "seen": {
+        "exhaustive": 1792,
+        "n": 2955,
+        "ordinary": 216,
+        "ordinary_candidates": 2236429,
+        "rules": {
+          "categories": {
+            "finishes": 456.0,
+            "mean_alternatives": 430.3052453468697,
+            "mean_probes": 1.8910321489001691,
+            "rate": 0.15431472081218275,
+            "rescued": 240.0,
+            "share": 0.15228426395939088
+          },
+          "degree": {
+            "finishes": 273.0,
+            "mean_alternatives": 442.10592216582063,
+            "mean_probes": 1.9373942470389172,
+            "rate": 0.09238578680203045,
+            "rescued": 57.0,
+            "share": 0.03616751269035533
+          },
+          "masked": {
+            "finishes": 1048.0,
+            "mean_alternatives": 399.96920473773264,
+            "mean_probes": 1.76751269035533,
+            "rate": 0.35465313028764806,
+            "rescued": 832.0,
+            "share": 0.5279187817258884
+          },
+          "page": {
+            "finishes": 277.0,
+            "mean_alternatives": 443.70389170896783,
+            "mean_probes": 1.9434856175972928,
+            "rate": 0.09373942470389171,
+            "rescued": 61.0,
+            "share": 0.038705583756345176
+          },
+          "paired": {
+            "finishes": 642.0,
+            "mean_alternatives": 426.7299492385787,
+            "mean_probes": 1.8754653130287648,
+            "rate": 0.21725888324873097,
+            "rescued": 426.0,
+            "share": 0.2703045685279188
+          },
+          "shuffle_101": {
+            "finishes": 324.0,
+            "mean_alternatives": 441.2416243654822,
+            "mean_probes": 1.9340101522842639,
+            "rate": 0.10964467005076142,
+            "rescued": 108.0,
+            "share": 0.06852791878172589
+          },
+          "shuffle_102": {
+            "finishes": 324.0,
+            "mean_alternatives": 441.3888324873096,
+            "mean_probes": 1.9346869712351946,
+            "rate": 0.10964467005076142,
+            "rescued": 108.0,
+            "share": 0.06852791878172589
+          },
+          "shuffle_103": {
+            "finishes": 337.0,
+            "mean_alternatives": 441.2203045685279,
+            "mean_probes": 1.9336717428087986,
+            "rate": 0.11404399323181048,
+            "rescued": 121.0,
+            "share": 0.07677664974619289
+          },
+          "shuffle_104": {
+            "finishes": 318.0,
+            "mean_alternatives": 441.7989847715736,
+            "mean_probes": 1.936040609137056,
+            "rate": 0.10761421319796954,
+            "rescued": 102.0,
+            "share": 0.06472081218274112
+          },
+          "shuffle_105": {
+            "finishes": 322.0,
+            "mean_alternatives": 441.62910321489,
+            "mean_probes": 1.9357021996615906,
+            "rate": 0.1089678510998308,
+            "rescued": 106.0,
+            "share": 0.06725888324873096
+          },
+          "text": {
+            "finishes": 1131.0,
+            "mean_alternatives": 394.53705583756346,
+            "mean_probes": 1.7455160744500846,
+            "rate": 0.38274111675126904,
+            "rescued": 915.0,
+            "share": 0.5805837563451777
+          },
+          "title": {
+            "finishes": 1324.0,
+            "mean_alternatives": 377.24940778341795,
+            "mean_probes": 1.6747884940778341,
+            "rate": 0.4480541455160745,
+            "rescued": 1108.0,
+            "share": 0.7030456852791879
+          },
+          "uniform": {
+            "finishes": 245.75196722982895,
+            "mean_alternatives": 445.4527292726547,
+            "mean_probes": 1.950523788570256,
+            "rate": 0.08316479432481522,
+            "rescued": 29.75196722982895,
+            "share": 0.018878151795576746
+          }
+        }
+      },
+      "unfinished_only": {
+        "exhaustive": 568,
+        "n": 1275,
+        "ordinary": 32,
+        "ordinary_candidates": 1057668,
+        "rules": {
+          "categories": {
+            "finishes": 91.0,
+            "mean_alternatives": 461.73333333333335,
+            "mean_probes": 1.9529411764705882,
+            "rate": 0.07137254901960784,
+            "rescued": 59.0,
+            "share": 0.11007462686567164
+          },
+          "degree": {
+            "finishes": 44.0,
+            "mean_alternatives": 468.7356862745098,
+            "mean_probes": 1.9796078431372548,
+            "rate": 0.034509803921568626,
+            "rescued": 12.0,
+            "share": 0.022388059701492536
+          },
+          "masked": {
+            "finishes": 253.0,
+            "mean_alternatives": 441.56392156862745,
+            "mean_probes": 1.8705882352941177,
+            "rate": 0.1984313725490196,
+            "rescued": 221.0,
+            "share": 0.4123134328358209
+          },
+          "page": {
+            "finishes": 39.0,
+            "mean_alternatives": 470.2972549019608,
+            "mean_probes": 1.9858823529411764,
+            "rate": 0.03058823529411765,
+            "rescued": 7.0,
+            "share": 0.013059701492537313
+          },
+          "paired": {
+            "finishes": 142.0,
+            "mean_alternatives": 457.7843137254902,
+            "mean_probes": 1.9364705882352942,
+            "rate": 0.11137254901960784,
+            "rescued": 110.0,
+            "share": 0.20522388059701493
+          },
+          "shuffle_101": {
+            "finishes": 47.0,
+            "mean_alternatives": 469.30823529411765,
+            "mean_probes": 1.9819607843137255,
+            "rate": 0.03686274509803922,
+            "rescued": 15.0,
+            "share": 0.027985074626865673
+          },
+          "shuffle_102": {
+            "finishes": 48.0,
+            "mean_alternatives": 469.2792156862745,
+            "mean_probes": 1.9819607843137255,
+            "rate": 0.03764705882352941,
+            "rescued": 16.0,
+            "share": 0.029850746268656716
+          },
+          "shuffle_103": {
+            "finishes": 55.0,
+            "mean_alternatives": 468.89019607843136,
+            "mean_probes": 1.9803921568627452,
+            "rate": 0.043137254901960784,
+            "rescued": 23.0,
+            "share": 0.04291044776119403
+          },
+          "shuffle_104": {
+            "finishes": 54.0,
+            "mean_alternatives": 468.7301960784314,
+            "mean_probes": 1.9796078431372548,
+            "rate": 0.042352941176470586,
+            "rescued": 22.0,
+            "share": 0.041044776119402986
+          },
+          "shuffle_105": {
+            "finishes": 51.0,
+            "mean_alternatives": 468.81098039215686,
+            "mean_probes": 1.9803921568627452,
+            "rate": 0.04,
+            "rescued": 19.0,
+            "share": 0.03544776119402985
+          },
+          "text": {
+            "finishes": 286.0,
+            "mean_alternatives": 437.9866666666667,
+            "mean_probes": 1.855686274509804,
+            "rate": 0.22431372549019607,
+            "rescued": 254.0,
+            "share": 0.47388059701492535
+          },
+          "title": {
+            "finishes": 389.0,
+            "mean_alternatives": 419.36549019607844,
+            "mean_probes": 1.7788235294117647,
+            "rate": 0.3050980392156863,
+            "rescued": 357.0,
+            "share": 0.6660447761194029
+          },
+          "uniform": {
+            "finishes": 38.900547030610596,
+            "mean_alternatives": 470.3190719476146,
+            "mean_probes": 1.9855802974592585,
+            "rate": 0.03051023296518478,
+            "rescued": 6.900547030610596,
+            "share": 0.01287415490785559
+          }
+        }
+      },
+      "unseen": {
+        "exhaustive": 64,
+        "n": 211,
+        "ordinary": 0,
+        "ordinary_candidates": 189624,
+        "rules": {
+          "categories": {
+            "finishes": 6.0,
+            "mean_alternatives": 479.0047393364929,
+            "mean_probes": 1.9763033175355451,
+            "rate": 0.02843601895734597,
+            "rescued": 6.0,
+            "share": 0.09375
+          },
+          "degree": {
+            "finishes": 2.0,
+            "mean_alternatives": 482.92890995260666,
+            "mean_probes": 1.990521327014218,
+            "rate": 0.009478672985781991,
+            "rescued": 2.0,
+            "share": 0.03125
+          },
+          "masked": {
+            "finishes": 17.0,
+            "mean_alternatives": 471.2085308056872,
+            "mean_probes": 1.9431279620853081,
+            "rate": 0.08056872037914692,
+            "rescued": 17.0,
+            "share": 0.265625
+          },
+          "page": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "paired": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_101": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_102": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_103": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_104": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_105": {
+            "finishes": 0.0,
+            "mean_alternatives": 485.70616113744074,
+            "mean_probes": 2.0,
+            "rate": 0.0,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "text": {
+            "finishes": 21.0,
+            "mean_alternatives": 468.6729857819905,
+            "mean_probes": 1.933649289099526,
+            "rate": 0.0995260663507109,
+            "rescued": 21.0,
+            "share": 0.328125
+          },
+          "title": {
+            "finishes": 41.0,
+            "mean_alternatives": 450.23222748815164,
+            "mean_probes": 1.8578199052132702,
+            "rate": 0.1943127962085308,
+            "rescued": 41.0,
+            "share": 0.640625
+          },
+          "uniform": {
+            "finishes": 0.5337501512471727,
+            "mean_alternatives": 485.31997502813755,
+            "mean_probes": 1.9985015250850247,
+            "rate": 0.002529621569891814,
+            "rescued": 0.5337501512471727,
+            "share": 0.008339846113237074
+          }
+        }
+      }
+    },
+    "paired": {
+      "all": {
+        "exhaustive": 1550,
+        "n": 3166,
+        "ordinary": 516,
+        "ordinary_candidates": 1054543,
+        "rules": {
+          "categories": {
+            "finishes": 736.0,
+            "mean_alternatives": 190.54958938723942,
+            "mean_probes": 1.870814908401769,
+            "rate": 0.2324699936828806,
+            "rescued": 220.0,
+            "share": 0.2127659574468085
+          },
+          "degree": {
+            "finishes": 619.0,
+            "mean_alternatives": 192.6708780795957,
+            "mean_probes": 1.8929248262792167,
+            "rate": 0.19551484523057486,
+            "rescued": 103.0,
+            "share": 0.09961315280464217
+          },
+          "masked": {
+            "finishes": 1042.0,
+            "mean_alternatives": 182.33006948831334,
+            "mean_probes": 1.799115603284902,
+            "rate": 0.32912192040429566,
+            "rescued": 526.0,
+            "share": 0.5087040618955513
+          },
+          "page": {
+            "finishes": 546.0,
+            "mean_alternatives": 194.59222994314592,
+            "mean_probes": 1.910612760581175,
+            "rate": 0.1724573594440935,
+            "rescued": 30.0,
+            "share": 0.029013539651837523
+          },
+          "paired": {
+            "finishes": 670.0,
+            "mean_alternatives": 191.27416298168035,
+            "mean_probes": 1.883133291219204,
+            "rate": 0.21162349968414404,
+            "rescued": 154.0,
+            "share": 0.14893617021276595
+          },
+          "shuffle_101": {
+            "finishes": 563.0,
+            "mean_alternatives": 194.02084649399873,
+            "mean_probes": 1.9074542008843967,
+            "rate": 0.17782691092861655,
+            "rescued": 47.0,
+            "share": 0.045454545454545456
+          },
+          "shuffle_102": {
+            "finishes": 563.0,
+            "mean_alternatives": 193.98073278584965,
+            "mean_probes": 1.9061907770056854,
+            "rate": 0.17782691092861655,
+            "rescued": 47.0,
+            "share": 0.045454545454545456
+          },
+          "shuffle_103": {
+            "finishes": 555.0,
+            "mean_alternatives": 194.19172457359443,
+            "mean_probes": 1.9074542008843967,
+            "rate": 0.17530006317119393,
+            "rescued": 39.0,
+            "share": 0.037717601547388784
+          },
+          "shuffle_104": {
+            "finishes": 556.0,
+            "mean_alternatives": 194.27163613392293,
+            "mean_probes": 1.9084017687934303,
+            "rate": 0.17561591914087177,
+            "rescued": 40.0,
+            "share": 0.03868471953578337
+          },
+          "shuffle_105": {
+            "finishes": 574.0,
+            "mean_alternatives": 194.16266582438408,
+            "mean_probes": 1.9058749210360075,
+            "rate": 0.18130132659507264,
+            "rescued": 58.0,
+            "share": 0.05609284332688588
+          },
+          "text": {
+            "finishes": 1091.0,
+            "mean_alternatives": 181.3746051800379,
+            "mean_probes": 1.786481364497789,
+            "rate": 0.34459886291850916,
+            "rescued": 575.0,
+            "share": 0.5560928433268859
+          },
+          "title": {
+            "finishes": 1280.0,
+            "mean_alternatives": 174.84017687934303,
+            "mean_probes": 1.7293114339861024,
+            "rate": 0.40429564118761846,
+            "rescued": 764.0,
+            "share": 0.7388781431334622
+          },
+          "uniform": {
+            "finishes": 551.0411588328445,
+            "mean_alternatives": 194.91268557852175,
+            "mean_probes": 1.9119712659555084,
+            "rate": 0.17404963955554154,
+            "rescued": 35.04115883284453,
+            "share": 0.03388893504143572
+          }
+        }
+      },
+      "completed": {
+        "exhaustive": 1124,
+        "n": 1891,
+        "ordinary": 378,
+        "ordinary_candidates": 607251,
+        "rules": {
+          "categories": {
+            "finishes": 567.0,
+            "mean_alternatives": 192.41829719725013,
+            "mean_probes": 1.829190904283448,
+            "rate": 0.29984135378106824,
+            "rescued": 189.0,
+            "share": 0.25335120643431636
+          },
+          "degree": {
+            "finishes": 465.0,
+            "mean_alternatives": 195.61660497091486,
+            "mean_probes": 1.8609201480698043,
+            "rate": 0.2459016393442623,
+            "rescued": 87.0,
+            "share": 0.11662198391420911
+          },
+          "masked": {
+            "finishes": 787.0,
+            "mean_alternatives": 182.57641459545215,
+            "mean_probes": 1.7445795875198309,
+            "rate": 0.4161819143310418,
+            "rescued": 409.0,
+            "share": 0.5482573726541555
+          },
+          "page": {
+            "finishes": 402.0,
+            "mean_alternatives": 198.374405076679,
+            "mean_probes": 1.8868323638286622,
+            "rate": 0.21258593336858805,
+            "rescued": 24.0,
+            "share": 0.032171581769437
+          },
+          "paired": {
+            "finishes": 504.0,
+            "mean_alternatives": 193.58910629296668,
+            "mean_probes": 1.85193019566367,
+            "rate": 0.26652564780539395,
+            "rescued": 126.0,
+            "share": 0.16890080428954424
+          },
+          "shuffle_101": {
+            "finishes": 417.0,
+            "mean_alternatives": 197.5594923320994,
+            "mean_probes": 1.8826017979904812,
+            "rate": 0.22051824431517716,
+            "rescued": 39.0,
+            "share": 0.05227882037533512
+          },
+          "shuffle_102": {
+            "finishes": 417.0,
+            "mean_alternatives": 197.5928080380751,
+            "mean_probes": 1.881544156530936,
+            "rate": 0.22051824431517716,
+            "rescued": 39.0,
+            "share": 0.05227882037533512
+          },
+          "shuffle_103": {
+            "finishes": 411.0,
+            "mean_alternatives": 197.72818614489688,
+            "mean_probes": 1.8820729772607085,
+            "rate": 0.21734531993654152,
+            "rescued": 33.0,
+            "share": 0.04423592493297587
+          },
+          "shuffle_104": {
+            "finishes": 413.0,
+            "mean_alternatives": 197.9825489159175,
+            "mean_probes": 1.8852459016393444,
+            "rate": 0.21840296139608673,
+            "rescued": 35.0,
+            "share": 0.04691689008042895
+          },
+          "shuffle_105": {
+            "finishes": 426.0,
+            "mean_alternatives": 197.7102062400846,
+            "mean_probes": 1.8804865150713908,
+            "rate": 0.22527763088313063,
+            "rescued": 48.0,
+            "share": 0.064343163538874
+          },
+          "text": {
+            "finishes": 820.0,
+            "mean_alternatives": 181.613960867266,
+            "mean_probes": 1.730830248545743,
+            "rate": 0.4336329984135378,
+            "rescued": 442.0,
+            "share": 0.5924932975871313
+          },
+          "title": {
+            "finishes": 943.0,
+            "mean_alternatives": 174.08355367530407,
+            "mean_probes": 1.6636700158646218,
+            "rate": 0.4986779481755685,
+            "rescued": 565.0,
+            "share": 0.7573726541554959
+          },
+          "uniform": {
+            "finishes": 405.16377684613167,
+            "mean_alternatives": 198.913151797484,
+            "mean_probes": 1.889979157880003,
+            "rate": 0.21425900414919707,
+            "rescued": 27.163776846131668,
+            "share": 0.03641256949883601
+          }
+        }
+      },
+      "seen": {
+        "exhaustive": 1517,
+        "n": 2955,
+        "ordinary": 515,
+        "ordinary_candidates": 971663,
+        "rules": {
+          "categories": {
+            "finishes": 733.0,
+            "mean_alternatives": 190.1336717428088,
+            "mean_probes": 1.8622673434856176,
+            "rate": 0.24805414551607444,
+            "rescued": 218.0,
+            "share": 0.21756487025948104
+          },
+          "degree": {
+            "finishes": 618.0,
+            "mean_alternatives": 192.3881556683587,
+            "mean_probes": 1.8856175972927243,
+            "rate": 0.20913705583756345,
+            "rescued": 103.0,
+            "share": 0.1027944111776447
+          },
+          "masked": {
+            "finishes": 1031.0,
+            "mean_alternatives": 181.57394247038917,
+            "mean_probes": 1.7878172588832488,
+            "rate": 0.3489001692047377,
+            "rescued": 516.0,
+            "share": 0.5149700598802395
+          },
+          "page": {
+            "finishes": 545.0,
+            "mean_alternatives": 194.44670050761422,
+            "mean_probes": 1.9045685279187816,
+            "rate": 0.1844331641285956,
+            "rescued": 30.0,
+            "share": 0.029940119760479042
+          },
+          "paired": {
+            "finishes": 669.0,
+            "mean_alternatives": 190.8917089678511,
+            "mean_probes": 1.8751269035532996,
+            "rate": 0.2263959390862944,
+            "rescued": 154.0,
+            "share": 0.1536926147704591
+          },
+          "shuffle_101": {
+            "finishes": 562.0,
+            "mean_alternatives": 193.83451776649747,
+            "mean_probes": 1.9011844331641286,
+            "rate": 0.19018612521150594,
+            "rescued": 47.0,
+            "share": 0.046906187624750496
+          },
+          "shuffle_102": {
+            "finishes": 562.0,
+            "mean_alternatives": 193.79153976311338,
+            "mean_probes": 1.8998307952622673,
+            "rate": 0.19018612521150594,
+            "rescued": 47.0,
+            "share": 0.046906187624750496
+          },
+          "shuffle_103": {
+            "finishes": 554.0,
+            "mean_alternatives": 194.0175972927242,
+            "mean_probes": 1.9011844331641286,
+            "rate": 0.18747884940778342,
+            "rescued": 39.0,
+            "share": 0.038922155688622756
+          },
+          "shuffle_104": {
+            "finishes": 555.0,
+            "mean_alternatives": 194.10321489001691,
+            "mean_probes": 1.9021996615905246,
+            "rate": 0.18781725888324874,
+            "rescued": 40.0,
+            "share": 0.03992015968063872
+          },
+          "shuffle_105": {
+            "finishes": 573.0,
+            "mean_alternatives": 193.9864636209814,
+            "mean_probes": 1.899492385786802,
+            "rate": 0.19390862944162437,
+            "rescued": 58.0,
+            "share": 0.05788423153692615
+          },
+          "text": {
+            "finishes": 1077.0,
+            "mean_alternatives": 180.5736040609137,
+            "mean_probes": 1.7749576988155669,
+            "rate": 0.36446700507614216,
+            "rescued": 562.0,
+            "share": 0.5608782435129741
+          },
+          "title": {
+            "finishes": 1255.0,
+            "mean_alternatives": 173.8927241962775,
+            "mean_probes": 1.7164128595600676,
+            "rate": 0.42470389170896783,
+            "rescued": 740.0,
+            "share": 0.7385229540918163
+          },
+          "uniform": {
+            "finishes": 549.5912947156522,
+            "mean_alternatives": 194.79757903923257,
+            "mean_probes": 1.9061186515083328,
+            "rate": 0.18598690176502614,
+            "rescued": 34.591294715652225,
+            "share": 0.03452225021522178
+          }
+        }
+      },
+      "unfinished_only": {
+        "exhaustive": 426,
+        "n": 1275,
+        "ordinary": 138,
+        "ordinary_candidates": 447292,
+        "rules": {
+          "categories": {
+            "finishes": 169.0,
+            "mean_alternatives": 187.77803921568628,
+            "mean_probes": 1.9325490196078432,
+            "rate": 0.13254901960784313,
+            "rescued": 31.0,
+            "share": 0.1076388888888889
+          },
+          "degree": {
+            "finishes": 154.0,
+            "mean_alternatives": 188.30196078431374,
+            "mean_probes": 1.9403921568627451,
+            "rate": 0.1207843137254902,
+            "rescued": 16.0,
+            "share": 0.05555555555555555
+          },
+          "masked": {
+            "finishes": 255.0,
+            "mean_alternatives": 181.96470588235294,
+            "mean_probes": 1.88,
+            "rate": 0.2,
+            "rescued": 117.0,
+            "share": 0.40625
+          },
+          "page": {
+            "finishes": 144.0,
+            "mean_alternatives": 188.9827450980392,
+            "mean_probes": 1.9458823529411764,
+            "rate": 0.11294117647058824,
+            "rescued": 6.0,
+            "share": 0.020833333333333332
+          },
+          "paired": {
+            "finishes": 166.0,
+            "mean_alternatives": 187.8407843137255,
+            "mean_probes": 1.9294117647058824,
+            "rate": 0.13019607843137254,
+            "rescued": 28.0,
+            "share": 0.09722222222222222
+          },
+          "shuffle_101": {
+            "finishes": 146.0,
+            "mean_alternatives": 188.77254901960785,
+            "mean_probes": 1.944313725490196,
+            "rate": 0.11450980392156863,
+            "rescued": 8.0,
+            "share": 0.027777777777777776
+          },
+          "shuffle_102": {
+            "finishes": 146.0,
+            "mean_alternatives": 188.6235294117647,
+            "mean_probes": 1.9427450980392156,
+            "rate": 0.11450980392156863,
+            "rescued": 8.0,
+            "share": 0.027777777777777776
+          },
+          "shuffle_103": {
+            "finishes": 144.0,
+            "mean_alternatives": 188.94666666666666,
+            "mean_probes": 1.9450980392156862,
+            "rate": 0.11294117647058824,
+            "rescued": 6.0,
+            "share": 0.020833333333333332
+          },
+          "shuffle_104": {
+            "finishes": 143.0,
+            "mean_alternatives": 188.7678431372549,
+            "mean_probes": 1.9427450980392156,
+            "rate": 0.11215686274509803,
+            "rescued": 5.0,
+            "share": 0.017361111111111112
+          },
+          "shuffle_105": {
+            "finishes": 148.0,
+            "mean_alternatives": 188.90117647058824,
+            "mean_probes": 1.943529411764706,
+            "rate": 0.11607843137254902,
+            "rescued": 10.0,
+            "share": 0.034722222222222224
+          },
+          "text": {
+            "finishes": 271.0,
+            "mean_alternatives": 181.01960784313727,
+            "mean_probes": 1.8690196078431374,
+            "rate": 0.21254901960784314,
+            "rescued": 133.0,
+            "share": 0.4618055555555556
+          },
+          "title": {
+            "finishes": 337.0,
+            "mean_alternatives": 175.96235294117648,
+            "mean_probes": 1.8266666666666667,
+            "rate": 0.2643137254901961,
+            "rescued": 199.0,
+            "share": 0.6909722222222222
+          },
+          "uniform": {
+            "finishes": 145.87738198671263,
+            "mean_alternatives": 188.97944509220125,
+            "mean_probes": 1.9445885807561125,
+            "rate": 0.114413632930755,
+            "rescued": 7.877381986712635,
+            "share": 0.02735202078719665
+          }
+        }
+      },
+      "unseen": {
+        "exhaustive": 33,
+        "n": 211,
+        "ordinary": 1,
+        "ordinary_candidates": 82880,
+        "rules": {
+          "categories": {
+            "finishes": 3.0,
+            "mean_alternatives": 196.37440758293837,
+            "mean_probes": 1.990521327014218,
+            "rate": 0.014218009478672985,
+            "rescued": 2.0,
+            "share": 0.0625
+          },
+          "degree": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "masked": {
+            "finishes": 11.0,
+            "mean_alternatives": 192.91943127962085,
+            "mean_probes": 1.957345971563981,
+            "rate": 0.052132701421800945,
+            "rescued": 10.0,
+            "share": 0.3125
+          },
+          "page": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "paired": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_101": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_102": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_103": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_104": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "shuffle_105": {
+            "finishes": 1.0,
+            "mean_alternatives": 196.63033175355451,
+            "mean_probes": 1.995260663507109,
+            "rate": 0.004739336492890996,
+            "rescued": 0.0,
+            "share": 0.0
+          },
+          "text": {
+            "finishes": 14.0,
+            "mean_alternatives": 192.59241706161137,
+            "mean_probes": 1.947867298578199,
+            "rate": 0.06635071090047394,
+            "rescued": 13.0,
+            "share": 0.40625
+          },
+          "title": {
+            "finishes": 25.0,
+            "mean_alternatives": 188.10900473933648,
+            "mean_probes": 1.9099526066350712,
+            "rate": 0.11848341232227488,
+            "rescued": 24.0,
+            "share": 0.75
+          },
+          "uniform": {
+            "finishes": 1.4498641171921829,
+            "mean_alternatives": 196.52472265719095,
+            "mean_probes": 1.9939356057251647,
+            "rate": 0.006871393920342099,
+            "rescued": 0.4498641171921829,
+            "share": 0.014058253662255715
+          }
+        }
+      }
+    }
+  },
+  "schema_type": "diagnostic_summary",
+  "scipy": "1.18.1"
+}
