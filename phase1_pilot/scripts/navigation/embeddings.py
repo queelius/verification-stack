@@ -9,6 +9,7 @@ import os
 import signal
 import tempfile
 import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +52,7 @@ class Job:
     checkpoint: Path
     config: Config
     corpora: dict[str, np.ndarray] | None = None
+    evaluator: Callable[[dict[str, PanelData], Fit], ScoreArrays] | None = None
 
 
 def prepare_panel(archive: Archive, cases: list[Task], fit: Counts) -> PanelData:
@@ -72,9 +74,13 @@ def prepare_panel(archive: Archive, cases: list[Task], fit: Counts) -> PanelData
     return PanelData(cases, problems, links, left, right, np.cumsum([0, *widths]), refs)
 
 
-def evaluate_vectors(panel: PanelData, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+def candidate_scores(panel: PanelData, u: np.ndarray, v: np.ndarray) -> np.ndarray:
     x = u[panel.links]
-    scores = np.stack([np.einsum("ij,ij->i", x, v[t]) for t in (panel.left, panel.right)], axis=1)
+    return np.stack([np.einsum("ij,ij->i", x, v[t]) for t in (panel.left, panel.right)], axis=1)
+
+
+def evaluate_vectors(panel: PanelData, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    scores = candidate_scores(panel, u, v)
     rows = [problem.score(scores[start:stop].tolist(), True)
             for problem, start, stop in zip(panel.problems, panel.offsets[:-1], panel.offsets[1:], strict=True)]
     return np.asarray(rows, dtype=float).reshape(-1, len(METRICS))
@@ -131,7 +137,7 @@ def fit_one(key: tuple[int, str]) -> str:
         return "stopped"
     info["fit_seconds"] = time.monotonic() - started
     info["loss"] = fit.history
-    arrays = evaluate_fit(job.panels, fit)
+    arrays = (job.evaluator or evaluate_fit)(job.panels, fit)
     tmp = saved.with_suffix(".tmp")
     with tmp.open("wb") as f:
         np.savez_compressed(f, info=json.dumps(info), **arrays)
