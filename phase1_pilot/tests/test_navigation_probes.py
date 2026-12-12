@@ -14,11 +14,17 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.navigation.archive import Graph, PREFIX
+from scripts.navigation.archive import PREFIX, Graph
 from scripts.navigation.evaluate import World
 from scripts.navigation.probes import RANKS, Evidence, decide, report, simulate
 from scripts.navigation.text import (
-    TextIndex, body_terms, categories, jaccard, make_index, strip_preamble, terms,
+    TextIndex,
+    body_terms,
+    categories,
+    jaccard,
+    make_index,
+    strip_preamble,
+    terms,
 )
 
 

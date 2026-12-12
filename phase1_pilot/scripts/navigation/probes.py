@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 
@@ -16,7 +16,14 @@ from .evaluate import Score, World, paired
 from .missions import panel, training
 from .pairing import SEEDS, Counts, lift, log_counts, permute
 from .text import (
-    TEXT_PATH, TEXT_SHA, TEXT_URL, TextIndex, body_terms, categories, jaccard, make_index,
+    TEXT_PATH,
+    TEXT_SHA,
+    TEXT_URL,
+    TextIndex,
+    body_terms,
+    categories,
+    jaccard,
+    make_index,
 )
 from .verify import arrival
 

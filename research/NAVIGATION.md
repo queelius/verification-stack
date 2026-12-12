@@ -60,3 +60,13 @@ Offer the learner one good move for each destination. Ask it to match them. A li
 * Of 2,271 distant pairs, 2,264 were exactly four clicks away. The test establishes a need to use the goal. It gives little evidence about longer horizons.
 
 A system may know which of two good candidates fits the request and still struggle to produce either candidate. That distinction was hidden by the easier openings and the average finish rate.
+
+## A learner that sees only article identities
+
+We trained the [same small model](NAVIGATION_RESULTS.md#learning-from-pairs) on two kinds of pairs. In the first, take a page a player clicked and the destination they eventually reached. In the second, take a page and another article an editor linked from it. In each case the learner distinguishes an observed partner from alternatives drawn at the observed article frequencies. No shortest paths enter training. Each article has one vector for appearing first and another for appearing second.
+
+We set the main score before training. Compare the vectors of two articles in their first role. If candidates and goals occur with similar partners, they may be related even if we never saw them together.
+
+With five matched seeds, link vectors beat click vectors by 17.83 percentage points on matching and 5.02 on individual choices. Both gains held in every run. Comparing shared links directly was competitive on matching and beat learned link similarity by 6.35 points on individual choices. Comparing the two different vector roles, as in the training loss, changed the result for clicks. It raised matching from 54.1% to 63.8% while lowering individual choice accuracy.
+
+Here the same number of inputs bought very different coverage. In a typical sample of 119,808 observations, clicks supplied about 68,700 distinct pairs. Every sampled link was unique. The click model encountered 3,101 different articles in the first role. The link model encountered 4,587. We need to distinguish what a learner can do with a source as found from what it can extract when both sources cover the same articles.

@@ -7,9 +7,11 @@ import math
 import re
 import tarfile
 from collections import Counter
+from collections.abc import Iterator, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from pathlib import Path
-from typing import AbstractSet, Iterator, Sequence, TypeVar
+from typing import TypeVar
 from urllib.parse import unquote
 
 import numpy as np

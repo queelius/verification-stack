@@ -19,7 +19,7 @@ import torch
 from .archive import Archive, read_archive
 from .common import git_head, record
 from .evaluate import World, paired
-from .learn import Config, Fit, SEEDS, SOURCES, normalized, pair_stats, sample, train
+from .learn import SEEDS, SOURCES, Config, Fit, normalized, pair_stats, sample, train
 from .missions import training
 from .openings import METRICS, Problem, Task, digest, splits
 from .pairing import Counts, lift, log_counts

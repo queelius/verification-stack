@@ -46,14 +46,14 @@ def first_clicks(x: dict) -> list[str]:
     rep = x["results"]["finished"]["long"]["repeat"]
     return [
         "## First clicks", source(x, "exp064_navigation"),
-        "Each percentage is the fraction of first choices that already put a finish out of reach, "
+        ("Each percentage is the fraction of first choices that already put a finish out of reach, "
         "even with perfect play afterward. The budgets add zero, one or two clicks to the shortest route. "
         "Training records only. Equal mission averages the records within each start–goal pair first. "
-        "Uniform draws a legal link at random, weighted by the same records.",
+        "Uniform draws a legal link at random, weighted by the same records."),
         table("Status · distance|Records|Missions|Shortest|Equal mission|+1|Uniform +1|+2", rows),
-        f"Among {rep['n']:,} observations on {rep['missions']:,} repeated, completed missions at "
+        (f"Among {rep['n']:,} observations on {rep['missions']:,} repeated, completed missions at "
         f"distance three or more, the best fixed choice per mission would match {rep['modal_matches']:,} "
-        f"clicks in sample. Requiring a shortest route reduces this to {rep['optimal_modal_matches']:,}.",
+        f"clicks in sample. Requiring a shortest route reduces this to {rep['optimal_modal_matches']:,}."),
     ]
 
 
@@ -79,27 +79,27 @@ def fold_zero(x: dict) -> list[str]:
     diffs = x["differences"]
     return [
         "## Destination pairing", source(x, "exp065_pairing"),
-        f"The training split supplied {x['training']['events']:,} decisions. Fold 0 includes "
+        (f"The training split supplied {x['training']['events']:,} decisions. Fold 0 includes "
         f"{a['n']:,} distinct missions at distance three or more. Forecasts use only the "
         f"{a['completed_n']:,} with valid completed first choices. Average within each mission first. "
         "Loss is in nats. Outdegree ranks options with no calibrated probability scale. "
-        "Shuffle averages five within-page permutations throughout.",
+        "Shuffle averages five within-page permutations throughout."),
         table("Guide|Loss|Click match|Optimal first|Shortest|+1|+2", rows),
-        "With a two-click lookup, the same guides can always finish when an unvisited intermediary "
+        ("With a two-click lookup, the same guides can always finish when an unvisited intermediary "
         "links directly to the goal and time permits. Conversion divides the unaided +1 finish rate "
-        "by the +1 rate with lookup. For shuffles this divides the two averages.",
+        "by the +1 rate with lookup. For shuffles this divides the two averages."),
         table("Guide|Shortest|+1|+2|Conversion without help", lookup),
-        "Paired clicks against each comparator. Positive differences favor the paired rule. "
-        "Loss reduction is in nats. Completion differences are in percentage points.",
+        ("Paired clicks against each comparator. Positive differences favor the paired rule. "
+        "Loss reduction is in nats. Completion differences are in percentage points."),
         table("Comparator|Loss reduction|+1|+1 with lookup",
               [[LABEL[k], interval(diffs[c]["completed_loss"], nats=True),
                 interval(diffs[c]["finish1"]), interval(diffs[c]["lookup_finish1"])]
                for k, c in (("page", "page"), ("shuffle", "permuted"))]),
-        f"Switch the goal on {models['paired']['switch']['n']:,} constructed pairs of tasks, keeping "
-        "the start, distance and training frequency band. The two sets of optimal first moves are disjoint.",
+        (f"Switch the goal on {models['paired']['switch']['n']:,} constructed pairs of tasks, keeping "
+        "the start, distance and training frequency band. The two sets of optimal first moves are disjoint."),
         table("Guide|Changed move|Both optimal", switches),
-        "Mean work per mission for the full +2 rollout. An adjacency test asks whether a candidate links "
-        "to the destination. The two budgets below both include a forced finish if the goal is visible.",
+        ("Mean work per mission for the full +2 rollout. An adjacency test asks whether a candidate links "
+        "to the destination. Both policies include a forced finish if the goal is visible."),
         table("Guide|Calls|Links ranked|Calls with lookup|Links ranked with lookup|Adjacency tests", spent),
     ]
 
@@ -114,7 +114,7 @@ def two_probes(x: dict) -> list[str]:
         baseline.append([name, a["ordinary"], pct(a["ordinary"] / n), a["exhaustive"],
                          pct(a["exhaustive"] / n), f"{a['ordinary_candidates']/n:.1f}"])
     for key in ("uniform", "degree", "page", "shuffle", "paired", "categories", "masked", "text", "title"):
-        def value(group: dict, field: str, subset: str = "all") -> float:
+        def value(group: dict, field: str, subset: str = "all", key: str = key) -> float:
             rules = group[subset]["rules"]
             if key == "shuffle":
                 return mean(v[field] for k, v in rules.items() if k.startswith("shuffle_"))
@@ -125,20 +125,20 @@ def two_probes(x: dict) -> list[str]:
     evidence = x["index"]
     return [
         "## Two checks", source(x, "exp066_probes"),
-        f"Fold 1 contains {n:,} missions. Each allows one extra click. "
+        (f"Fold 1 contains {n:,} missions. Each allows one extra click. "
         "The unassisted guide chooses a link and follows it. Exhaustive lookup finds any legal "
-        "two-click finish. Ranked links counts the mean number of candidates scored along the ordinary route.",
+        "two-click finish. The last column gives the mean number of candidates scored along the ordinary route."),
         table("Guide|Unaided|Rate|Exhaustive|Rate|Ranked links", baseline),
-        "Reserve one alternative check with three clicks left and one with two left. The first two columns "
+        ("Reserve one alternative check with three clicks left and one with two left. The first two columns "
         "are finish rates. The remaining columns use the outdegree guide. Recovery is the share of possible "
         "extra finishes obtained. Probes is actual mean usage. "
-        f"New goal covers {guide['unseen']['n']:,} missions with no destination events in training.",
+        f"New goal covers {guide['unseen']['n']:,} missions with no destination events in training."),
         table("Probe choice|Outdegree guide|Paired guide|Recovery|Probes|New goal", rows),
-        f"Article lookup indexed {evidence['body_tokens']:,} body tokens from {evidence['nonempty']:,} "
+        (f"Article lookup indexed {evidence['body_tokens']:,} body tokens from {evidence['nonempty']:,} "
         f"articles. The subject index has {evidence['category_assignments']:,} assignments. "
-        "These comparisons fix check capacity, while data access and preprocessing costs vary.",
-        "Paired differences in points for the outdegree guide, except the final row comparing guides "
-        "with the paired probe rule fixed.",
+        "These comparisons fix check capacity, while data access and preprocessing costs vary."),
+        ("Paired differences in points for the outdegree guide, except the final row comparing guides "
+        "with the paired probe rule fixed."),
         table("Comparison|Finish difference",
               [[label, interval(x["differences"][key])] for key, label in (
                   ("paired_minus_shuffled", "Paired clicks minus shuffled"),
@@ -156,7 +156,7 @@ def final_links(x: dict) -> list[str]:
     a = groups["all"]
     rows = []
     for k in ("page", "witness", "other", "remote", "full", "shuffle", "degree"):
-        def value(field: str, group: str = "all") -> float:
+        def value(field: str, group: str = "all", k: str = k) -> float:
             c = groups[group]["models"]
             if k == "shuffle":
                 return mean(v[field] for name, v in c.items() if name.startswith("shuffle_"))
@@ -167,17 +167,17 @@ def final_links(x: dict) -> list[str]:
     diff = x["differences"]
     return [
         "## Final links", source(x, "exp067_last_link"),
-        f"{a['n']:,} new start–goal combinations for {a['targets']:,} goals. Of {train['events']:,} "
+        (f"{a['n']:,} new start–goal combinations for {a['targets']:,} goals. Of {train['events']:,} "
         f"events, {train['witness']:,} were followed by the goal via a real link. "
         f"The other {train['other']:,} include {train['other_direct']:,} with a direct edge available. "
         "Each ablation holds the page scores and denominators fixed. The first two rates are finishes "
-        "within one extra click. The last three score only the opening move.",
+        "within one extra click. The last three score only the opening move."),
         table("Evidence|Finishes|Rate|With lookup|Optimal at 3|At 4|At 5+", rows),
-        f"Final-link witnesses alone retain {pct(x['decision']['retained'])} of the improvement over page "
+        (f"Final-link witnesses alone retain {pct(x['decision']['retained'])} of the improvement over page "
         f"counts. The interaction is {interval(diff['interaction'])} points. Gains from adding the two "
-        "sets separately need not sum to the gain from combining them.",
-        f"First choices on {groups['far']['n']:,} missions four or more clicks away. "
-        "Counts of gains and losses compare the full model with page counts on the same cases.",
+        "sets separately need not sum to the gain from combining them."),
+        (f"First choices on {groups['far']['n']:,} missions four or more clicks away. "
+        "Counts of gains and losses compare the full model with page counts on the same cases."),
         table("Distance|Missions|Moves changed|Optimal gained|Optimal lost|Page only optimal",
               [[label, g["n"], g["models"]["full"]["changed"], g["models"]["full"]["optimal_gains"],
                 g["models"]["full"]["optimal_losses"], g["models"]["page"]["optimal"]]
@@ -193,17 +193,17 @@ def final_links(x: dict) -> list[str]:
 def render(root: Path) -> str:
     parts = [
         "# Navigation evidence",
-        "Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). "
+        ("Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). "
         "Each section links to its protocol and raw counts. See [the research note](NAVIGATION.md) "
-        "for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html).",
-        "A mission is a start article and a goal article. A shortest route may have several valid openings. "
+        "for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html)."),
+        ("A mission is a start article and a goal article. A shortest route may have several valid openings. "
         "Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. "
         "Brackets give paired 95% percentile intervals from resampling whole destinations. "
-        "They describe variation in the mix of goals for the fitted models on this graph.",
+        "They describe variation in the mix of goals for the fitted models on this graph."),
     ]
     for file, fn in (("exp064_navigation", first_clicks), ("exp065_pairing", fold_zero),
                      ("exp066_probes", two_probes), ("exp067_last_link", final_links),
-                     ("exp068_openings", openings)):
+                     ("exp068_openings", openings), ("exp069_embeddings", learned)):
         x = json.loads((root / "phase1_pilot" / "results" / (file + ".json")).read_text())
         if x["exp_id"] != "EXP-" + file[3:6]:
             raise ValueError(f"Unexpected experiment in {file}")
@@ -226,22 +226,70 @@ def openings(x: dict) -> list[str]:
                        pct(x["results"]["three"]["models"][key]["match"])])
     return [
         "## Opposed goals", source(x, "exp068_openings"),
-        "Each pair shares a start, distance and training frequency band. Disjoint means no opening is "
+        ("Each pair shares a start, distance and training frequency band. Disjoint means no opening is "
         "optimal for both destinations. Draw one disjoint pair per qualifying start per panel. "
-        "The last column gives the fraction of matched pairs that qualify.",
+        "The last column gives the fraction of matched pairs that qualify."),
         table("Distance|Starts|With matches|With conflicts|Matched pairs|Disjoint pairs|Share", coverage),
-        f"The primary panel has {data['n']:,} starts, {data['goals']:,} distinct goals and "
+        (f"The primary panel has {data['n']:,} starts, {data['goals']:,} distinct goals and "
         f"{data['distance']['4']:,} pairs at exactly four clicks. Matching assigns two supplied "
         "optimal moves to two goals, giving half credit on ties. Single and Both rank every outgoing "
         "link, giving credit per goal or requiring two optimal choices. Changed counts different "
-        "first moves. Only the last column concerns shorter routes.",
+        "first moves. Only the last column concerns shorter routes."),
         table("Rule|Matching|Tied|Single|Both|Changed|Matching at 3", scores),
-        "Paired differences in points on distant pairs. Here brackets resample starts. "
-        "They describe variability conditional on the sampled goals.",
+        ("Paired differences in points on distant pairs. Here brackets resample starts. "
+        "They describe variability conditional on the sampled goals."),
         table("Comparison|Matching|Single|Both",
               [[label, *(interval(x["differences"][key + "_" + m]) for m in ("match", "single", "both"))]
                for key, label in (("paired_vs_permuted", "Paired clicks minus shuffle"),
                                   ("masked_vs_paired", "Masked similarity minus paired clicks"),
                                   ("links_vs_degree", "Common links minus degree"),
                                   ("links_vs_masked", "Common links minus masked similarity"))]),
+    ]
+
+
+def learned(x: dict) -> list[str]:
+    b = x["budget"]
+    p = x["results"]["far"]
+    training = x["training"]
+    conditions = (("clicks", "Clicks"), ("local_shuffle", "Clicks shuffled within page"),
+                  ("click_shuffle", "Clicks shuffled globally"), ("links", "Links"),
+                  ("link_shuffle", "Links shuffled globally"))
+    coverage, scores = [], []
+    for key, name in conditions:
+        runs = [v for k, v in training.items() if k.partition("_")[2] == key]
+        coverage.append([name, *(f"{mean(v[k] for v in runs):,.1f}" for k in
+                                ("distinct_pairs", "sources", "contexts")),
+                         *(dec(mean(v["loss"][i] for v in runs)) for i in (0, -1))])
+        scores.append([name, *(pct(p[read][key][m]) for read in ("cosine", "logit")
+                               for m in ("match", "single", "both"))])
+    for key, name in (("degree", "Outdegree"), ("paired", "Click counts"), ("links", "Link overlap")):
+        scores.append([name, *(pct(p["references"][key][m]) for m in ("match", "single", "both")),
+                       "—", "—", "—"])
+    rows = []
+    for key, name in (("clicks_vs_local_shuffle", "Clicks minus local shuffle"),
+                      ("clicks_vs_click_shuffle", "Clicks minus global shuffle"),
+                      ("clicks_vs_paired", "Clicks minus count rule"),
+                      ("links_vs_link_shuffle", "Links minus global shuffle"),
+                      ("links_vs_clicks", "Links minus clicks"),
+                      ("links_vs_jaccard", "Links minus link overlap")):
+        d = x["differences"]["cosine"][key]
+        values = [d["match"], d["single"]]
+        rows.append([name, *(interval(r) for r in values),
+                     " / ".join(str(r["positive_seeds"]) for r in values)])
+    return [
+        "## Learning from pairs", source(x, "exp069_embeddings"),
+        (f"Each of {b['seed_count']} seeds per condition used {b['pairs']:,} positive observations, "
+         f"{b['negatives']} negative examples per positive, {b['epochs']} epochs and "
+         f"{b['optimizer_steps']:,} Adam updates. The {b['parameters']:,} parameters encode articles "
+         f"in two roles. Each {b['rank']}-dimensional dot product takes {b['dot_flops']} scalar operations "
+         "after optional normalization. Loss sums the binary logistic losses per positive. "
+         "Counts and losses below average over seeds."),
+        table("Source|Distinct pairs|Source articles|Context articles|First loss|Last loss", coverage),
+        (f"Distant pairs on the reserved {p['n']:,} starts. Cosine compares source vectors. "
+         "Logit pairs a candidate source vector with the goal context vector. The last three rows "
+         "give reference scores for these same tasks and involve no embedding readout."),
+        table("Source|Cosine match|Single|Both|Logit match|Single|Both", scores),
+        ("Mean paired differences in points with intervals resampling starts. Positive seeds counts "
+         "the seeds with a positive difference on matching and on individual optimal moves, in that order."),
+        table("Cosine comparison|Matching|Single|Positive seeds", rows),
     ]

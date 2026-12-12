@@ -1,0 +1,144 @@
+"""Recompute registered contrasts from the stored arm totals without the estimators."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from statistics import mean
+
+import pytest
+
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+
+
+def load(number: int) -> dict:
+    file, = RESULTS.glob(f"exp{number:03d}_*.json")
+    return json.loads(file.read_text())
+
+
+def test_lookup_and_ordinary_budgets_are_nested() -> None:
+    x = load(65)
+    for arm in x["results"].values():
+        for label, record in arm.items():
+            if label == "switch" or not record["n"]:
+                continue
+            counts = record["totals"]
+            assert 0 <= counts["finish0"] <= counts["optimal"] <= record["n"]
+            assert counts["lookup_finish0"] <= counts["optimal"]
+            for k in range(3):
+                assert counts[f"finish{k}"] <= counts[f"lookup_finish{k}"] <= record["n"]
+                for prefix in ("", "lookup_"):
+                    name = f"{prefix}finish{k}"
+                    assert record[name] == pytest.approx(counts[name] / record["n"])
+                    if k:
+                        assert counts[name] >= counts[f"{prefix}finish{k-1}"]
+    for label in ("degree", "page", "permuted"):
+        refs = [v["all"] for k, v in x["results"].items() if k == label or
+                (label == "permuted" and k.startswith("shuffle_"))]
+        for key, diff in x["differences"][label].items():
+            expected = x["results"]["paired"]["all"][key] - mean(r[key] for r in refs)
+            if key.endswith("_loss"):
+                expected *= -1
+            assert diff["mean"] == pytest.approx(expected)
+
+
+def test_rescues_against_remaining_opportunities_and_limits() -> None:
+    x = load(66)
+    for guide in x["results"].values():
+        for panel in guide.values():
+            if not panel["n"]:
+                continue
+            for r in panel["rules"].values():
+                assert 0 <= r["mean_probes"] <= 2
+                assert panel["ordinary"] <= r["finishes"] <= panel["exhaustive"]
+                assert r["finishes"] - panel["ordinary"] == pytest.approx(r["rescued"])
+                if r["share"] is not None:
+                    assert r["share"] * (panel["exhaustive"] - panel["ordinary"]) == pytest.approx(r["rescued"])
+            assert panel["rules"]["uniform"]["rate"] >= panel["ordinary"] / panel["n"]
+    degree = x["results"]["degree"]["all"]["rules"]
+    paired = x["results"]["paired"]["all"]["rules"]
+    assert x["decision"]["h66b"] == (
+        degree["paired"]["rate"] - mean(v["rate"] for k, v in degree.items() if k.startswith("shuffle")) >= .02)
+    assert x["decision"]["h66c"] == (
+        degree["text"]["rate"] > degree["degree"]["rate"] and
+        degree["masked"]["rate"] - degree["degree"]["rate"] >= .05 and
+        degree["masked"]["rate"] >= (degree["text"]["rate"] + degree["degree"]["rate"]) / 2)
+    assert x["decision"]["h66d"] == (
+        degree["paired"]["rate"] - max(paired["paired"]["rate"], degree["degree"]["rate"]) >= .02)
+
+
+def test_ablation_counts_and_interactions() -> None:
+    x = load(67)
+    for name, group in x["results"].items():
+        a = group["models"]
+        for model in a.values():
+            for measure in ("finish", "optimal", "lookup"):
+                expected = a["page"][measure] + model[measure + "_gains"] - model[measure + "_losses"]
+                assert expected == model[measure]
+        assert a["page"]["lookup"] == a["witness"]["lookup"]
+        assert a["other"]["lookup"] == a["remote"]["lookup"] == a["full"]["lookup"]
+        if name == "all":
+            f, w, o, p = [a[k]["finish"] for k in ("full", "witness", "other", "page")]
+            assert (f - w - o + p) / group["n"] == pytest.approx(x["differences"]["interaction"]["mean"])
+            assert (w - p) / (f - p) == pytest.approx(x["decision"]["retained"])
+
+
+def test_opposed_goals_and_disjoint_outcomes() -> None:
+    x = load(68)
+    for group, buckets in x["coverage"].items():
+        assert 0 <= buckets["disjoint_pairs"] <= buckets["matched_pairs"]
+        assert x["results"][group]["n"] == buckets["disjoint_starts"] <= buckets["matched_starts"]
+        for model in x["results"][group]["models"].values():
+            assert model["both"] <= model["changed"]
+            # If we only got one correct on every unsolved pair, this is the upper bound.
+            assert model["single"] <= (1 + model["both"]) / 2
+            assert .5 * model["tied"] <= model["match"] <= 1. - .5 * model["tied"]
+    models = x["results"]["far"]["models"]
+    for name, stats in x["differences"].items():
+        left, tail = name.split("_vs_")
+        right, metric = tail.rsplit("_", 1)
+        assert stats["mean"] == pytest.approx(models[left][metric] - models[right][metric])
+
+
+def test_seed_level_learner_contrasts_and_verdicts() -> None:
+    x = load(69)
+    seeds = list(range(691, 696))
+    train = x["training"]
+    assert len(train) == 25
+    for key, model in train.items():
+        assert model["observations"] == 119_808
+        assert len(model["loss"]) == 10
+        assert all(loss > 0 for loss in model["loss"])
+    for seed in seeds:
+        for source, other in (("clicks", "local_shuffle"), ("clicks", "click_shuffle"), ("links", "link_shuffle")):
+            for field in ("sources", "contexts"):
+                assert train[f"{seed}_{source}"][field] == train[f"{seed}_{other}"][field]
+    for group, scores in x["results"].items():
+        for read in ("cosine", "logit"):
+            for name, vector in scores[read].items():
+                for key in ("single", "both", "match", "changed", "tied"):
+                    values = [train[f"{s}_{name}"]["scores"][group + "_" + read][key] for s in seeds]
+                    assert mean(values) == pytest.approx(vector[key])
+    for read, contrasts in x["differences"].items():
+        for label, fields in contrasts.items():
+            a, b = label.split("_vs_")
+            for key in ("single", "both", "match"):
+                ds = []
+                for seed in seeds:
+                    left = train[f"{seed}_{a}"]["scores"]["far_" + read][key]
+                    if b in ("jaccard", "paired"):
+                        right = x["results"]["far"]["references"]["links" if b == "jaccard" else b][key]
+                    else:
+                        right = train[f"{seed}_{b}"]["scores"]["far_" + read][key]
+                    ds.append(left - right)
+                assert fields[key]["by_seed"] == pytest.approx(ds)
+                assert fields[key]["positive_seeds"] == sum(v > 0 for v in ds)
+                assert fields[key]["mean"] == pytest.approx(mean(ds))
+    for key, label, required in (
+        ("h69a", "clicks_vs_local_shuffle", (.02, .01)), ("h69b", "clicks_vs_paired", (.02, .02)),
+        ("h69c", "links_vs_link_shuffle", (.05, .02)), ("h69d", "links_vs_clicks", (.05, .02)),
+    ):
+        diffs = x["differences"]["cosine"][label]
+        by_seed = (diffs[metric]["by_seed"] for metric in ("match", "single"))
+        assert x["decision"][key] == all(mean(ds) >= threshold and sum(v > 0 for v in ds) >= 4
+                                         for ds, threshold in zip(by_seed, required, strict=True))

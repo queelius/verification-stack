@@ -6,9 +6,9 @@ import hashlib
 import math
 import time
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 
@@ -18,7 +18,16 @@ from .evaluate import World, paired
 from .last_link import previous_queries, queries
 from .missions import Event, training
 from .pairing import SEEDS, Counts, lift, log_counts, permute
-from .text import TEXT_PATH, TEXT_SHA, TEXT_URL, TextIndex, body_terms, categories, jaccard, make_index
+from .text import (
+    TEXT_PATH,
+    TEXT_SHA,
+    TEXT_URL,
+    TextIndex,
+    body_terms,
+    categories,
+    jaccard,
+    make_index,
+)
 
 PREREG = "19a08827ce5810a5c3169f610667e9f987f4d11f"
 EVENTS = "203199eaeda3446aaa1de1945b3fca3816fc9c9413662d7888d081fc258e94e1"

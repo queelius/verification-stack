@@ -15,7 +15,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.navigation.archive import BACK, INF, Archive, Attempt, Graph, _bfs, fold_id
 from scripts.navigation.evaluate import World, click_score, paired
 from scripts.navigation.missions import alternative_goals, panel, training
-from scripts.navigation.pairing import Counts, decide, experiment, lift, log_counts, permute
+from scripts.navigation.pairing import (
+    Counts,
+    decide,
+    experiment,
+    lift,
+    log_counts,
+    permute,
+)
 
 
 @pytest.fixture(scope="module")
@@ -98,7 +105,7 @@ def test_synthetic_pipeline(synthetic: Archive) -> None:
     test = panel(synthetic, 0)
     train, _ = training(synthetic)
     targets = Counter(t for _, _, t in train)
-    assert not set((s, t) for s, v, t in train).intersection(test.missions)
+    assert not {(s, t) for s, v, t in train}.intersection(test.missions)
     assert alternative_goals(synthetic.graph, list(test.missions)[:10], targets, 0)
     result = experiment(synthetic)
     assert result["decision"]["h65a"] and result["decision"]["h65b"]
@@ -160,7 +167,8 @@ def test_witness_requires_a_real_immediate_link(synthetic: Archive) -> None:
 
 
 def test_held_out_journeys_and_route_identities(synthetic: Archive) -> None:
-    from scripts.navigation.last_link import experiment as last_link, queries
+    from scripts.navigation.last_link import experiment as last_link
+    from scripts.navigation.last_link import queries
     g = synthetic.graph
     names = g.names + ("new", "new2", "new3")
     edges = g.edges + ((64, 65), (len(g.names),), (len(g.names) + 1,))

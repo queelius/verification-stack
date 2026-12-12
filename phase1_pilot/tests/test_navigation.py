@@ -8,8 +8,8 @@ import json
 import sys
 import tarfile
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 import pytest
@@ -17,8 +17,16 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.navigation.archive import (
-    BACK, INF, PREFIX, UNKNOWN, Archive, Attempt, check_distances, first_status,
-    partition, read_archive,
+    BACK,
+    INF,
+    PREFIX,
+    UNKNOWN,
+    Archive,
+    Attempt,
+    check_distances,
+    first_status,
+    partition,
+    read_archive,
 )
 from scripts.navigation.common import record
 from scripts.navigation.conflicts import detour, diagnose
@@ -85,7 +93,7 @@ def test_conflict_is_over_all_optimal_moves_and_repeated_missions(fixture_archiv
     assert result["flow"]["finished"] == {"long": 6, "reserved": 1, "malformed": 0}
     assert result["results"]["unfinished"]["two"]["n"] == 1
     s = result["results"]["finished"]["long"]
-    assert s["bins"] == dict(zero=1, one=3, two=1, three_plus=0, unreachable=1)
+    assert s["bins"] == {"zero": 1, "one": 3, "two": 1, "three_plus": 0, "unreachable": 1}
     assert [x["conflicts"] for x in s["budget"]] == [5, 2, 1]
     assert [x["uniform_fraction"] for x in s["budget"]] == [.75, .50, .25]
     assert s["repeat"]["lost_matches"] == 2

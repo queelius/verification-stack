@@ -57,7 +57,7 @@ Switch the goal on 2,253 constructed pairs of tasks, keeping the start, distance
 | Paired clicks | 681.0 | 75.0 |
 | Outdegree | 0.0 | 0.0 |
 
-Mean work per mission for the full +2 rollout. An adjacency test asks whether a candidate links to the destination. The two budgets below both include a forced finish if the goal is visible.
+Mean work per mission for the full +2 rollout. An adjacency test asks whether a candidate links to the destination. Both policies include a forced finish if the goal is visible.
 
 | Guide | Calls | Links ranked | Calls with lookup | Links ranked with lookup | Adjacency tests |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -70,7 +70,7 @@ Mean work per mission for the full +2 rollout. An adjacency test asks whether a 
 
 [EXP-066](prereg/EXP-066.md) · [Metrics](../phase1_pilot/results/exp066_probes.json) · Code `e455389162` · 36.27 s on CPU
 
-Fold 1 contains 3,166 missions. Each allows one extra click. The unassisted guide chooses a link and follows it. Exhaustive lookup finds any legal two-click finish. Ranked links counts the mean number of candidates scored along the ordinary route.
+Fold 1 contains 3,166 missions. Each allows one extra click. The unassisted guide chooses a link and follows it. Exhaustive lookup finds any legal two-click finish. The last column gives the mean number of candidates scored along the ordinary route.
 
 | Guide | Unaided | Rate | Exhaustive | Rate | Ranked links |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -168,3 +168,41 @@ Paired differences in points on distant pairs. Here brackets resample starts. Th
 | Masked similarity minus paired clicks | +14.17 [+12.70, +15.56] | +11.34 [+9.71, +12.88] | +11.49 [+9.91, +13.12] |
 | Common links minus degree | +21.19 [+19.87, +22.47] | +1.85 [+0.26, +3.48] | +13.87 [+12.51, +15.28] |
 | Common links minus masked similarity | +2.00 [+0.41, +3.67] | -1.96 [-3.72, -0.18] | -0.62 [-2.51, +1.28] |
+
+## Learning from pairs
+
+[EXP-069](prereg/EXP-069.md) · [Metrics](../phase1_pilot/results/exp069_embeddings.json) · Code `a93eb450b3` · 99.04 s on CPU
+
+Each of 5 seeds per condition used 119,808 positive observations, 8 negative examples per positive, 10 epochs and 2,340 Adam updates. The 294,656 parameters encode articles in two roles. Each 32-dimensional dot product takes 63 scalar operations after optional normalization. Loss sums the binary logistic losses per positive. Counts and losses below average over seeds.
+
+| Source | Distinct pairs | Source articles | Context articles | First loss | Last loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clicks | 68,687.2 | 3,101.0 | 3,307.0 | 3.599 | 1.604 |
+| Clicks shuffled within page | 88,068.0 | 3,101.0 | 3,307.0 | 3.726 | 2.228 |
+| Clicks shuffled globally | 98,604.4 | 3,101.0 | 3,307.0 | 3.805 | 2.582 |
+| Links | 119,808.0 | 4,587.0 | 4,134.6 | 4.138 | 1.567 |
+| Links shuffled globally | 116,037.2 | 4,587.0 | 4,134.6 | 4.149 | 2.307 |
+
+Distant pairs on the reserved 2,291 starts. Cosine compares source vectors. Logit pairs a candidate source vector with the goal context vector. The last three rows give reference scores for these same tasks and involve no embedding readout.
+
+| Source | Cosine match | Single | Both | Logit match | Single | Both |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Clicks | 54.1% | 28.9% | 4.3% | 63.8% | 26.3% | 6.7% |
+| Clicks shuffled within page | 52.3% | 28.6% | 3.6% | 57.8% | 22.1% | 4.7% |
+| Clicks shuffled globally | 49.9% | 27.7% | 3.3% | 50.3% | 17.0% | 2.4% |
+| Links | 71.9% | 34.0% | 11.0% | 70.2% | 38.0% | 12.8% |
+| Links shuffled globally | 50.1% | 20.2% | 3.6% | 50.5% | 20.8% | 3.7% |
+| Outdegree | 50.0% | 36.8% | 0.0% | — | — | — |
+| Click counts | 54.1% | 29.4% | 2.9% | — | — | — |
+| Link overlap | 71.7% | 40.3% | 14.4% | — | — | — |
+
+Mean paired differences in points with intervals resampling starts. Positive seeds counts the seeds with a positive difference on matching and on individual optimal moves, in that order.
+
+| Cosine comparison | Matching | Single | Positive seeds |
+| --- | ---: | ---: | ---: |
+| Clicks minus local shuffle | +1.76 [+0.85, +2.64] | +0.37 [-0.21, +0.93] | 5 / 4 |
+| Clicks minus global shuffle | +4.19 [+3.20, +5.17] | +1.24 [+0.60, +1.87] | 5 / 5 |
+| Clicks minus count rule | -0.04 [-1.11, +0.97] | -0.42 [-1.79, +1.00] | 2 / 1 |
+| Links minus global shuffle | +21.86 [+20.78, +22.99] | +13.80 [+12.80, +14.78] | 5 / 5 |
+| Links minus clicks | +17.83 [+16.66, +19.00] | +5.02 [+3.80, +6.26] | 5 / 5 |
+| Links minus link overlap | +0.22 [-0.92, +1.39] | -6.35 [-7.59, -5.04] | 3 / 0 |

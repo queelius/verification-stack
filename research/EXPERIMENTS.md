@@ -38,6 +38,12 @@ The final-link-only and distant-choice predictions missed. Keeping the other des
 
 Matching offered moves benefited from observed goal pairing. The requirement for choosing from the whole page missed its margin. Masked prose beat the paired counts on both questions. Link overlap matched well but narrowly missed the improvement over outdegree on individual choices. Odd starting pages remain reserved.
 
+### `EXP-069` — Training on clicked pages and editorial links
+
+[Registration and post-mortem](prereg/EXP-069.md) · [Metrics](../phase1_pilot/results/exp069_embeddings.json) · [Comparisons](NAVIGATION_RESULTS.md#learning-from-pairs)
+
+On reserved odd starts, the link learner beat the click learner and its shuffled control on both registered dimensions. The click learner missed the criteria against its page-preserving shuffle and the original count model. Unequal article coverage and repetition at equal pair counts motivate DE-022. Readout mattered with weights fixed.
+
 ## December 2026 reassessment
 
 **12 December UTC.** The [generated ledger](LEDGER_STATUS.md) lists every experiment. The [reassessment](REASSESSMENT.md) explains the project and the [study notes](COMPARISON_NOTES.md) revisit every completed entry, including the later ones that lack a standalone post-mortem in this file. The records below use the [generated comparisons](REPLAY_RESULTS.md). All four analyses are local, retrospective and pending independent review. They add no matched-compute frontier point.

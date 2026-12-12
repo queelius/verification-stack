@@ -10,8 +10,8 @@ import hashlib
 import json
 import math
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 
@@ -103,15 +103,15 @@ def audit(data: Archive, first: dict, paired: dict) -> None:
     visits = Counter(v for events in train.values() for v, _ in events)
     for name, result in paired["results"].items():
         cfg = paired["validation"]["fits"].get(name)
+        pairs: Counter[Mission] = Counter()
         if cfg:
             perm = np.random.default_rng(int(name.split("_")[1])) if name.startswith("shuffle") else None
-            pairs: Counter[Mission] = Counter()
             for s in sorted(train):
                 vs, ts = zip(*train[s])
                 labels = perm.permutation(ts) if perm is not None else ts
                 pairs.update(zip(vs, labels, strict=True))
 
-        def score(s: int, v: int, t: int) -> float:
+        def score(s: int, v: int, t: int, cfg=cfg, pairs=pairs) -> float:
             if cfg is None:
                 return float(len(outgoing[v]))
             expected = (1 + visits[v]) * (1 + goals[t]) / n

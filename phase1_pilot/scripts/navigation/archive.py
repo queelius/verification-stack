@@ -7,10 +7,11 @@ import hashlib
 import io
 import tarfile
 from collections import deque
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterator, Literal
+from typing import Literal
 
 import numpy as np
 
@@ -27,7 +28,7 @@ Mission = tuple[int, int]
 
 @lru_cache(maxsize=150_000)
 def fold_id(start: str, target: str) -> int:
-    pair = f"wikispeedia-v1\0{start}\0{target}".encode("utf-8")
+    pair = f"wikispeedia-v1\0{start}\0{target}".encode()
     return int.from_bytes(hashlib.sha256(pair).digest(), "big") % 10
 
 

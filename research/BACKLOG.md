@@ -175,3 +175,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-021` — Inferring a demanding decision from a long route
 
 [EXP-067](prereg/EXP-067.md) found near-ceiling first moves from page counts alone on its longest journeys. A route can start with one obvious exit, or have many equally short exits. Measure which actions can still reach the target on time. To demand use of the goal, vary it while holding the start and the distance fixed, and require that no single action works for both. Report the prevalence of such pairs separately from performance on them.
+
+### `DE-022` — Treating equal pair counts as equal information about the same articles
+
+[EXP-069](prereg/EXP-069.md) held the architecture, observed pair count and training procedure fixed. The role coverage and number of unique observations differed substantially. Zero vectors for unseen articles can tie many comparisons. Record duplicates and coverage separately by role. To test relational structure, also match marginals, and report the selection this requires.
