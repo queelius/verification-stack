@@ -1,8 +1,18 @@
 # The verification stack
 
-**How can a model learn from its own work when a good answer is hard to recognize?**
+**How much can a learner discover from what we have already observed, and when does it need to look again?**
 
-Every word in a book offers a prediction exercise. Hide it, predict it and uncover it. We can score millions of guesses without asking anyone to write an answer key. What would give us equally useful feedback for writing software, solving a problem or choosing an action whose consequences arrive months later?
+Record a bird singing at dawn. Hide a phrase and predict it from the rest of the song. Use one microphone to predict what another picked up. A telescope spectrum offers a similar exercise if we hide a band of wavelengths. This is the opportunity in **self-supervised learning**. [The observation itself supplies a target](00-unified-framework.md#13-how-observations-supply-their-own-targets).
+
+Now imagine finding this entry in the field notebook.
+
+> We carried the recorders up in October. When the birds return in March, the pass will still be snowed in.
+
+Two sentences connect a goal, a constraint and a decision made five months in advance. **Human text can be extraordinarily dense in the things we want a model to learn.** People choose what matters, explain their plans and describe alternatives they ruled out. Predicting a few words can reward a model for recognizing that structure.
+
+People can preserve it in other forms too. A sequence of design drawings, failed prototypes and load tests can show how an early choice affected the finished structure. Self-supervision describes how the learner gets a target. It can take years of human effort to produce the record that supplies it.
+
+[How much of that hard-won judgment can a learner acquire through prediction?](00-unified-framework.md#14-why-human-text-is-such-a-rich-source) To find out, we need to check what it does when it faces a problem of its own.
 
 Consider one [actual model response](research/REASSESSMENT.md#start-with-the-missing-subtraction). A warehouse receives seven crates of twelve items and five crates of thirteen. Two items in **each** crate are damaged. The model writes
 

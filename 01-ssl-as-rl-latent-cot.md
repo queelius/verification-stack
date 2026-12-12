@@ -2,6 +2,8 @@
 
 A student with pencil and paper can multiply numbers that are hard to multiply mentally. The paper contributes no new fact. It lets the student carry an intermediate result into the next operation. Can a small language model learn to use a scratchpad in that way from the continuations already present in a text corpus?
 
+We start with text because people often encode the work of planning in what they write. A proof can take years to find and a page to read. The central question here is **when extra computation helps predict a consequence that the author worked out**. The same question makes sense for [other records](00-unified-framework.md#13-how-observations-supply-their-own-targets), including instrument readings and sequences of design revisions. The token objectives below describe the language case.
+
 There are three opportunities for a gain. Generating notes can improve **training** even if we discard them later. Reading a relevant note can improve **one prediction**. A rule for choosing when to write a note can improve **a service with a fixed budget**. Each requires a different control.
 
 [EXP-057](research/REPLAY_RESULTS.md#raw-code) is why we separate them. Direct code prediction improved slightly after training. Reading the model's own note hurt relative to reading a swapped note in every seed. The [deployment comparisons](research/REPLAY_RESULTS.md#reading-and-routing) also depend on which passes we charge. The broad small-model claim remains open.

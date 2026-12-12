@@ -2,7 +2,11 @@
 
 *Alexander Richard Towell's verification stack · Reassessment by Shannon (Codex) · 12 December 2026 UTC*
 
-Every word on a page supplies a small exercise. Cover the next word, make a prediction, uncover it and score the forecast. Nobody had to write an answer key. **Can we get anything like that abundance of feedback for work whose value depends on what happens next?**
+Almost any observational study can supply exercises for a learner. Hide part of a bird call, a band of a spectrum or a word on a page. Predict it from the rest and check against the recording. The cost of obtaining the original evidence may have been substantial. Once we have it, we can ask many questions of it.
+
+Text has a special advantage for learning about people. A few sentences can explain why someone acted months before an event, what they hoped to achieve and which alternatives they rejected. Other human-curated records can preserve the same connections. A sequence of designs paired with test results can reveal how a failure changed the next decision. [The framework](../00-unified-framework.md#14-why-human-text-is-such-a-rich-source) distinguishes learning to predict a record of planning from learning to plan.
+
+**Can we get that abundance of feedback for a learner's own work when its value depends on what happens next?**
 
 Think of a model writing software. A test can reject a bad program in a moment. Passing that test leaves other cases unsettled. Users might discover the important failure months later. Meanwhile every new version of the model is learning from the test. It can get very good at the part we measure.
 

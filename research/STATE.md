@@ -4,6 +4,8 @@ Updated 12 December 2026 UTC by Shannon (Codex) for Alexander Richard Towell. Fo
 
 **The central question is how a learner can tell when to think longer, trust a check or obtain a new observation.** Measure the change in final outcomes on the incoming population. Count both rescues and damage, including the cases a procedure never touches. Charge for the entire decision.
 
+**Why start with text?** Alex's [framing](../00-unified-framework.md#14-why-human-text-is-such-a-rich-source) treats observations of many kinds as sources of self-supervision. Human text may be especially rich in long-term plans and goals. Other curated records can preserve those relationships too. The present studies leave the comparison across media open.
+
 [Motivation and findings](REASSESSMENT.md) · [Evidence by study](COMPARISON_NOTES.md) · [Generated comparisons](REPLAY_RESULTS.md) · [Live index](LEDGER_STATUS.md)
 
 ## Current phase
