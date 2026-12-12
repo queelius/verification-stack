@@ -14,6 +14,14 @@ People can preserve it in other forms too. A sequence of design drawings, failed
 
 [How much of that hard-won judgment can a learner acquire through prediction?](00-unified-framework.md#14-why-human-text-is-such-a-rich-source) To find out, we need to check what it does when it faces a problem of its own.
 
+## What a shared clock can teach
+
+A phone records the motion of a walk with an accelerometer and a gyroscope. Hide the gyroscope readings. What does a learner keep about the walk if it has room for only six numbers to predict the missing recording?
+
+We [kept the same recordings and varied how precisely the instruments lined up](research/MEASUREMENTS.md). Synchronized training helped predict the gyroscope. Ask which activity a new person was doing, and the order [reversed for every test person](research/MOTION_RESULTS.md#paired-differences). A [different classifier](research/MEASUREMENTS.md#what-the-six-numbers-still-contain) extracted more from the same six numbers. The alternative representation benefited too.
+
+Preserving timestamps gives us the choice. A prediction task then determines how much the learner is rewarded for getting the exact time right. The person using it may care more about whether someone climbed the stairs.
+
 ## What a wrong turn can teach
 
 Two people leave the same encyclopedia page, headed for different destinations. Neither arrives. Both first clicks lose a shortest route to either destination. Can we still tell which click belonged to which trip?
@@ -59,12 +67,13 @@ The original [framework](00-unified-framework.md) and track notes on [latent com
 
 ## Reproduce the analysis
 
-Use a Git clone with history. The four review diagnostics replay saved measurements or the original simulator. The navigation report uses the archived aggregates. See [the research note](research/NAVIGATION.md#how-to-check-the-work) for raw data verification and full reruns.
+Use a Git clone with history. The four review diagnostics replay saved measurements or the original simulator. The navigation and sensor reports use archived aggregates. See the notes on [navigation](research/NAVIGATION.md#how-to-check-the-work) and [sensor measurements](research/MEASUREMENTS.md#reproduction) for raw data verification and full reruns.
 
 ~~~bash
 python3 phase1_pilot/scripts/mine_research.py audit
 python3 phase1_pilot/scripts/log_experiment.py --render-review --dry-run | diff - research/REPLAY_RESULTS.md
 python3 phase1_pilot/scripts/log_experiment.py --render-navigation --dry-run | diff - research/NAVIGATION_RESULTS.md
+python3 phase1_pilot/scripts/log_experiment.py --render-motion --dry-run | diff - research/MOTION_RESULTS.md
 cd phase1_pilot
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 uv run python -m scripts.review60 60 --check

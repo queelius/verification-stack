@@ -1,8 +1,10 @@
-# What do we gain by keeping two clocks together?
+# What does a shared clock teach?
 
 Alexander Richard Towell · Research and implementation with Shannon (Codex) · 12 December 2026 UTC
 
 **The learner that better predicted a second instrument was much worse at recognizing what the person was doing.** The [test with two sensors](MOTION_RESULTS.md#paired-differences) held the recordings and the size of the representation fixed. Each test person showed the same direction of change. One explanation is that the very part of the recording we wanted for one question got in the way of answering the other.
+
+[The original comparison](#the-cost-of-getting-the-time-right) · [What a different classifier recovered](#what-the-six-numbers-still-contain) · [Numerical results](MOTION_RESULTS.md) · [Reproduction](#reproduction)
 
 ## Two instruments on the same walk
 
@@ -48,9 +50,29 @@ Pairing the same movement across devices still mattered. Once timing was average
 
 Why such a large gap? The prediction task scores 48 signed temporal coordinates and 15 summary quantities. The activity classifier also has a particular limitation. A linear score can respond to positive or negative movement in a feature. It cannot directly tell that **both** large positive and large negative values indicate motion. We need to test these possibilities before concluding what information the learner lost.
 
+## What the six numbers still contain
+
+Suppose we save the six numbers and erase the recording. What could we still recover? Add the squares of those numbers and their pairwise products as inputs to the classifier. This uses more computation. Every new input can be reconstructed exactly from the six numbers.
+
+We [registered the comparison](prereg/EXP-077.md) after seeing the first result and replayed it on the same people. With the synchronized representation, [accuracy went from 33.3% to 46.0%](MOTION_RESULTS.md#changing-the-reader). The largest change in [recall](MOTION_RESULTS.md#activity-detail-by-reader) was for standing, from 1.1% to 52.4%. Recall fell for sitting and lying down. A classifier that can use magnitudes has recovered useful distinctions. We cannot infer from the original accuracy how much information the six numbers contained.
+
+How much of the gap did this explain? The other learner improved from 64.2% to 69.4% when given the same classifier. The synchronized representation still trailed by over twenty points. Even the simple means and log standard deviations reached 68.5% with the quadratic classifier.
+
+We then went back to the acceleration record. We averaged each encoder over every starting position of the sixteen blocks and refit a linear classifier. The synchronized encoder gained 16.82 points. That looks like more than half the original deficit. Its competitor gained 6.50 points too. The [matched comparison](MOTION_RESULTS.md#registered-recovery-tests) missed our recovery threshold. This remedy requires access to the input before it is compressed.
+
+Finally we asked whether the sheer number of timing coordinates had dictated the result. We [gave the two groups of targets the same total weight](MOTION_RESULTS.md#balancing-the-prediction-targets) and trained again. The activity score barely moved. The original synchronized learner and the one trained with clock shifts contributed nearly the same amount to predicting the summary features of the gyroscope. The extra predictive gain came from getting the timing right.
+
+All four proposed improvements missed at least one registered requirement. The two studies use the same people, one device placement, a prescribed set of activities, handcrafted inputs and small linear encoders. The choice of weighting and the two classifier families cover only a few possibilities. The measurements can support many other questions, including tasks where knowing exactly when something happened might be essential.
+
+## A lesson for collecting observations
+
+Keep the timestamps. They let us construct both training problems from the same recordings. For a particular use, choose which relationships to reward and test the choices against an outcome recorded separately. A bird recorder could preserve the timing between microphones even if the first classifier only has to identify a species. A later study of where the caller stood could depend on that very timing.
+
+The [navigation studies](NAVIGATION.md#what-a-detour-gives-away) suggest the same practice for unsuccessful attempts. Keep the intended goal, the attempted action and the outcome separately. The record that tells us where someone was trying to go can be valuable even when we would never recommend their route.
+
 ## Reproduction
 
-Use a clone with history. Regenerating the numerical report needs only the tracked JSON. The [execution record](prereg/EXP-076.md#6-execution) gives the code revision and environment for a full rerun. The [source archive](https://doi.org/10.24432/C54S4K) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts verify both archive hashes and read only the designated files. The Git history contains derived aggregate results.
+Use a clone with history. Regenerating the numerical report needs only the tracked JSON. The execution records for [EXP-076](prereg/EXP-076.md#6-execution) and [EXP-077](prereg/EXP-077.md#6-execution) give the code revision and environment for each rerun. The [source archive](https://doi.org/10.24432/C54S4K) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts verify both archive hashes and read only the designated files. The Git history contains derived aggregate results. Independent review is pending.
 
 ~~~bash
 python3 phase1_pilot/scripts/log_experiment.py --render-motion --dry-run | diff - research/MOTION_RESULTS.md

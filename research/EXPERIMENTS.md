@@ -14,6 +14,12 @@
 
 Synchronized training improved the gyroscope forecast. The registered reverse comparison passed for activity recognition. Phase averaging beat person-only grouping and principal components but failed to beat a simple summary. Grouping by person and activity required extra labels and had higher activity accuracy. A linear classifier may miss information carried by the magnitude of a feature. See DE-026.
 
+### `EXP-077` — Can a different reader recover activity from the same six numbers?
+
+[Protocol and execution](prereg/EXP-077.md) · [Metrics](../phase1_pilot/results/exp077_readout.json) · [Comparison](MOTION_RESULTS.md#changing-the-reader)
+
+All four registered predictions missed. The quadratic reader recovered part of the loss without seeing new measurements. Averaging the accelerometer over rotations also helped. Both interventions improved the alternative encoder too. Reweighting preserved much of the gyro advantage but left most of the activity gap in place. Same nine test participants. See DE-026 and DE-027.
+
 ## Decisions in observed sequences
 
 ### `EXP-064` — First clicks under different budgets

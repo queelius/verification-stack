@@ -1,8 +1,8 @@
 # Frontier Exploration Queue, Missing Pieces & Dead-Ends Graveyard
 
-## Priorities after the navigation studies
+## Priorities after the navigation and sensor studies
 
-1. **Check what made timing costly.** [The sensor test](MOTION_RESULTS.md#paired-differences) found a large reversal. Change the relative weight on the two groups of targets. Then keep the representation fixed and vary what the reader can extract from it. Compare both against cheap summaries.
+1. **Test the sensor finding on new people before generalizing.** The [first study](MOTION_RESULTS.md#paired-differences) and [diagnostic](MOTION_RESULTS.md#changing-the-reader) use the same nine test people. Freeze the synchronized, phase-averaged and six-summary methods. Find a separate collection with both devices and independent labels. Decide the shared activity set, placement and scoring before looking at the test data. Include one decision that genuinely values timing, such as matching a footfall to a separately recorded event. Test both readers on every representation.
 2. **Check how many mistakes a new rule could change.** Apply the [bound on achievable improvement](../00-unified-framework.md#can-the-proposed-intervention-change-enough-outcomes) to a development sample of the unselected drafts. Count how often two checks would invoke different remedies and how many wrong answers both leave in place. Then select an attainable margin for the next test. See [the Cora result](NAVIGATION_RESULTS.md#following-references-between-papers).
 3. **Measure the contribution of fitting.** For a reader of latent notes, compare unchanged scores, one fitted positive scale and a change that can alter the choice. Hold the continuation and its budget fixed. Count fallback decisions before scaling the model. See [the paired detours](NAVIGATION_RESULTS.md#learning-from-unfinished-trips).
 
@@ -201,3 +201,7 @@ State every source of information supplied to each method. Include a misspecifie
 ### `DE-026` — Judging what a representation contains from one reader
 
 [EXP-076](MOTION_RESULTS.md#paired-differences) measured a large activity loss with a linear classifier. That score alone leaves open whether an alternative readout can recover the missing distinctions. Try magnitudes or products on the same features and compare the competing representation with the same decoder. Check how much the training objective rewards each block of targets.
+
+### `DE-027` — Counting an improvement on one side as closing a gap
+
+In [EXP-077](MOTION_RESULTS.md#registered-recovery-tests), removing the input's time variation gained more than half the original gap on average for the synchronized encoder. The same change also helped its comparator. The matched gap shrank by less than half. Recompute a difference with both arms receiving the proposed remedy and give each its own baseline. The other attempted remedy, nominally balancing the counts of targets, left most of the cost intact.

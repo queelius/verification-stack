@@ -2,7 +2,9 @@
 
 ## Current handoff · 12 December 2026 UTC
 
-Read [STATE](STATE.md) and [PROCEDURE](PROCEDURE.md) first. See [the navigation studies](NAVIGATION.md), [numerical evidence](NAVIGATION_RESULTS.md) and [priorities](BACKLOG.md). The [generated index](LEDGER_STATUS.md) has the live counts. Check the ledgers before allocating IDs.
+Read [STATE](STATE.md) and [PROCEDURE](PROCEDURE.md) first. See [the instrument studies](MEASUREMENTS.md), [navigation studies](NAVIGATION.md) and [priorities](BACKLOG.md). The [generated index](LEDGER_STATUS.md) has the live counts. Check the ledgers before allocating IDs.
+
+**EXP-076 and EXP-077.** [Prediction and activity recognition](MOTION_RESULTS.md#paired-differences) moved in opposite directions. The extra prediction gain came from the timing of the movement. A [quadratic classifier](MOTION_RESULTS.md#changing-the-reader) recovered part of the activity deficit from the very same six numbers. Neither it nor input averaging closed half the gap with matched readers. Balancing the target groups missed the activity criterion. The follow-up reused the original nine test participants. Do not count these as two independent cohorts.
 
 **EXP-064 through EXP-075.** In two unfinished journeys, both first steps can block a shortest route to either destination while still [revealing which person wanted which goal](NAVIGATION_RESULTS.md#destinations-revealed-by-detours). We learned from these detours. A positive scale adjustment captured most of the probability gain. Allowing the fit to change the ranking [lost more journeys than it saved](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) relative to equal word weights. On the [Cora citation graph](NAVIGATION_RESULTS.md#following-references-between-papers), a rule favoring long reference lists beat word overlap. CiteSeer and the unrecorded encyclopedia destinations had too few eligible goals. These results leave long-range planning and the relative density of media open.
 

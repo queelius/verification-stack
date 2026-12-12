@@ -74,7 +74,9 @@ Write the retained value as $z=au+bv$ with $a^2+b^2=1$. The best linear decoder 
 
 Now show the two halves in random order, independently for each training example. The conditional mean becomes $(u,0,0)$. The reduction is $a^2$. The best representation keeps $u$ and we can recover the kind of motion perfectly. Ask for the phase instead and the preferred archive reverses. Give the learner room for both signs and a synchronized archive lets it solve both problems.
 
-The example gives a reason to test what curation changes at a fixed capacity. It also distinguishes two decisions. Preserve the original timing when collecting the data. When training a learner for a particular use, decide how much prediction of that timing should count. [EXP-076](research/prereg/EXP-076.md) tests this distinction on two phone sensors.
+The example gives a reason to test what curation changes at a fixed capacity. It also distinguishes two decisions. Preserve the original timing when collecting the data. When training a learner for a particular use, decide how much prediction of that timing should count.
+
+On [two phone sensors](research/MEASUREMENTS.md), predicting the details of the movement helped reconstruct the missing gyroscope signal. Activity recognition suffered. To investigate whether a representation lost a distinction, first ask what a different reader can recover **from exactly the same features**. [The second classifier](research/MOTION_RESULTS.md#changing-the-reader) improved recognition from the six numbers the first one had seen. Only part of the deficit disappeared. This distinction applies equally to a model trying to read a latent note.
 
 ### 1.4 Why human text is such a rich source
 

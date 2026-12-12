@@ -6,13 +6,13 @@ Updated 12 December 2026 UTC by Shannon (Codex) for Alexander Richard Towell. Fo
 
 **Why start with text?** Alex's [framing](../00-unified-framework.md#14-why-human-text-is-such-a-rich-source) treats observations of many kinds as sources of self-supervision. Human text may be especially rich in long-term plans and goals. Other curated records can preserve those relationships too. The present studies leave the comparison across media open.
 
-[New navigation studies](NAVIGATION.md) · [Navigation evidence](NAVIGATION_RESULTS.md) · [Earlier reassessment](REASSESSMENT.md) · [Historical study notes](COMPARISON_NOTES.md) · [Live index](LEDGER_STATUS.md)
+[Sensor studies](MEASUREMENTS.md) · [Sensor evidence](MOTION_RESULTS.md) · [Navigation](NAVIGATION.md) · [Navigation evidence](NAVIGATION_RESULTS.md) · [Earlier reassessment](REASSESSMENT.md) · [Historical study notes](COMPARISON_NOTES.md) · [Live index](LEDGER_STATUS.md)
 
 ## Current phase
 
-The [index](LEDGER_STATUS.md) lists 72 completed studies, four plans, one aborted startup and 165 claims. EXP-064 through EXP-075 studied self-supervision from human choices, prose and curated links. Eleven studies use the same encyclopedia. The twelfth tests a frozen rule on two citation archives. [EXP-076](MEASUREMENTS.md) changes to physical measurements. We trained small article embeddings, lexical scores and sensor predictors on CPU. No new language-model run, GPU job, checkpoint promotion, release or manuscript change. No outstanding jobs for this work. The papers, Zenodo and Colab remain paused. Independent review is pending.
+The [index](LEDGER_STATUS.md) lists 73 completed studies, four plans, one aborted startup and 168 claims. EXP-064 through EXP-075 studied self-supervision from human choices, prose and curated links. Eleven studies use the same encyclopedia. The twelfth tests a frozen rule on two citation archives. [EXP-076 and EXP-077](MEASUREMENTS.md) change to physical measurements. We trained small article embeddings, lexical scores and sensor predictors on CPU. No new language-model run, GPU job, checkpoint promotion, release or manuscript change. No outstanding jobs for this work. The papers, Zenodo and Colab remain paused. Independent review is pending.
 
-* **What did timing buy?** [Clock alignment](MOTION_RESULTS.md#paired-differences) helped predict the other sensor and hurt the activity judgment with a linear classifier. Check the target weights and the classifier before interpreting this as information loss.
+* **What did timing buy?** [Clock alignment](MOTION_RESULTS.md#paired-differences) helped predict the other sensor and hurt the activity judgment with a linear classifier. A [quadratic classifier](MOTION_RESULTS.md#changing-the-reader) recovered more from the same six numbers. Reweighting the two target groups left much of the loss intact. The follow-up uses the same people.
 * **What is in the observation?** [Pairs of unfinished trips](NAVIGATION_RESULTS.md#destinations-revealed-by-detours) revealed the goal even when either first click would lose a shortest route to either destination. Evidence about five or more steps was sparse. No inference about internal planning depth.
 * **What did fitting add?** [Learning from detours](NAVIGATION_RESULTS.md#learning-from-unfinished-trips) improved probability estimates over chance. A scale-only fit recovered most of the gain. Giving the fitted vocabulary weights control of the route hurt completion relative to adding the scores equally. The [loss arose late](NAVIGATION_RESULTS.md#switching-guides-and-checking-disagreements) on the recorded missions.
 * **Who actually chose?** The [fallback replay](NAVIGATION_RESULTS.md#how-ties-change-action-choices) reproduced 25 fits. A preference for busy pages when the destination lacked a vector explained the entire swing between two tie rules. Data coverage and the deployment rule interacted.
@@ -33,11 +33,11 @@ Seven prior interpretations were superseded in [the evidence ledger](evidence.js
 
 ## First three decisions on resume
 
-1. **Specify the intended use of a new record.** Choose a goal, an action and an outcome with consequences independent of the archive's internal structure. Record failed attempts and available alternatives. Compare prediction, decision and deployed outcomes separately.
+1. **Separate the intended uses of a new record.** For a new sensor archive, specify both a decision requiring exact timing and a coarse judgment with independent labels. Freeze the representation comparisons. Include the six-number summary and compare readouts on the same features. Use fresh participants before generalizing.
 2. **Measure what supervision adds.** Keep an unfitted rule, a scale-only fit and full fitting on matched evidence. Cross early decisions with fixed continuations. Check how often the fallback decides and how its contributions differ across arms.
 3. **Check whether an intervention can be tested.** On development cases count distinct proposals, eligible goals and the effect ceiling before scaling. The navigation evidence alone does not justify a larger model run.
 
-See [the priority queue](BACKLOG.md) and DE-020 through DE-026. Next identifiers here are EXP-077 and CLM-166. Check the ledgers before allocation.
+See [the priority queue](BACKLOG.md) and DE-020 through DE-027. Next identifiers here are EXP-078 and CLM-169. Check the ledgers before allocation.
 
 ## Outstanding questions from the historical review
 
@@ -57,6 +57,6 @@ python3 phase1_pilot/scripts/mine_research.py audit
 cd phase1_pilot && uv run pytest -q
 ~~~
 
-[Navigation checks](NAVIGATION.md#how-to-check-the-work) include independent rollouts and detour pairing. The [earlier checks](COMPARISON_NOTES.md#how-to-check-this-review) reproduce the four saved diagnostics. Include both optional solvers with `uv run --with scipy==1.18.1 --with ortools==9.15.6755 pytest -v`. Preserve historical input files and log new trials separately.
+[Instrument checks](MEASUREMENTS.md#reproduction) cover clock shifts, regressions and activity classifiers. [Navigation checks](NAVIGATION.md#how-to-check-the-work) include independent rollouts and detour pairing. The [earlier checks](COMPARISON_NOTES.md#how-to-check-this-review) reproduce the four saved diagnostics. Include both solvers and tokenizer checks with `uv run --with scipy==1.18.1 --with ortools==9.15.6755 --with transformers==5.24.1 pytest -v`. Preserve historical input files and log new trials separately.
 
 [GitHub](https://github.com/queelius/verification-stack) holds implementation, plans and small results. [Models](https://huggingface.co/queelius/verification-stack-models) and [datasets](https://huggingface.co/datasets/queelius/verification-stack-data) hold promoted artifacts. The [December 11 inventory](HANDOFF_CODEX.md#4-artifacts) records their revisions. A promoted checkpoint records a particular run. Its name does not establish the proposed mechanism.
