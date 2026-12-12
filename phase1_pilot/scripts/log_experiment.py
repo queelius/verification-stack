@@ -436,6 +436,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Regenerate research/REPLAY_RESULTS.md from EXP-060 through EXP-063 without changing the ledger",
     )
     parser.add_argument(
+        "--render-navigation", action="store_true",
+        help="Regenerate research/NAVIGATION_RESULTS.md without changing the ledger",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Validate and print JSONL record + Pareto table without modifying any files",
@@ -445,11 +449,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    if args.render_review:
-        if args.metrics or args.exp_id or args.render_only or args.update_markdown:
-            print("Use --render-review separately from ledger operations", file=sys.stderr)
+    if args.render_review or args.render_navigation:
+        if (args.metrics or args.exp_id or args.render_only or args.update_markdown
+                or (args.render_navigation and args.render_review)):
+            print("Use one report renderer separately from ledger operations", file=sys.stderr)
             return 2
-        if __package__:
+        if args.render_navigation:
+            if __package__:
+                from .navigation.render import render
+            else:
+                from navigation.render import render
+        elif __package__:
             from .review60.render import render
         else:
             from review60.render import render
@@ -457,7 +467,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.dry_run:
             print(content, end="")
         else:
-            path = REPO_ROOT / "research" / "REPLAY_RESULTS.md"
+            report = "NAVIGATION_RESULTS.md" if args.render_navigation else "REPLAY_RESULTS.md"
+            path = REPO_ROOT / "research" / report
             path.write_text(content, encoding="utf-8")
             print(f"Regenerated {path}")
         return 0

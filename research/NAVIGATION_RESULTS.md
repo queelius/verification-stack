@@ -1,0 +1,136 @@
+# Navigation evidence
+
+Generated with the navigation option of [log_experiment.py](../phase1_pilot/scripts/log_experiment.py). Each section links to its protocol and raw counts. See [the research note](NAVIGATION.md) for interpretation. All studies share one [Wikispeedia graph](https://snap.stanford.edu/data/wikispeedia.html).
+
+A mission is a start article and a goal article. A shortest route may have several valid openings. Every one receives credit. +1 and +2 allow extra clicks beyond the shortest route. Brackets give paired 95% percentile intervals from resampling whole destinations. They describe variation in the mix of goals for the fitted models on this graph.
+
+## First clicks
+
+[EXP-064](prereg/EXP-064.md) · [Metrics](../phase1_pilot/results/exp064_navigation.json) · Code `79589b4b22` · 4.90 s on CPU
+
+Each percentage is the fraction of first choices that already put a finish out of reach, even with perfect play afterward. The budgets add zero, one or two clicks to the shortest route. Training records only. Equal mission averages the records within each start–goal pair first. Uniform draws a legal link at random, weighted by the same records.
+
+| Status · distance | Records | Missions | Shortest | Equal mission | +1 | Uniform +1 | +2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Finished · 2 | 9,145 | 5,889 | 63.2% | 56.7% | 10.2% | 32.1% | 0.1% |
+| Finished · 3+ | 27,164 | 13,732 | 44.1% | 37.7% | 1.9% | 6.1% | 0.0% |
+| Unfinished · 2 | 1,423 | 1,185 | 91.3% | 90.4% | 28.8% | 41.0% | 0.9% |
+| Unfinished · 3+ | 13,007 | 8,771 | 60.0% | 53.2% | 4.8% | 8.4% | 0.0% |
+
+Among 17,971 observations on 4,539 repeated, completed missions at distance three or more, the best fixed choice per mission would match 9,077 clicks in sample. Requiring a shortest route reduces this to 6,505.
+
+## Destination pairing
+
+[EXP-065](prereg/EXP-065.md) · [Metrics](../phase1_pilot/results/exp065_pairing.json) · Code `1ef00fd8ac` · 13.74 s on CPU
+
+The training split supplied 120,243 decisions. Fold 0 includes 3,277 distinct missions at distance three or more. Forecasts use only the 2,046 with valid completed first choices. Average within each mission first. Loss is in nats. Outdegree ranks options with no calibrated probability scale. Shuffle averages five within-page permutations throughout.
+
+| Guide | Loss | Click match | Optimal first | Shortest | +1 | +2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Page only | 2.786 | 17.8% | 45.6% | 1.7% | 3.3% | 5.0% |
+| Within-page shuffle | 2.758 | 19.1% | 47.8% | 2.4% | 4.9% | 7.2% |
+| Paired clicks | 2.699 | 21.5% | 49.4% | 7.5% | 16.1% | 23.9% |
+| Outdegree | — | 22.3% | 64.1% | 4.0% | 6.7% | 7.4% |
+
+With a two-click lookup, the same guides can always finish when an unvisited intermediary links directly to the goal and time permits. Conversion divides the unaided +1 finish rate by the +1 rate with lookup. For shuffles this divides the two averages.
+
+| Guide | Shortest | +1 | +2 | Conversion without help |
+| --- | ---: | ---: | ---: | ---: |
+| Page only | 29.4% | 42.4% | 49.2% | 7.8% |
+| Within-page shuffle | 31.8% | 45.3% | 52.7% | 10.8% |
+| Paired clicks | 34.1% | 49.1% | 58.3% | 32.8% |
+| Outdegree | 45.4% | 57.1% | 59.9% | 11.8% |
+
+Paired clicks against each comparator. Positive differences favor the paired rule. Loss reduction is in nats. Completion differences are in percentage points.
+
+| Comparator | Loss reduction | +1 | +1 with lookup |
+| --- | ---: | ---: | ---: |
+| Page only | +0.087 [+0.073, +0.103] | +12.79 [+11.47, +14.09] | +6.71 [+5.49, +7.87] |
+| Within-page shuffle | +0.059 [+0.046, +0.073] | +11.22 [+10.03, +12.43] | +3.87 [+2.82, +4.92] |
+
+Switch the goal on 2,253 constructed pairs of tasks, keeping the start, distance and training frequency band. The two sets of optimal first moves are disjoint.
+
+| Guide | Changed move | Both optimal |
+| --- | ---: | ---: |
+| Page only | 0.0 | 0.0 |
+| Within-page shuffle | 789.8 | 47.2 |
+| Paired clicks | 681.0 | 75.0 |
+| Outdegree | 0.0 | 0.0 |
+
+Mean work per mission for the full +2 rollout. An adjacency test asks whether a candidate links to the destination. The two budgets below both include a forced finish if the goal is visible.
+
+| Guide | Calls | Links ranked | Calls with lookup | Links ranked with lookup | Adjacency tests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Page only | 5.3 | 436.1 | 4.6 | 254.0 | 326.4 |
+| Within-page shuffle | 5.3 | 432.2 | 4.6 | 245.5 | 322.0 |
+| Paired clicks | 5.1 | 396.2 | 4.5 | 226.1 | 306.1 |
+| Outdegree | 5.2 | 963.7 | 4.3 | 487.0 | 619.5 |
+
+## Two checks
+
+[EXP-066](prereg/EXP-066.md) · [Metrics](../phase1_pilot/results/exp066_probes.json) · Code `e455389162` · 36.27 s on CPU
+
+Fold 1 contains 3,166 missions. Each allows one extra click. The unassisted guide chooses a link and follows it. Exhaustive lookup finds any legal two-click finish. Ranked links counts the mean number of candidates scored along the ordinary route.
+
+| Guide | Unaided | Rate | Exhaustive | Rate | Ranked links |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Outdegree | 216 | 6.8% | 1856 | 58.6% | 766.3 |
+| Paired clicks | 516 | 16.3% | 1550 | 49.0% | 333.1 |
+
+Reserve one alternative check with three clicks left and one with two left. The first two columns are finish rates. The remaining columns use the outdegree guide. Recovery is the share of possible extra finishes obtained. Probes is actual mean usage. New goal covers 211 missions with no destination events in training.
+
+| Probe choice | Outdegree guide | Paired guide | Recovery | Probes | New goal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Uniform alternative | 7.8% | 17.4% | 1.8% | 1.95 | 0.3% |
+| Outdegree | 8.7% | 19.6% | 3.6% | 1.94 | 0.9% |
+| Page only | 8.7% | 17.2% | 3.7% | 1.95 | 0.0% |
+| Within-page shuffle | 10.3% | 17.8% | 6.6% | 1.94 | 0.0% |
+| Paired clicks | 20.3% | 21.2% | 26.0% | 1.88 | 0.0% |
+| Subject overlap | 14.6% | 23.2% | 15.0% | 1.90 | 2.8% |
+| Both titles masked | 33.6% | 32.9% | 51.8% | 1.78 | 8.1% |
+| Body similarity | 36.4% | 34.5% | 57.1% | 1.76 | 10.0% |
+| Goal title in body | 43.1% | 40.4% | 70.1% | 1.69 | 19.4% |
+
+Article lookup indexed 14,246,852 body tokens from 4,604 articles. The subject index has 5,204 assignments. These comparisons fix check capacity, while data access and preprocessing costs vary.
+
+Paired differences in points for the outdegree guide, except the final row comparing guides with the paired probe rule fixed.
+
+| Comparison | Finish difference |
+| --- | ---: |
+| Paired clicks minus shuffled | +10.01 [+8.67, +11.31] |
+| Subject overlap minus degree | +5.91 [+4.79, +7.01] |
+| Masked similarity minus degree | +24.95 [+23.01, +26.89] |
+| Body similarity minus degree | +27.70 [+25.69, +29.65] |
+| Goal title minus body similarity | +6.73 [+4.79, +8.63] |
+| Outdegree guide minus paired guide | -0.88 [-2.71, +0.89] |
+
+## Final links
+
+[EXP-067](prereg/EXP-067.md) · [Metrics](../phase1_pilot/results/exp067_last_link.json) · Code `60f8dbe306` · 36.18 s on CPU
+
+9,430 new start–goal combinations for 3,307 goals. Of 120,243 events, 23,055 were followed by the goal via a real link. The other 97,188 include 5,088 with a direct edge available. Each ablation holds the page scores and denominators fixed. The first two rates are finishes within one extra click. The last three score only the opening move.
+
+| Evidence | Finishes | Rate | With lookup | Optimal at 3 | At 4 | At 5+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Page only | 312.0 | 3.3% | 44.3% | 37.2% | 84.7% | 98.1% |
+| Final link witnessed | 973.0 | 10.3% | 44.3% | 37.2% | 84.7% | 98.1% |
+| Other events | 675.0 | 7.2% | 52.6% | 45.4% | 85.6% | 98.1% |
+| No direct edge | 336.0 | 3.6% | 52.6% | 45.4% | 85.6% | 98.1% |
+| All pairings | 1,604.0 | 17.0% | 52.6% | 45.4% | 85.6% | 98.1% |
+| Within-page shuffle | 504.0 | 5.3% | 47.2% | 41.0% | 85.7% | 98.2% |
+| Outdegree | 1,117.0 | 11.8% | 64.8% | 55.5% | 92.7% | 99.4% |
+
+Final-link witnesses alone retain 51.2% of the improvement over page counts. The interaction is +2.84 [+2.20, +3.51] points. Gains from adding the two sets separately need not sum to the gain from combining them.
+
+First choices on 6,123 missions four or more clicks away. Counts of gains and losses compare the full model with page counts on the same cases.
+
+| Distance | Missions | Moves changed | Optimal gained | Optimal lost | Page only optimal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Three | 3307 | 732 | 312 | 41 | 1230 |
+| Four | 3306 | 240 | 51 | 20 | 2800 |
+| Five or more | 2817 | 22 | 2 | 2 | 2764 |
+
+| Full pairing minus | Unaided | With lookup | Optimal opening at 4+ |
+| --- | ---: | ---: | ---: |
+| Page only | +13.70 [+12.94, +14.48] | +8.24 [+7.51, +8.94] | +0.51 [+0.23, +0.79] |
+| Within-page shuffle | +11.66 [+10.96, +12.44] | +5.36 [+4.72, +6.00] | -0.07 [-0.31, +0.19] |

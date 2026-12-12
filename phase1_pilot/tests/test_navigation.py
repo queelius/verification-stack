@@ -139,3 +139,15 @@ def test_tamper_evident_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(bundle, "SHA256", hashlib.sha256(b"toy").hexdigest())
     bundle.fetch()
     assert bundle.ARCHIVE.read_bytes() == b"toy"
+
+
+def test_navigation_tables_generated_in_repository(capsys: pytest.CaptureFixture[str]) -> None:
+    from scripts.log_experiment import main
+    from scripts.navigation.render import render
+    root = Path(__file__).resolve().parents[2]
+    wanted = (root / "research" / "NAVIGATION_RESULTS.md").read_text()
+    assert render(root) == wanted
+    assert main(["--render-navigation", "--dry-run"]) == 0
+    assert capsys.readouterr().out == wanted
+    assert main(["--render-navigation", "--render-review"]) == 2
+    assert main(["--render-navigation", "--exp-id", "EXP-000"]) == 2
