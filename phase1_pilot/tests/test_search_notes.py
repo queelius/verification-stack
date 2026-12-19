@@ -216,8 +216,28 @@ def test_python_bg_dataset_offline_file_disjoint_and_symbol_dependent(
     eval_files = {ex.metadata["source_file"] for ex in eval_def}
     train_hashes = {ex.metadata["file_sha256"] for ex in train_def}
     eval_hashes = {ex.metadata["file_sha256"] for ex in eval_def}
+    train_cf_files = {ex.metadata["cf_source_file"] for ex in train_def}
+    eval_cf_files = {ex.metadata["cf_source_file"] for ex in eval_def}
     assert train_files.isdisjoint(eval_files)
     assert train_hashes.isdisjoint(eval_hashes)
+    assert eval_cf_files.isdisjoint(train_files)
+    assert train_cf_files.isdisjoint(eval_files)
+
+    # Small split edge case (eval has 1 file): counterfactual must NOT leak a train file.
+    tr_small, ev_small = build_python_bg_dataset(max_examples=4, seed=0)
+    assert len(ev_small) == 1
+    assert ev_small[0].metadata["cf_source_file"] == "synthetic_fallback"
+    assert ev_small[0].metadata["cf_source_file"] not in {
+        e.metadata["source_file"] for e in tr_small
+    }
+
+    # Preregistered L2 pool capacity check: >= 100 file-disjoint eval examples offline.
+    tr_l2, ev_l2 = build_python_bg_dataset(max_examples=500, seed=7901)
+    assert len(ev_l2) >= 100
+    tr_l2_files = {e.metadata["source_file"] for e in tr_l2}
+    ev_l2_files = {e.metadata["source_file"] for e in ev_l2}
+    assert tr_l2_files.isdisjoint(ev_l2_files)
+    assert {e.metadata["cf_source_file"] for e in ev_l2}.isdisjoint(tr_l2_files)
 
     for ex in train_def + eval_def:
         assert ex.domain == "python_bg"
@@ -258,6 +278,7 @@ def test_python_bg_dataset_offline_file_disjoint_and_symbol_dependent(
     assert {e.metadata["source_file"] for e in tr_custom}.isdisjoint(
         {e.metadata["source_file"] for e in ev_custom}
     )
+    assert ev_custom[0].metadata["cf_source_file"] == "synthetic_fallback"
 
 
 def test_prompt_formatting_and_literal_excerpt_budget() -> None:
@@ -548,3 +569,33 @@ def test_summarize_eval_records_rescues_damage_and_targeted_swap() -> None:
     flat = [r["arms"] for r in (rec0, rec1, rec2)]
     assert summarize_eval_records(serialized) == summary
     assert summarize_eval_records(flat) == summary
+
+    # Tie tolerance regression (DE-023): ±5e-7 float/bf16 jitter counts as a tie under default 1e-6.
+    rec_jitter = {
+        "example_id": "jitter",
+        "arms": {
+            "branch_0": NoteArmScores(
+                local_only=_cs(-2.0, -1.0),
+                full_context=_cs(-1.0, -0.5),
+                literal_excerpt=_cs(-2.0, -1.0),
+                note_matched=_cs(-2.0 + 5e-7, -1.0),
+                note_swapped=_cs(-2.0, -1.0),
+                full_plus_note=_cs(-1.0, -0.5),
+            ),
+            "branch_1": NoteArmScores(
+                local_only=_cs(-2.0, -1.0),
+                full_context=_cs(-1.0, -0.5),
+                literal_excerpt=_cs(-2.0, -1.0),
+                note_matched=_cs(-2.0 - 5e-7, -1.0),
+                note_swapped=_cs(-2.0, -1.0),
+                full_plus_note=_cs(-1.0, -0.5),
+            ),
+        },
+    }
+    j_default = summarize_eval_records([rec_jitter])
+    assert j_default["rescues_vs_local"] == 0
+    assert j_default["damage_vs_local"] == 0
+    assert j_default["ties_vs_local"] == 2
+    assert j_default["both_branches_improve_vs_local_count"] == 0
+    j_strict = summarize_eval_records([rec_jitter], tie_tol=0.0)
+    assert j_strict["rescues_vs_local"] == 1 and j_strict["damage_vs_local"] == 1

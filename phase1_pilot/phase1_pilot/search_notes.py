@@ -495,6 +495,10 @@ _SKIP_DIR_NAMES: frozenset[str] = frozenset(
         "venv",
         "distutils",
         "runs",
+        "encodings",
+        "pydoc_data",
+        "lib-dynload",
+        "__phello__",
     }
 )
 
@@ -812,18 +816,19 @@ def _discover_python_files(source_dirs: list[str] | None) -> list[tuple[str, Pat
                 _walk_dir(p, f"src{idx}_{p.name}", recursive=True)
         return discovered
 
-    # Default offline sources: local repo code first, then Python stdlib modules.
+    # Default offline sources: local repo code first (all tracks), then Python stdlib recursively.
     pkg_dir = Path(__file__).resolve().parent
     pilot_dir = pkg_dir.parent
+    repo_root = pilot_dir.parent
     _walk_dir(pkg_dir, "repo/phase1_pilot", recursive=True)
     _walk_dir(pilot_dir / "scripts", "repo/scripts", recursive=False)
+    for track_dir in ("track2_h2", "track3_h3"):
+        tpath = repo_root / track_dir
+        if tpath.is_dir():
+            _walk_dir(tpath, f"repo/{track_dir}", recursive=True)
 
     stdlib_dir = Path(os.__file__).resolve().parent
-    _walk_dir(stdlib_dir, "stdlib", recursive=False)
-    for subpkg in ("collections", "email", "http", "json", "logging", "urllib", "xml"):
-        sub_path = stdlib_dir / subpkg
-        if sub_path.is_dir():
-            _walk_dir(sub_path, f"stdlib/{subpkg}", recursive=True)
+    _walk_dir(stdlib_dir, "stdlib", recursive=True)
 
     return discovered
 
@@ -872,7 +877,7 @@ def build_python_bg_dataset(
             source=source,
             file_label=label,
             file_hash=file_hash,
-            max_per_file=2,
+            max_per_file=3,
         )
         if raw_items:
             by_file.append((label, raw_items))
@@ -924,13 +929,13 @@ def build_python_bg_dataset(
     def _materialize(
         items: list[dict[str, Any]],
         split_name: str,
-        fallback_pool: list[dict[str, Any]],
     ) -> list[NoteExample]:
         examples: list[NoteExample] = []
         n = len(items)
         for idx, item in enumerate(items):
             cf_item: dict[str, Any] | None = None
-            # Prefer a counterfactual background from a different file in the SAME split.
+            # Strictly pair counterfactual background from a different file in the SAME split
+            # (never cross-split, preventing any train->eval file leakage).
             for offset in range(1, n):
                 cand = items[(idx + offset) % n]
                 if (
@@ -939,14 +944,6 @@ def build_python_bg_dataset(
                 ):
                     cf_item = cand
                     break
-            if cf_item is None:
-                for cand in fallback_pool:
-                    if (
-                        cand["source_file"] != item["source_file"]
-                        and cand["background"] != item["background"]
-                    ):
-                        cf_item = cand
-                        break
             if cf_item is None:
                 cf_bg = "# Empty alternative module background\n"
                 cf_file = "synthetic_fallback"
@@ -975,8 +972,8 @@ def build_python_bg_dataset(
             )
         return examples
 
-    train_examples = _materialize(train_raw, "train", eval_raw)
-    eval_examples = _materialize(eval_raw, "eval", train_raw)
+    train_examples = _materialize(train_raw, "train")
+    eval_examples = _materialize(eval_raw, "eval")
     return train_examples, eval_examples
 
 
@@ -1361,14 +1358,19 @@ def _mean(values: Sequence[float]) -> float:
     return float(sum(values) / len(values)) if values else 0.0
 
 
-def summarize_eval_records(records: list[dict]) -> dict:
+def summarize_eval_records(records: list[dict], tie_tol: float = 1e-6) -> dict:
     """Aggregate 6-arm multi-branch evaluation records into decision-ready metrics.
 
     Accepts records of the canonical form:
         `{"example_id": ..., "arms": dict[str, NoteArmScores], "metadata": {...}}`
     as well as `"branches"` / `"branch_scores"` keys, direct `evaluate_note_arms` dicts,
     or JSON-serialized `asdict(...)` dicts.
+
+    `tie_tol` treats deltas within `[-tie_tol, +tie_tol]` as ties (avoiding bf16/float
+    jitter being counted as rescues or damage; see `DE-023`).
     """
+    if tie_tol < 0.0:
+        raise ValueError(f"tie_tol must be >= 0, got {tie_tol}")
     if not records:
         zeros = {arm: 0.0 for arm in ARM_NAMES}
         return {
@@ -1496,37 +1498,37 @@ def summarize_eval_records(records: list[dict]) -> dict:
             ex_literal_deltas.append(d_literal)
             ex_swap_deltas.append(d_swap)
 
-            if d_local > 0.0:
+            if d_local > tie_tol:
                 rescues_local += 1
-            elif d_local < 0.0:
+            elif d_local < -tie_tol:
                 damage_local += 1
             else:
                 ties_local += 1
 
-            if d_literal > 0.0:
+            if d_literal > tie_tol:
                 rescues_literal += 1
-            elif d_literal < 0.0:
+            elif d_literal < -tie_tol:
                 damage_literal += 1
             else:
                 ties_literal += 1
 
-        if all(d > 0.0 for d in ex_local_deltas):
+        if all(d > tie_tol for d in ex_local_deltas):
             both_local += 1
-        if all(d > 0.0 for d in ex_literal_deltas):
+        if all(d > tie_tol for d in ex_literal_deltas):
             both_literal += 1
-        if all(d > 0.0 for d in ex_swap_deltas):
+        if all(d > tie_tol for d in ex_swap_deltas):
             both_swapped += 1
 
         ex_sum_local = sum(ex_local_deltas)
-        if ex_sum_local > 0.0:
+        if ex_sum_local > tie_tol:
             ex_rescues_local += 1
-        elif ex_sum_local < 0.0:
+        elif ex_sum_local < -tie_tol:
             ex_damage_local += 1
 
         ex_sum_literal = sum(ex_literal_deltas)
-        if ex_sum_literal > 0.0:
+        if ex_sum_literal > tie_tol:
             ex_rescues_literal += 1
-        elif ex_sum_literal < 0.0:
+        elif ex_sum_literal < -tie_tol:
             ex_damage_literal += 1
 
         if edited_id in branch_arms:
