@@ -12,12 +12,12 @@
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
 | `H2` | 25 | 3 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 46 | 19 | 5 | 29 | 7 |
+| `RQ-01` | 47 | 21 | 5 | 29 | 7 |
 | `RQ-02` | 37 | 10 | 3 | 16 | 1 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 22 | 17 | 2 | 4 | 0 |
+| `RQ-04` | 23 | 19 | 2 | 4 | 0 |
 
-## Ledger Totals: 74 completed, 4 planned/preregistered, 2 aborted (80 total records), 171 structured claims (163 active), 119.72 GPU-hours + 19.18 CPU-hours (138.90 total logged compute-hours).
+## Ledger Totals: 75 completed, 4 planned/preregistered, 2 aborted (81 total records), 174 structured claims (166 active), 121.59 GPU-hours + 19.18 CPU-hours (140.77 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -34,10 +34,11 @@ _None — every preregistered experiment is logged._
 | `EXP-075a` | `aborted` | EXP-075 first attempt, missing input archive |
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 
-## Completed Experiments (74 Verified)
+## Completed Experiments (75 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-079` | 2026-12-19 | 1.87 | GPU-hr | `CLM-172`, `CLM-173`, `CLM-174` | `phase1_pilot/results/exp079_stage1_qwen15b_s7901.json` | `STAGE1_STOPLOSS_CEILING_MIXED_TREE_FALSIFIED_HINDSIGHT_CONFIRMED` |
 | `EXP-078` | 2026-12-12 | 0.01 | CPU-hr | `CLM-169`, `CLM-170`, `CLM-171` | `phase1_pilot/results/exp078_motion_sense.json` | `H78A_MISSED_H78B_MET_H78C_MET_H78D_MISSED` |
 | `EXP-077` | 2026-12-12 | 0.00 | CPU-hr | `CLM-166`, `CLM-167`, `CLM-168` | `phase1_pilot/results/exp077_readout.json` | `H77A_MISSED_H77B_MISSED_H77C_MISSED_H77D_MISSED` |
 | `EXP-076` | 2026-12-12 | 0.00 | CPU-hr | `CLM-163`, `CLM-164`, `CLM-165` | `phase1_pilot/results/exp076_motion.json` | `H76A_MET_H76B_MISSED_H76B_REVERSE_MET_H76C_MISSED_H76D_MISSED` |

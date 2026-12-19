@@ -6,6 +6,18 @@
 
 ---
 
+## Search-driven discrete notes under background deletion
+
+### `EXP-079` — Stage 1 search ceiling: flat Best-of-N vs. matched-budget tree search (`2026-12-19`, strict Stage 1 stop-loss)
+
+[Preregistration and post-mortem](prereg/EXP-079.md) · [Stage 1 Metrics](../phase1_pilot/results/exp079_stage1_qwen15b_s7901.json) · `CLM-172`–`CLM-174` · `DE-028`
+
+Ran L2 Stage 1 on frozen `Qwen/Qwen2.5-1.5B` (`seed=7901`, `an21.siue` A100 MIG, `1.87` GPU-hrs / `6727.2s`, `$0`, commit `5619e0a`, `N_eval=100` / `200` branches per domain, `BACKGROUND_DELETED`, `max_note_tokens=32`, `budget_tokens=256`, `zero_var_frac=0.000`, `98%–100%` unique notes). Background necessity passed strongly (`full - local`: `+7.458 nats` on `state_tracking`; `+6.955 nats` on `python_bg`).
+
+- **`H_tree_vs_bon` falsified on both domains (`CLM-172`, `DE-028`):** At matched reader scoring calls (`1,600 == 1,600`) and non-exceeding generated tokens (`12,688` vs. `25,257` on `state_tracking`; `12,778` vs. `25,474` on `python_bg`), stepwise `TREE_SEARCH` trailed flat `BEST_OF_N` everywhere under `MULTI_BRANCH` scoring (`-0.902 nats` / `-3.0 pp` both-branch on `state_tracking`; `-0.496 nats` / `-7.0 pp` both-branch / `-10.0 pp` net outcome rate on `python_bg`). Intermediate prefix scoring consumes half the reader calls and halves terminal candidates.
+- **`H_hindsight_trap` confirmed on both domains (`CLM-173`):** Under `BEST_OF_N`, selecting on `branch_0` alone (`SINGLE_BRANCH`) overfit heavily (`+1.424` / `+2.070 nats` hindsight gap), losing `-1.236 nats` on unseen `branch_1` on `state_tracking` (`+5.704` vs. `+6.940` search-time gain) and `-1.225 nats` / `-22.0 pp` both-branch (`44.0% -> 66.0%`, net rescues `+72 -> +124`) on `python_bg` vs. `MULTI_BRANCH`, while `MULTI_BRANCH` flipped `state_tracking` vs. `literal_excerpt` mean from `-0.213` to `+0.191 nats`.
+- **`H_search_ceiling` failed strict Stage 1 stop-loss vs. equal-length `literal_excerpt` (`CLM-174`, `EXP-079.md` §4.3.2):** `BoN-Multi` strongly beat `local_only` and `note_swapped` on both domains (`state_tracking`: `+6.798 nats` vs. local, `+4.325 nats` vs. swapped, `91.1%` recovery, `100.0%` both-branch, `+200/200` net rescues; `python_bg`: `+2.491 nats` vs. local, `+2.603 nats` vs. swapped, `35.7%` recovery, `66.0%` both-branch, `+124/200` net rescues; intact-prefix `full_plus_note - full`: `+0.230` / `+0.062 nats`). Against equal-length `literal_excerpt`, however, `BoN-Multi` missed net rescues on `state_tracking` (`-4/200` branches, `-6/100` examples, `29.0%` both-branch > literal despite `+0.191 nats` mean at weak `0.72×` compression, $K^*=7$, where `literal_excerpt` copies entire 1-event stories verbatim for `88.6%` recovery) and lost decisively on `python_bg` (`-1.474 nats`, `-48/200` branches, `17.0%` both-branch > literal at `0.27×` compression, $K^*=2$, where `69.0%` of AST-referenced symbols sit in the first 130 chars). Stage 2 ExIt was halted under the strict stop-loss; two scoped follow-up forks are queued in [`research/BACKLOG.md`](BACKLOG.md).
+
 ## Synchronized instruments
 
 ### `EXP-076` — What is the value of keeping two instruments in time?

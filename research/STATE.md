@@ -1,6 +1,6 @@
 # Verification stack · current state
 
-Updated 12 December 2026 UTC by Shannon (Codex) for Alexander Richard Towell. Former repository name `big-probs`.
+Updated 19 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Former repository name `big-probs`.
 
 **The central question is how a learner can tell when to think longer, trust a check or obtain a new observation.** Measure the change in final outcomes on the incoming population. Count both rescues and damage, including the cases a procedure never touches. Charge for the entire decision.
 
@@ -12,7 +12,10 @@ Updated 12 December 2026 UTC by Shannon (Codex) for Alexander Richard Towell. Fo
 
 **Alex is considering setting aside or redirecting work on prepended thoughts.** In his primary proposal put a thought written from the prefix before the intact text. Score only the subsequent observed words. Removing earlier text is a second, compression proposal. [The comparison with TRIP](../01-ssl-as-rl-latent-cot.md#what-has-been-tried) and [the dated public record](PREPEND_HISTORY.md) distinguish the early pilots from corpus pretraining. The decision is open.
 
-The [index](LEDGER_STATUS.md) lists 74 completed studies, four plans, two aborted runs and 171 claims. EXP-064 through EXP-075 studied self-supervision from human choices, prose and curated links. Eleven studies use the same encyclopedia. The twelfth tests a frozen rule on two citation archives. [EXP-076 through EXP-078](MEASUREMENTS.md) use physical measurements from two independent archives. We trained small article embeddings, lexical scores and sensor predictors on CPU. No new language-model run, GPU job, checkpoint promotion, release or manuscript change. No outstanding jobs for this work. The papers, Zenodo and Colab remain paused. Independent review is pending.
+The [index](LEDGER_STATUS.md) lists 75 completed studies, four plans, two aborted runs and 174 claims (`121.59` GPU-hours + `19.18` CPU-hours logged). [EXP-079](prereg/EXP-079.md) ran L2 Stage 1 on frozen `Qwen/Qwen2.5-1.5B` (`an21.siue` A100 MIG, `1.87` GPU-hrs, `$0`, commit `5619e0a`) under `BACKGROUND_DELETED` (`[Z, L]` strict reader restart) on `state_tracking` and `python_bg` (`N_eval=100` / 200 branches per domain). No Stage 2 training, checkpoint promotion, release or manuscript change was executed. The papers, Zenodo and Colab remain paused.
+
+* **What did `EXP-079` Stage 1 establish?** (`CLM-172`–`CLM-174`, `DE-028`, [`exp079_stage1_qwen15b_s7901.json`](../phase1_pilot/results/exp079_stage1_qwen15b_s7901.json)) Background necessity passed strongly (`+7.458` / `+6.955 nats`). **`H_tree_vs_bon` was falsified decisively** at matched reader calls (`1,600 == 1,600`, `tree_toks <= bon_toks`): tree search lost `-0.902 nats` (`state_tracking`) and `-0.496 nats` (`python_bg`) to flat `BEST_OF_N` (`DE-028`). **`H_hindsight_trap` was confirmed** on both domains: `SINGLE_BRANCH` overfit `branch_0` and lost `-1.236 nats` (`state_tracking`) and `-1.225 nats` / `-22.0 pp` both-branch (`python_bg`) on unseen `branch_1` vs. `MULTI_BRANCH`. **`H_search_ceiling` triggered the strict Stage 1 stop-loss (`EXP-079.md` §4.3.2)** against equal-length `literal_excerpt`: `BoN-Multi` strongly beat `local_only` and `note_swapped` (`+6.798` / `+2.491 nats` vs. local; `91.1%` / `35.7%` recovery; `+200` / `+124` net rescues) and edged `literal_excerpt` on mean on `state_tracking` (`+0.191 nats` at weak `0.72×` compression, $K^*=7$), but missed net rescues vs. `literal_excerpt` on both domains (`-4/200` on `state_tracking`, `-48/200` / `-1.474 nats` on `python_bg` at `0.27×` compression, $K^*=2$).
+* **Prior CPU sequence and sensor studies (`EXP-064`–`EXP-078`):** Eleven encyclopedia navigation studies, one citation-graph transfer test, and three physical-sensor studies ([EXP-076–078](MEASUREMENTS.md)) ran on CPU with no GPU spend.
 
 * **What did timing buy?** [Clock alignment](MOTION_RESULTS.md#paired-differences) helped predict the other sensor and hurt the activity judgment with a linear classifier. A [quadratic classifier](MOTION_RESULTS.md#changing-the-reader) recovered more from the same six numbers. Reweighting the two target groups left much of the loss intact. The follow-up uses the same people. [MotionSense](MOTION_RESULTS.md#a-second-phone-archive) replicated the activity reversal and partial recovery with new participants.
 * **What is in the observation?** [Pairs of unfinished trips](NAVIGATION_RESULTS.md#destinations-revealed-by-detours) revealed the goal even when either first click would lose a shortest route to either destination. Evidence about five or more steps was sparse. No inference about internal planning depth.
@@ -35,11 +38,13 @@ Seven prior interpretations were superseded in [the evidence ledger](evidence.js
 
 ## First three decisions on resume
 
-1. **Assess a narrower question before committing more compute.** Does a single note improve predictions across [two different continuations](../01-ssl-as-rl-latent-cot.md#would-the-same-thought-help-with-a-different-continuation) when written before the branch is known? Hold the full text and reader fixed. Measure help on both branches and the effect of changing one independent fact. Test replacing older text separately.
+1. **Choose the `EXP-079` follow-up fork (using flat `BEST_OF_N` + `MULTI_BRANCH` only; never short-note tree search per `DE-028`):**
+   - *Fork A (exploratory Stage 2 `BEST_OF_N` ExIt):* Test `H_exit_transfer` on frozen-reader `Qwen/Qwen2.5-1.5B` LoRA writer vs. `base_writer` and matched-step `random_notes` SFT on single-sample zero-search test notes (also resolves Stage 1's asymmetric `swap_delta` check cleanly; explicitly tag as post-stop-loss exploratory).
+   - *Fork B (tight-compression `<0.25×` `state_tracking` ceiling):* Restrict `max_note_tokens=12–16` (or longer multi-event histories) so equal-length `literal_excerpt` cannot copy whole stories verbatim, giving a clean compression test vs. `literal_excerpt` before any L3 spend.
 2. **Measure what supervision adds.** Keep an unfitted rule, a scale-only fit and full fitting on matched evidence. Cross early decisions with fixed continuations. Check how often the fallback decides and how its contributions differ across arms.
 3. **Check whether an intervention can be tested.** On development cases count distinct proposals, eligible goals and the effect ceiling before scaling. The navigation evidence alone does not justify a larger model run.
 
-See [the priority queue](BACKLOG.md) and DE-020 through DE-027. Next identifiers here are EXP-079 and CLM-172. Check the ledgers before allocation.
+See [the priority queue](BACKLOG.md) and DE-020 through DE-028. Next identifiers here are EXP-080 and CLM-175. Check the ledgers before allocation.
 
 ## Outstanding questions from the historical review
 
