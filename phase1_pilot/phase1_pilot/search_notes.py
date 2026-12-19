@@ -161,10 +161,82 @@ _EVAL_QUERY_TEMPLATES: tuple[str, ...] = (
     "To find the {obj}, {actor} opens up the",
 )
 
+# Strictly train/eval-disjoint benign narrative distractors (zero overlap with any
+# object, color, container-noun, or move/swap action vocabularies).
+_TRAIN_DISTRACTORS: tuple[str, ...] = (
+    "{actor} pauses to glance at the wall clock above the workbench.",
+    "Outside the hallway window, a distant train hums past the station.",
+    "{actor} straightens a stack of plain paper notebooks on the desk.",
+    "A brief draft rattles the wooden blinds along the east wall.",
+    "{actor} checks a short handwritten checklist tucked beside the lamp.",
+    "Down the corridor, someone closes a heavy timber door quietly.",
+    "{actor} wipes a thin layer of dust off the brass desk handle.",
+    "Soft afternoon light shifts across the tiled floor near the doorway.",
+)
+_EVAL_DISTRACTORS: tuple[str, ...] = (
+    "{actor} briefly inspects a folded paper map resting on the shelf.",
+    "Beyond the courtyard archway, steady rain taps against the pavement.",
+    "{actor} adjusts the reading glasses perched near the ledger.",
+    "A quiet kettle begins to simmer in the adjoining kitchen alcove.",
+    "{actor} taps a wooden pencil twice against the edge of the table.",
+    "From the upstairs landing, footsteps fade toward the stairwell.",
+    "{actor} sets a ceramic mug beside a coaster on the windowsill.",
+    "Cool evening air drifts through a narrow gap beneath the shutter.",
+)
+
+_MID_EVENT_LEADS: tuple[str, ...] = (
+    "Then,",
+    "After that,",
+    "Later,",
+    "Subsequently,",
+    "Soon after,",
+)
+
+
+@dataclass(frozen=True)
+class StateTrackingConfig:
+    """Typed generator options for `generate_state_tracking_dataset`.
+
+    Defaults `(1..3 events, 2 objects, 3 containers, 0 distractors)` reproduce the
+    original EXP-079 dataset byte-identically.
+    """
+
+    min_events: int = 1
+    max_events: int = 3
+    n_objects: int = 2
+    n_containers: int = 3
+    n_distractors: int = 0
+
+    def __post_init__(self) -> None:
+        if self.min_events < 1:
+            raise ValueError(f"min_events must be >= 1, got {self.min_events}")
+        if self.max_events < self.min_events:
+            raise ValueError(
+                f"max_events ({self.max_events}) must be >= min_events ({self.min_events})"
+            )
+        if self.n_objects < 2:
+            raise ValueError(f"n_objects must be >= 2, got {self.n_objects}")
+        if self.n_containers < 3:
+            raise ValueError(
+                f"n_containers must be >= 3 (needed for distinct counterfactual moves), got {self.n_containers}"
+            )
+        if self.n_distractors < 0:
+            raise ValueError(f"n_distractors must be >= 0, got {self.n_distractors}")
+
+    @property
+    def is_default(self) -> bool:
+        return (
+            self.min_events == 1
+            and self.max_events == 3
+            and self.n_objects == 2
+            and self.n_containers == 3
+            and self.n_distractors == 0
+        )
+
 
 @dataclass(frozen=True)
 class _MoveEvent:
-    obj_idx: int  # 0 or 1
+    obj_idx: int  # 0 .. n_objects - 1
     dest: str
     style: int  # 0 or 1 for phrasing variety
 
@@ -179,58 +251,79 @@ class _SwapContainersEvent:
 _StateEvent = _MoveEvent | _SwapContainersEvent
 
 
-def _simulate_state(
-    init_0: str,
-    init_1: str,
+def _simulate_state_all(
+    inits: Sequence[str],
     events: Sequence[_StateEvent],
-) -> tuple[str, str]:
-    """Deterministic state transition for two independent objects.
+) -> tuple[str, ...]:
+    """Deterministic state transition for N independent objects.
 
-    Both `_MoveEvent` and `_SwapContainersEvent` act independently on object 0 and
-    object 1: changing `init_0` or a `_MoveEvent(obj_idx=0, ...)` destination can
-    never alter object 1's final location, and because container swaps are bijections
-    on container colors, altering object 0's last assignment strictly changes `loc_0`.
+    Both `_MoveEvent` and `_SwapContainersEvent` act independently on every object:
+    changing `inits[0]` or a `_MoveEvent(obj_idx=0, ...)` destination can never alter
+    any other object's final location, and because container swaps are bijections on
+    container colors, altering object 0's last assignment strictly changes `loc[0]`.
     """
-    loc = [init_0, init_1]
+    loc = list(inits)
     for ev in events:
         if isinstance(ev, _MoveEvent):
             loc[ev.obj_idx] = ev.dest
         else:
             ca, cb = ev.first_color, ev.second_color
-            for idx in (0, 1):
+            for idx in range(len(loc)):
                 if loc[idx] == ca:
                     loc[idx] = cb
                 elif loc[idx] == cb:
                     loc[idx] = ca
-    return loc[0], loc[1]
+    return tuple(loc)
+
+
+def _simulate_state(
+    init_0: str,
+    init_1: str,
+    events: Sequence[_StateEvent],
+) -> tuple[str, str]:
+    """Deterministic state transition for two independent objects."""
+    loc_0, loc_1 = _simulate_state_all((init_0, init_1), events)
+    return loc_0, loc_1
+
+
+def _event_lead(step_idx: int, total_events: int) -> str:
+    if total_events <= 3:
+        return "Next," if step_idx == 0 else ("Then," if step_idx == 1 else "Finally,")
+    if step_idx == 0:
+        return "Next,"
+    if step_idx == total_events - 1:
+        return "Finally,"
+    return _MID_EVENT_LEADS[(step_idx - 1) % len(_MID_EVENT_LEADS)]
 
 
 def _render_state_story(
     actor: str,
-    obj_0: str,
-    obj_1: str,
+    objs: Sequence[str],
     noun: str,
-    init_0: str,
-    init_1: str,
-    init_order_swapped: bool,
+    inits: Sequence[str],
+    init_order: Sequence[int],
     events: Sequence[_StateEvent],
+    distractor_slots: Sequence[tuple[int, str]] = (),
 ) -> str:
     """Render a natural, unambiguous state-tracking background paragraph."""
-    objs = (obj_0, obj_1)
-    if init_order_swapped:
-        s0 = (
-            f"{actor} puts the {obj_1} in the {init_1} {noun} "
-            f"and the {obj_0} in the {init_0} {noun}."
-        )
+    clauses = [
+        f"the {objs[idx]} in the {inits[idx]} {noun}" for idx in init_order
+    ]
+    if len(clauses) == 2:
+        s0 = f"{actor} puts {clauses[0]} and {clauses[1]}."
     else:
-        s0 = (
-            f"{actor} puts the {obj_0} in the {init_0} {noun} "
-            f"and the {obj_1} in the {init_1} {noun}."
-        )
+        s0 = f"{actor} puts {', '.join(clauses[:-1])}, and {clauses[-1]}."
+
+    distractors_by_slot: dict[int, list[str]] = {}
+    for slot_idx, text in distractor_slots:
+        distractors_by_slot.setdefault(slot_idx, []).append(text)
 
     sentences = [s0]
+    total_events = len(events)
     for step_idx, ev in enumerate(events):
-        lead = "Next," if step_idx == 0 else ("Then," if step_idx == 1 else "Finally,")
+        if step_idx in distractors_by_slot:
+            sentences.extend(distractors_by_slot[step_idx])
+        lead = _event_lead(step_idx, total_events)
         if isinstance(ev, _MoveEvent):
             obj = objs[ev.obj_idx]
             if ev.style == 0:
@@ -253,6 +346,8 @@ def _render_state_story(
                     f"{lead} {actor} exchanges everything in the {ca} {noun} "
                     f"with everything in the {cb} {noun}."
                 )
+    if total_events in distractors_by_slot:
+        sentences.extend(distractors_by_slot[total_events])
     return " ".join(sentences)
 
 
@@ -265,40 +360,57 @@ def _build_state_split(
     colors: Sequence[str],
     nouns: Sequence[str],
     query_templates: Sequence[str],
+    distractors: Sequence[str],
+    cfg: StateTrackingConfig,
     rng: random.Random,
 ) -> list[NoteExample]:
     if n_examples < 0:
         raise ValueError(f"n_examples must be >= 0, got {n_examples}")
+    if cfg.n_objects > len(objects):
+        raise ValueError(
+            f"n_objects ({cfg.n_objects}) exceeds {split_name} vocabulary size ({len(objects)})"
+        )
+    if cfg.n_containers > len(colors):
+        raise ValueError(
+            f"n_containers ({cfg.n_containers}) exceeds {split_name} color vocabulary size ({len(colors)})"
+        )
+
     examples: list[NoteExample] = []
     seen_backgrounds: set[str] = set()
     max_attempts = max(64, n_examples * 25)
     attempts = 0
+    event_counts = tuple(range(cfg.min_events, cfg.max_events + 1))
 
     while len(examples) < n_examples and attempts < max_attempts:
         attempts += 1
         actor = rng.choice(actors)
-        obj_0, obj_1 = rng.sample(list(objects), 2)
-        palette = tuple(rng.sample(list(colors), 3))
+        chosen_objs = tuple(rng.sample(list(objects), cfg.n_objects))
+        obj_0, obj_1 = chosen_objs[0], chosen_objs[1]
+        palette = tuple(rng.sample(list(colors), cfg.n_containers))
         noun = rng.choice(nouns)
 
-        # Independent uniform initial placement (both objects may share a container).
-        init_0 = rng.choice(palette)
-        init_1 = rng.choice(palette)
-        init_order_swapped = bool(rng.getrandbits(1))
+        # Independent uniform initial placement (objects may share containers).
+        inits = tuple(rng.choice(palette) for _ in range(cfg.n_objects))
+        init_0, init_1 = inits[0], inits[1]
+        if cfg.n_objects == 2:
+            init_order_swapped = bool(rng.getrandbits(1))
+            init_order: tuple[int, ...] = (1, 0) if init_order_swapped else (0, 1)
+        else:
+            init_order = tuple(rng.sample(range(cfg.n_objects), cfg.n_objects))
 
-        # 1 to 3 events, always including at least one container-level swap.
-        # Choosing swap pairs uniformly from the 3 unordered pairs preserves exact
+        # Event count in [min_events, max_events], always including >= 1 container swap.
+        # Choosing swap pairs uniformly from all unordered pairs preserves exact
         # statistical independence of (final_0, final_1) while defeating surface
         # heuristics (first-container, last-container, and last-container-with-object).
-        n_events = rng.choice((1, 2, 3))
-        swap_pairs = (
-            (palette[0], palette[1]),
-            (palette[0], palette[2]),
-            (palette[1], palette[2]),
+        n_events = rng.choice(event_counts)
+        swap_pairs = tuple(
+            (palette[i], palette[j])
+            for i in range(len(palette))
+            for j in range(i + 1, len(palette))
         )
 
         events: list[_StateEvent] = []
-        loc = [init_0, init_1]
+        loc = list(inits)
 
         def _make_swap() -> _SwapContainersEvent:
             ca, cb = rng.choice(swap_pairs)
@@ -328,17 +440,22 @@ def _build_state_split(
                 elif rng.random() < 0.45:
                     ev = _make_swap()
                 else:
-                    obj_idx = int(rng.getrandbits(1))
+                    obj_idx = (
+                        int(rng.getrandbits(1))
+                        if cfg.n_objects == 2
+                        else rng.randrange(cfg.n_objects)
+                    )
                     ev = _make_move(obj_idx)
                 if isinstance(ev, _SwapContainersEvent):
                     has_swap = True
                 events.append(ev)
-                loc[0], loc[1] = _simulate_state(loc[0], loc[1], (ev,))
+                loc = list(_simulate_state_all(loc, (ev,)))
 
-        final_0, final_1 = _simulate_state(init_0, init_1, events)
+        finals = _simulate_state_all(inits, events)
+        final_0, final_1 = finals[0], finals[1]
 
         # Construct counterfactual background altering ONLY obj_0's final state.
-        cf_init_0 = init_0
+        cf_inits = list(inits)
         cf_events = list(events)
         last_move_0_idx: int | None = None
         for idx, ev in enumerate(events):
@@ -346,7 +463,7 @@ def _build_state_split(
                 last_move_0_idx = idx
 
         if last_move_0_idx is not None:
-            pre_loc_0, _ = _simulate_state(init_0, init_1, events[:last_move_0_idx])
+            pre_loc_0 = _simulate_state_all(inits, events[:last_move_0_idx])[0]
             orig_ev = events[last_move_0_idx]
             assert isinstance(orig_ev, _MoveEvent)
             alt_dests = [
@@ -358,21 +475,36 @@ def _build_state_split(
             )
         else:
             alt_inits = [c for c in palette if c != init_0]
-            cf_init_0 = rng.choice(alt_inits)
+            cf_inits[0] = rng.choice(alt_inits)
 
-        cf_final_0, cf_final_1 = _simulate_state(cf_init_0, init_1, cf_events)
+        cf_finals = _simulate_state_all(cf_inits, cf_events)
+        cf_final_0, cf_final_1 = cf_finals[0], cf_finals[1]
         assert cf_final_0 != final_0, "counterfactual must alter branch_0 target"
         assert cf_final_1 == final_1, "counterfactual must preserve branch_1 target"
+        assert cf_finals[1:] == finals[1:], "counterfactual must preserve all non-obj_0 states"
+
+        # Optional benign narrative distractors interleaved between events (identical in
+        # background and counterfactual_background). Zero RNG calls when n_distractors == 0.
+        distractor_slots: list[tuple[int, str]] = []
+        if cfg.n_distractors > 0:
+            if cfg.n_distractors <= len(distractors):
+                chosen_distractors = rng.sample(list(distractors), cfg.n_distractors)
+            else:
+                chosen_distractors = rng.choices(list(distractors), k=cfg.n_distractors)
+            # Interleave across gaps before each event (keeping initial sentence first
+            # and "Finally, ..." last).
+            for d_tmpl in chosen_distractors:
+                slot = rng.randrange(len(events))
+                distractor_slots.append((slot, d_tmpl.format(actor=actor)))
 
         background = _render_state_story(
             actor=actor,
-            obj_0=obj_0,
-            obj_1=obj_1,
+            objs=chosen_objs,
             noun=noun,
-            init_0=init_0,
-            init_1=init_1,
-            init_order_swapped=init_order_swapped,
+            inits=inits,
+            init_order=init_order,
             events=events,
+            distractor_slots=distractor_slots,
         )
         if background in seen_backgrounds:
             continue
@@ -380,13 +512,12 @@ def _build_state_split(
 
         counterfactual_background = _render_state_story(
             actor=actor,
-            obj_0=obj_0,
-            obj_1=obj_1,
+            objs=chosen_objs,
             noun=noun,
-            init_0=cf_init_0,
-            init_1=init_1,
-            init_order_swapped=init_order_swapped,
+            inits=cf_inits,
+            init_order=init_order,
             events=cf_events,
+            distractor_slots=distractor_slots,
         )
 
         tmpl_0 = rng.choice(query_templates)
@@ -402,6 +533,30 @@ def _build_state_split(
             target=f" {final_1}",
         )
 
+        metadata: dict[str, str] = {
+            "split": split_name,
+            "actor": actor,
+            "obj_0": obj_0,
+            "obj_1": obj_1,
+            "containers": ",".join(palette),
+            "noun": noun,
+            "init_0": init_0,
+            "init_1": init_1,
+            "target_0": final_0,
+            "target_1": final_1,
+            "cf_target_0": cf_final_0,
+            "cf_target_1": cf_final_1,
+            "n_events": str(n_events),
+            "edited_branch": "branch_0",
+            "unedited_branch": "branch_1",
+        }
+        if not cfg.is_default:
+            metadata["n_objects"] = str(cfg.n_objects)
+            metadata["n_containers"] = str(cfg.n_containers)
+            metadata["n_distractors"] = str(cfg.n_distractors)
+            if cfg.n_objects > 2:
+                metadata["extra_objects"] = ",".join(chosen_objs[2:])
+
         ex_idx = len(examples)
         examples.append(
             NoteExample(
@@ -410,23 +565,7 @@ def _build_state_split(
                 background=background,
                 counterfactual_background=counterfactual_background,
                 branches=(branch_0, branch_1),
-                metadata={
-                    "split": split_name,
-                    "actor": actor,
-                    "obj_0": obj_0,
-                    "obj_1": obj_1,
-                    "containers": ",".join(palette),
-                    "noun": noun,
-                    "init_0": init_0,
-                    "init_1": init_1,
-                    "target_0": final_0,
-                    "target_1": final_1,
-                    "cf_target_0": cf_final_0,
-                    "cf_target_1": cf_final_1,
-                    "n_events": str(n_events),
-                    "edited_branch": "branch_0",
-                    "unedited_branch": "branch_1",
-                },
+                metadata=metadata,
             )
         )
 
@@ -434,21 +573,37 @@ def _build_state_split(
 
 
 def generate_state_tracking_dataset(
-    n_train: int, n_eval: int, seed: int = 0
+    n_train: int,
+    n_eval: int,
+    seed: int = 0,
+    *,
+    min_events: int = 1,
+    max_events: int = 3,
+    n_objects: int = 2,
+    n_containers: int = 3,
+    n_distractors: int = 0,
+    config: StateTrackingConfig | None = None,
 ) -> tuple[list[NoteExample], list[NoteExample]]:
-    """Generate deterministic train/eval splits for two-object state tracking.
+    """Generate deterministic train/eval splits for independent state tracking.
 
     Properties:
     - Train and eval use strictly disjoint actor, object, color, container-noun,
-      and query-template vocabularies (100% held-out combinations).
+      query-template, and distractor vocabularies (100% held-out combinations).
     - Two independent branches per example (`branch_0` queries object 0, `branch_1`
       queries object 1) with independent uniform target distributions.
-    - 1-3 move/swap events including container-level swaps so first-container,
-      last-container, and last-mentioned-with-object heuristics all fail well below
-      100% (~33-45%).
+    - Configurable event count (`min_events..max_events`), object count (`n_objects`),
+      container palette size (`n_containers`), and interleaved benign distractors
+      (`n_distractors`). Defaults `(1..3, 2, 3, 0)` reproduce EXP-079 byte-identically.
     - `counterfactual_background` alters ONLY object 0's final container while
-      leaving object 1's final container strictly unchanged.
+      leaving object 1 (and any extra objects) strictly unchanged.
     """
+    cfg = config or StateTrackingConfig(
+        min_events=min_events,
+        max_events=max_events,
+        n_objects=n_objects,
+        n_containers=n_containers,
+        n_distractors=n_distractors,
+    )
     train_rng = random.Random(seed * 10007 + 17)
     eval_rng = random.Random(seed * 10007 + 97)
     train = _build_state_split(
@@ -459,6 +614,8 @@ def generate_state_tracking_dataset(
         colors=_TRAIN_COLORS,
         nouns=_TRAIN_CONTAINERS,
         query_templates=_TRAIN_QUERY_TEMPLATES,
+        distractors=_TRAIN_DISTRACTORS,
+        cfg=cfg,
         rng=train_rng,
     )
     eval_split = _build_state_split(
@@ -469,6 +626,8 @@ def generate_state_tracking_dataset(
         colors=_EVAL_COLORS,
         nouns=_EVAL_CONTAINERS,
         query_templates=_EVAL_QUERY_TEMPLATES,
+        distractors=_EVAL_DISTRACTORS,
+        cfg=cfg,
         rng=eval_rng,
     )
     return train, eval_split

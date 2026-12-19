@@ -1462,6 +1462,92 @@ def compute_amortized_breakeven_uses(
     return float(write_cost / savings_per_use)
 
 
+def compute_compression_ratio(
+    mean_note_tokens: float,
+    mean_bg_tokens: float,
+) -> float | None:
+    """Token compression ratio `|Z| / |B|` (`None` when background length is zero)."""
+    if mean_bg_tokens <= 1e-6:
+        return None
+    return float(mean_note_tokens / mean_bg_tokens)
+
+
+def compute_verbatim_copy_metrics(
+    note_ids: Sequence[int],
+    bg_ids: Sequence[int],
+) -> dict[str, Any]:
+    """Read-only verbatim-copy telemetry comparing note tokens against background tokens.
+
+    Computes token 1-4-gram precision, 2-4-gram token coverage, and longest contiguous
+    common substring fraction (`longest_common_substring_frac`), matching `EXP-080` §3.3.
+    """
+    m = len(note_ids)
+    b = len(bg_ids)
+    precision: dict[str, float] = {}
+    coverage: dict[str, float] = {}
+
+    for n in (1, 2, 3, 4):
+        key = str(n)
+        if m < n or b < n:
+            precision[key] = 0.0
+            if n >= 2:
+                coverage[key] = 0.0
+            continue
+        bg_ngrams = {tuple(bg_ids[i : i + n]) for i in range(b - n + 1)}
+        matched_starts = [
+            i for i in range(m - n + 1) if tuple(note_ids[i : i + n]) in bg_ngrams
+        ]
+        precision[key] = float(len(matched_starts) / (m - n + 1))
+        if n >= 2:
+            covered = [False] * m
+            for start in matched_starts:
+                for pos in range(start, start + n):
+                    covered[pos] = True
+            coverage[key] = float(sum(covered) / m)
+
+    if m == 0 or b == 0:
+        lcs_frac = 0.0
+    else:
+        prev = [0] * (b + 1)
+        best = 0
+        for tok_n in note_ids:
+            curr = [0] * (b + 1)
+            for j, tok_b in enumerate(bg_ids):
+                if tok_n == tok_b:
+                    val = prev[j] + 1
+                    curr[j + 1] = val
+                    if val > best:
+                        best = val
+            prev = curr
+        lcs_frac = float(best / m)
+
+    return {
+        "copy_ngram_precision": precision,
+        "copy_token_coverage": coverage,
+        "longest_common_substring_frac": lcs_frac,
+    }
+
+
+def _aggregate_verbatim_copy_metrics(
+    per_example: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    if not per_example:
+        return compute_verbatim_copy_metrics((), ())
+    return {
+        "copy_ngram_precision": {
+            str(n): float(np.mean([item["copy_ngram_precision"][str(n)] for item in per_example]))
+            for n in (1, 2, 3, 4)
+        },
+        "copy_token_coverage": {
+            str(n): float(np.mean([item["copy_token_coverage"][str(n)] for item in per_example]))
+            for n in (2, 3, 4)
+        },
+        "longest_common_substring_frac": float(
+            np.mean([item["longest_common_substring_frac"] for item in per_example])
+        ),
+    }
+
+
 def _both_branches_beat_local_bit(arms: dict[str, NoteArmScoresLike]) -> str:
     if not arms:
         return "0"
@@ -1502,6 +1588,7 @@ def evaluate_writer_on_split(
     note_lens: list[int] = []
     bg_lens: list[int] = []
     prompt_lens: list[int] = []
+    copy_metrics_list: list[dict[str, Any]] = []
     both_local_bits: list[str] = []
     both_lit_bits: list[str] = []
     eval_budget = BudgetLedger()
@@ -1559,7 +1646,9 @@ def evaluate_writer_on_split(
         records.append({"example_id": ex.example_id, "arms": arms, "metadata": dict(ex.metadata)})
         notes.append(note_text)
         note_lens.append(len(note_ids))
-        bg_lens.append(len(tokenizer.encode(ex.background, add_special_tokens=False)))
+        bg_ids = tokenizer.encode(ex.background, add_special_tokens=False)
+        bg_lens.append(len(bg_ids))
+        copy_metrics_list.append(compute_verbatim_copy_metrics(note_ids, bg_ids))
         prompt_lens.append(len(ids_match))
         both_local_bits.append(_both_branches_beat_local_bit(arms))
         both_lit_bits.append(_both_branches_beat_literal_bit(arms))
@@ -1581,10 +1670,12 @@ def evaluate_writer_on_split(
             "mean_note_tokens": mean_note_tok,
             "mean_note_chars": float(np.mean([len(n) for n in notes])) if notes else 0.0,
             "mean_background_tokens": mean_bg_tok,
+            "compression_ratio_tokens": compute_compression_ratio(mean_note_tok, mean_bg_tok),
             "amortized_breakeven_uses": compute_amortized_breakeven_uses(
                 mean_bg_tok, mean_note_tok, mean_prompt_tok
             ),
         },
+        "verbatim_copy_metrics": _aggregate_verbatim_copy_metrics(copy_metrics_list),
         "bits": {
             "both_branches_beat_local": "".join(both_local_bits),
             "both_branches_beat_literal": "".join(both_lit_bits),
@@ -1639,6 +1730,19 @@ def run_stage1_comparison(
             )
     mean_bg_dep = float(np.mean(full_minus_local_vals)) if full_minus_local_vals else 0.0
 
+    # Measure background and writer-prompt token lengths once for exact |Z|/|B| reporting.
+    bg_ids_by_id: dict[str, list[int]] = {
+        ex.example_id: tokenizer.encode(ex.background, add_special_tokens=False)
+        for ex in examples
+    }
+    bg_lens = [len(bg_ids_by_id[ex.example_id]) for ex in examples]
+    prompt_lens = [
+        len(tokenizer.encode(format_writer_prompt(ex.background, ex.domain), add_special_tokens=False))
+        for ex in examples
+    ]
+    mean_bg_tok = float(np.mean(bg_lens)) if bg_lens else 0.0
+    mean_prompt_tok = float(np.mean(prompt_lens)) if prompt_lens else 0.0
+
     # Pre-generate one counterfactual note per example (fixed across cells for clean swap comparison).
     cf_notes: dict[str, str] = {}
     cf_gen = torch.Generator(device=_model_device(writer_model, dev))
@@ -1687,6 +1791,8 @@ def run_stage1_comparison(
             selected_b0_gains: list[float] = []
             score_stds: list[float] = []
             unique_fracs: list[float] = []
+            best_note_lens: list[int] = []
+            copy_metrics_list: list[dict[str, Any]] = []
 
             for e_idx, ex in enumerate(examples):
                 res = run_search(
@@ -1705,6 +1811,12 @@ def run_stage1_comparison(
                 adv_lit_vals.append(res.best_advantage_vs_literal)
                 score_stds.append(res.score_std)
                 unique_fracs.append(res.unique_note_fraction)
+                best_note_lens.append(len(res.best_candidate.note_token_ids))
+                copy_metrics_list.append(
+                    compute_verbatim_copy_metrics(
+                        res.best_candidate.note_token_ids, bg_ids_by_id[ex.example_id]
+                    )
+                )
                 b0_id = ex.branches[0].branch_id
                 selected_b0_gains.append(res.best_candidate.branch_gains_vs_ref[b0_id])
                 if res.best_candidate.unseen_branch_mean_gain is not None:
@@ -1717,6 +1829,7 @@ def run_stage1_comparison(
 
             summary = be.summarize_eval_records(records)
             n_ex = max(1, len(examples))
+            mean_note_tok = float(np.mean(best_note_lens)) if best_note_lens else 0.0
             cells[cell_key] = {
                 "method": method.value,
                 "selection_objective": objective.value,
@@ -1733,6 +1846,13 @@ def run_stage1_comparison(
                 "mean_candidate_score_std": float(np.mean(score_stds)) if score_stds else 0.0,
                 "zero_var_frac": float(np.mean([s <= 1e-8 for s in score_stds])) if score_stds else 1.0,
                 "mean_unique_note_fraction": float(np.mean(unique_fracs)) if unique_fracs else 0.0,
+                "mean_note_tokens": mean_note_tok,
+                "mean_background_tokens": mean_bg_tok,
+                "compression_ratio_tokens": compute_compression_ratio(mean_note_tok, mean_bg_tok),
+                "amortized_breakeven_uses": compute_amortized_breakeven_uses(
+                    mean_bg_tok, mean_note_tok, mean_prompt_tok
+                ),
+                "verbatim_copy_metrics": _aggregate_verbatim_copy_metrics(copy_metrics_list),
                 "mean_generated_tokens_per_example": float(agg_budget.generated_tokens / n_ex),
                 "mean_reader_calls_per_example": float(agg_budget.reader_scoring_calls / n_ex),
                 "budget": agg_budget.to_dict(n_params),
@@ -1794,6 +1914,12 @@ def run_stage1_comparison(
         "placement_mode": base_cfg.placement_mode.value,
         "budget_tokens_cap_per_example": base_cfg.budget_tokens,
         "max_note_tokens": base_cfg.max_note_tokens,
+        "mean_background_tokens": mean_bg_tok,
+        "min_background_tokens": int(min(bg_lens)) if bg_lens else 0,
+        "max_background_tokens": int(max(bg_lens)) if bg_lens else 0,
+        "planned_compression_ratio_cap": compute_compression_ratio(
+            float(base_cfg.max_note_tokens), mean_bg_tok
+        ),
         "cells": cells,
         "comparisons": comparisons,
     }
@@ -2469,6 +2595,36 @@ def run_stage2_exit(
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class StateGeneratorOptions:
+    """Typed passthrough options for `generate_state_tracking_dataset`."""
+
+    min_events: int = 1
+    max_events: int = 3
+    n_objects: int = 2
+    n_containers: int = 3
+    n_distractors: int = 0
+
+    @property
+    def is_default(self) -> bool:
+        return (
+            self.min_events == 1
+            and self.max_events == 3
+            and self.n_objects == 2
+            and self.n_containers == 3
+            and self.n_distractors == 0
+        )
+
+    def as_kwargs(self) -> dict[str, int]:
+        return {
+            "min_events": self.min_events,
+            "max_events": self.max_events,
+            "n_objects": self.n_objects,
+            "n_containers": self.n_containers,
+            "n_distractors": self.n_distractors,
+        }
+
+
 def load_domain_datasets(
     domain_choice: DomainChoice,
     *,
@@ -2476,12 +2632,18 @@ def load_domain_datasets(
     n_eval: int,
     seed: int,
     backend: SearchNotesBackend,
+    state_options: StateGeneratorOptions | None = None,
 ) -> dict[str, tuple[list[Any], list[Any]]]:
     datasets: dict[str, tuple[list[Any], list[Any]]] = {}
     if domain_choice in (DomainChoice.STATE_TRACKING, DomainChoice.BOTH):
-        datasets[DomainChoice.STATE_TRACKING.value] = backend.generate_state_tracking_dataset(
-            n_train=n_train, n_eval=n_eval, seed=seed
-        )
+        if state_options is None or state_options.is_default:
+            datasets[DomainChoice.STATE_TRACKING.value] = backend.generate_state_tracking_dataset(
+                n_train=n_train, n_eval=n_eval, seed=seed
+            )
+        else:
+            datasets[DomainChoice.STATE_TRACKING.value] = backend.generate_state_tracking_dataset(
+                n_train=n_train, n_eval=n_eval, seed=seed, **state_options.as_kwargs()
+            )
     if domain_choice in (DomainChoice.PYTHON_BG, DomainChoice.BOTH):
         # build_python_bg_dataset uses a ~75/25 train/eval file split; request enough total
         # examples so both tr[:n_train] and ev[:n_eval] receive their requested counts.
@@ -2508,6 +2670,7 @@ def _build_arm_rows(domains_payload: dict[str, Any]) -> list[dict[str, Any]]:
                         "both_branches_improve_vs_local_rate": s.get("both_branches_improve_vs_local_rate"),
                         "net_rescues_vs_local": s.get("net_rescues_vs_local"),
                         "targeted_swap_specificity": s.get("targeted_swap_specificity"),
+                        "compression_ratio_tokens": cell.get("compression_ratio_tokens"),
                         "generated_tokens": cell["budget"]["generated_tokens"],
                         "reader_scoring_calls": cell["budget"]["reader_scoring_calls"],
                     }
@@ -2530,6 +2693,9 @@ def _build_arm_rows(domains_payload: dict[str, Any]) -> list[dict[str, Any]]:
                         "both_branches_improve_vs_local_rate": s.get("both_branches_improve_vs_local_rate"),
                         "net_rescues_vs_local": s.get("net_rescues_vs_local"),
                         "targeted_swap_specificity": s.get("targeted_swap_specificity"),
+                        "compression_ratio_tokens": s2[ev_key]["note_diversity"].get(
+                            "compression_ratio_tokens"
+                        ),
                         "unique_note_fraction": s2[ev_key]["note_diversity"]["unique_note_fraction"],
                     }
                 )
@@ -2598,6 +2764,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--lora-rank", type=int, default=16)
     ap.add_argument("--lora-alpha", type=float, default=32.0)
     ap.add_argument("--device", type=str, default="auto")
+    ap.add_argument("--exp-id", type=str, default="EXP-079")
+    ap.add_argument(
+        "--stage1-single-cell",
+        action="store_true",
+        help="Run Stage 1 only for (--search-method, --selection-objective) instead of all 4 cells.",
+    )
+    ap.add_argument("--state-min-events", type=int, default=1)
+    ap.add_argument("--state-max-events", type=int, default=3)
+    ap.add_argument("--state-n-objects", type=int, default=2)
+    ap.add_argument("--state-n-containers", type=int, default=3)
+    ap.add_argument("--state-n-distractors", type=int, default=0)
     return ap.parse_args(argv)
 
 
@@ -2658,8 +2835,20 @@ def run_cli(
         share_frozen_reader_base=bool(args.share_frozen_reader_base),
     )
 
+    state_opts = StateGeneratorOptions(
+        min_events=args.state_min_events,
+        max_events=args.state_max_events,
+        n_objects=args.state_n_objects,
+        n_containers=args.state_n_containers,
+        n_distractors=args.state_n_distractors,
+    )
     datasets = load_domain_datasets(
-        args.domain, n_train=n_train, n_eval=n_eval, seed=args.seed, backend=be
+        args.domain,
+        n_train=n_train,
+        n_eval=n_eval,
+        seed=args.seed,
+        backend=be,
+        state_options=state_opts,
     )
     domains_out: dict[str, Any] = {
         dom_name: {"n_train": len(train_ex), "n_eval": len(eval_ex)}
@@ -2669,9 +2858,28 @@ def run_cli(
     # Run Stage 1 across all requested domains directly on the single pristine model copy
     # (zero deepcopy / zero extra VRAM!).
     if args.mode in (RunMode.STAGE1, RunMode.SMOKE):
+        s1_methods = (
+            (search_cfg.method,)
+            if args.stage1_single_cell
+            else (SearchMethod.BEST_OF_N, SearchMethod.TREE_SEARCH)
+        )
+        s1_objectives = (
+            (search_cfg.selection_objective,)
+            if args.stage1_single_cell
+            else (SelectionObjective.SINGLE_BRANCH, SelectionObjective.MULTI_BRANCH)
+        )
         for dom_name, (_, eval_ex) in datasets.items():
             domains_out[dom_name]["stage1"] = run_stage1_comparison(
-                model, model, tokenizer, eval_ex, search_cfg, device=device, seed=args.seed, backend=be
+                model,
+                model,
+                tokenizer,
+                eval_ex,
+                search_cfg,
+                device=device,
+                seed=args.seed,
+                backend=be,
+                methods=s1_methods,
+                objectives=s1_objectives,
             )
 
     # Run Stage 2 across domains. In shared-LoRA mode, inject LoRA in-place on `model` so GPU
@@ -2693,11 +2901,13 @@ def run_cli(
             )
 
     elapsed = time.perf_counter() - t0
-    verdict = f"EXP079_{args.mode.value.upper()}_COMPLETE"
+    exp_id = str(args.exp_id)
+    exp_tag = exp_id.replace("-", "").upper()
+    verdict = f"{exp_tag}_{args.mode.value.upper()}_COMPLETE"
     payload: dict[str, Any] = {
         "schema_type": "exp079_search_exit_notes",
-        "exp_id": "EXP-079",
-        "scope": f"exp079_{args.mode.value}_{args.domain.value}",
+        "exp_id": exp_id,
+        "scope": f"{exp_tag.lower()}_{args.mode.value}_{args.domain.value}",
         "verdict": verdict,
         "hardware": f"{device.type.upper()} ({args.model})",
         "elapsed_seconds": round(elapsed, 4),
@@ -2710,6 +2920,7 @@ def run_cli(
             "placement": args.placement.value,
             "search_method": args.search_method.value,
             "selection_objective": args.selection_objective.value,
+            "stage1_single_cell": bool(args.stage1_single_cell),
             "budget_tokens": budget_tokens,
             "max_note_tokens": max_note_tokens,
             "rounds": num_rounds,
@@ -2717,6 +2928,11 @@ def run_cli(
             "share_frozen_reader_base": bool(args.share_frozen_reader_base),
             "n_train": n_train,
             "n_eval": n_eval,
+            "state_min_events": state_opts.min_events,
+            "state_max_events": state_opts.max_events,
+            "state_n_objects": state_opts.n_objects,
+            "state_n_containers": state_opts.n_containers,
+            "state_n_distractors": state_opts.n_distractors,
         },
         "arms": _build_arm_rows(domains_out),
         "decision": {
