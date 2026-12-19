@@ -26,6 +26,7 @@ from scripts.exp079_search_exit_notes import (
     DomainChoice,
     ExItConfig,
     FilterMode,
+    FilteredNoteItem,
     FrozenLoRABaseReader,
     MultiBranchAgg,
     PlacementMode,
@@ -35,7 +36,10 @@ from scripts.exp079_search_exit_notes import (
     SearchResult,
     SelectionObjective,
     build_tiny_gpt2,
+    evaluate_writer_on_split,
     filter_winning_notes,
+    freeze_model_strict,
+    generate_token_continuation,
     inject_writer_lora,
     load_domain_datasets,
     lora_disabled,
@@ -581,3 +585,139 @@ def test_hf_gpt2_conv1d_lora_and_frozen_reader_when_transformers_available() -> 
     assert torch.allclose(frozen_reader(input_ids=x, use_cache=False).logits, base_logits, atol=1e-6)
     with lora_disabled(model):
         assert torch.allclose(model(input_ids=x, use_cache=False).logits, base_logits, atol=1e-6)
+
+
+def test_post_sft_eval_mode_zero_grad_and_kv_cache_regression() -> None:
+    """Regression for EXP-080 post-SFT eval slowdown: eval() mode, zero grad, and KV cache."""
+    model, tok = build_tiny_gpt2(seed=31, prefer_hf_gpt2=False)
+    model.config.use_cache = True
+    inject_writer_lora(model, rank=4, alpha=8.0)
+    reader = FrozenLoRABaseReader(model)
+    freeze_model_strict(reader)
+    assert not model.training
+    assert not reader.training
+
+    _, eval_ex = _fake_state_dataset(n_train=1, n_eval=2, seed=4)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-3)
+    item = FilteredNoteItem(
+        example_id="st_0",
+        prompt_ids=(65, 66, 67, 68, 69),
+        note_ids=(70, 71, 72),
+        advantage=1.0,
+        weight=1.0,
+        hit_eos=False,
+    )
+
+    # 1. Both non-empty and empty SFT steps must restore eval(), use_cache, and clear grads.
+    loss_val, n_tok = sft_writer_step(model, opt, [item], pad_id=tok.pad_token_id, device="cpu")
+    assert loss_val > 0.0 and n_tok > 0
+    assert not model.training
+    assert model.config.use_cache is True
+    assert all(p.grad is None for p in model.parameters())
+
+    loss_empty, n_empty = sft_writer_step(model, opt, [], pad_id=tok.pad_token_id, device="cpu")
+    assert loss_empty == 0.0 and n_empty == 0
+    assert not model.training
+    assert model.config.use_cache is True
+
+    # 2. Inside evaluate_writer_on_split, writer/reader stay in eval() with torch.no_grad()
+    #    and zero per-example train()/eval() mode toggling; outputs match explicit eval() exactly.
+    observed_states: list[tuple[bool, bool, bool]] = []
+
+    def _spy_eval_arms(m: Any, t: Any, ex: Any, note: str, swapped: str, device: str = "cpu") -> Any:
+        observed_states.append((model.training, reader.training, torch.is_grad_enabled()))
+        return _fake_evaluate_note_arms(m, t, ex, note, swapped, device=device)
+
+    be = SearchNotesBackend(
+        generate_state_tracking_dataset=_fake_state_dataset,
+        build_python_bg_dataset=_fake_python_dataset,
+        make_literal_excerpt=_fake_make_literal_excerpt,
+        format_reader_prompt=_fake_format_reader_prompt,
+        score_continuation_nll=_fake_score_continuation_nll,
+        evaluate_note_arms=_spy_eval_arms,
+        summarize_eval_records=_fake_summarize_eval_records,
+    )
+
+    mode_transitions = 0
+    orig_train = model.train
+
+    def _counting_train(mode: bool = True) -> Any:
+        nonlocal mode_transitions
+        if model.training != mode:
+            mode_transitions += 1
+        return orig_train(mode)
+
+    model.train = _counting_train  # type: ignore[method-assign]
+    out_post_sft = evaluate_writer_on_split(
+        model, reader, tok, eval_ex, max_note_tokens=4, greedy_eval=True, seed=9, backend=be
+    )
+    assert mode_transitions == 0
+    assert len(observed_states) == len(eval_ex)
+    assert all(st == (False, False, False) for st in observed_states)
+    assert all(p.grad is None for p in model.parameters())
+
+    # Even if a caller passes a model left in train() mode, eval enters eval() once (not per-example)
+    # and returns identical outputs.
+    observed_states.clear()
+    orig_train(True)
+    mode_transitions = 0
+    out_from_train = evaluate_writer_on_split(
+        model, reader, tok, eval_ex, max_note_tokens=4, greedy_eval=True, seed=9, backend=be
+    )
+    # Only 2 transitions total: True->False at eval entry and False->True on exit (zero inside loop).
+    assert mode_transitions == 2
+    assert all(st == (False, False, False) for st in observed_states)
+    assert out_from_train["summary"] == out_post_sft["summary"]
+    assert out_from_train["bits"] == out_post_sft["bits"]
+    assert out_from_train["note_diversity"] == out_post_sft["note_diversity"]
+    assert all(p.grad is None for p in model.parameters())
+
+    # 3. On HF Qwen2 (transformers 4.x `past_key_values` and 5.x `cache`), verify KV cache
+    #    is active after step 0 (decode input width == 1) and matches uncached decoding.
+    transformers = pytest.importorskip("transformers")
+    q_cfg = transformers.Qwen2Config(
+        vocab_size=tok.vocab_size,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+    torch.manual_seed(77)
+    q_model = transformers.Qwen2ForCausalLM(q_cfg).eval()
+    ctx = [10, 20, 30, 40, 50, 60]
+    seen_seq_lens: list[int] = []
+    orig_fwd = q_model.forward
+
+    def _spy_fwd(*args: Any, **kwargs: Any) -> Any:
+        inp = kwargs.get("input_ids", args[0] if args else None)
+        if inp is not None:
+            seen_seq_lens.append(int(inp.shape[1]))
+        return orig_fwd(*args, **kwargs)
+
+    # Monkey-patch forward preserving signature so KV-cache introspection works identically.
+    import functools
+
+    q_model.forward = functools.wraps(orig_fwd)(_spy_fwd)  # type: ignore[method-assign]
+    emitted_kv, steps_kv, hit_eos_kv = generate_token_continuation(
+        q_model, tok, ctx, 5, greedy=True, device="cpu"
+    )
+    assert steps_kv >= 2
+    assert seen_seq_lens[0] == len(ctx)
+    assert all(w == 1 for w in seen_seq_lens[1:])
+
+    # Verify exact token parity against uncached decoding.
+    with torch.no_grad():
+        cur = torch.tensor([ctx], dtype=torch.long)
+        ref_emitted: list[int] = []
+        ref_hit_eos = False
+        for _ in range(5):
+            logits = orig_fwd(input_ids=cur, attention_mask=torch.ones_like(cur), use_cache=False).logits[0, -1, :]
+            nxt = int(torch.argmax(logits.float()).item())
+            if nxt == tok.eos_token_id:
+                ref_hit_eos = True
+                break
+            ref_emitted.append(nxt)
+            cur = torch.cat([cur, torch.tensor([[nxt]], dtype=torch.long)], dim=1)
+    assert emitted_kv == ref_emitted
+    assert hit_eos_kv == ref_hit_eos

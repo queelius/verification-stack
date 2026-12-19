@@ -376,6 +376,7 @@ def get_lora_state_dict(model: nn.Module) -> dict[str, torch.Tensor]:
     }
 
 
+@torch.no_grad()
 def load_lora_state_dict(model: nn.Module, lora_state: dict[str, torch.Tensor]) -> None:
     cur = model.state_dict()
     for k, v in lora_state.items():
@@ -405,6 +406,7 @@ class FrozenLoRABaseReader(nn.Module):
         super().__init__()
         # Store in a plain dict entry (not registered submodule) so `parameters()` is base-only.
         object.__setattr__(self, "_wrapped_model", wrapped_model)
+        self.eval()
 
     @property
     def config(self) -> Any:
@@ -419,7 +421,8 @@ class FrozenLoRABaseReader(nn.Module):
 
     def forward(self, *args: Any, **kwargs: Any) -> Any:
         was_training = self._wrapped_model.training
-        self._wrapped_model.eval()
+        if was_training:
+            self._wrapped_model.eval()
         try:
             with torch.no_grad(), lora_disabled(self._wrapped_model):
                 return self._wrapped_model(*args, **kwargs)
@@ -450,6 +453,9 @@ def state_dict_sha256(model: nn.Module, *, exclude_lora: bool = False) -> str:
 def freeze_model_strict(model: nn.Module) -> str:
     """Freeze every parameter of `model`, clear gradients, set eval mode, return SHA-256."""
     if isinstance(model, FrozenLoRABaseReader):
+        model.eval()
+        if model._wrapped_model.training:
+            model._wrapped_model.eval()
         for _, p in model.base_named_parameters():
             p.requires_grad_(False)
             p.grad = None
@@ -459,6 +465,44 @@ def freeze_model_strict(model: nn.Module) -> str:
         p.requires_grad_(False)
         p.grad = None
     return state_dict_sha256(model)
+
+
+def _clear_cuda_cache(device: str | torch.device | None = None) -> None:
+    """Release unused PyTorch CUDA caching-allocator blocks between train/eval phases."""
+    if not torch.cuda.is_available():
+        return
+    if device is not None and torch.device(device).type != "cuda":
+        return
+    torch.cuda.empty_cache()
+
+
+@contextlib.contextmanager
+def _inference_eval_mode(*models: nn.Module | None) -> Iterator[None]:
+    """Run inference/search/eval under `torch.no_grad()` with every model in `eval()` mode.
+
+    Avoids per-call `train()`/`eval()` mode thrashing (which in `transformers >= 5.x`
+    triggers `PreTrainedModel.set_use_kernels()` on every `changed_mode` transition).
+    """
+    targets: list[nn.Module] = []
+    seen: set[int] = set()
+    for m in models:
+        if m is None:
+            continue
+        for cand in (m, getattr(m, "_wrapped_model", None)):
+            if isinstance(cand, nn.Module) and id(cand) not in seen:
+                seen.add(id(cand))
+                targets.append(cand)
+    prev_states = [(m, m.training) for m in targets]
+    for m, was_tr in prev_states:
+        if was_tr:
+            m.eval()
+    try:
+        with torch.no_grad():
+            yield
+    finally:
+        for m, was_tr in prev_states:
+            if was_tr and not m.training:
+                m.train()
 
 
 def assert_model_frozen(model: nn.Module, expected_sha: str) -> None:
@@ -800,7 +844,8 @@ def generate_token_continuation(
         return [], 0, False
 
     was_training = model.training
-    model.eval()
+    if was_training:
+        model.eval()
     dev = torch.device(device)
     max_pos = _model_max_positions(model)
     eos_id = getattr(tokenizer, "eos_token_id", None)
@@ -821,9 +866,15 @@ def generate_token_continuation(
     past_kv: Any = None
     cur_ids = torch.tensor([ctx], dtype=torch.long, device=dev)
 
-    # Check if forward accepts attention_mask / use_cache / past_key_values cleanly.
+    # Check if forward accepts attention_mask / use_cache / (cache or past_key_values) cleanly.
+    # `transformers >= 5.x` renamed `past_key_values` -> `cache` in model forward signatures.
     fwd_params = set(inspect.signature(model.forward).parameters.keys())
-    supports_kv = "use_cache" in fwd_params and "past_key_values" in fwd_params
+    kv_param = (
+        "cache"
+        if "cache" in fwd_params
+        else ("past_key_values" if "past_key_values" in fwd_params else None)
+    )
+    supports_kv = "use_cache" in fwd_params and kv_param is not None
     supports_mask = "attention_mask" in fwd_params
 
     try:
@@ -834,7 +885,8 @@ def generate_token_continuation(
                 else None
             )
             if supports_kv and past_kv is not None:
-                kw: dict[str, Any] = {"input_ids": cur_ids[:, -1:], "past_key_values": past_kv, "use_cache": True}
+                assert kv_param is not None
+                kw: dict[str, Any] = {"input_ids": cur_ids[:, -1:], kv_param: past_kv, "use_cache": True}
                 if supports_mask:
                     kw["attention_mask"] = attn_mask
                 out = model(**kw)
@@ -855,7 +907,10 @@ def generate_token_continuation(
 
             next_logits = out.logits[0, -1, :]
             if supports_kv:
-                past_kv = getattr(out, "past_key_values", None)
+                assert kv_param is not None
+                past_kv = getattr(out, kv_param, None)
+                if past_kv is None and kv_param != "past_key_values":
+                    past_kv = getattr(out, "past_key_values", None)
 
             next_tok = _sample_next_token(
                 next_logits,
@@ -961,19 +1016,20 @@ def compute_example_baselines(
     full_s: dict[str, float] = {}
     lit_s: dict[str, float] = {}
     dev_s = str(device)
-    for br in ex.branches:
-        p_loc = backend.format_reader_prompt(None, None, br.local_prefix)
-        p_full = backend.format_reader_prompt(None, ex.background, br.local_prefix)
-        p_lit = backend.format_reader_prompt(lit_text, None, br.local_prefix)
-        local_s[br.branch_id] = float(
-            backend.score_continuation_nll(reader_model, tokenizer, p_loc, br.target, device=dev_s).total_logprob
-        )
-        full_s[br.branch_id] = float(
-            backend.score_continuation_nll(reader_model, tokenizer, p_full, br.target, device=dev_s).total_logprob
-        )
-        lit_s[br.branch_id] = float(
-            backend.score_continuation_nll(reader_model, tokenizer, p_lit, br.target, device=dev_s).total_logprob
-        )
+    with _inference_eval_mode(reader_model):
+        for br in ex.branches:
+            p_loc = backend.format_reader_prompt(None, None, br.local_prefix)
+            p_full = backend.format_reader_prompt(None, ex.background, br.local_prefix)
+            p_lit = backend.format_reader_prompt(lit_text, None, br.local_prefix)
+            local_s[br.branch_id] = float(
+                backend.score_continuation_nll(reader_model, tokenizer, p_loc, br.target, device=dev_s).total_logprob
+            )
+            full_s[br.branch_id] = float(
+                backend.score_continuation_nll(reader_model, tokenizer, p_full, br.target, device=dev_s).total_logprob
+            )
+            lit_s[br.branch_id] = float(
+                backend.score_continuation_nll(reader_model, tokenizer, p_lit, br.target, device=dev_s).total_logprob
+            )
     return ExampleBaselines(
         local_branch_scores=local_s,
         full_branch_scores=full_s,
@@ -1163,46 +1219,47 @@ def run_best_of_n_search(
     gen.manual_seed(seed)
 
     candidates: list[CandidateScore] = []
-    while budget.generated_tokens < cfg.budget_tokens and scorer.remaining_calls >= k_sel:
-        step_cap = min(cfg.max_note_tokens, cfg.budget_tokens - budget.generated_tokens)
-        if step_cap <= 0:
-            break
-        gen_ids, steps_used, hit_eos = generate_token_continuation(
-            writer_model,
-            tokenizer,
-            prompt_ids,
-            step_cap,
-            temperature=cfg.temperature,
-            top_p=cfg.top_p,
-            greedy=False,
-            device=device,
-            generator=gen,
-        )
-        budget.writer_prompt_tokens += len(prompt_ids)
-        budget.generated_tokens += steps_used
-        note_text = decode_note_ids(tokenizer, gen_ids)
-        cand = _score_candidate_on_selection_branches(
-            reader_model,
-            tokenizer,
-            ex,
-            note_text,
-            gen_ids,
-            sel_branches,
-            ref_scores,
-            cfg,
-            scorer,
-            be,
-            device,
-            hit_eos=hit_eos,
-        )
-        candidates.append(cand)
+    with _inference_eval_mode(writer_model, reader_model):
+        while budget.generated_tokens < cfg.budget_tokens and scorer.remaining_calls >= k_sel:
+            step_cap = min(cfg.max_note_tokens, cfg.budget_tokens - budget.generated_tokens)
+            if step_cap <= 0:
+                break
+            gen_ids, steps_used, hit_eos = generate_token_continuation(
+                writer_model,
+                tokenizer,
+                prompt_ids,
+                step_cap,
+                temperature=cfg.temperature,
+                top_p=cfg.top_p,
+                greedy=False,
+                device=device,
+                generator=gen,
+            )
+            budget.writer_prompt_tokens += len(prompt_ids)
+            budget.generated_tokens += steps_used
+            note_text = decode_note_ids(tokenizer, gen_ids)
+            cand = _score_candidate_on_selection_branches(
+                reader_model,
+                tokenizer,
+                ex,
+                note_text,
+                gen_ids,
+                sel_branches,
+                ref_scores,
+                cfg,
+                scorer,
+                be,
+                device,
+                hit_eos=hit_eos,
+            )
+            candidates.append(cand)
 
-    assert budget.generated_tokens <= cfg.budget_tokens
-    assert budget.reader_scoring_calls <= max_calls
-    cfg_bon = SearchConfig(**{**asdict(cfg), "method": SearchMethod.BEST_OF_N})
-    return _finalize_search_result(
-        reader_model, tokenizer, ex, candidates, candidates, baselines, cfg_bon, budget, be, device
-    )
+        assert budget.generated_tokens <= cfg.budget_tokens
+        assert budget.reader_scoring_calls <= max_calls
+        cfg_bon = SearchConfig(**{**asdict(cfg), "method": SearchMethod.BEST_OF_N})
+        return _finalize_search_result(
+            reader_model, tokenizer, ex, candidates, candidates, baselines, cfg_bon, budget, be, device
+        )
 
 
 @dataclass
@@ -1339,69 +1396,70 @@ def run_tree_search(
             cur = nodes[cur.parent_id] if cur.parent_id is not None else None
         return child
 
-    # Phase 1: Depth-planned Beam Expansion so every depth gets fair coverage within budget.
-    per_depth_budget = max(1, max_expansions // eff_depth)
-    frontier: list[_TreeNode] = [nodes[0]]
-    for depth_idx in range(eff_depth):
-        if not frontier or budget.generated_tokens >= cfg.budget_tokens or scorer.remaining_calls < k_sel:
-            break
-        if depth_idx > 0:
-            frontier = sorted(
-                frontier,
-                key=lambda n: n.candidate_score.selection_score if n.candidate_score else float("-inf"),
-                reverse=True,
-            )[: max(1, cfg.tree_beam_width)]
-        next_frontier: list[_TreeNode] = []
-        expansions_this_depth = 0
-        # Round-robin expand across active beams up to per_depth_budget.
-        while expansions_this_depth < per_depth_budget:
-            progressed = False
-            for parent in frontier:
-                if expansions_this_depth >= per_depth_budget:
-                    break
-                if parent.is_terminal or len(parent.token_ids) >= cfg.max_note_tokens:
-                    continue
-                if parent.depth > 0 and len(parent.children_ids) >= cfg.tree_branching:
-                    continue
-                child = _expand(parent)
-                if child is None:
-                    break
-                expansions_this_depth += 1
-                progressed = True
-                if not child.is_terminal:
-                    next_frontier.append(child)
-            if not progressed:
+    with _inference_eval_mode(writer_model, reader_model):
+        # Phase 1: Depth-planned Beam Expansion so every depth gets fair coverage within budget.
+        per_depth_budget = max(1, max_expansions // eff_depth)
+        frontier: list[_TreeNode] = [nodes[0]]
+        for depth_idx in range(eff_depth):
+            if not frontier or budget.generated_tokens >= cfg.budget_tokens or scorer.remaining_calls < k_sel:
                 break
-        frontier = next_frontier
+            if depth_idx > 0:
+                frontier = sorted(
+                    frontier,
+                    key=lambda n: n.candidate_score.selection_score if n.candidate_score else float("-inf"),
+                    reverse=True,
+                )[: max(1, cfg.tree_beam_width)]
+            next_frontier: list[_TreeNode] = []
+            expansions_this_depth = 0
+            # Round-robin expand across active beams up to per_depth_budget.
+            while expansions_this_depth < per_depth_budget:
+                progressed = False
+                for parent in frontier:
+                    if expansions_this_depth >= per_depth_budget:
+                        break
+                    if parent.is_terminal or len(parent.token_ids) >= cfg.max_note_tokens:
+                        continue
+                    if parent.depth > 0 and len(parent.children_ids) >= cfg.tree_branching:
+                        continue
+                    child = _expand(parent)
+                    if child is None:
+                        break
+                    expansions_this_depth += 1
+                    progressed = True
+                    if not child.is_terminal:
+                        next_frontier.append(child)
+                if not progressed:
+                    break
+            frontier = next_frontier
 
-    # Phase 2: UCB best-first refinement using any remaining (token, reader_call) budget.
-    while budget.generated_tokens < cfg.budget_tokens and scorer.remaining_calls >= k_sel:
-        expandable = [
-            n
-            for n in nodes
-            if not n.is_terminal
-            and len(n.token_ids) < cfg.max_note_tokens
-            and (n.node_id == 0 or len(n.children_ids) < cfg.tree_branching)
-        ]
-        if not expandable:
-            break
+        # Phase 2: UCB best-first refinement using any remaining (token, reader_call) budget.
+        while budget.generated_tokens < cfg.budget_tokens and scorer.remaining_calls >= k_sel:
+            expandable = [
+                n
+                for n in nodes
+                if not n.is_terminal
+                and len(n.token_ids) < cfg.max_note_tokens
+                and (n.node_id == 0 or len(n.children_ids) < cfg.tree_branching)
+            ]
+            if not expandable:
+                break
 
-        def _ucb(n: _TreeNode) -> float:
-            mean_v = n.value_sum / max(1, n.visits)
-            explore = cfg.tree_ucb_c * math.sqrt(math.log(total_visits + 2.0) / (n.visits + 1.0))
-            return mean_v + explore
+            def _ucb(n: _TreeNode) -> float:
+                mean_v = n.value_sum / max(1, n.visits)
+                explore = cfg.tree_ucb_c * math.sqrt(math.log(total_visits + 2.0) / (n.visits + 1.0))
+                return mean_v + explore
 
-        chosen = max(expandable, key=_ucb)
-        if _expand(chosen) is None:
-            break
+            chosen = max(expandable, key=_ucb)
+            if _expand(chosen) is None:
+                break
 
-    assert budget.generated_tokens <= cfg.budget_tokens
-    assert budget.reader_scoring_calls <= max_calls
-    final_pool = terminal_candidates if terminal_candidates else scored_nodes
-    cfg_tree = SearchConfig(**{**asdict(cfg), "method": SearchMethod.TREE_SEARCH})
-    return _finalize_search_result(
-        reader_model, tokenizer, ex, final_pool, scored_nodes, baselines, cfg_tree, budget, be, device
-    )
+        assert budget.generated_tokens <= cfg.budget_tokens
+        assert budget.reader_scoring_calls <= max_calls
+        final_pool = terminal_candidates if terminal_candidates else scored_nodes
+        cfg_tree = SearchConfig(**{**asdict(cfg), "method": SearchMethod.TREE_SEARCH})
+        return _finalize_search_result(
+            reader_model, tokenizer, ex, final_pool, scored_nodes, baselines, cfg_tree, budget, be, device
+        )
 
 
 def run_search(
@@ -1593,65 +1651,66 @@ def evaluate_writer_on_split(
     both_lit_bits: list[str] = []
     eval_budget = BudgetLedger()
 
-    for ex in examples:
-        p_match = format_writer_prompt(ex.background, ex.domain)
-        p_cf = format_writer_prompt(ex.counterfactual_background, ex.domain)
-        ids_match = tokenizer.encode(p_match, add_special_tokens=False)
-        ids_cf = tokenizer.encode(p_cf, add_special_tokens=False)
+    with _inference_eval_mode(writer_model, reader_model):
+        for ex in examples:
+            p_match = format_writer_prompt(ex.background, ex.domain)
+            p_cf = format_writer_prompt(ex.counterfactual_background, ex.domain)
+            ids_match = tokenizer.encode(p_match, add_special_tokens=False)
+            ids_cf = tokenizer.encode(p_cf, add_special_tokens=False)
 
-        note_ids, steps_m, _ = generate_token_continuation(
-            writer_model,
-            tokenizer,
-            ids_match,
-            max_note_tokens,
-            temperature=temperature,
-            top_p=top_p,
-            greedy=greedy_eval,
-            device=dev,
-            generator=gen,
-        )
-        cf_ids, steps_cf, _ = generate_token_continuation(
-            writer_model,
-            tokenizer,
-            ids_cf,
-            max_note_tokens,
-            temperature=temperature,
-            top_p=top_p,
-            greedy=greedy_eval,
-            device=dev,
-            generator=gen,
-        )
-        note_text = decode_note_ids(tokenizer, note_ids)
-        cf_text = decode_note_ids(tokenizer, cf_ids)
+            note_ids, steps_m, _ = generate_token_continuation(
+                writer_model,
+                tokenizer,
+                ids_match,
+                max_note_tokens,
+                temperature=temperature,
+                top_p=top_p,
+                greedy=greedy_eval,
+                device=dev,
+                generator=gen,
+            )
+            cf_ids, steps_cf, _ = generate_token_continuation(
+                writer_model,
+                tokenizer,
+                ids_cf,
+                max_note_tokens,
+                temperature=temperature,
+                top_p=top_p,
+                greedy=greedy_eval,
+                device=dev,
+                generator=gen,
+            )
+            note_text = decode_note_ids(tokenizer, note_ids)
+            cf_text = decode_note_ids(tokenizer, cf_ids)
 
-        eval_budget.eval_generated_tokens += steps_m + steps_cf
-        eval_budget.eval_reader_scoring_calls += 6 * len(ex.branches)
-        lit_text = be.make_literal_excerpt(ex.background, len(note_text.strip()))
-        for br in ex.branches:
-            tgt_len = len(tokenizer.encode(br.target, add_special_tokens=False))
-            for n_arg, b_arg in (
-                (None, None),
-                (None, ex.background),
-                (lit_text, None),
-                (note_text, None),
-                (cf_text, None),
-                (note_text, ex.background),
-            ):
-                p_str = be.format_reader_prompt(n_arg, b_arg, br.local_prefix)
-                eval_budget.eval_reader_input_tokens += (
-                    len(tokenizer.encode(p_str, add_special_tokens=False)) + tgt_len
-                )
+            eval_budget.eval_generated_tokens += steps_m + steps_cf
+            eval_budget.eval_reader_scoring_calls += 6 * len(ex.branches)
+            lit_text = be.make_literal_excerpt(ex.background, len(note_text.strip()))
+            for br in ex.branches:
+                tgt_len = len(tokenizer.encode(br.target, add_special_tokens=False))
+                for n_arg, b_arg in (
+                    (None, None),
+                    (None, ex.background),
+                    (lit_text, None),
+                    (note_text, None),
+                    (cf_text, None),
+                    (note_text, ex.background),
+                ):
+                    p_str = be.format_reader_prompt(n_arg, b_arg, br.local_prefix)
+                    eval_budget.eval_reader_input_tokens += (
+                        len(tokenizer.encode(p_str, add_special_tokens=False)) + tgt_len
+                    )
 
-        arms = be.evaluate_note_arms(reader_model, tokenizer, ex, note_text, cf_text, device=dev_s)
-        records.append({"example_id": ex.example_id, "arms": arms, "metadata": dict(ex.metadata)})
-        notes.append(note_text)
-        note_lens.append(len(note_ids))
-        bg_ids = tokenizer.encode(ex.background, add_special_tokens=False)
-        bg_lens.append(len(bg_ids))
-        copy_metrics_list.append(compute_verbatim_copy_metrics(note_ids, bg_ids))
-        prompt_lens.append(len(ids_match))
-        both_local_bits.append(_both_branches_beat_local_bit(arms))
-        both_lit_bits.append(_both_branches_beat_literal_bit(arms))
+            arms = be.evaluate_note_arms(reader_model, tokenizer, ex, note_text, cf_text, device=dev_s)
+            records.append({"example_id": ex.example_id, "arms": arms, "metadata": dict(ex.metadata)})
+            notes.append(note_text)
+            note_lens.append(len(note_ids))
+            bg_ids = tokenizer.encode(ex.background, add_special_tokens=False)
+            bg_lens.append(len(bg_ids))
+            copy_metrics_list.append(compute_verbatim_copy_metrics(note_ids, bg_ids))
+            prompt_lens.append(len(ids_match))
+            both_local_bits.append(_both_branches_beat_local_bit(arms))
+            both_lit_bits.append(_both_branches_beat_literal_bit(arms))
 
     summary = be.summarize_eval_records(records)
     counts = Counter(notes)
@@ -1747,22 +1806,23 @@ def run_stage1_comparison(
     cf_notes: dict[str, str] = {}
     cf_gen = torch.Generator(device=_model_device(writer_model, dev))
     cf_gen.manual_seed(seed + 9991)
-    for ex in examples:
-        cf_prompt_ids = tokenizer.encode(
-            format_writer_prompt(ex.counterfactual_background, ex.domain), add_special_tokens=False
-        )
-        cf_toks, _, _ = generate_token_continuation(
-            writer_model,
-            tokenizer,
-            cf_prompt_ids,
-            base_cfg.max_note_tokens,
-            temperature=base_cfg.temperature,
-            top_p=base_cfg.top_p,
-            greedy=True,
-            device=dev,
-            generator=cf_gen,
-        )
-        cf_notes[ex.example_id] = decode_note_ids(tokenizer, cf_toks)
+    with _inference_eval_mode(writer_model, reader_model):
+        for ex in examples:
+            cf_prompt_ids = tokenizer.encode(
+                format_writer_prompt(ex.counterfactual_background, ex.domain), add_special_tokens=False
+            )
+            cf_toks, _, _ = generate_token_continuation(
+                writer_model,
+                tokenizer,
+                cf_prompt_ids,
+                base_cfg.max_note_tokens,
+                temperature=base_cfg.temperature,
+                top_p=base_cfg.top_p,
+                greedy=True,
+                device=dev,
+                generator=cf_gen,
+            )
+            cf_notes[ex.example_id] = decode_note_ids(tokenizer, cf_toks)
 
     cells: dict[str, Any] = {}
     for m_idx, method in enumerate(methods):
@@ -2060,86 +2120,92 @@ def sft_writer_step(
     pad_id: int,
     device: str | torch.device,
     grad_clip: float = 1.0,
+    restore_eval: bool = True,
 ) -> tuple[float, int]:
     """One supervised NLL step on `(writer_prompt(B) -> z)` masking prompt & pad tokens."""
     dev = torch.device(device)
     max_pos = _model_max_positions(writer_model)
-    writer_model.train()
+    if not writer_model.training:
+        writer_model.train()
     cfg = getattr(writer_model, "config", None)
     prev_use_cache = getattr(cfg, "use_cache", None) if cfg is not None else None
     if cfg is not None and hasattr(cfg, "use_cache"):
         cfg.use_cache = False
 
-    seqs: list[list[int]] = []
-    note_starts: list[int] = []
-    weights: list[float] = []
-    total_real_tokens = 0
+    try:
+        seqs: list[list[int]] = []
+        note_starts: list[int] = []
+        weights: list[float] = []
+        total_real_tokens = 0
 
-    for item in batch:
-        p_ids = list(item.prompt_ids)
-        n_ids = list(item.note_ids)
-        if not n_ids:
-            continue
-        if len(p_ids) + len(n_ids) > max_pos:
-            keep_p = max(1, max_pos - len(n_ids))
-            p_ids = p_ids[-keep_p:]
-            n_ids = n_ids[: max(1, max_pos - len(p_ids))]
-        full = p_ids + n_ids
-        seqs.append(full)
-        note_starts.append(len(p_ids))
-        weights.append(max(1e-6, float(item.weight)))
-        total_real_tokens += len(full)
+        for item in batch:
+            p_ids = list(item.prompt_ids)
+            n_ids = list(item.note_ids)
+            if not n_ids:
+                continue
+            if len(p_ids) + len(n_ids) > max_pos:
+                keep_p = max(1, max_pos - len(n_ids))
+                p_ids = p_ids[-keep_p:]
+                n_ids = n_ids[: max(1, max_pos - len(p_ids))]
+            full = p_ids + n_ids
+            seqs.append(full)
+            note_starts.append(len(p_ids))
+            weights.append(max(1e-6, float(item.weight)))
+            total_real_tokens += len(full)
 
-    if not seqs:
-        return 0.0, 0
+        if not seqs:
+            return 0.0, 0
 
-    max_len = max(len(s) for s in seqs)
-    bsz = len(seqs)
-    input_ids = torch.full((bsz, max_len), int(pad_id), dtype=torch.long, device=dev)
-    attn_mask = torch.zeros((bsz, max_len), dtype=torch.long, device=dev)
-    labels = torch.full((bsz, max_len), -100, dtype=torch.long, device=dev)
+        max_len = max(len(s) for s in seqs)
+        bsz = len(seqs)
+        input_ids = torch.full((bsz, max_len), int(pad_id), dtype=torch.long, device=dev)
+        attn_mask = torch.zeros((bsz, max_len), dtype=torch.long, device=dev)
+        labels = torch.full((bsz, max_len), -100, dtype=torch.long, device=dev)
 
-    for i, (seq, start) in enumerate(zip(seqs, note_starts)):
-        seq_len = len(seq)
-        input_ids[i, :seq_len] = torch.tensor(seq, dtype=torch.long, device=dev)
-        attn_mask[i, :seq_len] = 1
-        labels[i, start:seq_len] = input_ids[i, start:seq_len]
+        for i, (seq, start) in enumerate(zip(seqs, note_starts)):
+            seq_len = len(seq)
+            input_ids[i, :seq_len] = torch.tensor(seq, dtype=torch.long, device=dev)
+            attn_mask[i, :seq_len] = 1
+            labels[i, start:seq_len] = input_ids[i, start:seq_len]
 
-    optimizer.zero_grad(set_to_none=True)
-    fwd_params = set(inspect.signature(writer_model.forward).parameters.keys())
-    if "attention_mask" in fwd_params and "use_cache" in fwd_params:
-        out = writer_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False)
-    elif "attention_mask" in fwd_params:
-        out = writer_model(input_ids=input_ids, attention_mask=attn_mask)
-    else:
-        out = writer_model(input_ids=input_ids)
+        optimizer.zero_grad(set_to_none=True)
+        fwd_params = set(inspect.signature(writer_model.forward).parameters.keys())
+        if "attention_mask" in fwd_params and "use_cache" in fwd_params:
+            out = writer_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False)
+        elif "attention_mask" in fwd_params:
+            out = writer_model(input_ids=input_ids, attention_mask=attn_mask)
+        else:
+            out = writer_model(input_ids=input_ids)
 
-    shift_logits = out.logits[:, :-1, :].float()
-    shift_labels = labels[:, 1:]
-    per_tok = F.cross_entropy(
-        shift_logits.reshape(-1, shift_logits.shape[-1]),
-        shift_labels.reshape(-1),
-        ignore_index=-100,
-        reduction="none",
-    ).view(bsz, -1)
-    valid = (shift_labels != -100).float()
-    denom = valid.sum(dim=1).clamp(min=1.0)
-    per_ex_loss = (per_tok * valid).sum(dim=1) / denom
-    w_tensor = torch.tensor(weights, dtype=torch.float32, device=dev)
-    loss = (per_ex_loss * w_tensor).sum() / w_tensor.sum()
+        shift_logits = out.logits[:, :-1, :].float()
+        shift_labels = labels[:, 1:]
+        per_tok = F.cross_entropy(
+            shift_logits.reshape(-1, shift_logits.shape[-1]),
+            shift_labels.reshape(-1),
+            ignore_index=-100,
+            reduction="none",
+        ).view(bsz, -1)
+        valid = (shift_labels != -100).float()
+        denom = valid.sum(dim=1).clamp(min=1.0)
+        per_ex_loss = (per_tok * valid).sum(dim=1) / denom
+        w_tensor = torch.tensor(weights, dtype=torch.float32, device=dev)
+        loss = (per_ex_loss * w_tensor).sum() / w_tensor.sum()
 
-    loss_val = float(loss.item())
-    if not math.isfinite(loss_val):
-        raise FloatingPointError(f"Non-finite writer SFT loss: {loss_val}")
+        loss_val = float(loss.item())
+        if not math.isfinite(loss_val):
+            raise FloatingPointError(f"Non-finite writer SFT loss: {loss_val}")
 
-    loss.backward()
-    trainable = [p for p in writer_model.parameters() if p.requires_grad]
-    torch.nn.utils.clip_grad_norm_(trainable, grad_clip)
-    optimizer.step()
-
-    if cfg is not None and prev_use_cache is not None:
-        cfg.use_cache = prev_use_cache
-    return loss_val, total_real_tokens
+        loss.backward()
+        trainable = [p for p in writer_model.parameters() if p.requires_grad]
+        torch.nn.utils.clip_grad_norm_(trainable, grad_clip)
+        optimizer.step()
+        optimizer.zero_grad(set_to_none=True)
+        return loss_val, total_real_tokens
+    finally:
+        if cfg is not None and prev_use_cache is not None:
+            cfg.use_cache = prev_use_cache
+        if restore_eval and writer_model.training:
+            writer_model.eval()
 
 
 def _run_sft_steps(
@@ -2157,18 +2223,33 @@ def _run_sft_steps(
     losses: list[float] = []
     train_tokens = 0
     if n_steps <= 0 or not pool:
+        if writer_model.training:
+            writer_model.eval()
         return losses, train_tokens
     pool_list = list(pool)
-    for _ in range(n_steps):
-        if len(pool_list) >= batch_size:
-            batch = rng.sample(pool_list, k=batch_size)
-        else:
-            batch = [rng.choice(pool_list) for _ in range(batch_size)]
-        lv, n_tok = sft_writer_step(
-            writer_model, optimizer, batch, pad_id=pad_id, device=device, grad_clip=grad_clip
-        )
-        losses.append(lv)
-        train_tokens += n_tok
+    if not writer_model.training:
+        writer_model.train()
+    try:
+        for _ in range(n_steps):
+            if len(pool_list) >= batch_size:
+                batch = rng.sample(pool_list, k=batch_size)
+            else:
+                batch = [rng.choice(pool_list) for _ in range(batch_size)]
+            lv, n_tok = sft_writer_step(
+                writer_model,
+                optimizer,
+                batch,
+                pad_id=pad_id,
+                device=device,
+                grad_clip=grad_clip,
+                restore_eval=False,
+            )
+            losses.append(lv)
+            train_tokens += n_tok
+    finally:
+        if writer_model.training:
+            writer_model.eval()
+        optimizer.zero_grad(set_to_none=True)
     return losses, train_tokens
 
 
@@ -2188,37 +2269,38 @@ def _sample_unfiltered_control_pool(
     gen.manual_seed(seed)
     pool: list[FilteredNoteItem] = []
     gen_tokens = 0
-    for ex in examples:
-        prompt_ids = tokenizer.encode(format_writer_prompt(ex.background, ex.domain), add_special_tokens=False)
-        note_ids, steps_used, hit_eos = generate_token_continuation(
-            control_writer,
-            tokenizer,
-            prompt_ids,
-            max_note_tokens,
-            temperature=temperature,
-            top_p=top_p,
-            greedy=False,
-            device=device,
-            generator=gen,
-        )
-        gen_tokens += steps_used
-        sft_ids = _append_eos_for_sft(
-            note_ids, tokenizer, hit_eos=hit_eos, max_note_tokens=max_note_tokens
-        )
-        if not sft_ids:
-            # Guarantee non-empty control pool even if tokenizer has no eos_token_id.
-            eos_fallback = int(getattr(tokenizer, "eos_token_id", 0) or 0)
-            sft_ids = [eos_fallback]
-        pool.append(
-            FilteredNoteItem(
-                example_id=ex.example_id,
-                prompt_ids=tuple(prompt_ids),
-                note_ids=tuple(sft_ids),
-                advantage=0.0,
-                weight=1.0,
-                hit_eos=hit_eos,
+    with _inference_eval_mode(control_writer):
+        for ex in examples:
+            prompt_ids = tokenizer.encode(format_writer_prompt(ex.background, ex.domain), add_special_tokens=False)
+            note_ids, steps_used, hit_eos = generate_token_continuation(
+                control_writer,
+                tokenizer,
+                prompt_ids,
+                max_note_tokens,
+                temperature=temperature,
+                top_p=top_p,
+                greedy=False,
+                device=device,
+                generator=gen,
             )
-        )
+            gen_tokens += steps_used
+            sft_ids = _append_eos_for_sft(
+                note_ids, tokenizer, hit_eos=hit_eos, max_note_tokens=max_note_tokens
+            )
+            if not sft_ids:
+                # Guarantee non-empty control pool even if tokenizer has no eos_token_id.
+                eos_fallback = int(getattr(tokenizer, "eos_token_id", 0) or 0)
+                sft_ids = [eos_fallback]
+            pool.append(
+                FilteredNoteItem(
+                    example_id=ex.example_id,
+                    prompt_ids=tuple(prompt_ids),
+                    note_ids=tuple(sft_ids),
+                    advantage=0.0,
+                    weight=1.0,
+                    hit_eos=hit_eos,
+                )
+            )
     return pool, gen_tokens
 
 
@@ -2326,6 +2408,7 @@ def run_stage2_exit(
         seed=seed + 5000,
         backend=be,
     )
+    _clear_cuda_cache(dev)
 
     cumulative_exit_budget = BudgetLedger()
     cumulative_ctrl_budget = BudgetLedger()
@@ -2399,6 +2482,8 @@ def run_stage2_exit(
         total_exit_steps += len(exit_losses)
         if shared_lora_mode:
             exit_lora_state = get_lora_state_dict(exit_writer)
+            exit_opt = None
+        _clear_cuda_cache(dev)
 
         # 4. Update matched-step unfiltered control writer (`random_notes` SFT).
         if shared_lora_mode:
@@ -2437,6 +2522,8 @@ def run_stage2_exit(
         total_ctrl_steps += len(ctrl_losses)
         if shared_lora_mode:
             ctrl_lora_state = get_lora_state_dict(control_writer)
+            ctrl_opt = None
+        _clear_cuda_cache(dev)
 
         assert len(exit_losses) == len(ctrl_losses), "Matched-step invariant violated"
 
@@ -2459,6 +2546,7 @@ def run_stage2_exit(
             seed=seed + 5000,
             backend=be,
         )
+        _clear_cuda_cache(dev)
         if shared_lora_mode:
             load_lora_state_dict(control_writer, ctrl_lora_state)
         ctrl_eval = evaluate_writer_on_split(
@@ -2474,6 +2562,7 @@ def run_stage2_exit(
             seed=seed + 5000,
             backend=be,
         )
+        _clear_cuda_cache(dev)
 
         cumulative_exit_budget.add(round_exit_budget)
         cumulative_ctrl_budget.add(round_ctrl_budget)
