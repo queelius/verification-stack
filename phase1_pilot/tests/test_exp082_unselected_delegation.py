@@ -21,6 +21,7 @@ from scripts.exp082_unselected_delegation import (
     ItemOutcome,
     ORDERED_ARMS,
     TemplateKind,
+    _normalize_eos_ids,
     assert_no_prompt_leakage,
     build_arm_prompt,
     check_note_no_leak,
@@ -33,6 +34,7 @@ from scripts.exp082_unselected_delegation import (
     run_exp082,
     score_item_outcome,
     summarize_pool_composition,
+    summarize_stratum,
 )
 
 
@@ -211,9 +213,36 @@ def test_token_cost_accounting_and_error_propagation() -> None:
     assert out_accept.correct is False
     assert out_accept.propagated_draft_error is True
 
+    # Verify unparseable_count / unparseable_rate kill-trigger metric on mixed parseable + unparseable outcomes.
+    gen_bad = GenerationOutput(text="Cannot compute.", prompt_tokens=80, gen_tokens=4, truncated=False)
+    out_bad = score_item_outcome(
+        wrong_item,
+        DelegationArm.ACCEPT_DRAFT,
+        gen_bad,
+        writer_prompt_tokens=120,
+        writer_gen_tokens=45,
+    )
+    assert out_bad.predicted_answer is None
+    st_mixed = summarize_stratum(
+        "mixed",
+        [out_accept, out_bad],
+        [out_scratch, out_scratch],
+        writer_params_b=1.54,
+        reader_params_b=7.62,
+    )
+    assert st_mixed.unparseable_count == 1
+    assert st_mixed.unparseable_rate == pytest.approx(0.5)
+
+    # Verify list/scalar/None eos_token_id normalization (e.g. Llama-3.1 list EOS).
+    assert _normalize_eos_ids(128001) == {128001}
+    assert _normalize_eos_ids([128001, 128009]) == {128001, 128009}
+    assert _normalize_eos_ids(None) == set()
+
     backend = FakeReaderBackend(model_id="fake", params_b=7.62)
     res = evaluate_reader(backend, items, writer_params_b=1.54, max_new_tokens=256)
     scratch_all = res["arms"][DelegationArm.SOLVE_SCRATCH.value]["strata"]["all_unselected"]
+    assert scratch_all["unparseable_count"] == 0
+    assert scratch_all["unparseable_rate"] == 0.0
     assert scratch_all["mean_writer_prompt_tokens"] == 0.0
     assert scratch_all["mean_writer_gen_tokens"] == 0.0
     assert scratch_all["param_weighted_flops_ratio_vs_scratch"] == pytest.approx(1.0)

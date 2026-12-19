@@ -305,6 +305,8 @@ class ArmStratumMetrics:
     exact_match_rate: float
     propagated_error_count: int
     propagated_error_rate: float
+    unparseable_count: int
+    unparseable_rate: float
     truncation_rate: float
     mean_writer_prompt_tokens: float
     mean_writer_gen_tokens: float
@@ -1039,6 +1041,15 @@ class VllmReaderBackend:
             torch.cuda.empty_cache()
 
 
+def _normalize_eos_ids(eos_raw: Any) -> set[int]:
+    """Normalize scalar, iterable, or None `eos_token_id` to a set of ints."""
+    if eos_raw is None:
+        return set()
+    if isinstance(eos_raw, (list, tuple, set)):
+        return {int(x) for x in eos_raw if x is not None}
+    return {int(eos_raw)}
+
+
 class HfReaderBackend:
     """Fallback greedy HuggingFace `transformers` reader backend (CPU or CUDA)."""
 
@@ -1053,7 +1064,9 @@ class HfReaderBackend:
         self._dtype = torch.bfloat16 if self._device.type == "cuda" else torch.float32
         self._tok = AutoTokenizer.from_pretrained(model_id)
         if self._tok.pad_token_id is None:
-            self._tok.pad_token_id = self._tok.eos_token_id
+            eos_set = sorted(_normalize_eos_ids(self._tok.eos_token_id))
+            if eos_set:
+                self._tok.pad_token_id = eos_set[0]
         self._tok.padding_side = "left"
         try:
             self._model = AutoModelForCausalLM.from_pretrained(
@@ -1082,11 +1095,10 @@ class HfReaderBackend:
 
         rendered = [_render_chat_template(self._tok, p) for p in prompts]
         pad_id = int(self._tok.pad_token_id)
-        eos_ids = (
-            {int(self._tok.eos_token_id)}
-            if self._tok.eos_token_id is not None
-            else set()
-        )
+        eos_ids = _normalize_eos_ids(self._tok.eos_token_id)
+        gen_cfg = getattr(self._model, "generation_config", None)
+        if gen_cfg is not None:
+            eos_ids |= _normalize_eos_ids(getattr(gen_cfg, "eos_token_id", None))
         results: list[GenerationOutput] = []
         with torch.no_grad():
             for start in range(0, len(rendered), self._batch_size):
@@ -1288,6 +1300,8 @@ def summarize_stratum(
             exact_match_rate=0.0,
             propagated_error_count=0,
             propagated_error_rate=0.0,
+            unparseable_count=0,
+            unparseable_rate=0.0,
             truncation_rate=0.0,
             mean_writer_prompt_tokens=0.0,
             mean_writer_gen_tokens=0.0,
@@ -1303,6 +1317,7 @@ def summarize_stratum(
 
     em_count = sum(x.correct for x in candidate)
     prop_count = sum(x.propagated_draft_error for x in candidate)
+    unparseable_count = sum(x.predicted_answer is None for x in candidate)
     trunc_count = sum(x.truncated for x in candidate)
     wp_sum = sum(x.writer_prompt_tokens for x in candidate)
     wg_sum = sum(x.writer_gen_tokens for x in candidate)
@@ -1322,6 +1337,8 @@ def summarize_stratum(
         exact_match_rate=em_count / n,
         propagated_error_count=prop_count,
         propagated_error_rate=prop_count / n,
+        unparseable_count=unparseable_count,
+        unparseable_rate=unparseable_count / n,
         truncation_rate=trunc_count / n,
         mean_writer_prompt_tokens=wp_sum / n,
         mean_writer_gen_tokens=wg_sum / n,
