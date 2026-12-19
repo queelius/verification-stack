@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -20,6 +21,7 @@ from phase1_pilot.search_notes import (
     ContinuationScore,
     NoteArmScores,
     NoteExample,
+    StateTrackingConfig,
     build_python_bg_dataset,
     evaluate_note_arms,
     format_reader_prompt,
@@ -88,8 +90,14 @@ def _make_tiny_gpt2_and_tokenizer() -> tuple[nn.Module, FakeHFTokenizer]:
 
 
 def _independently_solve_story(
-    story: str, obj_0: str, obj_1: str, noun: str
-) -> tuple[str, str]:
+    story: str,
+    obj_0: str,
+    obj_1: str,
+    noun: str,
+    *,
+    expected_n_objects: int = 2,
+    allow_distractors: bool = False,
+) -> dict[str, str]:
     """Independent text parser verifying that rendered English matches recorded state."""
     sentences = [s.strip() for s in story.split(".") if s.strip()]
     loc: dict[str, str] = {}
@@ -97,7 +105,9 @@ def _independently_solve_story(
     init_matches = re.findall(
         rf"the (\w+) in the (\w+) {re.escape(noun)}", sentences[0]
     )
-    assert len(init_matches) == 2, f"unexpected init sentence: {sentences[0]!r}"
+    assert len(init_matches) == expected_n_objects, (
+        f"unexpected init sentence ({len(init_matches)} != {expected_n_objects}): {sentences[0]!r}"
+    )
     for obj, color in init_matches:
         loc[obj] = color
 
@@ -114,18 +124,38 @@ def _independently_solve_story(
             rf"(?:and the|with everything in the) (\w+) {re.escape(noun)}",
             sent,
         )
-        assert m_swap is not None, f"unrecognized event sentence: {sent!r}"
-        ca, cb = m_swap.group(1), m_swap.group(2)
-        for obj in (obj_0, obj_1):
-            if loc[obj] == ca:
-                loc[obj] = cb
-            elif loc[obj] == cb:
-                loc[obj] = ca
+        if m_swap is not None:
+            ca, cb = m_swap.group(1), m_swap.group(2)
+            for obj in list(loc.keys()):
+                if loc[obj] == ca:
+                    loc[obj] = cb
+                elif loc[obj] == cb:
+                    loc[obj] = ca
+            continue
+        assert allow_distractors, f"unrecognized event sentence: {sent!r}"
 
-    return loc[obj_0], loc[obj_1]
+    assert obj_0 in loc and obj_1 in loc
+    return loc
+
+
+def _dataset_sha256(examples: list[NoteExample]) -> str:
+    blob = json.dumps([asdict(ex) for ex in examples], sort_keys=True).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
 
 
 def test_state_tracking_disjointness_counterfactual_and_anti_shortcut() -> None:
+    # Regression fingerprint: defaults MUST reproduce EXP-079 byte-identically.
+    tr_small, ev_small = generate_state_tracking_dataset(n_train=3, n_eval=3, seed=0)
+    assert (
+        _dataset_sha256(tr_small + ev_small)
+        == "1b2df053c7b275c92145b41b382593488351085a52bce072d677f8047125af62"
+    )
+    tr_79, ev_79 = generate_state_tracking_dataset(n_train=100, n_eval=100, seed=7901)
+    assert (
+        _dataset_sha256(tr_79 + ev_79)
+        == "ec447f4d8383f1402ffa94d573f2aff0a6af50ea813826bab996df8c9db9a065"
+    )
+
     train_a, eval_a = generate_state_tracking_dataset(n_train=120, n_eval=120, seed=13)
     train_b, eval_b = generate_state_tracking_dataset(n_train=120, n_eval=120, seed=13)
     assert train_a == train_b
@@ -153,12 +183,12 @@ def test_state_tracking_disjointness_counterfactual_and_anti_shortcut() -> None:
         palette = set(ex.metadata["containers"].split(","))
 
         # Independently parse BOTH rendered texts to catch any state/render mismatch.
-        parsed_0, parsed_1 = _independently_solve_story(
-            ex.background, obj_0, obj_1, noun
-        )
-        cf_0, cf_1 = _independently_solve_story(
+        parsed = _independently_solve_story(ex.background, obj_0, obj_1, noun)
+        cf_parsed = _independently_solve_story(
             ex.counterfactual_background, obj_0, obj_1, noun
         )
+        parsed_0, parsed_1 = parsed[obj_0], parsed[obj_1]
+        cf_0, cf_1 = cf_parsed[obj_0], cf_parsed[obj_1]
         assert parsed_0 == ex.metadata["target_0"] == ex.branches[0].target.strip()
         assert parsed_1 == ex.metadata["target_1"] == ex.branches[1].target.strip()
         assert cf_0 == ex.metadata["cf_target_0"]
@@ -199,6 +229,86 @@ def test_state_tracking_disjointness_counterfactual_and_anti_shortcut() -> None:
     assert first_hits[0] / n < 0.50 and first_hits[1] / n < 0.50
     assert last_hits[0] / n < 0.50 and last_hits[1] / n < 0.50
     assert last_obj_mention_hits[0] / n < 0.60 and last_obj_mention_hits[1] / n < 0.60
+
+    # Long tight-compression stories (EXP-081): 4-6 events, 4 containers, distractors,
+    # both 2-object and 3-object modes must preserve single-object counterfactuals and
+    # defeat first/last/initial-container surface shortcuts.
+    with pytest.raises(ValueError):
+        StateTrackingConfig(min_events=5, max_events=4)
+    with pytest.raises(ValueError):
+        StateTrackingConfig(n_containers=2)
+
+    for cfg in (
+        StateTrackingConfig(
+            min_events=4, max_events=6, n_objects=2, n_containers=4, n_distractors=3
+        ),
+        StateTrackingConfig(
+            min_events=4, max_events=6, n_objects=3, n_containers=4, n_distractors=2
+        ),
+    ):
+        tr_long, ev_long = generate_state_tracking_dataset(
+            n_train=40, n_eval=100, seed=8101, config=cfg
+        )
+        assert len(tr_long) == 40 and len(ev_long) == 100
+        for key in ("actor", "obj_0", "obj_1", "noun", "target_0", "target_1"):
+            assert {ex.metadata[key] for ex in tr_long}.isdisjoint(
+                {ex.metadata[key] for ex in ev_long}
+            )
+
+        long_first = [0, 0]
+        long_last = [0, 0]
+        long_init = [0, 0]
+        char_lens: list[int] = []
+        for ex in ev_long:
+            assert 4 <= int(ex.metadata["n_events"]) <= 6
+            char_lens.append(len(ex.background))
+            obj_0, obj_1 = ex.metadata["obj_0"], ex.metadata["obj_1"]
+            noun = ex.metadata["noun"]
+            palette = set(ex.metadata["containers"].split(","))
+            assert len(palette) == cfg.n_containers
+
+            parsed = _independently_solve_story(
+                ex.background,
+                obj_0,
+                obj_1,
+                noun,
+                expected_n_objects=cfg.n_objects,
+                allow_distractors=True,
+            )
+            cf_parsed = _independently_solve_story(
+                ex.counterfactual_background,
+                obj_0,
+                obj_1,
+                noun,
+                expected_n_objects=cfg.n_objects,
+                allow_distractors=True,
+            )
+            assert parsed[obj_0] == ex.metadata["target_0"] == ex.branches[0].target.strip()
+            assert parsed[obj_1] == ex.metadata["target_1"] == ex.branches[1].target.strip()
+            # Counterfactual edits ONLY obj_0; obj_1 and any extra objects are invariant.
+            assert cf_parsed[obj_0] != parsed[obj_0]
+            assert cf_parsed[obj_0] == ex.metadata["cf_target_0"]
+            for other_obj, loc_color in parsed.items():
+                if other_obj != obj_0:
+                    assert cf_parsed[other_obj] == loc_color
+
+            colors_in_bg = re.findall(rf"\b({'|'.join(palette)})\b", ex.background)
+            if colors_in_bg[0] == parsed[obj_0]:
+                long_first[0] += 1
+            if colors_in_bg[0] == parsed[obj_1]:
+                long_first[1] += 1
+            if colors_in_bg[-1] == parsed[obj_0]:
+                long_last[0] += 1
+            if colors_in_bg[-1] == parsed[obj_1]:
+                long_last[1] += 1
+            if ex.metadata["init_0"] == parsed[obj_0]:
+                long_init[0] += 1
+            if ex.metadata["init_1"] == parsed[obj_1]:
+                long_init[1] += 1
+
+        assert sum(char_lens) / len(char_lens) >= 500.0
+        for hits in (long_first, long_last, long_init):
+            assert hits[0] / len(ev_long) < 0.45 and hits[1] / len(ev_long) < 0.45
 
 
 def test_python_bg_dataset_offline_file_disjoint_and_symbol_dependent(
