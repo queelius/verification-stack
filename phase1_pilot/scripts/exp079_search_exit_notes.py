@@ -357,6 +357,17 @@ def inject_writer_lora(
     return replaced
 
 
+def reset_all_lora(model: nn.Module) -> None:
+    """Reset every LoRA adapter back to exact step-0 identity (`B=0`)."""
+    for m in model.modules():
+        if isinstance(m, (LoRALinear, LoRAConv1D)):
+            m.reset_lora()
+
+
+def has_lora_adapters(model: nn.Module) -> bool:
+    return any(isinstance(m, (LoRALinear, LoRAConv1D)) for m in model.modules())
+
+
 def get_lora_state_dict(model: nn.Module) -> dict[str, torch.Tensor]:
     return {
         k: v.detach().cpu().clone()
@@ -810,18 +821,35 @@ def generate_token_continuation(
     past_kv: Any = None
     cur_ids = torch.tensor([ctx], dtype=torch.long, device=dev)
 
-    # Check if forward accepts use_cache / past_key_values cleanly.
+    # Check if forward accepts attention_mask / use_cache / past_key_values cleanly.
     fwd_params = set(inspect.signature(model.forward).parameters.keys())
     supports_kv = "use_cache" in fwd_params and "past_key_values" in fwd_params
+    supports_mask = "attention_mask" in fwd_params
 
     try:
         for _ in range(max_new_tokens):
+            attn_mask = (
+                torch.ones((1, cur_ids.shape[1]), dtype=torch.long, device=dev)
+                if supports_mask
+                else None
+            )
             if supports_kv and past_kv is not None:
-                out = model(input_ids=cur_ids[:, -1:], past_key_values=past_kv, use_cache=True)
+                kw: dict[str, Any] = {"input_ids": cur_ids[:, -1:], "past_key_values": past_kv, "use_cache": True}
+                if supports_mask:
+                    kw["attention_mask"] = attn_mask
+                out = model(**kw)
             elif supports_kv:
-                out = model(input_ids=cur_ids, use_cache=True)
+                kw = {"input_ids": cur_ids, "use_cache": True}
+                if supports_mask:
+                    kw["attention_mask"] = attn_mask
+                out = model(**kw)
             elif "use_cache" in fwd_params:
-                out = model(input_ids=cur_ids, use_cache=False)
+                kw = {"input_ids": cur_ids, "use_cache": False}
+                if supports_mask:
+                    kw["attention_mask"] = attn_mask
+                out = model(**kw)
+            elif supports_mask:
+                out = model(input_ids=cur_ids, attention_mask=attn_mask)
             else:
                 out = model(input_ids=cur_ids)
 
@@ -896,6 +924,7 @@ class CandidateScore:
     branch_scores: dict[str, float]
     branch_gains_vs_ref: dict[str, float]
     selection_score: float
+    hit_eos: bool = False
     unseen_branch_gains: dict[str, float] = field(default_factory=dict)
     unseen_branch_mean_gain: float | None = None
 
@@ -995,6 +1024,8 @@ def _score_candidate_on_selection_branches(
     scorer: BudgetedScoringWrapper,
     backend: SearchNotesBackend,
     device: str | torch.device,
+    *,
+    hit_eos: bool = False,
 ) -> CandidateScore:
     bg_arg = None if cfg.placement_mode is PlacementMode.BACKGROUND_DELETED else ex.background
     branch_scores: dict[str, float] = {}
@@ -1013,6 +1044,7 @@ def _score_candidate_on_selection_branches(
         branch_scores=branch_scores,
         branch_gains_vs_ref=branch_gains,
         selection_score=sel_score,
+        hit_eos=hit_eos,
     )
 
 
@@ -1058,6 +1090,7 @@ def _finalize_search_result(
             branch_scores=best.branch_scores,
             branch_gains_vs_ref=best.branch_gains_vs_ref,
             selection_score=best.selection_score,
+            hit_eos=best.hit_eos,
             unseen_branch_gains=unseen_gains,
             unseen_branch_mean_gain=mean_unseen,
         )
@@ -1134,7 +1167,7 @@ def run_best_of_n_search(
         step_cap = min(cfg.max_note_tokens, cfg.budget_tokens - budget.generated_tokens)
         if step_cap <= 0:
             break
-        gen_ids, steps_used, _ = generate_token_continuation(
+        gen_ids, steps_used, hit_eos = generate_token_continuation(
             writer_model,
             tokenizer,
             prompt_ids,
@@ -1160,6 +1193,7 @@ def run_best_of_n_search(
             scorer,
             be,
             device,
+            hit_eos=hit_eos,
         )
         candidates.append(cand)
 
@@ -1276,6 +1310,7 @@ def run_tree_search(
             scorer,
             be,
             device,
+            hit_eos=hit_eos,
         )
         child = _TreeNode(
             node_id=len(nodes),
@@ -1504,7 +1539,7 @@ def evaluate_writer_on_split(
 
         eval_budget.eval_generated_tokens += steps_m + steps_cf
         eval_budget.eval_reader_scoring_calls += 6 * len(ex.branches)
-        lit_text = be.make_literal_excerpt(ex.background, max(16, len(note_text)))
+        lit_text = be.make_literal_excerpt(ex.background, len(note_text.strip()))
         for br in ex.branches:
             tgt_len = len(tokenizer.encode(br.target, add_special_tokens=False))
             for n_arg, b_arg in (
@@ -1796,6 +1831,24 @@ class FilteredNoteItem:
     note_ids: tuple[int, ...]
     advantage: float
     weight: float
+    hit_eos: bool = False
+
+
+def _append_eos_for_sft(
+    note_ids: list[int],
+    tokenizer: Any,
+    *,
+    hit_eos: bool,
+    max_note_tokens: int | None = None,
+) -> list[int]:
+    eos_id = getattr(tokenizer, "eos_token_id", None)
+    out = list(note_ids)
+    should_eos = hit_eos or (max_note_tokens is not None and len(out) < max_note_tokens)
+    if should_eos and eos_id is not None:
+        eos_int = int(eos_id)
+        if not out or out[-1] != eos_int:
+            out.append(eos_int)
+    return out
 
 
 def filter_winning_notes(
@@ -1806,18 +1859,25 @@ def filter_winning_notes(
     filter_mode: FilterMode,
     margin_threshold: float = 0.0,
     top_fraction: float = 0.5,
+    max_note_tokens: int | None = None,
 ) -> list[FilteredNoteItem]:
     """Filter/weight search-winning notes `(writer_prompt(B) -> z*)` for writer SFT."""
-    positive: list[tuple[SearchResult, list[int], list[int]]] = []
+    positive: list[tuple[SearchResult, list[int], list[int], bool]] = []
     for res in results:
         if res.best_advantage_vs_ref <= margin_threshold:
             continue
-        note_ids = list(res.best_candidate.note_token_ids)
+        hit_eos = bool(res.best_candidate.hit_eos)
+        note_ids = _append_eos_for_sft(
+            list(res.best_candidate.note_token_ids),
+            tokenizer,
+            hit_eos=hit_eos,
+            max_note_tokens=max_note_tokens,
+        )
         if not note_ids:
             continue
         ex = examples_by_id[res.example_id]
         prompt_ids = tokenizer.encode(format_writer_prompt(ex.background, ex.domain), add_special_tokens=False)
-        positive.append((res, prompt_ids, note_ids))
+        positive.append((res, prompt_ids, note_ids, hit_eos))
 
     if not positive:
         return []
@@ -1833,12 +1893,13 @@ def filter_winning_notes(
                 note_ids=tuple(n),
                 advantage=float(r.best_advantage_vs_ref),
                 weight=1.0,
+                hit_eos=he,
             )
-            for r, p, n in positive
+            for r, p, n, he in positive
         ]
 
     if filter_mode is FilterMode.ADVANTAGE_WEIGHTED:
-        mean_adv = float(np.mean([r.best_advantage_vs_ref for r, _, _ in positive]))
+        mean_adv = float(np.mean([r.best_advantage_vs_ref for r, _, _, _ in positive]))
         denom = max(mean_adv, 1e-6)
         return [
             FilteredNoteItem(
@@ -1847,8 +1908,9 @@ def filter_winning_notes(
                 note_ids=tuple(n),
                 advantage=float(r.best_advantage_vs_ref),
                 weight=float(r.best_advantage_vs_ref / denom),
+                hit_eos=he,
             )
-            for r, p, n in positive
+            for r, p, n, he in positive
         ]
 
     return [
@@ -1858,8 +1920,9 @@ def filter_winning_notes(
             note_ids=tuple(n),
             advantage=float(r.best_advantage_vs_ref),
             weight=1.0,
+            hit_eos=he,
         )
-        for r, p, n in positive
+        for r, p, n, he in positive
     ]
 
 
@@ -2001,7 +2064,7 @@ def _sample_unfiltered_control_pool(
     gen_tokens = 0
     for ex in examples:
         prompt_ids = tokenizer.encode(format_writer_prompt(ex.background, ex.domain), add_special_tokens=False)
-        note_ids, steps_used, _ = generate_token_continuation(
+        note_ids, steps_used, hit_eos = generate_token_continuation(
             control_writer,
             tokenizer,
             prompt_ids,
@@ -2013,17 +2076,21 @@ def _sample_unfiltered_control_pool(
             generator=gen,
         )
         gen_tokens += steps_used
-        if not note_ids:
-            # Guarantee non-empty control pool even on degenerate early EOS.
+        sft_ids = _append_eos_for_sft(
+            note_ids, tokenizer, hit_eos=hit_eos, max_note_tokens=max_note_tokens
+        )
+        if not sft_ids:
+            # Guarantee non-empty control pool even if tokenizer has no eos_token_id.
             eos_fallback = int(getattr(tokenizer, "eos_token_id", 0) or 0)
-            note_ids = [eos_fallback]
+            sft_ids = [eos_fallback]
         pool.append(
             FilteredNoteItem(
                 example_id=ex.example_id,
                 prompt_ids=tuple(prompt_ids),
-                note_ids=tuple(note_ids),
+                note_ids=tuple(sft_ids),
                 advantage=0.0,
                 weight=1.0,
+                hit_eos=hit_eos,
             )
         )
     return pool, gen_tokens
@@ -2040,6 +2107,7 @@ def run_stage2_exit(
     device: str | torch.device = "cpu",
     seed: int = 0,
     backend: SearchNotesBackend | None = None,
+    mutate_base_writer_in_place: bool = False,
 ) -> dict[str, Any]:
     """Run Frozen-Reader Expert Iteration (`ExIt`) + Matched-Step Unfiltered-Note SFT Control.
 
@@ -2054,10 +2122,13 @@ def run_stage2_exit(
     # Prepare writer(s) and strictly frozen reader.
     shared_lora_mode = bool(cfg.use_lora and cfg.share_frozen_reader_base)
     if shared_lora_mode:
-        # Single-copy VRAM-efficient mode: one frozen base model + two tiny LoRA adapter dicts.
-        shared_model = copy.deepcopy(base_writer).to(dev)
+        # Single-copy VRAM-efficient mode: one frozen base model + two tiny CPU LoRA adapter dicts.
+        shared_model = base_writer.to(dev) if mutate_base_writer_in_place else copy.deepcopy(base_writer).to(dev)
         torch.manual_seed(seed)
-        inject_writer_lora(shared_model, rank=cfg.lora_rank, alpha=cfg.lora_alpha)
+        if has_lora_adapters(shared_model):
+            reset_all_lora(shared_model)
+        else:
+            inject_writer_lora(shared_model, rank=cfg.lora_rank, alpha=cfg.lora_alpha)
         init_lora = get_lora_state_dict(shared_model)
         exit_lora_state = copy.deepcopy(init_lora)
         ctrl_lora_state = copy.deepcopy(init_lora)
@@ -2065,12 +2136,8 @@ def run_stage2_exit(
         reader_sha_before = freeze_model_strict(active_reader)
         exit_writer = shared_model
         control_writer = shared_model
-        exit_opt = torch.optim.AdamW(
-            [p for p in shared_model.parameters() if p.requires_grad],
-            lr=cfg.lr,
-            weight_decay=cfg.weight_decay,
-        )
-        ctrl_opt: torch.optim.Optimizer | None = None  # recreated per adapter swap cleanly
+        exit_opt: torch.optim.Optimizer | None = None  # created per round after adapter load
+        ctrl_opt: torch.optim.Optimizer | None = None
     else:
         if reader_model is None:
             active_reader = copy.deepcopy(base_writer).to(dev)
@@ -2163,7 +2230,7 @@ def run_stage2_exit(
             search_results.append(res)
             round_exit_budget.add(res.budget)
 
-        # 2. Filter winning notes.
+        # 2. Filter winning notes (preserving EOS supervision on concise notes).
         selected = filter_winning_notes(
             search_results,
             examples_by_id,
@@ -2171,6 +2238,7 @@ def run_stage2_exit(
             filter_mode=cfg.filter_mode,
             margin_threshold=cfg.margin_threshold,
             top_fraction=cfg.top_fraction,
+            max_note_tokens=cfg.search.max_note_tokens,
         )
         if selected:
             n_steps = min(
@@ -2189,6 +2257,7 @@ def run_stage2_exit(
                 lr=cfg.lr,
                 weight_decay=cfg.weight_decay,
             )
+        assert exit_opt is not None
         exit_losses, exit_train_tok = _run_sft_steps(
             exit_writer,
             exit_opt,
@@ -2287,6 +2356,9 @@ def run_stage2_exit(
         boilerplate_collapse = bool(
             exit_eval["note_diversity"]["unique_note_fraction"] < 0.25 and len(eval_examples) >= 4
         )
+        duplicate_note_collapse = bool(
+            exit_eval["note_diversity"]["top_note_fraction"] > 0.50 and len(eval_examples) >= 4
+        )
         rounds_history.append(
             {
                 "round_idx": round_idx,
@@ -2319,8 +2391,9 @@ def run_stage2_exit(
                     "control_mean_sft_loss": float(np.mean(ctrl_losses)) if ctrl_losses else None,
                 },
                 "kill_flags": {
-                    "zero_var_collapse": bool(zero_var_frac > 0.5),
+                    "zero_var_collapse": bool(zero_var_frac > 0.90),
                     "boilerplate_collapse": boilerplate_collapse,
+                    "duplicate_note_collapse": duplicate_note_collapse,
                     "net_damage_vs_local": bool(
                         float(exit_eval["summary"].get("net_rescues_vs_local", 0)) <= 0
                     ),
@@ -2410,7 +2483,10 @@ def load_domain_datasets(
             n_train=n_train, n_eval=n_eval, seed=seed
         )
     if domain_choice in (DomainChoice.PYTHON_BG, DomainChoice.BOTH):
-        tr, ev = backend.build_python_bg_dataset(max_examples=n_train + n_eval, seed=seed)
+        # build_python_bg_dataset uses a ~75/25 train/eval file split; request enough total
+        # examples so both tr[:n_train] and ev[:n_eval] receive their requested counts.
+        req_total = max(n_train + n_eval, 4 * n_eval, int(math.ceil(n_train / 0.75)))
+        tr, ev = backend.build_python_bg_dataset(max_examples=req_total, seed=seed)
         datasets[DomainChoice.PYTHON_BG.value] = (tr[:n_train], ev[:n_eval])
     return datasets
 
@@ -2549,8 +2625,7 @@ def run_cli(
     max_steps = min(args.max_steps_per_round, 2) if args.mode is RunMode.SMOKE else args.max_steps_per_round
 
     model, tokenizer = load_model_and_tokenizer(args.model, seed=args.seed, device=device)
-    reader_copy = copy.deepcopy(model).to(device)
-    freeze_model_strict(reader_copy)
+    freeze_model_strict(model)
 
     search_cfg = SearchConfig(
         method=args.search_method,
@@ -2586,17 +2661,27 @@ def run_cli(
     datasets = load_domain_datasets(
         args.domain, n_train=n_train, n_eval=n_eval, seed=args.seed, backend=be
     )
-    domains_out: dict[str, Any] = {}
-    for dom_name, (train_ex, eval_ex) in datasets.items():
-        dom_res: dict[str, Any] = {"n_train": len(train_ex), "n_eval": len(eval_ex)}
-        if args.mode in (RunMode.STAGE1, RunMode.SMOKE):
-            dom_res["stage1"] = run_stage1_comparison(
-                model, reader_copy, tokenizer, eval_ex, search_cfg, device=device, seed=args.seed, backend=be
+    domains_out: dict[str, Any] = {
+        dom_name: {"n_train": len(train_ex), "n_eval": len(eval_ex)}
+        for dom_name, (train_ex, eval_ex) in datasets.items()
+    }
+
+    # Run Stage 1 across all requested domains directly on the single pristine model copy
+    # (zero deepcopy / zero extra VRAM!).
+    if args.mode in (RunMode.STAGE1, RunMode.SMOKE):
+        for dom_name, (_, eval_ex) in datasets.items():
+            domains_out[dom_name]["stage1"] = run_stage1_comparison(
+                model, model, tokenizer, eval_ex, search_cfg, device=device, seed=args.seed, backend=be
             )
-        if args.mode in (RunMode.STAGE2, RunMode.SMOKE):
-            dom_res["stage2"] = run_stage2_exit(
+
+    # Run Stage 2 across domains. In shared-LoRA mode, inject LoRA in-place on `model` so GPU
+    # holds only 1 base model copy; in full-FT mode, `model` itself serves as the frozen reader.
+    if args.mode in (RunMode.STAGE2, RunMode.SMOKE):
+        shared_lora = bool(exit_cfg.use_lora and exit_cfg.share_frozen_reader_base)
+        for dom_name, (train_ex, eval_ex) in datasets.items():
+            domains_out[dom_name]["stage2"] = run_stage2_exit(
                 model,
-                None if (exit_cfg.use_lora and exit_cfg.share_frozen_reader_base) else reader_copy,
+                None if shared_lora else model,
                 tokenizer,
                 train_ex,
                 eval_ex,
@@ -2604,8 +2689,8 @@ def run_cli(
                 device=device,
                 seed=args.seed,
                 backend=be,
+                mutate_base_writer_in_place=shared_lora,
             )
-        domains_out[dom_name] = dom_res
 
     elapsed = time.perf_counter() - t0
     verdict = f"EXP079_{args.mode.value.upper()}_COMPLETE"

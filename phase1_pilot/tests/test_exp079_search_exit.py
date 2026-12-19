@@ -37,6 +37,7 @@ from scripts.exp079_search_exit_notes import (
     build_tiny_gpt2,
     filter_winning_notes,
     inject_writer_lora,
+    load_domain_datasets,
     lora_disabled,
     parse_args,
     run_best_of_n_search,
@@ -142,7 +143,7 @@ def _fake_evaluate_note_arms(
     swapped_note: str,
     device: str = "cpu",
 ) -> dict[str, _FakeNoteArmScores]:
-    lit = _fake_make_literal_excerpt(ex.background, max(16, len(note)))
+    lit = _fake_make_literal_excerpt(ex.background, len(note.strip()))
     out: dict[str, _FakeNoteArmScores] = {}
     for br in ex.branches:
         out[br.branch_id] = _FakeNoteArmScores(
@@ -260,7 +261,9 @@ def _fake_state_dataset(n_train: int = 4, n_eval: int = 4, seed: int = 0) -> tup
 
 
 def _fake_python_dataset(max_examples: int = 8, seed: int = 0, source_dirs: Any = None) -> tuple[list[_FakeNoteExample], list[_FakeNoteExample]]:
-    half = max(1, max_examples // 2)
+    # Mirror real 75/25 train/eval split in `build_python_bg_dataset` to catch under-allocation bugs.
+    n_tr = max(1, int(0.75 * max_examples))
+    n_ev = max(1, max_examples - n_tr)
     def _mk(prefix: str, n: int) -> list[_FakeNoteExample]:
         return [
             _FakeNoteExample(
@@ -277,7 +280,7 @@ def _fake_python_dataset(max_examples: int = 8, seed: int = 0, source_dirs: Any 
             for i in range(n)
         ]
 
-    return _mk("py_tr", half), _mk("py_ev", max_examples - half)
+    return _mk("py_tr", n_tr), _mk("py_ev", n_ev)
 
 
 def _make_fake_backend(score_fn: Any = None) -> SearchNotesBackend:
@@ -450,6 +453,7 @@ def test_stage2_exit_strict_frozen_reader_and_matched_control_steps(
     assert out["step_parity"]["total_exit_optimizer_steps"] == out["step_parity"]["total_control_optimizer_steps"]
     for rnd in out["rounds"]:
         assert rnd["train_stats"]["exit_optimizer_steps"] == rnd["train_stats"]["control_optimizer_steps"]
+        assert "duplicate_note_collapse" in rnd["kill_flags"]
     # Zero-search test-time eval budget bounded by 2 single-sample notes per eval example.
     assert out["final_exit_writer_eval"]["eval_budget"]["eval_generated_tokens"] <= 2 * len(eval_ex) * 4
 
@@ -459,8 +463,8 @@ def test_filter_modes_and_sft_writer_step() -> None:
     train_ex, _ = _fake_state_dataset(n_train=3, n_eval=1, seed=0)
     by_id = {e.example_id: e for e in train_ex}
 
-    def _mk_res(eid: str, adv: float, toks: tuple[int, ...]) -> SearchResult:
-        c = CandidateScore("note", toks, len(toks), {"branch_0": adv}, {"branch_0": adv}, adv)
+    def _mk_res(eid: str, adv: float, toks: tuple[int, ...], hit_eos: bool = False) -> SearchResult:
+        c = CandidateScore("note", toks, len(toks), {"branch_0": adv}, {"branch_0": adv}, adv, hit_eos=hit_eos)
         return SearchResult(
             example_id=eid,
             method=SearchMethod.BEST_OF_N,
@@ -478,12 +482,17 @@ def test_filter_modes_and_sft_writer_step() -> None:
         )
 
     results = [
-        _mk_res(train_ex[0].example_id, -0.5, (65, 66)),
-        _mk_res(train_ex[1].example_id, 0.4, (67, 68, 69)),
-        _mk_res(train_ex[2].example_id, 1.2, (70, 71)),
+        _mk_res(train_ex[0].example_id, -0.5, (65, 66), hit_eos=False),
+        _mk_res(train_ex[1].example_id, 0.4, (67, 68, 69), hit_eos=False),
+        _mk_res(train_ex[2].example_id, 1.2, (70, 71), hit_eos=True),
     ]
-    pos = filter_winning_notes(results, by_id, tok, filter_mode=FilterMode.POSITIVE_MARGIN)
+    pos = filter_winning_notes(
+        results, by_id, tok, filter_mode=FilterMode.POSITIVE_MARGIN, max_note_tokens=3
+    )
     assert [x.example_id for x in pos] == [train_ex[1].example_id, train_ex[2].example_id]
+    # Full-length non-EOS note does NOT append EOS; concise/hit_eos note DOES append EOS.
+    assert pos[0].note_ids == (67, 68, 69)
+    assert pos[1].note_ids == (70, 71, tok.eos_token_id)
 
     top = filter_winning_notes(results, by_id, tok, filter_mode=FilterMode.TOP_FRACTION, top_fraction=0.5)
     assert [x.example_id for x in top] == [train_ex[2].example_id]
@@ -533,6 +542,7 @@ def test_cli_smoke_end_to_end_and_log_experiment_schema(tmp_path: Path) -> None:
         DomainChoice.PYTHON_BG.value,
     }
     for dom in loaded["domains"].values():
+        assert dom["n_train"] == 2 and dom["n_eval"] == 2
         assert set(dom["stage1"]["cells"].keys()) == {
             "best_of_n__single_branch",
             "best_of_n__multi_branch",
@@ -542,6 +552,11 @@ def test_cli_smoke_end_to_end_and_log_experiment_schema(tmp_path: Path) -> None:
         assert dom["stage2"]["reader_integrity"]["reader_frozen_verified"] is True
         assert dom["stage2"]["step_parity"]["steps_matched"] is True
     assert payload["exp_id"] == "EXP-079"
+
+    # Verify python_bg 75/25 split does not under-allocate n_eval when n_train == n_eval.
+    ds = load_domain_datasets(DomainChoice.PYTHON_BG, n_train=12, n_eval=12, seed=0, backend=_make_fake_backend())
+    py_tr, py_ev = ds[DomainChoice.PYTHON_BG.value]
+    assert len(py_tr) == 12 and len(py_ev) == 12
 
 
 def test_hf_gpt2_conv1d_lora_and_frozen_reader_when_transformers_available() -> None:
