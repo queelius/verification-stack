@@ -118,8 +118,8 @@ def build_fig1(data: dict[str, Any]) -> Path:
     # ------------------------------------------------------------------
     # Shaded Pareto-dominating region (<= 1.0x FLOPs and >= 99.4% acc)
     pareto_box = mpatches.Rectangle(
-        (0.72, 99.375),
-        0.28,
+        (0.62, 99.375),
+        0.38,
         5.125,
         facecolor="#e8f5e9",
         edgecolor="#2ca02c",
@@ -130,10 +130,10 @@ def build_fig1(data: dict[str, Any]) -> Path:
     ax1.add_patch(pareto_box)
     ax1.axvline(1.0, color="#666666", linestyle=":", linewidth=0.8, zorder=1)
     ax1.text(
-        0.735,
-        102.1,
+        0.64,
+        102.0,
         "Pareto win\n(0 arms)",
-        fontsize=5.3,
+        fontsize=5.2,
         color="#1b5e20",
         va="center",
         ha="left",
@@ -206,7 +206,7 @@ def build_fig1(data: dict[str, Any]) -> Path:
     hr = plt.Line2D([0], [0], marker="s", color="w", markerfacecolor="#2ca02c", markersize=4.2, label="Recompute")
     ax1.legend(handles=[h7, hp, hs, hr], loc="lower right", frameon=True, framealpha=0.92, edgecolor="#dddddd", fontsize=5.5, handletextpad=0.3, borderpad=0.25)
 
-    ax1.set_xlim(0.72, 1.98)
+    ax1.set_xlim(0.62, 1.98)
     ax1.set_ylim(64, 105)
     ax1.set_xlabel("End-to-End FLOPs Ratio (vs. Scratch)")
     ax1.set_ylabel("Unselected Accuracy (%)")
@@ -286,10 +286,10 @@ def build_fig1(data: dict[str, Any]) -> Path:
         ax3.bar(x3 + off, vals, bw * 0.90, color=color, label=arm_lbl)
         for idx_r, (xi, v) in enumerate(zip(x3 + off, vals)):
             dx = 0.0
-            if idx_r == 2 and arm_key == "draft_spec_check":
-                dx = -0.04
-            elif idx_r == 2 and arm_key == "draft_warning":
-                dx = 0.04
+            if idx_r in (0, 2) and arm_key == "draft_spec_check":
+                dx = -0.05
+            elif idx_r in (0, 2) and arm_key == "draft_warning":
+                dx = 0.05
             ax3.text(
                 xi + dx,
                 v + 0.8,
