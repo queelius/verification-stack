@@ -6,7 +6,9 @@ Updated 19 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towe
 
 **Why start with text?** Alex's [framing](../00-unified-framework.md#14-why-human-text-is-such-a-rich-source) treats observations of many kinds as sources of self-supervision. Human text may be especially rich in long-term plans and goals. Other curated records can preserve those relationships too. The present studies leave the comparison across media open.
 
-[Sensor studies](MEASUREMENTS.md) · [Sensor evidence](MOTION_RESULTS.md) · [Navigation](NAVIGATION.md) · [Navigation evidence](NAVIGATION_RESULTS.md) · [Earlier reassessment](REASSESSMENT.md) · [Historical study notes](COMPARISON_NOTES.md) · [Live index](LEDGER_STATUS.md)
+[Findings & publication dossier](FINDINGS_DOSSIER.md) · [Proxy-vs-decision synthesis](SYNTHESIS_PROXY_DECISION.md) · [Sensor studies](MEASUREMENTS.md) · [Sensor evidence](MOTION_RESULTS.md) · [Navigation](NAVIGATION.md) · [Navigation evidence](NAVIGATION_RESULTS.md) · [Earlier reassessment](REASSESSMENT.md) · [Historical study notes](COMPARISON_NOTES.md) · [Live index](LEDGER_STATUS.md)
+
+*Cold-restart mining pointers:* Start with [`FINDINGS_DOSSIER.md`](FINDINGS_DOSSIER.md) for git-anchored Paper Candidates 1 & 2, the master `CLM`→artifact/SHA-256 lookup table, reproducible `EXP-079`–`082` commands, dated `PREPEND_HISTORY.md` provenance SHAs, and hazard warnings on archived `papers/zenodo/` drafts and retired claims; read [`SYNTHESIS_PROXY_DECISION.md`](SYNTHESIS_PROXY_DECISION.md) for the cross-domain proxy-vs-decision thesis and prior-work boundaries.
 
 ## Current phase
 

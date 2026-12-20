@@ -1,0 +1,40 @@
+\begin{table*}[ht]
+  \centering
+  \caption{\textbf{Template and checker-stratum accuracy counts in \texttt{EXP-082}.} Format: exact matches out of stratum size $n$. On \texttt{hourly} ($35/40$ wrong drafts, $40/40$ AST \texttt{PASS}), showing the \texttt{PASS} banner drops \texttt{Qwen2.5-7B} to $18/40$ and \texttt{Phi-4-14B} to $16/40$, whereas the zero-information generic warning achieves $40/40$ on both.}
+  \label{tab:exp082_strata}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.86}
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    \textbf{Reader} & \textbf{Stratum} & \textbf{Scratch} & \textbf{Accept} & \textbf{AST Chk.} & \textbf{Spec Chk.} & \textbf{Warning} & \textbf{Recomp.} \\
+    \midrule
+    \texttt{Qwen2.5-1.5B} & Packing ($n{=}40$, 36 right, 37 PASS) & 39/40 & 3/40 & 8/40 & 24/40 & 26/40 & 40/40 \\
+     & Warehouse ($n{=}40$, 0 right, 39 PASS) & 33/40 & 1/40 & 0/40 & 4/40 & 29/40 & 35/40 \\
+     & Hourly ($n{=}40$, 5 right, 40 PASS) & 27/40 & 0/40 & \textbf{0/40} & 28/40 & \textbf{29/40} & 36/40 \\
+     & Club ($n{=}40$, 18 right, 39 PASS) & 35/40 & 4/40 & 5/40 & 31/40 & 35/40 & 40/40 \\
+     & Draft right ($n{=}59$) & 54/59 & 7/59 & 12/59 & 43/59 & 42/59 & 58/59 \\
+     & Draft wrong ($n{=}101$) & 80/101 & 1/101 & 1/101 & 44/101 & 77/101 & 93/101 \\
+     & AST PASS ($n{=}155$; 96 wrong) & 130/155 & 7/155 & 12/155 & 86/155 & 116/155 & 147/155 \\
+     & AST FAIL ($n{=}5$; 5 wrong) & 4/5 & 1/5 & 1/5 & 1/5 & 3/5 & 4/5 \\
+    \midrule
+    \texttt{Qwen2.5-7B} & Packing ($n{=}40$, 36 right, 37 PASS) & 40/40 & 36/40 & 37/40 & 37/40 & 40/40 & 40/40 \\
+     & Warehouse ($n{=}40$, 0 right, 39 PASS) & 40/40 & 37/40 & 38/40 & 39/40 & 40/40 & 40/40 \\
+     & Hourly ($n{=}40$, 5 right, 40 PASS) & 40/40 & 8/40 & \textbf{18/40} & 31/40 & \textbf{40/40} & 40/40 \\
+     & Club ($n{=}40$, 18 right, 39 PASS) & 39/40 & 30/40 & 34/40 & 38/40 & 40/40 & 40/40 \\
+     & Draft right ($n{=}59$) & 59/59 & 58/59 & 54/59 & 57/59 & 59/59 & 59/59 \\
+     & Draft wrong ($n{=}101$) & 100/101 & 53/101 & 73/101 & 88/101 & 101/101 & 101/101 \\
+     & AST PASS ($n{=}155$; 96 wrong) & 154/155 & 109/155 & 122/155 & 142/155 & 155/155 & 155/155 \\
+     & AST FAIL ($n{=}5$; 5 wrong) & 5/5 & 2/5 & 5/5 & 3/5 & 5/5 & 5/5 \\
+    \midrule
+    \texttt{Phi-4-14B} & Packing ($n{=}40$, 36 right, 37 PASS) & 40/40 & 36/40 & 40/40 & 40/40 & 40/40 & 40/40 \\
+     & Warehouse ($n{=}40$, 0 right, 39 PASS) & 40/40 & 39/40 & 40/40 & 40/40 & 40/40 & 40/40 \\
+     & Hourly ($n{=}40$, 5 right, 40 PASS) & 40/40 & 8/40 & \textbf{16/40} & 40/40 & \textbf{40/40} & 40/40 \\
+     & Club ($n{=}40$, 18 right, 39 PASS) & 40/40 & 35/40 & 36/40 & 40/40 & 40/40 & 40/40 \\
+     & Draft right ($n{=}59$) & 59/59 & 56/59 & 56/59 & 59/59 & 59/59 & 59/59 \\
+     & Draft wrong ($n{=}101$) & 101/101 & 62/101 & 76/101 & 101/101 & 101/101 & 101/101 \\
+     & AST PASS ($n{=}155$; 96 wrong) & 155/155 & 118/155 & 127/155 & 155/155 & 155/155 & 155/155 \\
+     & AST FAIL ($n{=}5$; 5 wrong) & 5/5 & 0/5 & 5/5 & 5/5 & 5/5 & 5/5 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

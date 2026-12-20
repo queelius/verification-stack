@@ -1,0 +1,288 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.66in,columnsep=0.22in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf,skip=2.5pt}
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\raggedright}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{6pt plus 1.5pt minus 1pt}{2pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{4pt plus 1pt minus 1pt}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{6.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\abovecaptionskip}{2.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\title{\vspace{-1.5em}\large\bfseries When Passing Checks Make Decisions Worse:\\Narrow-Verifier Rubber-Stamping and Proxy-vs-Decision Reversals\vspace{-0.4em}}
+
+\author{
+  \normalsize Alexander Richard Towell\\[-0.1em]
+  \small Department of Computer Science, Southern Illinois University Edwardsville\\[-0.1em]
+  \small \texttt{atowell@siue.edu}, \texttt{lex@metafunctor.com} \quad$\cdot$\quad ORCID: \texttt{0000-0001-6443-9897}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A check or proxy metric can improve on its own objective while making downstream decisions worse.
+We test this in a preregistered live math-delegation study with $160$ unselected small-model drafts and $3$ instruction-tuned readers ($2{,}880$ completions, $0.0\%$ parse or truncation errors).
+A deterministic, non-leaking arithmetic checker with zero false alarms passed $155$ of $160$ drafts, including $96$ drafts that omitted a problem requirement.
+Showing that \texttt{PASS} banner caused net accuracy losses of $-121$, $-32$ ($p{=}4.07{\times}10^{-9}$), and $-28$ ($p{=}7.45{\times}10^{-9}$) relative to solving from scratch while costing $1.13\times$ to $1.82\times$ total compute.
+Replacing the checker with a zero-information one-sentence warning beat the checker on every reader ($+106$, $+33/{-}0$, $+28/{-}0$) and restored \texttt{Qwen2.5-7B} and \texttt{Phi-4} to $100.0\%$.
+Four additional studies (code routing, graph navigation, phone sensors, and discrete note search) exhibit related proxy reversals under one paired net-outcome rule, yielding a compact five-step pre-deployment audit protocol.
+\end{abstract}
+
+\section{Introduction}
+Machine learning pipelines rely on proxies to guide decisions: a verifier checks local equations in a draft, a unit test screens candidate code, a pretext encoder predicts a co-recorded sensor, or a language model scores candidate notes by continuation probability.
+Each proxy is easy to measure and often improves cleanly.
+Yet once a system acts on that proxy, downstream decisions can get worse.
+
+We evaluate every check, router, representation, and note under one decision-theoretic accounting rule.
+Let $Y_0 \in \{0, 1\}$ denote success under the best feasible fallback (such as solving from scratch, keeping equal weights, or copying a verbatim excerpt), and let $Y_1 \in \{0, 1\}$ denote success under the proposed procedure.
+Measured on the full unselected incoming stream, the expected net decision gain is
+\begin{align}
+  \mathbb{E}[Y_1 - Y_0]
+  &= P(Y_0{=}0, Y_1{=}1) - P(Y_0{=}1, Y_1{=}0) \nonumber\\
+  &= P(\text{rescue}) - P(\text{damage}).
+  \label{eq:net_outcome}
+\end{align}
+Every incoming item is charged its full end-to-end cost, including items the rule passes unchanged or declines to inspect.
+When false accepts carry higher stakes than missed passes (such as code passing a visible test while failing hidden tests), we weight each extra hidden failure by a penalty $\lambda > 0$ so net utility before operating cost is $\Delta\text{passes} - \lambda\,\Delta\text{hidden}$.
+
+Applying Equation~\eqref{eq:net_outcome} across five studies yields three contributions:
+\begin{enumerate}
+  \setlength{\itemsep}{0.5pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Live proof of narrow-verifier rubber-stamping (Section~\ref{sec:exp082}).}
+  On $160$ unselected small-model math drafts, a non-leaking arithmetic checker loses unanimously to a one-sentence generic warning across \texttt{Qwen2.5-1.5B}, \texttt{Qwen2.5-7B}, and \texttt{Phi-4}.
+  No delegation arm beats solving from scratch on the accuracy-compute frontier for capable readers.
+  \item \textbf{Cross-domain confirmation with explicit scope limits (Section~\ref{sec:cross}).}
+  Four further settings (retrospective code routing, prospective Wikipedia navigation, two-archive phone sensors, and frozen-reader discrete note search) show distinct mechanisms by which proxy gains reverse downstream.
+  \item \textbf{Pre-deployment proxy audit protocol (Section~\ref{sec:protocol}).}
+  We distill these failure modes into five concrete checks that catch selection illusions, narrow-stamp authority bias, fallback dominance, and baseline gaps before deployment.
+\end{enumerate}
+
+\section{Live Math Delegation: Narrow-Verifier Rubber-Stamping}
+\label{sec:exp082}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_exp082_delegation.pdf}
+  \caption{\textbf{Live unselected math delegation (\texttt{EXP-082}, $n{=}160$ drafts, $2{,}880$ completions).}
+  \textbf{(a)} Unselected accuracy versus parameter-weighted end-to-end FLOPs ratio on capable readers (\texttt{Qwen2.5-7B} circles, \texttt{Phi-4-14B} squares). Zero delegation arms enter the green Pareto-winning region ($\ge 99.4\%$ accuracy at $\le 1.0\times$ FLOPs). Blue arrows show the jump from the non-leaking AST checker to a zero-information generic warning.
+  \textbf{(b)} Paired rescues and losses of \texttt{draft\_warning} minus \texttt{draft\_checker} across all three readers with exact two-sided McNemar $p$-values.
+  \textbf{(c)} Template breakdown on \texttt{hourly} ($35/40$ wrong drafts, $40/40$ AST \texttt{PASS}): the unqualified \texttt{PASS} banner drops \texttt{7B} to $18/40$ and \texttt{Phi-4} to $16/40$, whereas the generic warning scores $40/40$ on both.}
+  \label{fig:exp082}
+\end{figure*}
+
+\subsection{Unselected Stream, Non-Leaking Checker, and Full Cost}
+Multi-model delegation pairs a small writer with a larger reader to save compute on multi-step problems.
+Earlier evaluations on two-stage arithmetic word problems reported near-perfect recovery when an arithmetic checker flagged errors in small-model notes.
+Auditing those runs (\texttt{EXP-060}) exposed two confounds: privileged pre-filtering kept only drafts containing the gold subtotal ($56/56$ kept checker passes were right, whereas $95/95$ excluded passes were wrong), and $58/60$ checker messages printed the corrected reference value directly in the prompt.
+
+To remove both confounds, \texttt{EXP-082} preregistered a live evaluation on all $160$ unselected two-stage integer word problems (seed $2036$; $40$ each from four templates: \texttt{packing}, \texttt{warehouse}, \texttt{hourly}, and \texttt{club}) paired with all $160$ greedy Stage-1 drafts generated by \texttt{Qwen/Qwen2.5-1.5B} ($1.54\text{B}$).
+Ground truth is used only for scoring.
+In this pool, $59/160$ drafts ($36.9\%$) have the right Stage-1 subtotal and $101/160$ ($63.1\%$) are wrong, including $40/40$ \texttt{warehouse} drafts ($39$ return a gross total and omit a deduction) and $35/40$ \texttt{hourly} drafts.
+
+We audit every draft with a deterministic Python AST arithmetic checker that verifies every chained step equality ($a = b = c$) and checks that the terminal subtotal matches the final step.
+Its banner contains zero digits and never leaks a corrected value.
+On the $160$ drafts, the checker returns \texttt{PASS} on $155$ items ($59$ right and $96$ wrong) and \texttt{FAIL} on $5$ items ($0$ right and $5$ wrong): zero false alarms, but $96$ missed specification errors whose local arithmetic is valid.
+
+We test six arms on three frozen instruction-tuned readers spanning two families: \texttt{Qwen2.5-1.5B-Instruct} ($1.54\text{B}$), \texttt{Qwen2.5-7B-Instruct} ($7.62\text{B}$), and \texttt{microsoft/phi-4} ($14.66\text{B}$).
+All arms share one output contract (\texttt{Final answer: <integer>}) and greedy decoding (\texttt{max\_new\_tokens=512}) under vLLM, yielding $2{,}880$ completions with $0.0\%$ unparseable answers, $0.0\%$ truncation, and zero leakage.
+The six arms are: \texttt{solve\_scratch} (question only, no writer call, fallback $Y_0$); \texttt{accept\_draft} (accept the draft subtotal and run Stage~2 only); \texttt{draft\_checker} (draft plus the zero-digit AST \texttt{PASS}/\texttt{FAIL} banner); \texttt{draft\_warning} (draft plus one generic sentence, \emph{``Warning: this draft may contain an error,''} with no checker); \texttt{draft\_spec\_check} (restate the requested Stage-1 quantity, verify every condition, then solve); and \texttt{full\_recompute} (draft visible for reference, but instruct the reader to recompute every step independently).
+We charge every writer and reader token across all $160$ items via the parameter-weighted FLOPs ratio:
+\begin{equation}
+  \text{FLOPs Ratio} = \frac{N_{\text{writer}} T_{\text{writer}} + N_{\text{reader}} T_{\text{reader}}}{N_{\text{reader}} T_{\text{scratch}}}.
+  \label{eq:flops}
+\end{equation}
+
+\input{tables/exp082_main.tex}
+
+\subsection{Main Findings}
+Table~\ref{tab:exp082_main} and Figure~\ref{fig:exp082} report all three readers. Four findings stand out.
+
+\textbf{1. The non-leaking AST checker causes net damage at higher cost.}
+Despite zero false alarms, \texttt{draft\_checker} loses heavily to \texttt{solve\_scratch} on every reader while spending more compute: $-121$ items ($+0/{-}121$, $p{=}7.52{\times}10^{-37}$, $1.82\times$ FLOPs) on \texttt{1.5B}, $-32$ ($+1/{-}33$, $p{=}4.07{\times}10^{-9}$, $1.51\times$) on \texttt{7B}, and $-28$ ($+0/{-}28$, $p{=}7.45{\times}10^{-9}$, $1.13\times$) on \texttt{Phi-4}.
+Against our preregistered secondary clauses, \texttt{draft\_checker} did beat naive \texttt{accept\_draft} by $+16$ on \texttt{7B} ($p{=}5.22{\times}10^{-3}$) and $+14$ on \texttt{Phi-4} ($p{=}1.22{\times}10^{-4}$, exceeding our $+6$ ceiling), and exact-integer propagation on \texttt{draft\_wrong} was $14.9\%$ (\texttt{7B}) and $17.8\%$ (\texttt{Phi-4}) rather than $\ge 50\%$ because non-divisible Stage-2 drafts also induced other wrong answers.
+The primary net-damage criterion ($<-10$, $p<0.01$) passed easily on every reader.
+
+\textbf{2. A zero-information warning beats the AST checker unanimously.}
+Replacing the AST checker with \texttt{draft\_warning} produces large paired gains on all three readers (Figure~\ref{fig:exp082}b): $+106$ ($+110/{-}4$, $p{=}6.66{\times}10^{-28}$) on \texttt{1.5B}, $+33$ ($+33/{-}0$, $p{=}2.33{\times}10^{-10}$) on \texttt{7B}, and $+28$ ($+28/{-}0$, $p{=}7.45{\times}10^{-9}$) on \texttt{Phi-4}.
+Without any verifier, \texttt{draft\_warning} restores both \texttt{7B} and \texttt{Phi-4} to $100.0\%$ ($160/160$) with zero propagated errors.
+
+\textbf{3. Unqualified \texttt{PASS} banners induce authority rubber-stamping.}
+The template breakdown explains why an accurate local check underperforms no check at all (Figure~\ref{fig:exp082}c; full strata in Appendix Table~\ref{tab:exp082_strata}).
+On \texttt{hourly}, $35/40$ drafts have wrong subtotals, yet $40/40$ receive \texttt{[ARITHMETIC CHECK: PASS]} because every printed step is locally true while omitting a problem condition.
+Under that \texttt{PASS} banner, \texttt{7B} drops to $18/40$ ($45.0\%$) and \texttt{Phi-4} drops to $16/40$ ($40.0\%$), versus $40/40$ ($100\%$) under \texttt{draft\_warning}.
+Both readers trust the narrow verifier's stamp and skip checking whether the draft modeled the task.
+Prompting specification alignment (\texttt{draft\_spec\_check}) recovers $+74$ ($p{=}1.41{\times}10^{-19}$), $+18$ ($p{=}3.93{\times}10^{-3}$), and $+28$ ($p{=}7.45{\times}10^{-9}$, $100\%$) over \texttt{draft\_checker}.
+Meanwhile, \texttt{full\_recompute} eliminates propagation completely ($0/101$ on all three readers), falsifying pure visible-draft anchoring once skepticism is restored.
+
+\textbf{4. Zero delegation arms beat \texttt{solve\_scratch} on the Pareto frontier.}
+On \texttt{7B} and \texttt{Phi-4}, \texttt{solve\_scratch} reaches $99.4\%$ and $100.0\%$ at $1.00\times$ FLOPs (Figure~\ref{fig:exp082}a), and every parity arm costs $1.23\times$ to $1.87\times$ total compute.
+Only \texttt{accept\_draft} on \texttt{Phi-4} is cheaper ($0.88\times$), at a cost of $42$ lost answers ($73.8\%$).
+On \texttt{1.5B}, \texttt{full\_recompute} gains $+17$ items ($94.4\%$ vs.\ $83.8\%$, $p{=}2.21{\times}10^{-4}$) by spending $2.59\times$ FLOPs on longer scratchpad reasoning ($256.3$ vs.\ $161.7$ reader tokens), not delegation savings.
+
+\section{Cross-Domain Confirmation Under One Decision Rule}
+\label{sec:cross}
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Cross-domain summary of proxy-vs-decision reversals evaluated under $\mathbb{E}[Y_1 - Y_0]$ on unselected streams.} Every row states the proxy that improved, the downstream decision, the observed reversal, and an explicit evidence grade with its scope limit.}
+  \label{tab:cross_domain}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.92}
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{4.65cm}>{\raggedright\arraybackslash}p{3.65cm}@{}}
+    \toprule
+    \textbf{Domain (IDs)} & \textbf{Proxy That Improved} & \textbf{Downstream Decision} & \textbf{Observed Reversal} & \textbf{Evidence Grade \& Scope Limit} \\
+    \midrule
+    LLM math delegation (\texttt{EXP-082}) & Non-leaking AST check ($0$ false alarms; $155/160$ pass) & Delegate or check $160$ unselected small-model drafts & \texttt{draft\_checker} causes $-121$, $-32$, $-28$ net loss at $1.13\times$--$1.82\times$ FLOPs; loses unanimously to zero-info \texttt{draft\_warning} ($+106$, $+33$, $+28$) & \textbf{Strong (live headline):} 3 readers, 2 families, full FLOPs; 4 arithmetic templates \\
+    LLM code routing (\texttt{EXP-062}--\texttt{063}) & Visible unit-test pass gate; lower group regret and reward ECE & Ship draft vs.\ call reader; allocate $90$-call budget & Routing ties solo full passes on \texttt{7B}/\texttt{Phi} while adding $+5$ hidden failures on all 3 readers; targeted allocation adds $+7.625$ hidden failures per $160$ & \textbf{Medium (retrospective):} exact replay bounds, lacks live writer/gate serving costs \\
+    Wikipedia navigation (\texttt{EXP-064}--\texttt{074}) & Offered-move matching; detour log-loss ($-0.075$ nats) & Multi-step forward route completion within $+1$ click & Detour 4-weight fit lowers log-loss yet loses $-2.31$\,pp completion to plain overlap ($569$ rescues vs.\ $830$ losses); tie-break drives $+9.72$\,pp swing & \textbf{Strong (Wikispeedia); Weak (transfer):} prospective CPU; Cora/CiteSeer underpowered \\
+    Phone sensors (\texttt{EXP-076}--\texttt{078}) & Gyro variance explained ($27.9\%$ vs.\ $17.4\%$) and timing alignment & 6-class activity recognition on unseen subjects & Synchronized training drops linear accuracy by $30.96$\,pp on UCI HAR ($9/9$ subjects) and $27.80$\,pp on MotionSense ($24/24$ subjects) & \textbf{Strong (narrow scope):} 2 subject-disjoint archives; 6-D linear bottlenecks only \\
+    Discrete note search \& ExIt (\texttt{EXP-079}--\texttt{081}) & Multi-branch log-prob gain vs.\ \texttt{local\_only}, base, and random SFT & Replace deleted context with discrete note vs.\ equal-length excerpt & Search, ExIt, and $0.122\times$ compression all lose net rescues to \texttt{literal\_excerpt} ($-4$, $-48$, $-2$, $-108$, $-32$ per $200$ branches) & \textbf{Strong (frozen 1.5B scope):} strict reader restart; single seed, frozen reader only \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:cross_domain} summarizes four additional domains evaluated under the same unselected paired-outcome rule, each with explicit methodological limits.
+
+\subsection{LLM Code Routing and Review Allocation (\texttt{EXP-062}--\texttt{063})}
+A visible unit test screens $160$ small-model MBPP drafts ($59$ full passes, $11$ hidden failures that pass the visible test, and $90$ visible failures).
+Returning visible passes unchanged and sending only the $90$ visible failures to a stronger reader (\texttt{Draft/Self}) saves $70$ reader calls, ties solo full passes on \texttt{Qwen-7B} ($100$) and \texttt{Phi-14B} ($107$), and lifts \texttt{Llama-8B} ($67$ vs.\ $20$).
+Yet it adds $+5$ hidden failures on every reader ($19$ vs.\ $14$, $22$ vs.\ $17$, and $16$ vs.\ $11$).
+At an equal $90$-call budget, targeted allocation beats a random lottery on full passes across all six comparisons (\texttt{Phi-14B}: $107$ vs.\ $86$ expected), yet leaves $+7.625$ extra hidden failures per $160$ items; any penalty $\lambda > 21/7.625 \approx 2.75$ reverses the choice before serving costs.
+\emph{Scope limit:} exact retrospective replays on saved outputs; live writer and gate serving costs and some within-bucket IDs were not recorded.
+
+\subsection{Wikipedia Navigation Detours (\texttt{EXP-064}--\texttt{074})}
+On Wikispeedia forward routing (within $+1$ click of shortest path), three prospective CPU reversals appear.
+First, paired click counts beat outdegree unaided ($528$ vs.\ $221$ completions), but a two-click adjacency lookup flips the ranking ($1{,}610$ vs.\ $1{,}870$).
+Second, on random pair subsets, editorial link vectors beat click vectors on offered-move matching ($+5.51$\,pp) while losing single-goal choices by $-9.72$\,pp; exact replay of $25$ fits proves outdegree tie-breaking on missing goal vectors ($74.8\%$ of click decisions vs.\ $6.3\%$ for links) causes the entire swing.
+Third, a four-weight model fit solely to unfinished detours beats chance by $0.075$ nats in held-out log-loss ($65.0\%$ match) and beats shuffled controls by $+34.72$\,pp across $11{,}296$ missions, yet a single scalar captures almost all the log-loss gain and the four fitted weights lose $-2.31$\,pp in completion to unfitted equal-weight overlap ($47.4\%$ vs.\ $49.7\%$; $569$ rescues vs.\ $830$ losses), with $2.33$\,pp located in late decisions.
+\emph{Scope limit:} citation transfer (\texttt{EXP-075}) did not reproduce the late-stage penalty on Cora (outdegree $24.1\%$ beat plain $15.3\%$ and fitted $15.1\%$), and CiteSeer had only $11$ eligible goals.
+
+\subsection{Phone-Sensor Clock Alignment (\texttt{EXP-076}--\texttt{078})}
+A $6$-D linear encoder maps accelerometer windows to predict a co-recorded gyroscope, either keeping exact clock alignment ($A_6$) or averaging targets over circular time shifts ($B_6$), before $6$-class activity recognition on held-out people.
+On UCI HAR ($9$ held-out subjects, $7$ fits), synchrony raises explained gyro variance ($27.9\%$ vs.\ $17.4\%$) and timing identification ($33.2\%$ vs.\ $6.25\%$ chance) yet drops linear activity accuracy by $30.96$\,pp ($33.3\%$ vs.\ $64.2\%$, $9/9$ subjects, $7/7$ fits).
+On MotionSense ($24$ held-out subjects), the reversal replicates: shift-averaged beats synchronized by $+27.80$\,pp linearly ($63.2\%$ vs.\ $35.4\%$, $24/24$ subjects).
+Quadratic readouts lift synchronized accuracy ($+12.72$\,pp on UCI HAR), but both arms improve so gaps of $23.4$\,pp (UCI HAR) and $13.59$\,pp (MotionSense) remain; neither beats a $6$-number axis summary on UCI HAR ($65.0\%$).
+\emph{Scope limit:} handcrafted features and $6$-D linear bottlenecks only; end-to-end nonlinear encoders remain untested.
+
+\subsection{Verifier-Free Discrete Notes and ExIt (\texttt{EXP-079}--\texttt{081})}
+Building on our earlier prepended-thought pilots documented in public repository commits (\texttt{f03ff417}, \texttt{5bf37912}, \texttt{e3500353}, \texttt{8500ff8c}, and \texttt{500713c5}, 23 Nov to 2 Dec 2026), we test discrete notes $Z$ replacing deleted background $B$ before local context $L$ on \texttt{Qwen/Qwen2.5-1.5B} ($200$ continuation branches per domain, strict reader restart).
+Flat Best-of-$N$ beats matched-budget stepwise tree search ($+0.902$ and $+0.496$ nats at $1{,}600$ reader calls, because prefix scoring halves terminal candidates), and multi-branch selection prevents single-branch hindsight overfitting ($+1.236$ and $+1.225$ nats on unseen \texttt{branch\_1}).
+Two rounds of writer-only Expert Iteration (\texttt{EXP-080}, frozen reader) amortize search into single-sample notes beating \texttt{base\_writer} ($+3.413$/$+0.551$ nats) and matched-step \texttt{random\_notes} SFT ($+3.941$/$+0.705$ nats; $4.07\times$ counterfactual swap specificity on \texttt{state\_tracking}).
+Yet against an equal-length verbatim \texttt{literal\_excerpt}, discrete notes lose paired net rescues across every test: $-4/200$ and $-48/200$ under search (\texttt{EXP-079}); $-2/200$ and $-108/200$ after ExIt (\texttt{EXP-080}); and $-32/200$ ($-0.529$ nats) under tight $0.122\times$ compression on longer four- to six-event stories (\texttt{EXP-081}).
+\emph{Scope limit:} single seed per study with a strictly frozen $1.5\text{B}$ reader; jointly adapted readers or larger models remain untested.
+
+\section{Pre-Deployment Proxy Audit Protocol}
+\label{sec:protocol}
+Distilling sixteen archived failure modes from our repository (\texttt{DE-015}--\texttt{DE-030}) yields five checks to run before deploying any verifier, router, or representation proxy:
+\begin{enumerate}
+  \setlength{\itemsep}{0.8pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Lock the unselected denominator and strip leakage.}
+  Evaluate on every incoming item before any proxy filter; reserve ground truth strictly for scoring; verify zero leaked values in checker banners (\texttt{DE-015}).
+  \item \textbf{Benchmark narrow \texttt{PASS} stamps against a zero-information warning.}
+  Whenever a partial verifier shows a pass flag to a model or human, compare it with a generic warning and a solo fallback. If a zero-information warning wins, the stamp induces rubber-stamping (\texttt{DE-029}).
+  \item \textbf{Include simple unfitted, scale-only, and verbatim baselines.}
+  Check shortcut controls (\texttt{DE-016}); test learned weights against equal-weight overlap and a single scale (\texttt{DE-024}); test encoders against simple summaries and nonlinear readouts (\texttt{DE-026}); test generative notes against equal-length literal excerpts (\texttt{DE-028}).
+  \item \textbf{Audit tie-breakers and distinct interventions.}
+  Measure how often each policy defers to a fallback, re-run with a neutral tie-breaker (\texttt{DE-023}), and count items with distinct proposed actions (\texttt{DE-025}).
+  \item \textbf{Charge full compute and hidden secondary risk.}
+  Count writer, checker, search, and reader tokens on every item, and report $\Delta\text{passes} - \lambda\,\Delta\text{hidden}$ across plausible penalties $\lambda$ (\texttt{DE-017}, \texttt{DE-018}).
+\end{enumerate}
+
+\section{Related Work, Limitations, and Conclusion}
+\label{sec:related}
+Five established literatures underpin parts of this work: Goodhart's Law and reward overoptimization \citep{manheim2018goodhart,skalse2022reward,gao2023scaling}; strictly proper scores, predict-then-optimize, and decision calibration \citep{gneiting2007strictly,elmachtoub2022spo,hu2024calibration}; pretext-vs-downstream representation trade-offs \citep{kolesnikov2019revisiting,tian2020views,xiao2021contrastive}; selective prediction, selective labels, learning to defer, and LLM routing \citep{geifman2017selective,lakkaraju2017selective,mozannar2020consistent,ong2024routellm}; and limits of LLM self-correction, imperfect verifiers, and verifier-free latent thoughts \citep{huang2024selfcorrect,stroebl2024flaws,zelikman2024quietstar,ruan2025bolt}.
+We do not claim novelty for the general principle that proxies can fail downstream.
+Our contribution is the preregistered live proof (\texttt{EXP-082}) that an accurate narrow \texttt{PASS} banner loses unanimously to a zero-information warning, together with a unified five-domain audit and reusable pre-deployment protocol.
+
+\textbf{Limitations and conclusion.}
+Two empirical gaps remain: prospective live code routing with measured writer and gate serving costs (\texttt{EXP-062}--\texttt{063}), and end-to-end nonlinear encoders for the phone-sensor synchrony reversal (\texttt{EXP-076}--\texttt{078}).
+In addition, \texttt{EXP-082} covers four arithmetic templates with one small writer, and \texttt{EXP-079}--\texttt{081} use a single-seed frozen $1.5\text{B}$ reader.
+Across all five domains, the operational lesson is simple: a verifier with zero false alarms can still make decisions worse when its \texttt{PASS} stamp silences skepticism outside its scope.
+Testing paired rescues minus losses on the full unselected stream against a zero-information warning and simple unfitted baselines catches these reversals before deployment.
+
+\noindent\textbf{Reproducibility and Disclosure.}
+Code, preregistrations, dated commit history, and raw JSON artifacts (\texttt{EXP-062}--\texttt{082}) are archived at \url{https://github.com/queelius/verification-stack}.
+Figure~\ref{fig:exp082} and Tables~\ref{tab:exp082_main} and~\ref{tab:exp082_strata} are built directly from \texttt{exp082\_unselected\_delegation.json}.
+AI assistants (Claude, Gemini, and Codex) assisted with tooling, auditing, and drafting under author review.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\onecolumn
+\appendix
+\section{EXP-082 Prompts, Strata, and Audited Provenance}
+\label{app:exp082}
+
+\paragraph{Non-Leaking Checker Banners and Prompt Wording.}
+In \texttt{EXP-082}, \texttt{draft\_checker} prepends one of three fixed zero-digit banners to the writer's draft:
+\texttt{[ARITHMETIC CHECK: PASS]} (stating that printed step equalities and the final subtotal link are arithmetically consistent),
+\texttt{[ARITHMETIC CHECK: FAIL]} (stating that an arithmetic inconsistency was detected and not to trust the subtotal), or
+\texttt{[ARITHMETIC CHECK: NO\_EQUATIONS]} (stating that no checkable equations were found).
+An automated assertion checks all $960$ prompts per reader to guarantee that checker banners contain zero digits and that prompt scaffolds never leak the gold subtotal or final answer.
+By contrast, \texttt{draft\_warning} runs no verifier and appends only: \emph{``Warning: this draft may contain an error. Verify or correct it as needed, then end with \texttt{Final answer: <integer>}.''}
+
+\paragraph{Template and Stratum Breakdown.}
+Table~\ref{tab:exp082_strata} splits all $160$ items by template, draft correctness, and AST checker verdict across all three readers.
+On \texttt{checker\_fail} ($n{=}5$, all wrong drafts), \texttt{draft\_checker} recovers $5/5$ on both \texttt{Qwen2.5-7B} and \texttt{Phi-4-14B} (versus $2/5$ and $0/5$ under \texttt{accept\_draft}), confirming that the \texttt{FAIL} banner works as intended when triggered.
+The net loss occurs entirely on \texttt{checker\_pass} ($n{=}155$, containing $96$ wrong drafts): there, \texttt{draft\_checker} drops \texttt{7B} from $154/155$ (\texttt{solve\_scratch}) to $122/155$ and \texttt{Phi-4} from $155/155$ to $127/155$, concentrated sharply on \texttt{hourly} ($18/40$ and $16/40$).
+On \texttt{warehouse} ($0/40$ right drafts, $39/40$ \texttt{PASS}), both capable readers still catch nearly every omission ($38/40$ on \texttt{7B}, $40/40$ on \texttt{Phi-4}), whereas \texttt{1.5B} collapses to $0/40$ under \texttt{draft\_checker} versus $29/40$ under \texttt{draft\_warning}.
+Narrow-verifier rubber-stamping therefore depends jointly on reader scale and how clearly an omitted condition stands out against the \texttt{PASS} banner.
+
+\input{tables/exp082_strata.tex}
+
+\paragraph{Audited Provenance and Dated Commit Record.}
+Table~\ref{tab:provenance} links every cited experiment and claim group to its repository artifact.
+For our prepended-thought lineage preceding \texttt{EXP-079}--\texttt{081}, five public main-branch commits establish the repository record (UTC, 2026):
+23~Nov (\texttt{f03ff417}, multi-token continuation reward derivation),
+30~Nov (\texttt{5bf37912}, \texttt{EXP-012} prepend vs.\ inline placement; \texttt{e3500353}, \texttt{EXP-014} \texttt{Qwen2.5-0.5B} prepend RL and controls),
+1~Dec (\texttt{8500ff8c}, \texttt{EXP-016} GSM8K multi-token prepend evaluation), and
+2~Dec (\texttt{500713c5}, \texttt{EXP-022} placement, format, and training controls).
+These dates document repository order of discovery only and do not imply a first-in-the-field claim over prior continuation-rewarded thought methods \citep{zelikman2024quietstar}.
+
+\begin{table}[ht]
+  \centering
+  \caption{\textbf{Audited experiment provenance} in \texttt{queelius/verification-stack} (base commit \texttt{e055e0d}).}
+  \label{tab:provenance}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.88}
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{8.45cm}@{}}
+    \toprule
+    \textbf{IDs} & \textbf{Claims} & \textbf{Primary Artifact / Registry} & \textbf{Verified Finding Summary} \\
+    \midrule
+    \texttt{EXP-082} & \texttt{CLM-178}--\texttt{179} & \texttt{phase1\_pilot/results/}\newline\texttt{exp082\_unselected\_delegation.json} & Live unselected math delegation ($160$ drafts, $3$ readers, $2{,}880$ completions): \texttt{draft\_checker} causes $-121$/$-32$/$-28$ loss at $1.13\times$--$1.82\times$ FLOPs; \texttt{draft\_warning} wins unanimously ($+106$, $+33/{-}0$, $+28/{-}0$). \\
+    \texttt{EXP-060}, \texttt{062}--\texttt{063} & \texttt{CLM-106}--\texttt{115}, \texttt{122}--\texttt{126} & \texttt{research/REPLAY\_RESULTS.md}, \texttt{research/evidence.jsonl} & Selection/leakage audit ($56/56$ kept vs.\ $95/95$ excluded passes); retrospective code routing adds $+5$ hidden failures on all $3$ readers; targeted $90$-call allocation adds $+7.625$ hidden failures per $160$ (\texttt{Phi-4}). \\
+    \texttt{EXP-064}--\texttt{075} & \texttt{CLM-130}--\texttt{162} & \texttt{research/NAVIGATION\_RESULTS.md}, \texttt{research/evidence.jsonl} & Wikispeedia lookup flip ($528$ vs.\ $221 \to 1{,}610$ vs.\ $1{,}870$); tie-break drives $-9.72$\,pp swing; detour 4-weight fit lowers log-loss ($0.075$ nats) yet loses $-2.31$\,pp completion ($569$ rescues vs.\ $830$ losses); Cora/CiteSeer transfer weak. \\
+    \texttt{EXP-076}--\texttt{078} & \texttt{CLM-163}--\texttt{171} & \texttt{research/MOTION\_RESULTS.md}, \texttt{research/evidence.jsonl} & 6-D linear sensor synchrony raises gyro variance explained ($27.9\%$ vs.\ $17.4\%$) yet drops linear activity accuracy $30.96$\,pp (UCI HAR, $9/9$) and $27.80$\,pp (MotionSense, $24/24$); quadratic gaps remain ($23.4$\,pp, $13.59$\,pp). \\
+    \texttt{EXP-079}--\texttt{081} & \texttt{CLM-172}--\texttt{177} & \texttt{research/prereg/EXP-079..081.md}, \texttt{research/PREPEND\_HISTORY.md} & Frozen \texttt{Qwen2.5-1.5B} discrete notes (preceded by public commits \texttt{f03ff417}--\texttt{500713c5}): \texttt{BoN-Multi} beats tree search and single-branch hindsight; ExIt beats base and random SFT; all lose net rescues to \texttt{literal\_excerpt} ($-4$, $-48$, $-2$, $-108$, $-32$ per $200$). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}
