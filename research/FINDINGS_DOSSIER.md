@@ -202,9 +202,9 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | `CLM-181` | `EXP-083` | `falsifies` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` | `89c75b9` | `4cb6226` |
 | `CLM-182` | `EXP-084` | `supports` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` (`b57cb7ff2481e4eb27d100978a800be7f831e0aecfc0d87a1c1340f565b20445`) | `4b67085` | `4cb6226` |
 | `CLM-183` | `EXP-084` | `methodological` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` | `4b67085` | `4cb6226` |
-| **`CLM-184`** *(supersedes `CLM-178`)* | `EXP-085` | `falsifies` | `phase1_pilot/results/exp085_stage1_gate.json` | `fb0833640508a331` (`fb0833640508a331e580b6a54649bc8d2e540cdc5949cab154f65adfa6cc59a3`) | `8694eae` | *(pending commit)* |
-| **`CLM-185`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` (`2b7d69c016e1c9a25a41fe4068eaae952541eee6440e53ad7858a82e06628786`) | `ebd55ee` | *(pending commit)* |
-| **`CLM-186`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` | `ebd55ee` | *(pending commit)* |
+| **`CLM-184`** *(supersedes `CLM-178`)* | `EXP-085` | `falsifies` | `phase1_pilot/results/exp085_stage1_gate.json` | `fb0833640508a331` (`fb0833640508a331e580b6a54649bc8d2e540cdc5949cab154f65adfa6cc59a3`) | `8694eae` | `a1c26c1` |
+| **`CLM-185`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` (`2b7d69c016e1c9a25a41fe4068eaae952541eee6440e53ad7858a82e06628786`) | `ebd55ee` | `a1c26c1` |
+| **`CLM-186`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` | `ebd55ee` | `a1c26c1` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
