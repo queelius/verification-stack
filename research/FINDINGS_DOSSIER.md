@@ -199,10 +199,10 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | `CLM-177` | `EXP-081` | `falsifies` | `phase1_pilot/results/exp081_stage1_qwen15b_s8101.json` | `1103697a4f413a2b` (`1103697a4f413a2b3fa82b6b20cdcef4903f35b0c5a944bfd5ed413f747bfb5f`) | `2248b92` | `dd32f6f` |
 | `CLM-178` | `EXP-082` | `falsifies` | `phase1_pilot/results/exp082_unselected_delegation.json` | `b4760c24bddb595a` (`b4760c24bddb595a03482d1735a9de062cd859a474f57095ba27ceedd0f3f880`) | `2248b92` | `dd32f6f` |
 | `CLM-179` | `EXP-082` | `supports` | `phase1_pilot/results/exp082_unselected_delegation.json` | `b4760c24bddb595a` | `2248b92` | `dd32f6f` |
-| `CLM-180` | `EXP-083` | `supports` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` (`5d2f3bca1d3f53578e9e5a2e6de17d713aa957eee875e07126280721f80d701c`) | `89c75b9` | *(pending commit)* |
-| `CLM-181` | `EXP-083` | `falsifies` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` | `89c75b9` | *(pending commit)* |
-| `CLM-182` | `EXP-084` | `supports` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` (`b57cb7ff2481e4eb27d100978a800be7f831e0aecfc0d87a1c1340f565b20445`) | `4b67085` | *(pending commit)* |
-| `CLM-183` | `EXP-084` | `methodological` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` | `4b67085` | *(pending commit)* |
+| `CLM-180` | `EXP-083` | `supports` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` (`5d2f3bca1d3f53578e9e5a2e6de17d713aa957eee875e07126280721f80d701c`) | `89c75b9` | `4cb6226` |
+| `CLM-181` | `EXP-083` | `falsifies` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` | `89c75b9` | `4cb6226` |
+| `CLM-182` | `EXP-084` | `supports` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` (`b57cb7ff2481e4eb27d100978a800be7f831e0aecfc0d87a1c1340f565b20445`) | `4b67085` | `4cb6226` |
+| `CLM-183` | `EXP-084` | `methodological` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` | `4b67085` | `4cb6226` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
