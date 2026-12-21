@@ -1,25 +1,26 @@
 # Verification Stack · Publication & Mining Dossier
 
-*Updated 21 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `4b67085`.*
+*Updated 21 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `4690e36`.*
 
 **Drift check (run before quoting any figure below):**
 
 ```bash
-git diff 4b67085..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
+git diff 4690e36..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
 python3 phase1_pilot/scripts/mine_research.py audit
 ```
 
-If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `4b67085` + Round 3 ledger (`80` completed studies, `4` planned/preregistered, `3` aborted; `183` structured claims, `175` active; `126.00` GPU-hours + `19.46` CPU-hours logged).
+If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `4690e36` + Round 4 ledger (`82` completed studies, `4` planned/preregistered, `3` aborted; `186` structured claims, `177` active; `126.26` GPU-hours + `19.83` CPU-hours logged).
 
 ---
 
 ## Executive Map
 
-This dossier packages the repository's verified discoveries into two publication candidates, a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
+This dossier packages the repository's verified discoveries into three distinct publication tracks, a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
 
-| Track | Working Title | Status at Round 3 (`EXP-083`–`084`) | Primary Claims & Experiments |
+| Track | Working Title | Status at Round 4 (`EXP-085`–`086`) | Primary Claims & Experiments |
 | :--- | :--- | :--- | :--- |
-| **Paper Candidate 1** | *When Passing Checks Make Decisions Worse: Narrow-Verifier Rubber-Stamping & Proxy-vs-Decision Reversals* | **Main-conference ready — BOTH remaining gaps CLOSED (`EXP-083` live code delegation & `EXP-084` nonlinear sensors)** | `EXP-082` (`CLM-178`–`179`, `DE-029`), **`EXP-083`** (`CLM-180`–`181`), `EXP-060`/`062`/`063` (`CLM-106`–`108`, `112`, `115`, `121`–`126`), `EXP-064`–`075` (`CLM-130`–`162`), `EXP-076`–`078` + **`EXP-084`** (`CLM-163`–`171`, **`182`–`183`**) |
+| **Paper 5 (Verifier Messages)** | *Permission-to-Defer Prompts, Narrow Verifiers, and Delegation Tradeoffs* (`papers/paper5_passing_checks_worse_decisions/`) | **REVISION REQUIRED BEFORE SUBMISSION** — Current `main.pdf` (`e136c9c`) MUST be revised after `EXP-085` (`CLM-184`, refined `DE-029`) to correct the `EXP-082` prompt-permission confound & misquoted math banner, and to split off sensors/nav/notes | `EXP-085` (`CLM-184`, superseding `CLM-178`'s bare-`PASS` attribution), `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`), `EXP-060`/`062`/`063` (`CLM-106`–`108`, `121`–`126`) |
+| **Standalone Sensor Paper (NEW)** | *Full-Rank Phase Entanglement and Zero-Retraining Orbit-Pooling Recovery in Cross-Sensor Pretext Representations* | **NEWLY SUBMISSION-READY TODAY (`$0` CPU)** — Complete arc: linear reversal, unanimous `33/33` nonlinear persistence, full-rank phase geometry (`DE-031`), causal `>100%` orbit-pooling recovery, and CNN seam controls | `EXP-076`–`078` (`CLM-163`–`171`), `EXP-084` (`CLM-182`–`183`), **`EXP-086`** (**`CLM-185`–`186`**, `DE-031`) |
 | **Paper Candidate 2** | *Verbatim Copying, Multi-Branch Hindsight, and Best-of-N vs. Tree Search for Verifier-Free Discrete Notes* | **Short diagnostic / negative paper ready (single seed); 3-seed + structural-change run to expand** | `EXP-079` (`CLM-172`–`174`, `DE-028`), `EXP-080a`/`EXP-080` (`CLM-175`–`176`, `DE-030`), `EXP-081` (`CLM-177`) |
 
 ---
@@ -61,12 +62,12 @@ Earlier delegation pilots (`EXP-044`, `CLM-082`; `EXP-053`, `CLM-094`; `EXP-059`
 | | `draft_warning` (0-info) | **`160` (`100.0%`)** | `0` (`+0/-0`, `p=1.0`) | `1.230×` | `0` | **`40`** |
 | | `full_recompute` | `160` (`100.0%`) | `0` (`+0/-0`, `p=1.0`) | `1.327×` | `0` | `40` |
 
-Four findings establish the headline paper claim (`CLM-178`, `CLM-179`, `DE-029`):
+Four findings from `EXP-082` + **critical Round 4 de-confounding by `EXP-085` (`CLM-184`, superseding `CLM-178`'s bare-`PASS` attribution, refined `DE-029`)**:
 
-1. **A zero-information 1-sentence warning unanimously beats a non-leaking AST checker.** Replacing `draft_checker` with `draft_warning` ("this draft may contain an error") gained **`+106`** (`+110/-4`, `p=6.66e-28`) on `1.5B`, **`+33/-0`** (`p=2.33e-10`) on `7B`, and **`+28/-0`** (`p=7.45e-9`) on `Phi-4`, reaching `100.0%` (`160/160`, `0` propagated errors) on both `7B` and `Phi-4`.
-2. **Narrow-scope `PASS` stamps induce authority rubber-stamping (`DE-029`).** On `draft_checker`, every reader suffered severe net damage relative to `solve_scratch` (`-121` at `1.824×`, `-32` at `1.512×`, `-28` at `1.134×` FLOPs). On the `hourly` template (`35/40` wrong drafts, `40/40` AST `PASS`), `draft_checker` fell to `18/40` (`7B`) and `16/40` (`Phi-4`) vs. `40/40` under `draft_warning`.
-3. **Mechanism split confirmed (`CLM-179`).** Prompting the reader to verify the draft against the task specification (`draft_spec_check`) beat `draft_checker` on all three readers (`+74` [`+77/-3`, `p=1.41e-19`] on `1.5B`; `+18` [`+27/-9`, `p=3.93e-3`] on `7B`; `+28` [`+28/-0`, `p=7.45e-9`, `160/160`] on `Phi-4`). `full_recompute` eliminated draft-error propagation (`0/101` on all three readers), falsifying `H3_anchoring_damage`.
-4. **Zero Pareto-improving delegation arms on capable readers (`CLM-179`).** On `7B` and `Phi-4`, every accuracy-matching delegation arm cost `1.230×–1.866×` total writer+reader FLOPs (`draft_warning` `1.591×`/`1.230×`, `draft_spec_check` `1.866×`/`1.528×`, `full_recompute` `1.633×`/`1.327×`). On `1.5B`, `full_recompute`'s `+17` (`p=2.21e-4`) cost `2.591×` FLOPs as extra step-by-step compute rather than delegation savings.
+1. **CRITICAL DE-CONFOUNDING (`EXP-085` Stage 1 Gate, `CLM-184`):** Under byte-identical neutral prompts across `3/3` model families (`Qwen2.5-7B-Instruct`, `microsoft/phi-4`, `NousResearch/Meta-Llama-3.1-8B-Instruct`), clean `pass_clean` vs. `bare_draft` and `asym_silent` vs. `symmetric_banner` are **statistically null** (`Holm p=1.0` on all 3 readers in both `math_templated` and `code_mbpp`; `Phi-4` hits `160/160` on ALL 9 clean math policies; pooled `asym_silent - sym = +0.83 pp` math, `-0.42 pp` code). Re-introducing `EXP-082`'s permission-to-defer wording (`legacy_checker`: *"If the check reports PASS, you may build on... Follow the check result"*) reproduces the entire math collapse across all 3 families (`7B -24 p=8.43e-6`, `Phi-4 -27 p=1.49e-8`, `Llama-8B -21 p=7.53e-4`; pooled `legacy_vs_bare = -15.83 pp`, `95% CI [-20.61, -11.06] pp`) while shortening reader tokens (`Phi-4` `198.7 -> 134.8`, `7B` `155.6 -> 137.6`, `Llama` `113.5 -> 95.2`) and causing `true_pass` overwrites (`6.8%/5.1%/11.9%` vs. `0.0%`). Separately, `Llama-3.1-8B` exhibits pure badge-free draft anchoring (`solve_scratch 96.2% -> bare_draft 82.5%`, `-13.75 pp`, `p=5.95e-5`). The GSM8K train-only parser gate failed (`coverage=62.0%`, `false_fail=8.00%`, `false_pass=47`), holding Stage 2.
+2. **Exact `EXP-082` raw contrast preserved under `legacy_checker`:** The raw `EXP-082` counts above remain exact (`draft_warning` beat `draft_checker` by `+106`, `+33/-0`, `+28/-0`, reaching `160/160` on `7B` & `Phi-4`), but the causal mechanism is the **permission-to-defer prompt clause + reasoning-length collapse** (`DE-029` refined), NOT a bare `PASS` badge. (Note also that `draft_warning` cost slightly *more* total FLOPs than `draft_checker`: `2.243×/1.591×/1.230×` vs. `1.824×/1.512×/1.134×`, precisely because `draft_checker` truncated reasoning.)
+3. **Mechanism split confirmed (`CLM-179`):** `draft_spec_check` beat `draft_checker` on all three readers (`+74`, `+18`, `+28`, `160/160` on `Phi-4`), and `full_recompute` eliminated draft-error propagation (`0/101` on all three readers), falsifying `H3_anchoring_damage`.
+4. **Zero Pareto-improving delegation arms on capable readers (`CLM-179`):** On `7B` and `Phi-4`, every accuracy-matching delegation arm cost `1.230×–1.866×` total writer+reader FLOPs (`draft_warning` `1.591×`/`1.230×`, `draft_spec_check` `1.866×`/`1.528×`, `full_recompute` `1.633×`/`1.327×`). On `1.5B`, `full_recompute`'s `+17` (`p=2.21e-4`) cost `2.591×` FLOPs as extra step-by-step compute rather than delegation savings.
 
 ### 1.3 Cross-Domain Evidence Table (Four Modalities)
 
@@ -74,10 +75,10 @@ Full SHA-256 digests and commits for every claim below are listed in §3.1.
 
 | Domain | Experiments & Claims | Proxy Improved | Downstream Decision | Verified Reversal | Evidence Grade |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Live LLM math delegation** | `EXP-044`, `053`, `060`, **`082`** (`CLM-082`, `094`, `106`–`107`, **`178`–`179`**) | Equation AST check (`100%` planted-slip detection; `155/160` unselected `PASS`) | Accept, check, or repair `160` unselected math drafts (`1.5B`, `7B`, `Phi-4`) | `draft_checker` loses `-121`/`-32`/`-28` vs. `solve_scratch` at `1.13×–1.82×` FLOPs and loses unanimously to zero-info `draft_warning` (`+106`, `+33/-0`, `+28/-0`); zero Pareto gains on capable readers (`DE-029`) | **Strong (headline live proof):** preregistered, zero leakage, multi-family, full FLOPs |
-| **LLM code delegation, routing & oversight** | `EXP-051`, `060`, `062`, `063`, **`083`** (`CLM-108`, `112`, `115`, `121`–`126`, **`180`–`181`**) | Visible unit-test gate (`110/160` visible pass; `50/62` wrong drafts caught); lower ranking regret; lower reward ECE | Return passing draft vs. invoke reader (`route_draft_self`); visible-test banner (`draft_checker`) vs. generic warning (`draft_warning`) on live MBPP (`n=160`) | Live **`EXP-083`** confirms `H1` `PASS`-stamp rubber-stamping on `hidden_escape` (`n=12`) across `3/3` readers (`ast_copy_rate` `+16.7`–`+33.3 pp`; `7B` `5/12` vs `2/12`, `Phi-4` `5/12` vs `4/12`, `Δesc=-2`) while mapping the `DE-029` `FAIL`-capture boundary (`50/62` vs `5/101` in math: `draft_checker` slightly edges `draft_warning` on overall passes while `draft_warning` keeps fewer escapes on `3/3` readers); `route_draft_self` cuts FLOPs (`0.549×`/`0.452×`) yet raises escapes (`9→15`/`6→14`, lottery `λ*=3.67/2.81` & `4.73/3.46`); zero arms beat `solve_scratch` significantly even at `74.4%–80.6%` headroom (`CLM-180`–`181`, `1.5B:draft_spec_check` caveated) | **Strong (live prospective proof):** unified `python3 -I` sandbox, unselected `N=160`, 3 readers, full FLOPs & wall-clock |
+| **Live LLM math delegation** | `EXP-044`, `053`, `060`, `082`, **`085`** (`CLM-082`, `094`, `106`–`107`, `179`, **`184`**) | Equation AST check (`100%` planted-slip detection; `155/160` unselected `PASS`) | Accept, check, or repair `160` unselected math drafts (`1.5B`, `7B`, `Phi-4`, `Llama-3.1-8B`) | `EXP-085` (`CLM-184`, superseding `CLM-178`'s bare-`PASS` attribution) proves clean `PASS` vs. `bare_draft` is null (`Holm p=1.0`, `Phi-4` `160/160` on all 9 clean arms), while `legacy_checker` permission wording reproduces `-24`/`-27`/`-21` (pooled `-15.83 pp`, `Phi-4` tokens `198.7→134.8`, `true_pass` overwrites `5.1%–11.9%`); `Llama-3.1-8B` also shows pure draft anchoring (`96.2%→82.5%`); zero Pareto gains (`CLM-179`) | **Strong (de-confounded 3-family proof):** byte-identical neutral scaffolds vs. `legacy_checker` across `Qwen-7B`, `Phi-4`, `Llama-3.1-8B` |
+| **LLM code delegation, routing & oversight** | `EXP-051`, `060`, `062`, `063`, `083`, **`085`** (`CLM-108`, `112`, `115`, `121`–`126`, `180`–`181`, **`184`**) | Visible unit-test gate (`110/160` visible pass; `50/62` wrong drafts caught); lower ranking regret; lower reward ECE | Return passing draft vs. invoke reader (`route_draft_self`); neutral `PASS` vs. `bare_draft` vs. `legacy_checker` on live MBPP (`n=160`) | Live `EXP-083` confirms `H3` prospective routing escape tradeoff (`route_draft_self` `0.549×`/`0.452×` FLOPs, escapes `9→15`/`6→14`, lottery `λ*=3.67/2.81` & `4.73/3.46`) and `H0_no_delegation_headroom` (`CLM-180`–`181`). **`EXP-085` Stage 1** shows clean `PASS` vs. `bare_draft` / `asym_silent` vs. `symmetric_banner` are null across `3/3` families (`Holm p=1.0`, pooled `-0.42 pp`, `CLM-184`) | **Strong (live prospective + de-confounded):** unified `python3 -I` sandbox, unselected `N=160`, 3 families, full FLOPs & wall-clock |
 | **Wikipedia detours & citation transfer** | `EXP-064`–`075` (`CLM-130`, `132`, `141`, `147`–`149`, `152`–`162`) | Click pairing; offered-move match (`+5.51` pp); unfinished-detour log-loss (`0.075` nats over chance, `65.0%` match) | Multi-step greedy forward navigation within `+1` click of shortest path | 2-click lookup flips paired-click vs. degree rank (`1,870` vs. `1,610`, `CLM-130`, `132`); link vs. click `-9.72` pp choice swing is `100%` outdegree tie-break on missing goal vectors (`74.8%` vs. `6.3%`, `CLM-147`–`148`, `DE-023`); 4-weight detour fit beats shuffled controls (`+34.72` pp) yet **loses `-2.31` pp** route completion to unfitted equal-weight overlap (`47.4%` vs. `49.7%`, `569` rescues vs. `830` losses, `2.33` pp located in late decisions; `CLM-154`–`157`, `DE-024`) | **Strong (Wikispeedia); Weak (transfer):** prospective CPU; Cora favors outdegree without late penalty (`CLM-160`–`161`), CiteSeer & unrecorded panel underpowered (`CLM-159`, `162`) |
-| **Phone-sensor clock alignment** | `EXP-076`–`078`, **`084`** (`CLM-163`–`171`, **`182`–`183`**) | Cross-sensor gyro variance explained (`26.6%–36.0%`, `A−B` `+10.5`–`+20.4 pp`) and timing ID | 6-class human activity recognition across linear & nonlinear encoders (`linear_6`, `mlp_6`, `cnn1d_6`, `mlp_16`) on unseen people | Unanimous **`33/33`** subject linear-probe reversal across ALL 4 architectures on both archives (UCI HAR `+30.96/+11.83/+12.00/+16.26 pp`; MotionSense `+28.72/+17.63/+12.13/+26.21 pp`); widening `d=6→16` widens linear reversal (`H2` refuted; `CLM-182`); frozen quadratic/MLP readouts preserve positive gaps on UCI HAR & MotionSense `mlp_6`/`mlp_16` but erase the gap on MotionSense `cnn1d_6` (`-3.14/-2.15 pp`; `CLM-183`, `DE-026`–`027`) | **Strong (cross-archive + nonlinear):** replicated across 2 subject-disjoint archives & 4 architectures (3 seeds, 3 frozen probes) |
+| **Phone-sensor clock alignment (Standalone Sensor Paper)** | `EXP-076`–`078`, `084`, **`086`** (`CLM-163`–`171`, `182`–`183`, **`185`–`186`**) | Cross-sensor gyro variance explained (`26.6%–36.0%`, `A−B` `+10.5`–`+20.4 pp`) and timing ID | 6-class human activity recognition across 4 encoders + 10 zero-retraining inference repairs on unseen people | Unanimous `33/33` linear reversal across 4 encoders (`CLM-182`); **`EXP-086`** proves phase in `A_sync` is **full-rank** (`eff_rank_ph/d = 0.66–0.78`, `mlp_6→mlp_16` `4.68→12.05`/`4.67→10.62`), defeating linear subspace removal (`-2.22..+0.86 pp`, `CLM-185`, `DE-031`), while zero-retraining orbit pooling (`embed_shift_avg`, `[mean, amp]`) recovers **`>100%`** on every nonlinear encoder (`+16.81–+26.88 pp`, Pillai's trace exceeding `B`, `CLM-186`), verified against CNN seam controls (`S=16` vs `S=128`, seam-free crops `29.6%`/`48.5%`) | **Strong (standalone submission-ready):** 2 subject-disjoint archives, 4 architectures, 10 causal repairs, CNN seam controls (`$0` CPU) |
 
 ### 1.4 Prior-Work Boundaries, Novelty & Uncertainty
 
@@ -91,16 +92,14 @@ All identifiers below were verified in `research/SYNTHESIS_PROXY_DECISION.md`:
 
 **What overlaps (do not claim novelty):** Goodhart proxy overoptimization, pretext invariance vs. linear-probe trade-offs, selective-labels bias in evaluation pools, and imperfect-verifier limits on test-time resampling are established.
 
-**What appears new:** (1) The `EXP-082` (`DE-029`) empirical dissociation showing that an unqualified narrow-verifier `PASS` stamp actively degrades capable LLMs strictly below a cheaper zero-information generic warning on an unselected natural-error stream; and (2) unifying six proxy-vs-decision failure mechanisms across four modalities under one paired unselected net-outcome accounting rule ($E[Y_1 - Y_0] = P(\text{rescue}) - P(\text{damage})$ with full costs) and a reusable pre-deployment audit protocol (§3.4).
+**What appears new (updated after Round 4 `EXP-085`–`086`):** (1) On LLM delegation (`EXP-082`, `083`, `085`), the sharp dissociation between **bare narrow-verifier `PASS` badges** (statistically null under neutral prompts across `3/3` families, `Holm p=1.0`) and **permission-to-defer prompt scaffolding** (`-15.83 pp` pooled collapse, reasoning-length truncation, and `true_pass` overwrites across `3/3` families; `CLM-184`, refined `DE-029`); and (2) on cross-sensor representation learning (`EXP-076`–`078`, `084`, `086`), proving **full-rank phase entanglement** (`eff_rank_ph/d = 0.66–0.78`) defeats single-pass linear removal (`DE-031`) while **zero-retraining orbit pooling** (`embed_shift_avg`, `[mean, amp]`) recovers `>100%` of the raw linear gap across all nonlinear encoders (`CLM-185`–`186`).
 
-**What remains uncertain:** A negative literature search cannot prove novelty. Concurrent 2025–2026 evaluation, human-AI trust calibration, or AI-safety papers may examine verifier-banner automation bias or similar cross-domain audit checklists under different terminology.
+**What remains uncertain:** A negative literature search cannot prove novelty. Concurrent 2025–2026 evaluation, human-AI trust calibration, automation-bias, or representation-geometry papers may examine closely related phenomena under different terminology.
 
-### 1.5 Publication Readiness Split
+### 1.5 Publication Readiness Split (Portfolio Split After Round 4)
 
-- **Main-conference ready today (BOTH remaining main-paper gaps CLOSED by `EXP-083` & `EXP-084`):**
-  1. ~~Prospective live LLM code-routing `PASS`-stamp vs. generic-warning test~~ — **CLOSED by `EXP-083` (`CLM-180`–`181`, `~$0.36`):** unified `python3 -I` sandbox, unselected `N=160` MBPP stream, full writer+gate+reader FLOPs & wall-clock, `H1` rubber-stamping confirmed `3/3` readers, `DE-029` `FAIL`-capture boundary mapped (`50/62` vs. `5/101`), `H3` prospective routing escape tradeoff confirmed (`0.549×`/`0.452×` FLOPs, escapes `9→15`/`6→14`, lottery `λ*=3.67/2.81` & `4.73/3.46`), and `H0_no_delegation_headroom` confirmed even at `74.4%–80.6%` non-ceiling headroom (resolving the off-ceiling headroom question without needing a separate math run).
-  2. ~~Nonlinear encoder check on UCI HAR & MotionSense~~ — **CLOSED by `EXP-084` (`CLM-182`–`183`, `$0` CPU):** unanimous `33/33` subject linear-probe reversal across `linear_6`, `mlp_6`, raw-waveform `cnn1d_6`, and wider `mlp_16` (`H2` refuted), paired with honest MotionSense `cnn1d_6` nonlinear-readout erasure (`-3.14/-2.15 pp`).
-- **Optional post-submission strengthener:** Directly ablate **asymmetric verification reporting** (`FAIL`-only banner vs. `PASS`-and-`FAIL` banner vs. `draft_warning`) on MBPP and non-ceiling math.
+- **NEWLY SUBMISSION-READY TODAY — Standalone Sensor Paper (`EXP-076`–`078`, `084`, `086`, `$0` CPU):** Self-contained, clean, and fully verified: linear reversal across 2 archives (`EXP-076`–`078`), unanimous `33/33` subject persistence across nonlinear encoders (`EXP-084`, `CLM-182`–`183`), full-rank phase geometry explaining linear-removal failure (`EXP-086`, `CLM-185`, `DE-031`), and causal zero-retraining orbit-pooling recovery (`[mean, amp]` `>100%` on every nonlinear encoder, shift-invariant Pillai's trace exceeding `B_shift_avg`, CNN `S=16/S=128` & seam-free crop controls verified; `CLM-186`).
+- **MANDATORY REVISION BEFORE SUBMISSION — Paper 5 (`papers/paper5_passing_checks_worse_decisions/main.pdf` at `e136c9c`):** Do **NOT** submit `e136c9c` as drafted! `EXP-085` Stage 1 (`CLM-184`) proved the `EXP-082` math drop was driven by `legacy_checker`'s permission-to-defer wording rather than a bare `PASS` badge (`Holm p=1.0` under neutral prompts across `3/3` families). Before submission, Paper 5 must (i) reframe around the permission-to-defer prompt confound & reasoning-length collapse (`DE-029` refined), (ii) correct the misquoted math banner (`main.tex` L134/L330) and disclose exact prompts + `Llama-3.1-8B` pure draft anchoring, (iii) fix the FLOPs statement on `draft_warning` (it uses slightly *more* FLOPs than `draft_checker` because `draft_checker` truncates reasoning), and (iv) strip sensors/navigation/notes into separate manuscripts.
 
 ---
 
@@ -197,19 +196,22 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | `CLM-175` | `EXP-080` | `supports` | `phase1_pilot/results/exp080_stage2_qwen15b_s8001_state_tracking.json` | `1353bd94fd0eeee6` (`1353bd94fd0eeee6d790dac00b28b88c20be9fee55571f7350d6176987f37810`) | `2248b92` | `dd32f6f` |
 | `CLM-176` | `EXP-080` | `supports` | `phase1_pilot/results/exp080_stage2_qwen15b_s8001_python_bg.json` | `a9b5b1fc0eac159a` (`a9b5b1fc0eac159a4eae16b2bd95040b474020c1d2b56c2ad5112ea2afed3b90`) | `f2ad714` | `dd32f6f` |
 | `CLM-177` | `EXP-081` | `falsifies` | `phase1_pilot/results/exp081_stage1_qwen15b_s8101.json` | `1103697a4f413a2b` (`1103697a4f413a2b3fa82b6b20cdcef4903f35b0c5a944bfd5ed413f747bfb5f`) | `2248b92` | `dd32f6f` |
-| `CLM-178` | `EXP-082` | `falsifies` | `phase1_pilot/results/exp082_unselected_delegation.json` | `b4760c24bddb595a` (`b4760c24bddb595a03482d1735a9de062cd859a474f57095ba27ceedd0f3f880`) | `2248b92` | `dd32f6f` |
+| `CLM-178` *(superseded attribution; raw counts exact)* | `EXP-082` | `falsifies` | `phase1_pilot/results/exp082_unselected_delegation.json` | `b4760c24bddb595a` (`b4760c24bddb595a03482d1735a9de062cd859a474f57095ba27ceedd0f3f880`) | `2248b92` | `dd32f6f` |
 | `CLM-179` | `EXP-082` | `supports` | `phase1_pilot/results/exp082_unselected_delegation.json` | `b4760c24bddb595a` | `2248b92` | `dd32f6f` |
 | `CLM-180` | `EXP-083` | `supports` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` (`5d2f3bca1d3f53578e9e5a2e6de17d713aa957eee875e07126280721f80d701c`) | `89c75b9` | `4cb6226` |
 | `CLM-181` | `EXP-083` | `falsifies` | `phase1_pilot/results/exp083_live_code_delegation.json` | `5d2f3bca1d3f5357` | `89c75b9` | `4cb6226` |
 | `CLM-182` | `EXP-084` | `supports` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` (`b57cb7ff2481e4eb27d100978a800be7f831e0aecfc0d87a1c1340f565b20445`) | `4b67085` | `4cb6226` |
 | `CLM-183` | `EXP-084` | `methodological` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `b57cb7ff2481e4eb` | `4b67085` | `4cb6226` |
+| **`CLM-184`** *(supersedes `CLM-178`)* | `EXP-085` | `falsifies` | `phase1_pilot/results/exp085_stage1_gate.json` | `fb0833640508a331` (`fb0833640508a331e580b6a54649bc8d2e540cdc5949cab154f65adfa6cc59a3`) | `8694eae` | *(pending commit)* |
+| **`CLM-185`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` (`2b7d69c016e1c9a25a41fe4068eaae952541eee6440e53ad7858a82e06628786`) | `ebd55ee` | *(pending commit)* |
+| **`CLM-186`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` | `ebd55ee` | *(pending commit)* |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
 Always verify the ledger before citing any claim or drafting a table:
 
 ```bash
-# 1. Full cryptographic & JSON-path verification of all 87 experiments and 183 claims
+# 1. Full cryptographic & JSON-path verification of all 89 experiments and 186 claims
 python3 phase1_pilot/scripts/mine_research.py audit
 
 # 2. Hypothesis evidence matrix and compute totals
@@ -227,9 +229,9 @@ python3 phase1_pilot/scripts/mine_research.py query --active-only --exp EXP-080 
 python3 phase1_pilot/scripts/mine_research.py render-status
 ```
 
-### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-084`)
+### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-086`)
 
-Every command below matches the live CLI arguments of `exp079_search_exit_notes.py`, `exp082_unselected_delegation.py`, `exp083_live_code_delegation.py`, and `exp084_nonlinear_sensor_reversal.py` at `4b67085`.
+Every command below matches the live CLI arguments of `exp079_search_exit_notes.py`, `exp082_unselected_delegation.py`, `exp083_live_code_delegation.py`, `exp084_nonlinear_sensor_reversal.py`, `exp085_asymmetric_verification.py`, and `exp086_sensor_subspace_geometry.py` at `4690e36`.
 
 ```bash
 # EXP-079: Stage 1 flat Best-of-N vs. matched-budget tree search & single- vs. multi-branch hindsight
@@ -291,26 +293,46 @@ python3 phase1_pilot/scripts/exp083_live_code_delegation.py \
 cd phase1_pilot && uv run python scripts/exp084_nonlinear_sensor_reversal.py \
   --data-dir runs/motion --output results/exp084_nonlinear_sensor_reversal.json \
   --report runs/exp084_report.md --torch-threads 4
+
+# EXP-085 (Stage 1 De-Confounding Gate + GSM8K Train-Only Parser Gate)
+python3 phase1_pilot/scripts/exp085_asymmetric_verification.py \
+  --stage gate \
+  --readers Qwen/Qwen2.5-7B-Instruct microsoft/phi-4 NousResearch/Meta-Llama-3.1-8B-Instruct \
+  --writer-model Qwen/Qwen2.5-1.5B-Instruct \
+  --backend vllm --max-new-tokens 512 --max-model-len 2048 --gpu-memory-utilization 0.85 \
+  --sandbox-timeout 2.0 --sandbox-workers 4 --cache-dir phase1_pilot/runs/exp085_cache \
+  --output phase1_pilot/results/exp085_stage1_gate.json \
+  --report phase1_pilot/runs/exp085_stage1_gate_report.md
+
+# EXP-086: Sensor subspace geometry & causal zero-retraining phase projection ($0 local CPU)
+cd phase1_pilot && uv run python scripts/exp086_sensor_subspace_geometry.py \
+  --data-dir runs/motion --output results/exp086_sensor_subspace_geometry.json \
+  --report runs/exp086_report.md --torch-threads 4
 ```
 
-### 3.4 Pre-Deployment Proxy Audit Checklist (`DE-015`–`DE-030`)
+### 3.4 Pre-Deployment Proxy Audit Checklist (`DE-015`–`DE-031`)
 
 Run these ten checks before shipping or claiming gains for any verifier, router, representation, or note-search procedure:
 
 1. **Unselected denominator & zero leakage (`DE-015`):** Evaluate on the full untouched incoming stream with immutable item IDs; never filter evaluation items with ground truth or disclose gold values inside checker messages.
-2. **Zero-information warning control & asymmetric reporting against narrow `PASS` stamps (`DE-029`):** Whenever surfacing a partial verifier's `PASS` banner (arithmetic, syntax, visible tests), benchmark against both solo `solve_scratch` and a zero-information generic warning (`draft_warning`); use **asymmetric verification reporting** (surface `FAIL` flags, never emit an unqualified `PASS` stamp without scope bounds), and report `FAIL` capture on wrong drafts alongside false-`PASS` prevalence.
+2. **Byte-identical neutral prompt scaffolding & permission-to-defer control (`DE-029` refined by `EXP-085`):** Whenever evaluating verifier badges (`PASS`/`FAIL`), hold prompt scaffolding byte-identical across arms, include a `bare_draft` (no-badge) control and `mean_reader_gen_tokens` telemetry, and never pair a narrow-verifier `PASS` signal with permission-to-defer wording (*"you may build on/reuse... Follow the check result"*). Always report `FAIL` capture on wrong drafts alongside false-`PASS` prevalence.
 3. **Headroom & distinct-action bound (`DE-025`):** Before running a comparison, count how many incoming items the rival policy actually changes; the absolute net binary gain cannot exceed the distinct-intervention rate.
 4. **Equal-budget random lottery & secondary-risk curve (`DE-015`, `DE-017`):** Compare targeted routing against random allocation at equal reader budget and plot $\Delta\text{passes} - \lambda\,\Delta\text{hidden}$ across hidden-failure penalties $\lambda$.
 5. **Fallback & tie-break attribution (`DE-022`, `DE-023`):** Log how often each rule defers to a tie-breaker or missing-vector fallback, and verify outcomes under a shared neutral tie-breaking order.
 6. **Scale-only & unfitted-baseline controls (`DE-020`, `DE-021`, `DE-024`):** Compare any learned scorer against its unfitted equal-weight baseline, a single positive temperature/scale fit, and a shuffled correspondence control under the actual deployment rollout (not a one-step oracle continuation).
 7. **Shortcut & causal-binding controls (`DE-016`, `DE-018`, `DE-019`):** Run query-blind / fixed-position / swapped-note shortcuts, verify configured caps actually bind before attributing behavior to a weight change, and declare every simulator prior.
-8. **Matched-decoder & rival-remedy checks (`DE-026`, `DE-027`):** Do not judge a representation from a single linear readout; apply any nonlinear readout or target reweighting to *both* competing representations before claiming a gap closed.
+8. **Matched-decoder, effective nuisance-rank & orbit-pooling checks (`DE-026`, `DE-027`, `DE-031`):** Do not judge a representation from a single linear readout; apply any nonlinear readout or target reweighting to *both* competing representations, measure normalized effective nuisance rank (`eff_rank_phase/d`) before assuming single-pass linear projection can remove nuisance variance, and test orbit-invariant pooling (`embed_shift_avg`, `[mean, amp]`) before concluding task information was erased.
 9. **Matched-budget search & verbatim-copy baselines (`DE-028`):** Charge intermediate tree-search prefix calls to the total reader-call budget, score across multiple branches to prevent hindsight overfitting, and require discrete notes to beat an equal-length `literal_excerpt` on paired net rescues.
 10. **Runtime & evaluation-mode parity (`DE-030`):** Keep writer SFT loops in `try/finally` that restore `eval()`, `use_cache`, and `zero_grad(set_to_none=True)`, verify frozen-reader weight checksums, and handle `transformers >= 5.x` `cache` vs. `past_key_values` kwargs explicitly.
 
 ---
 
 ## 4. Hazard Warnings for Future Mining
+
+### 4.0 MANDATORY REVISION GATE — Current `papers/paper5_passing_checks_worse_decisions/main.pdf` (`e136c9c`) MUST NOT Be Submitted As Drafted
+
+> [!CAUTION]
+> **`papers/paper5_passing_checks_worse_decisions/main.pdf` (commit `e136c9c`) MUST be revised before submission.** `EXP-085` Stage 1 (`CLM-184`, `2026-12-21`) confirmed `claude-opus-5-6`'s independent Area Chair audit across `3/3` model families (`Qwen2.5-7B`, `Phi-4`, `Llama-3.1-8B`): under byte-identical neutral prompts, a bare `Automated check: PASS.` badge is statistically null vs. `bare_draft` (`Holm p=1.0` in both math and code; `Phi-4` `160/160` on all 9 clean math arms), whereas `EXP-082`'s permission-to-defer wording (*"If the check reports PASS, you may build on... Follow the check result"*) caused the entire math drop (`-24/-27/-21`, pooled `-15.83 pp`, shortened tokens `Phi-4 198.7 -> 134.8`, `true_pass` overwrites `5.1%–11.9%`). Furthermore, `main.tex` L134/L330 misquotes the `EXP-082` math banner as bare `[ARITHMETIC CHECK: PASS]` (omitting its scope-bounded text) and omits the permission clause. Revise Paper 5 strictly around permission-to-defer prompting & narrow-verifier delegation (`EXP-082`, `083`, `085`), and submit the **standalone Sensor paper (`EXP-076`–`078`, `084`, `086`)** separately!
 
 ### 4.1 Do NOT Submit or Mine Headlines from the Four Legacy Drafts Archived in `papers/zenodo/`
 
@@ -321,9 +343,9 @@ All four legacy December 7 working drafts (plus `papers/zenodo/build_figures.py`
 - `papers/zenodo/paper2a_docstring_bias_and_peer_prediction/main.tex` (& `main.pdf`, `refs.bib`) — *"Docstring Bias, Correlated Code Judges, and Adaptive Multi-Null Peer Prediction"*: predates `EXP-060` monitoring reassessment (`CLM-109`–`114`, `DE-017`) and `CLM-097` (`EXP-058`) supersession.
 - `papers/zenodo/paper2b_live_grpo_partial_tests/main.tex` (& `main.pdf`, `refs.bib`) — *"Training Code Generators Under Partial Tests: Decomposing Judge Rewards and Spot-Audit Alarms"*: predates `EXP-060` delayed-feedback and oversight reassessment (`CLM-112`, `CLM-115`–`118`, `DE-017`–`018`) and `CLM-084` (`EXP-046`) supersession.
 
-### 4.2 All Eight Superseded or Withdrawn Claims in `research/evidence.jsonl`
+### 4.2 All Nine Superseded or Withdrawn Claims in `research/evidence.jsonl`
 
-Never cite, quote, or resurrect any of these `8` retired claim IDs (out of `183` total; `175` active):
+Never cite, quote, or resurrect any of these `9` retired claim IDs (out of `186` total; `177` active) as current active conclusions:
 
 | Retired Claim | Exp | Date | Status | Replaced By | Reason Retired |
 | :---: | :---: | :---: | :--- | :---: | :--- |
@@ -335,3 +357,4 @@ Never cite, quote, or resurrect any of these `8` retired claim IDs (out of `183`
 | **`CLM-095`** | `EXP-056` | `2026-12-10` | `superseded` | `CLM-104` | Original binding benchmark admitted a fixed-position first-literal shortcut (`DE-016`). |
 | **`CLM-096`** | `EXP-059` | `2026-12-10` | `superseded` | `CLM-107` | `70B` selected-pair delegation gain was confounded by privileged filtering and subtotal leakage (`DE-015`). |
 | **`CLM-097`** | `EXP-058` | `2026-12-11` | `superseded` | `CLM-111` | `2.6B` Thinking AUROC drop across depth conflated Battery A only with non-comparable denominators. |
+| **`CLM-178`** | `EXP-082` | `2026-12-19` | `superseded` | `CLM-184` | Raw `EXP-082` numbers remain exact under `legacy_checker`, but causal attribution to a bare `PASS` stamp is superseded by `EXP-085` (`CLM-184`, refined `DE-029`), which proved the drop came from the permission-to-defer prompt clause (`Holm p=1.0` under neutral prompts across `3/3` families). |

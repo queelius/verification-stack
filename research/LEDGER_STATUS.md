@@ -12,12 +12,12 @@
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
 | `H2` | 25 | 3 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 52 | 24 | 5 | 30 | 7 |
-| `RQ-02` | 39 | 12 | 3 | 16 | 1 |
+| `RQ-01` | 54 | 24 | 5 | 30 | 8 |
+| `RQ-02` | 39 | 12 | 3 | 16 | 2 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 28 | 22 | 2 | 5 | 0 |
+| `RQ-04` | 30 | 22 | 2 | 5 | 1 |
 
-## Ledger Totals: 80 completed, 4 planned/preregistered, 3 aborted (87 total records), 183 structured claims (175 active), 126.00 GPU-hours + 19.46 CPU-hours (145.46 total logged compute-hours).
+## Ledger Totals: 82 completed, 4 planned/preregistered, 3 aborted (89 total records), 186 structured claims (177 active), 126.26 GPU-hours + 19.83 CPU-hours (146.10 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -35,10 +35,12 @@ _None — every preregistered experiment is logged._
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 | `EXP-080a` | `aborted` | EXP-080 python_bg v1 cancelled before 2h timeout due to post-SFT eval() thrashing and transformers 5.x cache kwarg |
 
-## Completed Experiments (80 Verified)
+## Completed Experiments (82 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-086` | 2026-12-21 | 0.37 | CPU-hr | `CLM-185`, `CLM-186` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `H1_H2_confirmed_H3_partial` |
+| `EXP-085` | 2026-12-21 | 0.26 | GPU-hr | `CLM-184` | `phase1_pilot/results/exp085_stage1_gate.json` | `H0_INSTRUCTION_CONFOUND_CONFIRMED_3OF3_STAGE2_HELD_GSM8K_GATE_FAILED` |
 | `EXP-084` | 2026-12-21 | 0.28 | CPU-hr | `CLM-182`, `CLM-183` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `H1_REVERSAL_PERSISTS_NONLINEAR_D6` |
 | `EXP-083` | 2026-12-21 | 0.14 | GPU-hr | `CLM-180`, `CLM-181` | `phase1_pilot/results/exp083_live_code_delegation.json` | `H1_PASS_STAMP_CONFIRMED_H2_PARTIAL_SPLIT_H3_ROUTING_CONFIRMED_H0_NO_HEADROOM` |
 | `EXP-082` | 2026-12-19 | 0.17 | GPU-hr | `CLM-178`, `CLM-179` | `phase1_pilot/results/exp082_unselected_delegation.json` | `CONDITIONAL_MECHANISM_SPLIT_PROXY_REVERSAL_AND_WARNING_BEATS_CHECKER` |
