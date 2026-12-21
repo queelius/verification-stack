@@ -3,29 +3,29 @@
   \caption{\textbf{Live unselected math delegation across three readers (\texttt{EXP-082}, $n{=}160$ drafts, $2{,}880$ completions, $0.0\%$ parse or truncation errors).} Paired \textbf{Net} is rescues minus losses versus \texttt{solve\_scratch} with exact two-sided McNemar $p$. \textbf{Prop.} reports exact implied wrong-subtotal propagation over all $160$ items (and on the $101$ wrong drafts in brackets). \textbf{FLOPs} charges full $1.54\text{B}$ writer plus reader tokens relative to \texttt{solve\_scratch}. Every parity arm on \texttt{Qwen2.5-7B} and \texttt{Phi-4} costs $1.23\times$--$1.87\times$ total compute.}
   \label{tab:exp082_main}
   \scriptsize
-  \renewcommand{\arraystretch}{0.91}
+  \renewcommand{\arraystretch}{0.86}
   \setlength{\tabcolsep}{4.0pt}
   \begin{tabular}{@{}llcccccc@{}}
     \toprule
     \textbf{Reader} & \textbf{Arm} & \textbf{Exact Match} & \textbf{Net vs.\ Scratch} & \textbf{McNemar $p$} & \textbf{Prop.\ (\%)} & \textbf{Mean Tok.} & \textbf{FLOPs} \\
     \midrule
     \texttt{Qwen2.5-1.5B} & Solve scratch & 83.8\% (134/160) & 0 (ref.) & -- & 1.9 [3.0] & 282.1 & 1.00$\times$ \\
-     & Accept draft & 5.0\% (8/160) & -126 (+1/$-$127) & $7.58{\times}10^{-37}$ & 21.2 [33.7] & 468.4 & 1.66$\times$ \\
-     & \textbf{AST checker} & 8.1\% (13/160) & \textbf{-121 (+0/$-$121)} & $7.52{\times}10^{-37}$ & 20.6 [32.7] & 514.5 & 1.82$\times$ \\
-     & Spec check & 54.4\% (87/160) & -47 (+13/$-$60) & $2.31{\times}10^{-8}$ & 14.4 [22.8] & 685.3 & 2.43$\times$ \\
-     & \textbf{Generic warning} & \textbf{74.4\% (119/160)} & -15 (+18/$-$33) & $0.049$ & 1.9 [3.0] & 632.9 & 2.24$\times$ \\
-     & Full recompute & 94.4\% (151/160) & +17 (+19/$-$2) & $2.21{\times}10^{-4}$ & 0.0 [0.0] & 731.0 & 2.59$\times$ \\
+     & Accept draft & 5.0\% (8/160) & $-$126 (+1/$-$127) & $7.58{\times}10^{-37}$ & 21.2 [33.7] & 468.4 & 1.66$\times$ \\
+     & \textbf{AST checker} & 8.1\% (13/160) & \textbf{$-$121 (+0/$-$121)} & $7.52{\times}10^{-37}$ & 20.6 [32.7] & 514.5 & 1.82$\times$ \\
+     & Spec check & 54.4\% (87/160) & $-$47 (+13/$-$60) & $2.31{\times}10^{-8}$ & 14.4 [22.8] & 685.3 & 2.43$\times$ \\
+     & \textbf{Generic warning} & \textbf{74.4\% (119/160)} & $-$15 (+18/$-$33) & $0.049$ & 1.9 [3.0] & 632.9 & 2.24$\times$ \\
+     & Full recompute & 94.4\% (151/160) & $+$17 (+19/$-$2) & $2.21{\times}10^{-4}$ & 0.0 [0.0] & 731.0 & 2.59$\times$ \\
     \midrule
     \texttt{Qwen2.5-7B} & Solve scratch & 99.4\% (159/160) & 0 (ref.) & -- & 0.0 [0.0] & 296.0 & 1.00$\times$ \\
-     & Accept draft & 69.4\% (111/160) & -48 (+0/$-$48) & $7.11{\times}10^{-15}$ & 18.8 [29.7] & 509.6 & 1.08$\times$ \\
-     & \textbf{AST checker} & 79.4\% (127/160) & \textbf{-32 (+1/$-$33)} & $4.07{\times}10^{-9}$ & 9.4 [14.9] & 638.0 & 1.51$\times$ \\
-     & Spec check & 90.6\% (145/160) & -14 (+1/$-$15) & $5.19{\times}10^{-4}$ & 3.1 [5.0] & 742.9 & 1.87$\times$ \\
-     & \textbf{Generic warning} & \textbf{100.0\% (160/160)} & +1 (+1/$-$0) & $1.00$ & 0.0 [0.0] & 661.3 & 1.59$\times$ \\
-     & Full recompute & 100.0\% (160/160) & +1 (+1/$-$0) & $1.00$ & 0.0 [0.0] & 673.9 & 1.63$\times$ \\
+     & Accept draft & 69.4\% (111/160) & $-$48 (+0/$-$48) & $7.11{\times}10^{-15}$ & 18.8 [29.7] & 509.6 & 1.08$\times$ \\
+     & \textbf{AST checker} & 79.4\% (127/160) & \textbf{$-$32 (+1/$-$33)} & $4.07{\times}10^{-9}$ & 9.4 [14.9] & 638.0 & 1.51$\times$ \\
+     & Spec check & 90.6\% (145/160) & $-$14 (+1/$-$15) & $5.19{\times}10^{-4}$ & 3.1 [5.0] & 742.9 & 1.87$\times$ \\
+     & \textbf{Generic warning} & \textbf{100.0\% (160/160)} & $+$1 (+1/$-$0) & $1.00$ & 0.0 [0.0] & 661.3 & 1.59$\times$ \\
+     & Full recompute & 100.0\% (160/160) & $+$1 (+1/$-$0) & $1.00$ & 0.0 [0.0] & 673.9 & 1.63$\times$ \\
     \midrule
     \texttt{Phi-4-14B} & Solve scratch & 100.0\% (160/160) & 0 (ref.) & -- & 0.0 [0.0] & 356.2 & 1.00$\times$ \\
-     & Accept draft & 73.8\% (118/160) & -42 (+0/$-$42) & $4.55{\times}10^{-13}$ & 14.4 [22.8] & 506.2 & 0.88$\times$ \\
-     & \textbf{AST checker} & 82.5\% (132/160) & \textbf{-28 (+0/$-$28)} & $7.45{\times}10^{-9}$ & 11.2 [17.8] & 598.0 & 1.13$\times$ \\
+     & Accept draft & 73.8\% (118/160) & $-$42 (+0/$-$42) & $4.55{\times}10^{-13}$ & 14.4 [22.8] & 506.2 & 0.88$\times$ \\
+     & \textbf{AST checker} & 82.5\% (132/160) & \textbf{$-$28 (+0/$-$28)} & $7.45{\times}10^{-9}$ & 11.2 [17.8] & 598.0 & 1.13$\times$ \\
      & Spec check & 100.0\% (160/160) & 0 (+0/$-$0) & $1.00$ & 0.0 [0.0] & 738.4 & 1.53$\times$ \\
      & \textbf{Generic warning} & \textbf{100.0\% (160/160)} & 0 (+0/$-$0) & $1.00$ & 0.0 [0.0] & 632.4 & 1.23$\times$ \\
      & Full recompute & 100.0\% (160/160) & 0 (+0/$-$0) & $1.00$ & 0.0 [0.0] & 666.8 & 1.33$\times$ \\

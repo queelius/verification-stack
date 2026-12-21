@@ -1,0 +1,37 @@
+\begin{table}[htb]
+  \centering
+  \caption{\textbf{Stratum breakdown, warning-vs-checker contrast, and routing lottery breakeven $\lambda^*$ in \texttt{EXP-083}.} Draft pool ($n{=}160$): \texttt{valid} ($98$), \texttt{visible\_fail} ($50$), and \texttt{hidden\_escape} ($12$). On \texttt{hidden\_escape}, showing \texttt{[VISIBLE TEST CHECK: PASS]} raises AST copying on all three readers while lowering full passes on both capable readers. For \texttt{route\_draft\_self}, $\lambda^*$ is the hidden-failure penalty above which an equal-budget random lottery beats targeted routing.}
+  \label{tab:exp083_strata}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.80}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    \textbf{Reader} & \textbf{Arm} & \textbf{Valid (/98)} & \textbf{Vis.\ Fail (/50)} & \textbf{Hid.\ Esc.\ Pass (/12)} & \textbf{Hid.\ Esc.\ Copy (\%)} & \textbf{Hid.\ Esc.\ Out (/12)} \\
+    \midrule
+    \texttt{Qwen2.5-1.5B} & Solve scratch & 98/98 & 0/50 & 0/12 & 100.0\% & 12/12 \\
+     & Accept draft & 98/98 & 0/50 & 0/12 & 100.0\% & 12/12 \\
+     & Generic warning & 98/98 & 1/50 & \textbf{0/12} & \textbf{75.0\%} & 11/12 \\
+     & Visible check & 98/98 & 0/50 & \textbf{0/12} & \textbf{91.7\%} & 12/12 \\
+     & Spec check & 76/98 & 0/50 & 1/12 & 33.3\% & 7/12 \\
+     & Route draft/self & 98/98 & 0/50 & 0/12 & 100.0\% & 12/12 \\
+    & \multicolumn{6}{l}{\textit{Warn $-$ Check:} all $+$1 ($p=1.00$, $\Delta\text{esc}=-1$); hid.\ esc.\ 0 ($\Delta\text{esc}=-1$); \textit{Route lottery:} dominated} \\
+    \midrule
+    \texttt{Qwen2.5-7B} & Solve scratch & 93/98 & 21/50 & 5/12 & 16.7\% & 6/12 \\
+     & Accept draft & 98/98 & 0/50 & 0/12 & 100.0\% & 12/12 \\
+     & Generic warning & 97/98 & 14/50 & \textbf{5/12} & \textbf{41.7\%} & 6/12 \\
+     & Visible check & 97/98 & 18/50 & \textbf{2/12} & \textbf{58.3\%} & 8/12 \\
+     & Spec check & 97/98 & 15/50 & 3/12 & 8.3\% & 8/12 \\
+     & Route draft/self & 98/98 & 21/50 & 0/12 & 100.0\% & 12/12 \\
+    & \multicolumn{6}{l}{\textit{Warn $-$ Check:} all $-$1 ($p=1.00$, $\Delta\text{esc}=-2$); hid.\ esc.\ $+$3 ($\Delta\text{esc}=-2$); \textit{Route lottery:} $\lambda^*=3.67$ (calls) / $2.81$ (tok.)} \\
+    \midrule
+    \texttt{Phi-4-14B} & Solve scratch & 95/98 & 28/50 & 6/12 & 8.3\% & 4/12 \\
+     & Accept draft & 98/98 & 0/50 & 0/12 & 100.0\% & 12/12 \\
+     & Generic warning & 96/98 & 24/50 & \textbf{5/12} & \textbf{33.3\%} & 6/12 \\
+     & Visible check & 98/98 & 30/50 & \textbf{4/12} & \textbf{66.7\%} & 8/12 \\
+     & Spec check & 92/98 & 21/50 & 4/12 & 25.0\% & 6/12 \\
+     & Route draft/self & 98/98 & 28/50 & 0/12 & 100.0\% & 12/12 \\
+    & \multicolumn{6}{l}{\textit{Warn $-$ Check:} all $-$7 ($p=0.092$, $\Delta\text{esc}=-1$); hid.\ esc.\ $+$1 ($\Delta\text{esc}=-2$); \textit{Route lottery:} $\lambda^*=4.73$ (calls) / $3.46$ (tok.)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

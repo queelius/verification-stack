@@ -1,9 +1,9 @@
-\begin{table*}[ht]
+\begin{table}[htb]
   \centering
   \caption{\textbf{Template and checker-stratum accuracy counts in \texttt{EXP-082}.} Format: exact matches out of stratum size $n$. On \texttt{hourly} ($35/40$ wrong drafts, $40/40$ AST \texttt{PASS}), showing the \texttt{PASS} banner drops \texttt{Qwen2.5-7B} to $18/40$ and \texttt{Phi-4-14B} to $16/40$, whereas the zero-information generic warning achieves $40/40$ on both.}
   \label{tab:exp082_strata}
   \scriptsize
-  \renewcommand{\arraystretch}{0.86}
+  \renewcommand{\arraystretch}{0.80}
   \setlength{\tabcolsep}{4.2pt}
   \begin{tabular}{@{}llcccccc@{}}
     \toprule
@@ -37,4 +37,4 @@
      & AST FAIL ($n{=}5$; 5 wrong) & 5/5 & 0/5 & 5/5 & 5/5 & 5/5 & 5/5 \\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{table}

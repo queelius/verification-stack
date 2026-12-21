@@ -1,0 +1,23 @@
+\begin{table}[htb]
+  \centering
+  \caption{\textbf{Phone-sensor clock-alignment reversal across four encoder architectures and three frozen-embedding probes (\texttt{EXP-084}).} Pretext $\Delta\text{Gyro }R^2$ is $A_{\text{sync}} - B_{\text{shift}}$ (positive means synchrony improves gyro prediction). Activity columns report paired $B_{\text{shift}} - A_{\text{sync}}$ in percentage points with $95\%$ subject/group bootstrap CIs and held-out subject win ratios (\texttt{wins/total}). Linear-probe reversal is unanimous ($9/9$ UCI HAR, $24/24$ MotionSense) across all four encoders and worsens when widening \texttt{mlp\_6} to \texttt{mlp\_16}; nonlinear probes shrink the gap and erase it on MotionSense \texttt{cnn1d\_6}. Baseline \texttt{simple\_6} accuracies (Linear / Quad / MLP): UCI HAR $64.97\%$ / $68.50\%$ / $66.47\%$; MotionSense $50.34\%$ / $61.51\%$ / $65.16\%$.}
+  \label{tab:exp084_main}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.86}
+  \setlength{\tabcolsep}{3.3pt}
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    \textbf{Archive} & \textbf{Encoder} & \textbf{Gyro $A$ ($\Delta$)} & \textbf{Linear $B{-}A$ [95\% CI] (Subj.)} & \textbf{Quad.\ $B{-}A$ (Subj.)} & \textbf{MLP $B{-}A$ [95\% CI] (Subj.)} & \textbf{Lin.\ $A$/$B$ (\%)} \\
+    \midrule
+    UCI HAR (9) & \texttt{linear\_6} & 27.9\% (+10.5) & \textbf{$+$30.96} [$+$25.9, $+$35.3] (9/9) & $+$23.36 (9/9) & $+$20.39 [$+$15.1, $+$24.3] (9/9) & 33.3 / 64.2 \\
+     & \texttt{mlp\_6} & 27.9\% (+11.1) & \textbf{$+$11.83} [$+$9.5, $+$14.1] (9/9) & $+$4.40 (7/9) & $+$4.11 [$+$0.8, $+$7.0] (7/9) & 35.0 / 46.8 \\
+     & \texttt{cnn1d\_6} & 26.6\% (+10.6) & \textbf{$+$12.00} [$+$9.1, $+$14.5] (9/9) & $+$9.03 (8/9) & $+$6.29 [$+$3.7, $+$8.9] (8/9) & 35.8 / 47.8 \\
+     & \texttt{mlp\_16} & 33.9\% (+17.3) & \textbf{$+$16.26} [$+$12.0, $+$20.6] (9/9) & $+$3.42 (7/9) & $+$1.11 [$-$0.7, $+$3.0] (5/9) & 46.1 / 62.4 \\
+    \midrule
+    MotionSense (24) & \texttt{linear\_6} & 27.9\% (+12.1) & \textbf{$+$28.72} [$+$24.8, $+$31.9] (24/24) & $+$14.52 (23/24) & $+$11.10 [$+$7.8, $+$14.4] (23/24) & 35.3 / 64.0 \\
+     & \texttt{mlp\_6} & 32.1\% (+16.5) & \textbf{$+$17.63} [$+$14.8, $+$20.6] (24/24) & $+$2.49 (14/24) & $+$5.44 [$+$4.0, $+$6.7] (17/24) & 35.7 / 53.3 \\
+     & \texttt{cnn1d\_6} & 34.7\% (+20.4) & \textbf{$+$12.13} [$+$10.2, $+$14.2] (24/24) & $-$3.14 (10/24) & $-$2.15 [$-$5.5, $+$1.1] (10/24) & 34.7 / 46.8 \\
+     & \texttt{mlp\_16} & 36.0\% (+19.6) & \textbf{$+$26.21} [$+$23.9, $+$28.5] (24/24) & $+$6.63 (18/24) & $+$2.94 [$+$0.7, $+$5.6] (17/24) & 44.7 / 71.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
