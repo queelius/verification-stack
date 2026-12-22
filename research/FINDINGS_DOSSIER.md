@@ -230,11 +230,11 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | `CLM-201` | `EXP-092` | `falsifies` | `phase1_pilot/results/exp092_stage0_derangement_gate.json` | `8bbc6e5151a6179d` (`8bbc6e5151a6179deeb16df39484d0702b91638d0caab4a0eb5b64bd77be3516`) | `b462289` | `4f2e6a2` |
 | `CLM-202` | `EXP-092` | `methodological` | `phase1_pilot/results/exp092_stage0_derangement_gate.json` | `8bbc6e5151a6179d` | `b462289` | `4f2e6a2` |
 | **`CLM-203`** | `EXP-093` | `methodological` | `phase1_pilot/results/exp093_g0_probe_check.json` | `535afc8bb60f6ef3` (`535afc8bb60f6ef38f4d7324023393c4196aafc2b2ce8a9182f4a4b0bd53c4c2`) | `033be43` | `033be43` |
-| **`CLM-204`** | `EXP-093` | `falsifies` | `phase1_pilot/results/exp093_stageA_gate.json` | `7b97f38471c72937` (`7b97f38471c72937b558d8810081bef4add73c8a58bb29785ce9596f92f5009c`) | `44e214a` | *(pending Round 7 commit)* |
-| **`CLM-205`** | `EXP-094` | `supports` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` (`6a011a157624c804646f620313992829cd12935b10b1133346c2e64e06a526d1`) | `cc02998` | *(pending Round 7 commit)* |
-| **`CLM-206`** | `EXP-094` | `supports` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | *(pending Round 7 commit)* |
-| **`CLM-207`** | `EXP-094` | `falsifies` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | *(pending Round 7 commit)* |
-| **`CLM-208`** | `EXP-094` | `methodological` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | *(pending Round 7 commit)* |
+| **`CLM-204`** | `EXP-093` | `falsifies` | `phase1_pilot/results/exp093_stageA_gate.json` | `7b97f38471c72937` (`7b97f38471c72937b558d8810081bef4add73c8a58bb29785ce9596f92f5009c`) | `44e214a` | `842e851` |
+| **`CLM-205`** | `EXP-094` | `supports` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` (`6a011a157624c804646f620313992829cd12935b10b1133346c2e64e06a526d1`) | `cc02998` | `842e851` |
+| **`CLM-206`** | `EXP-094` | `supports` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | `842e851` |
+| **`CLM-207`** | `EXP-094` | `falsifies` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | `842e851` |
+| **`CLM-208`** | `EXP-094` | `methodological` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | `842e851` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
