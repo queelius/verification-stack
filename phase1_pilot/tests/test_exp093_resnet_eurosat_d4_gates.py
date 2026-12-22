@@ -372,3 +372,42 @@ def test_stageA_and_stageB_synthetic_smoke_end_to_end() -> None:
         assert "EXP-093 Stage B" in rep_b.read_text(encoding="utf-8")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_weighted_ridge_degenerate_whitened_5400x524_exact_parity() -> None:
+    """Regression test for LAPACK dgesdd SVD nonconvergence on 5400x524 whitened (A^T A == I) matrices."""
+    from scripts.exp093_resnet_eurosat_d4_gates import _solve_weighted_ridge_svd
+
+    rng = np.random.default_rng(9305)
+    n_tr, d, n_ev, n_classes = 5400, 524, 128, 10
+    # Construct exact whitened matrix z_tr with zero weighted mean and A^T A == I_d
+    # (524 exactly repeated singular values = 1.0 — the worst-case dgesdd degeneracy).
+    raw = rng.standard_normal((n_tr, d))
+    raw -= raw.mean(axis=0, keepdims=True)
+    q, _ = np.linalg.qr(raw, mode="reduced")  # (5400, 524), Q^T Q == I_d, mean == 0
+    z_tr = q * float(np.sqrt(n_tr))  # weighted by w = 1/n_tr -> A = z_tr / sqrt(n_tr) = Q
+    w_tr = np.full(n_tr, 1.0 / n_tr, dtype=np.float64)
+    y_tr = rng.integers(0, n_classes, size=n_tr, dtype=np.int64)
+    z_ev = rng.standard_normal((n_ev, d))
+    lambdas = (1e-4, 1e-2, 1.0, 10.0)
+
+    preds = _solve_weighted_ridge_svd(
+        z_tr, y_tr, w_tr, z_ev, n_classes=n_classes, lambdas=lambdas
+    )
+
+    # Analytical closed form for A^T A == I_d: beta(lam) = (A^T Y_c) / (1 + lam).
+    targets = np.eye(n_classes, dtype=np.float64)[y_tr]
+    bias = w_tr @ targets
+    z_mu = w_tr @ z_tr
+    a = (z_tr - z_mu[None, :]) * np.sqrt(w_tr)[:, None]
+    yc = (targets - bias[None, :]) * np.sqrt(w_tr)[:, None]
+    gram = a.T @ a
+    assert float(np.max(np.abs(gram - np.eye(d)))) < 1e-10
+    rhs = a.T @ yc
+    z_ev_c = z_ev - z_mu[None, :]
+    for lam in lambdas:
+        beta_exact = np.linalg.solve(gram + lam * np.eye(d), rhs)
+        beta_closed = rhs / (1.0 + lam)
+        assert float(np.max(np.abs(beta_exact - beta_closed))) < 1e-10
+        expected_pred = (z_ev_c @ beta_exact + bias[None, :]).argmax(axis=1).astype(np.int64)
+        np.testing.assert_array_equal(preds[lam], expected_pred)

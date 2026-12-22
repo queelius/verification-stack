@@ -478,7 +478,15 @@ class WeightedWhitener:
         xs = xc * inv_sd[None, :]
         xw = xs * np.sqrt(w)[:, None]
         # Economy SVD of weighted standardized features: xw = U S Vt, cov = V S^2 Vt
-        _, s, vt = np.linalg.svd(xw, full_matrices=False)
+        try:
+            _, s, vt = np.linalg.svd(xw, full_matrices=False)
+        except np.linalg.LinAlgError:
+            gram = xw.T @ xw
+            gram = 0.5 * (gram + gram.T)
+            evals, evecs = np.linalg.eigh(gram)
+            order = np.argsort(evals)[::-1]
+            s = np.sqrt(np.maximum(evals[order], 0.0))
+            vt = evecs[:, order].T
         s_max = float(s[0]) if s.size > 0 else 0.0
         if s_max <= 1e-15:
             raise ValueError("Degenerate rank-0 feature matrix in WeightedWhitener.fit")
@@ -568,17 +576,54 @@ def _solve_weighted_ridge_svd(
     sqrt_w = np.sqrt(w)
     a = zc * sqrt_w[:, None]
     yc = (targets - bias[None, :]) * sqrt_w[:, None]
-    u, s, vt = np.linalg.svd(a, full_matrices=False)
-    uty = u.T @ yc  # (r, C)
-    v = vt.T
-    s2 = s * s
-    preds: dict[float, Int] = {}
-    for lam in lambdas:
-        scale = s / (s2 + float(lam))
-        beta = v @ (scale[:, None] * uty)
-        scores = z_ev_c @ beta + bias[None, :]
-        preds[float(lam)] = scores.argmax(axis=1).astype(np.int64)
-    return preds
+    if a.shape[0] >= a.shape[1]:
+        # Whitened features have a.T @ a ~ I (degenerate singular values ~1.0), which can trigger
+        # LAPACK dgesdd SVD nonconvergence; symmetric Gram eigendecomposition is exact, faster,
+        # and well-conditioned on whitened features, with direct Cholesky/LU solve fallback.
+        gram = a.T @ a
+        gram = 0.5 * (gram + gram.T)
+        rhs = a.T @ yc
+        preds: dict[float, Int] = {}
+        try:
+            evals, vecs = np.linalg.eigh(gram)
+            evals = np.maximum(evals, 0.0)
+            vty = vecs.T @ rhs
+            for lam in lambdas:
+                beta = vecs @ (vty / (evals + float(lam))[:, None])
+                scores = z_ev_c @ beta + bias[None, :]
+                preds[float(lam)] = scores.argmax(axis=1).astype(np.int64)
+            return preds
+        except np.linalg.LinAlgError:
+            eye = np.eye(gram.shape[0], dtype=np.float64)
+            for lam in lambdas:
+                beta = np.linalg.solve(gram + float(lam) * eye, rhs)
+                scores = z_ev_c @ beta + bias[None, :]
+                preds[float(lam)] = scores.argmax(axis=1).astype(np.int64)
+            return preds
+
+    try:
+        u, s, vt = np.linalg.svd(a, full_matrices=False)
+        uty = u.T @ yc  # (r, C)
+        v = vt.T
+        s2 = s * s
+        preds = {}
+        for lam in lambdas:
+            scale = s / (s2 + float(lam))
+            beta = v @ (scale[:, None] * uty)
+            scores = z_ev_c @ beta + bias[None, :]
+            preds[float(lam)] = scores.argmax(axis=1).astype(np.int64)
+        return preds
+    except np.linalg.LinAlgError:
+        gram = a.T @ a
+        gram = 0.5 * (gram + gram.T)
+        rhs = a.T @ yc
+        eye = np.eye(gram.shape[0], dtype=np.float64)
+        preds = {}
+        for lam in lambdas:
+            beta = np.linalg.solve(gram + float(lam) * eye, rhs)
+            scores = z_ev_c @ beta + bias[None, :]
+            preds[float(lam)] = scores.argmax(axis=1).astype(np.int64)
+        return preds
 
 
 def fit_cv_ridge_probe(
