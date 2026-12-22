@@ -2372,14 +2372,30 @@ def run_cli(
 
     if args.mode in (RunMode.STAGE2, RunMode.SMOKE):
         held_reason: str | None = None
+        active_stage2_regimes: list[RegimeChoice] = list(regimes)
+        skipped_failed_stage1_regimes: list[str] = []
         if args.stage1_gate_json and not args.force_stage2:
             gate_doc = json.loads(Path(args.stage1_gate_json).read_text(encoding="utf-8"))
             s1_gate = gate_doc.get("stage1", {}).get("stage1_gate", {})
             if not bool(s1_gate.get("passed", False)):
+                skipped_failed_stage1_regimes = [r.value for r in regimes]
+                active_stage2_regimes = []
                 held_reason = (
                     f"Stage 1 crossover gate did not pass in {args.stage1_gate_json} "
                     f"(verdict={s1_gate.get('hypothesis_verdict')}); Stage 2 held per preregistered stop-loss."
                 )
+            elif "passed_regimes" in s1_gate:
+                passed_set = set(s1_gate.get("passed_regimes") or [])
+                active_stage2_regimes = [r for r in regimes if r.value in passed_set]
+                skipped_failed_stage1_regimes = [
+                    r.value for r in regimes if r.value not in passed_set
+                ]
+                if not active_stage2_regimes:
+                    held_reason = (
+                        f"None of the requested Stage 2 regimes ({[r.value for r in regimes]}) "
+                        f"passed Stage 1 in {args.stage1_gate_json} "
+                        f"(passed_regimes={sorted(passed_set)}); Stage 2 held per preregistered stop-loss."
+                    )
 
         s2_model_name = (args.model or "tiny-gpt2") if is_smoke else (args.model or args.stage2_model)
         if held_reason is not None:
@@ -2388,6 +2404,7 @@ def run_cli(
                 "held_by_stage1_gate": True,
                 "hold_reason": held_reason,
                 "stage1_gate_json": args.stage1_gate_json,
+                "skipped_failed_stage1_regimes": skipped_failed_stage1_regimes,
                 "regimes": {},
             }
         else:
@@ -2413,7 +2430,8 @@ def run_cli(
                 prompt_style=args.writer_prompt_style,
             )
             s2_regimes: dict[str, Any] = {}
-            for r_choice, bundle in bundles.items():
+            for r_choice in active_stage2_regimes:
+                bundle = bundles[r_choice]
                 s2_regimes[r_choice.value] = run_stage2_exit_regime(
                     s2_model,
                     s2_tok,
@@ -2432,6 +2450,7 @@ def run_cli(
                 "held_by_stage1_gate": False,
                 "force_stage2": bool(args.force_stage2),
                 "stage1_gate_json": args.stage1_gate_json or None,
+                "skipped_failed_stage1_regimes": skipped_failed_stage1_regimes,
                 "regimes": s2_regimes,
                 "h3_passed_regimes": h3_passed_regimes,
                 "h3_passed_any": len(h3_passed_regimes) > 0,
@@ -2454,6 +2473,11 @@ def run_cli(
             verdict = "H3_7B_EXIT_ZERO_SEARCH_BEATS_VERBATIM"
         else:
             verdict = "H3_STAGE2_EXIT_BELOW_VERBATIM_GATE"
+
+    if args.mode is RunMode.STAGE2 and stage2_payload is not None:
+        regimes_evaluated = list(stage2_payload["regimes"].keys())
+    else:
+        regimes_evaluated = [r.value for r in regimes]
 
     payload: dict[str, Any] = {
         "schema_type": "exp089_notes_scale_crossover",
@@ -2487,7 +2511,7 @@ def run_cli(
         "decision": {
             "verdict": verdict,
             "mode": args.mode.value,
-            "regimes_evaluated": [r.value for r in regimes],
+            "regimes_evaluated": regimes_evaluated,
             "stage1_gate_passed": (
                 stage1_payload["stage1_gate"]["passed"] if stage1_payload is not None else None
             ),

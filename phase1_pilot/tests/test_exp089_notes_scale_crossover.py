@@ -497,6 +497,89 @@ def test_de030_eval_mode_kv_cache_and_stage2_frozen_reader_and_gate_hold(tmp_pat
     hold_payload = run_cli(hold_args)
     assert hold_payload["stage2"]["held_by_stage1_gate"] is True
     assert hold_payload["decision"]["verdict"] == "STAGE2_HELD_BY_STAGE1_STOP_LOSS"
+    assert hold_payload["decision"]["regimes_evaluated"] == []
+
+    # Verify partial-pass `--stage1-gate-json` filters Stage 2 strictly to passing regimes only.
+    partial_gate_path = tmp_path / "partial_stage1.json"
+    partial_gate_path.write_text(
+        json.dumps(
+            {
+                "stage1": {
+                    "stage1_gate": {
+                        "passed": True,
+                        "passed_regimes": [RegimeChoice.STATE_TRACKING_BURIED_MID.value],
+                        "failed_regimes": [RegimeChoice.STATE_TRACKING_TIGHT.value],
+                        "hypothesis_verdict": "H2_BURIED_MID_ONLY_CROSSOVER_PASSED",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    partial_args = parse_args(
+        [
+            "--mode",
+            "stage2",
+            "--regimes",
+            f"{RegimeChoice.STATE_TRACKING_TIGHT.value},{RegimeChoice.STATE_TRACKING_BURIED_MID.value}",
+            "--stage2-model",
+            "tiny-gpt2",
+            "--stage1-gate-json",
+            str(partial_gate_path),
+            "--n-train",
+            "2",
+            "--n-eval",
+            "2",
+            "--budget-tokens",
+            "8",
+            "--max-note-tokens",
+            "4",
+            "--rounds",
+            "1",
+            "--max-steps-per-round",
+            "1",
+            "--device",
+            "cpu",
+        ]
+    )
+    partial_payload = run_cli(partial_args)
+    assert partial_payload["stage2"]["held_by_stage1_gate"] is False
+    assert set(partial_payload["stage2"]["regimes"].keys()) == {
+        RegimeChoice.STATE_TRACKING_BURIED_MID.value
+    }
+    assert partial_payload["stage2"]["skipped_failed_stage1_regimes"] == [
+        RegimeChoice.STATE_TRACKING_TIGHT.value
+    ]
+    assert partial_payload["decision"]["regimes_evaluated"] == [
+        RegimeChoice.STATE_TRACKING_BURIED_MID.value
+    ]
+
+    # Requesting ONLY a failed regime against a partial-pass gate must hold Stage 2 cleanly.
+    mismatch_args = parse_args(
+        [
+            "--mode",
+            "stage2",
+            "--regimes",
+            RegimeChoice.STATE_TRACKING_TIGHT.value,
+            "--stage2-model",
+            "tiny-gpt2",
+            "--stage1-gate-json",
+            str(partial_gate_path),
+            "--n-train",
+            "2",
+            "--n-eval",
+            "2",
+            "--device",
+            "cpu",
+        ]
+    )
+    mismatch_payload = run_cli(mismatch_args)
+    assert mismatch_payload["stage2"]["held_by_stage1_gate"] is True
+    assert mismatch_payload["stage2"]["skipped_failed_stage1_regimes"] == [
+        RegimeChoice.STATE_TRACKING_TIGHT.value
+    ]
+    assert mismatch_payload["decision"]["verdict"] == "STAGE2_HELD_BY_STAGE1_STOP_LOSS"
+    assert mismatch_payload["decision"]["regimes_evaluated"] == []
 
 
 # ---------------------------------------------------------------------------
