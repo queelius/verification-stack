@@ -1229,19 +1229,27 @@ def _render_chat_template(tokenizer: Any, prompt: Exp094Prompt) -> str:
 
 
 def resolve_first_token_id_sets(tokenizer: Any) -> dict[MarginKind, dict[str, Any]]:
-    """Resolve exact step-0 accept vs reject/code-fence first-token IDs for a tokenizer."""
+    """Resolve exact step-0 accept vs reject/code-fence first-token IDs for a tokenizer.
+
+    Never admits pure-whitespace token IDs (e.g., standalone space or newline tokens)
+    so BPE tokenizers that merge whitespace on one side cannot pollute `logsumexp`.
+    """
     def _first_ids(phrases: Sequence[str]) -> list[int]:
         ids: list[int] = []
         for ph in phrases:
             enc = tokenizer.encode(ph, add_special_tokens=False)
-            if enc:
-                tid = int(enc[0])
-                if tid not in ids:
-                    ids.append(tid)
+            if not enc:
+                continue
+            tid = int(enc[0])
+            decoded = tokenizer.decode([tid], skip_special_tokens=False)
+            if not str(decoded).strip():
+                continue
+            if tid not in ids:
+                ids.append(tid)
         return ids
 
-    direct_acc_raw = _first_ids(["ACCEPT_DRAFT", " ACCEPT_DRAFT", "\nACCEPT_DRAFT", "ACCEPT", " ACCEPT"])
-    direct_rej_raw = _first_ids(["```", "```python", " ```", "\n```", "def", " def"])
+    direct_acc_raw = _first_ids(["ACCEPT_DRAFT", " ACCEPT_DRAFT", "ACCEPT", " ACCEPT"])
+    direct_rej_raw = _first_ids(["```", "```python", " ```", "def", " def"])
     direct_acc = [i for i in direct_acc_raw if i not in direct_rej_raw]
     direct_rej = [i for i in direct_rej_raw if i not in direct_acc_raw]
     if not direct_acc:
@@ -1249,8 +1257,8 @@ def resolve_first_token_id_sets(tokenizer: Any) -> dict[MarginKind, dict[str, An
     if not direct_rej:
         direct_rej = direct_rej_raw[:1]
 
-    sym_acc_raw = _first_ids(["ACCEPT", " ACCEPT", "\nACCEPT", "Accept"])
-    sym_rej_raw = _first_ids(["REJECT", " REJECT", "\nREJECT", "Reject"])
+    sym_acc_raw = _first_ids(["ACCEPT", " ACCEPT", "Accept", " Accept"])
+    sym_rej_raw = _first_ids(["REJECT", " REJECT", "Reject", " Reject"])
     sym_acc = [i for i in sym_acc_raw if i not in sym_rej_raw]
     sym_rej = [i for i in sym_rej_raw if i not in sym_acc_raw]
     if not sym_acc:
@@ -1529,19 +1537,23 @@ class TorchBatchedExp094Backend:
 
         results: list[list[Exp094GenerationOutput]] = [[] for _ in range(len(prompts))]
         order = sorted(range(len(rendered)), key=lambda i: len(rendered[i]))
+        remaining_per_prompt = [n_samples] * len(prompts)
+        cur_pb = prompts_per_batch
+        cur_spr = samples_per_round
+        step_idx = 0
 
         with torch.inference_mode():
-            remaining = n_samples
-            round_idx = 0
-            while remaining > 0:
-                k_now = min(samples_per_round, remaining)
-                cur_pb = prompts_per_batch
+            while True:
+                pending = [i for i in order if remaining_per_prompt[i] > 0]
+                if not pending:
+                    break
                 pos = 0
-                batch_idx = 0
-                while pos < len(order):
-                    chunk_idxs = order[pos : pos + cur_pb]
+                while pos < len(pending):
+                    chunk_idxs = pending[pos : pos + cur_pb]
+                    min_need = min(remaining_per_prompt[i] for i in chunk_idxs)
+                    k_now = min(cur_spr, min_need)
                     chunk_texts = [rendered[i] for i in chunk_idxs]
-                    step_seed = seed + 1009 * round_idx + 37 * batch_idx
+                    step_seed = seed + 1009 * step_idx
                     torch.manual_seed(step_seed)
                     if torch.cuda.is_available():
                         torch.cuda.manual_seed_all(step_seed)
@@ -1579,24 +1591,23 @@ class TorchBatchedExp094Backend:
                             max(0.0, time.perf_counter() - t0),
                         )
                     except torch.cuda.OutOfMemoryError:
-                        if cur_pb == 1 and k_now > 1:
-                            k_now = max(1, k_now // 2)
+                        if cur_pb > 1:
+                            cur_pb = max(1, cur_pb // 2)
                             if torch.cuda.is_available():
                                 torch.cuda.empty_cache()
                             continue
-                        if cur_pb == 1:
-                            raise
-                        if torch.cuda.is_available():
-                            torch.cuda.empty_cache()
-                        cur_pb = max(1, cur_pb // 2)
-                        continue
+                        if cur_spr > 1 and k_now > 1:
+                            cur_spr = max(1, min(cur_spr, k_now) // 2)
+                            if torch.cuda.is_available():
+                                torch.cuda.empty_cache()
+                            continue
+                        raise
 
                     for local_i, orig_i in enumerate(chunk_idxs):
                         results[orig_i].extend(decoded[local_i * k_now : (local_i + 1) * k_now])
+                        remaining_per_prompt[orig_i] -= k_now
                     pos += len(chunk_idxs)
-                    batch_idx += 1
-                remaining -= k_now
-                round_idx += 1
+                    step_idx += 1
 
         return results
 

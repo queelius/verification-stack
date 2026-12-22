@@ -51,6 +51,7 @@ from scripts.exp094_interface_hazard_dissect import (
     parse_humanevalplus_pair,
     parse_inspect_then_accept,
     parse_symmetric_1tok_verdict,
+    resolve_first_token_id_sets,
     run_exp094,
 )
 
@@ -408,6 +409,149 @@ def test_torch_batched_left_padding_and_kv_cache_parity_under_1e4() -> None:
             assert abs(r1.first_token_margin.margin - r4.first_token_margin.margin) < 1e-4
             assert abs(r1.first_token_margin.strict_1v1_margin - r4.first_token_margin.strict_1v1_margin) < 1e-4
             assert abs(r1.first_token_margin.top1_log_p - r4.first_token_margin.top1_log_p) < 1e-4
+
+
+def test_first_token_id_sets_reject_whitespace_and_sampled_oom_preserves_exact_m() -> None:
+    """Regression: asymmetric BPE whitespace never pollutes margin IDs, and mid-round OOM preserves exact M."""
+
+    class _AsymmetricBpeTokenizer:
+        """Simulates BPE where ' ACCEPT_DRAFT' merges into one token while ' ```' splits into [' ', '```']."""
+
+        def __init__(self) -> None:
+            self.vocab = {
+                0: "<pad>",
+                1: "<eos>",
+                2: " ",
+                3: "\n",
+                4: "ACCEPT_DRAFT",
+                5: " ACCEPT_DRAFT",
+                6: "ACCEPT",
+                7: " ACCEPT",
+                8: "REJECT",
+                9: "```",
+                10: "```python",
+                11: "def",
+                12: " def",
+                13: "Accept",
+                14: "Reject",
+                15: "foo",
+            }
+            self.pad_token_id = 0
+            self.eos_token_id = 1
+            self.padding_side = "left"
+            self.chat_template = None
+
+        def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+            del add_special_tokens
+            mapping = {
+                "ACCEPT_DRAFT": [4],
+                " ACCEPT_DRAFT": [5],
+                "ACCEPT": [6],
+                " ACCEPT": [7],
+                "Accept": [13],
+                " Accept": [2, 13],  # splits leading space!
+                "REJECT": [8],
+                " REJECT": [2, 8],  # splits leading space!
+                "Reject": [14],
+                " Reject": [2, 14],
+                "```": [9],
+                "```python": [10],
+                " ```": [2, 9],  # splits leading space while ACCEPT merged it!
+                "def": [11],
+                " def": [12],
+            }
+            return mapping.get(text, [15])
+
+        def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
+            out = []
+            for tid in ids:
+                if skip_special_tokens and tid in (0, 1):
+                    continue
+                out.append(self.vocab.get(int(tid), "<unk>"))
+            return "".join(out)
+
+        def __call__(
+            self,
+            texts: list[str],
+            *,
+            return_tensors: str = "pt",
+            padding: bool = True,
+            truncation: bool = True,
+            max_length: int = 128,
+        ) -> dict[str, torch.Tensor]:
+            del return_tensors, padding, truncation, max_length
+            n = len(texts)
+            return {
+                "input_ids": torch.full((n, 3), 15, dtype=torch.long),
+                "attention_mask": torch.ones((n, 3), dtype=torch.long),
+            }
+
+    bpe_tok = _AsymmetricBpeTokenizer()
+    tsets = resolve_first_token_id_sets(bpe_tok)
+    for m_kind in (MarginKind.DIRECT_ACCEPT, MarginKind.SYMMETRIC_VERDICT):
+        acc_ids = tsets[m_kind]["accept_ids"]
+        rej_ids = tsets[m_kind]["reject_ids"]
+        assert acc_ids and rej_ids
+        assert set(acc_ids).isdisjoint(set(rej_ids))
+        for tid in acc_ids + rej_ids:
+            assert bpe_tok.decode([tid], skip_special_tokens=False).strip() != "", f"Whitespace tid {tid} leaked!"
+            assert tid not in (2, 3)
+
+    # Mid-round OOM backoff test: OOM fires on prompt #2 (pos > 0) when num_return_sequences >= 4!
+    class _MidRoundOomModel(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.dummy = nn.Parameter(torch.zeros(1))
+            self.calls = 0
+
+        def generate(
+            self,
+            input_ids: torch.Tensor,
+            attention_mask: torch.Tensor,
+            *,
+            max_new_tokens: int = 2,
+            do_sample: bool = True,
+            temperature: float = 0.7,
+            top_p: float = 0.95,
+            num_return_sequences: int = 1,
+            pad_token_id: int = 0,
+            use_cache: bool = True,
+        ) -> torch.Tensor:
+            del attention_mask, do_sample, temperature, top_p, pad_token_id, use_cache
+            self.calls += 1
+            bs = input_ids.shape[0]
+            # Fail once mid-round (call #2) when bs > 1 or num_return_sequences > 2 to trigger BOTH backoffs!
+            if self.calls == 2 and (bs > 1 or num_return_sequences > 2):
+                raise torch.cuda.OutOfMemoryError("simulated mid-round OOM")
+            if self.calls == 3 and num_return_sequences > 2:
+                raise torch.cuda.OutOfMemoryError("simulated k_now OOM at cur_pb=1")
+            rep = input_ids.repeat_interleave(num_return_sequences, dim=0)
+            gen = torch.full((rep.shape[0], max_new_tokens), 15, dtype=torch.long)
+            return torch.cat([rep, gen], dim=1)
+
+    oom_model = _MidRoundOomModel()
+    backend = TorchBatchedExp094Backend(
+        "tiny-oom", batch_size=2, model_override=oom_model, tokenizer_override=bpe_tok
+    )
+    prompts = [
+        Exp094Prompt(
+            arm=Exp094Arm.SOLVE_SCRATCH,
+            task_id=i,
+            polarity=None,
+            system="sys",
+            user=f"task {'x' * (i + 1)}",
+            scaffold_text="sys",
+            badge_line="",
+            final_instruction="go",
+            is_neutral=True,
+        )
+        for i in range(5)
+    ]
+    sampled = backend.generate_sampled(
+        prompts, n_samples=6, temperature=0.7, top_p=0.95, seed=2094, max_new_tokens=2
+    )
+    assert len(sampled) == 5
+    assert [len(per_p) for per_p in sampled] == [6, 6, 6, 6, 6]
 
 
 def test_first_token_margin_auroc_bootstrap_and_cv_threshold_k2() -> None:
