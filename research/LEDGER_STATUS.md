@@ -12,12 +12,12 @@
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
 | `H2` | 25 | 3 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 61 | 26 | 5 | 37 | 8 |
-| `RQ-02` | 42 | 12 | 3 | 18 | 2 |
+| `RQ-01` | 63 | 28 | 5 | 39 | 8 |
+| `RQ-02` | 44 | 13 | 3 | 19 | 2 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 37 | 24 | 2 | 12 | 1 |
+| `RQ-04` | 39 | 26 | 2 | 14 | 1 |
 
-## Ledger Totals: 88 completed, 4 planned/preregistered, 3 aborted (95 total records), 202 structured claims (193 active), 130.22 GPU-hours + 20.70 CPU-hours (150.93 total logged compute-hours).
+## Ledger Totals: 90 completed, 4 planned/preregistered, 3 aborted (97 total records), 208 structured claims (199 active), 133.50 GPU-hours + 20.70 CPU-hours (154.21 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -35,10 +35,12 @@ _None — every preregistered experiment is logged._
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 | `EXP-080a` | `aborted` | EXP-080 python_bg v1 cancelled before 2h timeout due to post-SFT eval() thrashing and transformers 5.x cache kwarg |
 
-## Completed Experiments (88 Verified)
+## Completed Experiments (90 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-094` | 2026-12-22 | 2.32 | GPU-hr | `CLM-205`, `CLM-206`, `CLM-207`, `CLM-208` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `K0_EXPLORATORY_N109_K1_MIXTURE_ZERO_NEUTRAL_RS_K2_THRESHOLD_SHIFT_AT_CEILING_K3_INSPECT_KILLED_0OF16_K4_OVERSIGHT_ONLY_K5_FAMILY_OVER_SCALE` |
+| `EXP-093` | 2026-12-22 | 0.96 | GPU-hr | `CLM-203`, `CLM-204` | `phase1_pilot/results/exp093_stageA_gate.json` | `STOP_G1_COMPETENCE_TOY_SETTING` |
 | `EXP-092` | 2026-12-22 | 0.65 | GPU-hr | `CLM-201`, `CLM-202` | `phase1_pilot/results/exp092_stage0_derangement_gate.json` | `STAGE0_GATE_FAILED_KILL_TRACK3` |
 | `EXP-091` | 2026-12-22 | 0.28 | GPU-hr | `CLM-198`, `CLM-199`, `CLM-200` | `phase1_pilot/results/exp091_designed_pi_interface.json` | `PARTIAL_N76_H1_REWRITE_CLEARS_ACCEPT_KILLS_H2_INTERFACE_HAZARD_PHI4_ONLY_H3_NULL_CONFIRMED` |
 | `EXP-090` | 2026-12-22 | 0.64 | GPU-hr | `CLM-195`, `CLM-196`, `CLM-197` | `phase1_pilot/results/exp090_eurosat_d4.json` | `STAGE1_H0_KILLED_UNTRAINED_MATCHES_WHITENING_SOLVED_STAGE2_H2_EUROSAT_D4_CONFIRMED` |
