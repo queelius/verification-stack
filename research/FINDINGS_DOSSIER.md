@@ -212,14 +212,14 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | **`CLM-184`** *(supersedes `CLM-178`)* | `EXP-085` | `falsifies` | `phase1_pilot/results/exp085_stage1_gate.json` | `fb0833640508a331` (`fb0833640508a331e580b6a54649bc8d2e540cdc5949cab154f65adfa6cc59a3`) | `8694eae` | `a1c26c1` |
 | **`CLM-185`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` (`2b7d69c016e1c9a25a41fe4068eaae952541eee6440e53ad7858a82e06628786`) | `ebd55ee` | `a1c26c1` |
 | **`CLM-186`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` | `ebd55ee` | `a1c26c1` |
-| **`CLM-187`** | `EXP-087` | `supports` | `phase1_pilot/results/exp087_signflip_delegation.json` | `95485489001ec3e9` (`95485489001ec3e903f71085a75c1e7e1c73b896c98b4483a4e587b5222fdd2b`) | `3921fdb` | *(pending commit)* |
-| **`CLM-188`** | `EXP-087` | `supports` | `phase1_pilot/results/exp087_signflip_delegation.json` | `95485489001ec3e9` | `3921fdb` | *(pending commit)* |
-| **`CLM-189`** | `EXP-088` | `supports` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` (`d699110be47d472cfb490673e1082ab5d4918cedcfb7abf0438ff8eb5d930590`) | `0ee3e90` | *(pending commit)* |
-| **`CLM-190`** | `EXP-088` | `methodological` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` | `0ee3e90` | *(pending commit)* |
-| **`CLM-191`** | `EXP-088` | `methodological` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` | `0ee3e90` | *(pending commit)* |
-| **`CLM-192`** | `EXP-089` | `supports` | `phase1_pilot/results/exp089_stage1_scale_crossover.json` | `7fe5ae78c54639aa` (`7fe5ae78c54639aa86a25b632fd2c7ebfb66f11e857c2dbfc6b97e2f492bbe20`) | `5e1aa51` | *(pending commit)* |
-| **`CLM-193`** | `EXP-089` | `supports` | `phase1_pilot/results/exp089_stage1_scale_crossover.json` | `7fe5ae78c54639aa` | `5e1aa51` | *(pending commit)* |
-| **`CLM-194`** | `EXP-089` | `methodological` | `phase1_pilot/results/exp089_stage2_qwen7b_exit.json` | `33147bffbf63f450` (`33147bffbf63f45069ad21e86fb2e276d5437d15cf0f88077be4fe5f27707ae2`) | `5e1aa51` | *(pending commit)* |
+| **`CLM-187`** | `EXP-087` | `supports` | `phase1_pilot/results/exp087_signflip_delegation.json` | `95485489001ec3e9` (`95485489001ec3e903f71085a75c1e7e1c73b896c98b4483a4e587b5222fdd2b`) | `3921fdb` | `1b12ae2` |
+| **`CLM-188`** | `EXP-087` | `supports` | `phase1_pilot/results/exp087_signflip_delegation.json` | `95485489001ec3e9` | `3921fdb` | `1b12ae2` |
+| **`CLM-189`** | `EXP-088` | `supports` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` (`d699110be47d472cfb490673e1082ab5d4918cedcfb7abf0438ff8eb5d930590`) | `0ee3e90` | `1b12ae2` |
+| **`CLM-190`** | `EXP-088` | `methodological` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` | `0ee3e90` | `1b12ae2` |
+| **`CLM-191`** | `EXP-088` | `methodological` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` | `0ee3e90` | `1b12ae2` |
+| **`CLM-192`** | `EXP-089` | `supports` | `phase1_pilot/results/exp089_stage1_scale_crossover.json` | `7fe5ae78c54639aa` (`7fe5ae78c54639aa86a25b632fd2c7ebfb66f11e857c2dbfc6b97e2f492bbe20`) | `5e1aa51` | `1b12ae2` |
+| **`CLM-193`** | `EXP-089` | `supports` | `phase1_pilot/results/exp089_stage1_scale_crossover.json` | `7fe5ae78c54639aa` | `5e1aa51` | `1b12ae2` |
+| **`CLM-194`** | `EXP-089` | `methodological` | `phase1_pilot/results/exp089_stage2_qwen7b_exit.json` | `33147bffbf63f450` (`33147bffbf63f45069ad21e86fb2e276d5437d15cf0f88077be4fe5f27707ae2`) | `5e1aa51` | `1b12ae2` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
