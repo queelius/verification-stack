@@ -6,18 +6,18 @@
 
 | RQ / Hypothesis | Supports | Falsifies | Inconclusive | Methodological | Withdrawn/Superseded |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `H1` | 24 | 7 | 5 | 24 | 6 |
+| `H1` | 26 | 7 | 5 | 25 | 6 |
 | `H1a` | 7 | 1 | 0 | 3 | 0 |
 | `H1b` | 5 | 3 | 4 | 2 | 2 |
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
 | `H2` | 25 | 3 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 54 | 24 | 5 | 30 | 8 |
-| `RQ-02` | 39 | 12 | 3 | 16 | 2 |
+| `RQ-01` | 59 | 24 | 5 | 33 | 8 |
+| `RQ-02` | 41 | 12 | 3 | 16 | 2 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 30 | 22 | 2 | 5 | 1 |
+| `RQ-04` | 35 | 22 | 2 | 8 | 1 |
 
-## Ledger Totals: 82 completed, 4 planned/preregistered, 3 aborted (89 total records), 186 structured claims (177 active), 126.26 GPU-hours + 19.83 CPU-hours (146.10 total logged compute-hours).
+## Ledger Totals: 85 completed, 4 planned/preregistered, 3 aborted (92 total records), 194 structured claims (185 active), 128.66 GPU-hours + 20.70 CPU-hours (149.37 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -35,10 +35,13 @@ _None — every preregistered experiment is logged._
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 | `EXP-080a` | `aborted` | EXP-080 python_bg v1 cancelled before 2h timeout due to post-SFT eval() thrashing and transformers 5.x cache kwarg |
 
-## Completed Experiments (82 Verified)
+## Completed Experiments (85 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-089` | 2026-12-22 | 1.82 | GPU-hr | `CLM-192`, `CLM-193`, `CLM-194` | `phase1_pilot/results/exp089_stage2_qwen7b_exit.json` | `H2_BURIED_MID_PASSED_H3_DISTRACTOR_FILTERING_ONLY_STATE_COMPRESSION_NOT_SHOWN` |
+| `EXP-088` | 2026-12-22 | 0.87 | CPU-hr | `CLM-189`, `CLM-190`, `CLM-191` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `H1_CONFIRMED_H2_PARTIAL_H3_WITHIN_ARCH_ONLY_RETIRED_FOR_MODEL_SELECTION` |
+| `EXP-087` | 2026-12-22 | 0.58 | GPU-hr | `CLM-187`, `CLM-188` | `phase1_pilot/results/exp087_signflip_delegation.json` | `H1_ACCOUNTING_CONSISTENT_H3_2D_ONLY_H2_PARTIAL_CODE_TOKEN_SAVINGS_FALSIFIED` |
 | `EXP-086` | 2026-12-21 | 0.37 | CPU-hr | `CLM-185`, `CLM-186` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `H1_H2_confirmed_H3_partial` |
 | `EXP-085` | 2026-12-21 | 0.26 | GPU-hr | `CLM-184` | `phase1_pilot/results/exp085_stage1_gate.json` | `H0_INSTRUCTION_CONFOUND_CONFIRMED_3OF3_STAGE2_HELD_GSM8K_GATE_FAILED` |
 | `EXP-084` | 2026-12-21 | 0.28 | CPU-hr | `CLM-182`, `CLM-183` | `phase1_pilot/results/exp084_nonlinear_sensor_reversal.json` | `H1_REVERSAL_PERSISTS_NONLINEAR_D6` |

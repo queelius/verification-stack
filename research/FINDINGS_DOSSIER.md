@@ -1,15 +1,15 @@
 # Verification Stack · Publication & Mining Dossier
 
-*Updated 21 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `4690e36`.*
+*Updated 22 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `56c7194`.*
 
 **Drift check (run before quoting any figure below):**
 
 ```bash
-git diff 4690e36..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
+git diff 56c7194..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
 python3 phase1_pilot/scripts/mine_research.py audit
 ```
 
-If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `4690e36` + Round 4 ledger (`82` completed studies, `4` planned/preregistered, `3` aborted; `186` structured claims, `177` active; `126.26` GPU-hours + `19.83` CPU-hours logged).
+If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `56c7194` + Round 5 ledger (`85` completed studies, `4` planned/preregistered, `3` aborted; `194` structured claims, `185` active; `128.66` GPU-hours + `20.70` CPU-hours logged; Round 5 total spend `$5.99`).
 
 ---
 
@@ -17,11 +17,11 @@ If `git diff` is non-empty, inspect new ledger entries first and treat this doss
 
 This dossier packages the repository's verified discoveries into three distinct publication tracks, a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
 
-| Track | Working Title | Status at Round 4 (`EXP-085`–`086`) | Primary Claims & Experiments |
+| Track | Working Title | Status at Round 5 (`EXP-087`–`089`, Opus 5.6 Audited) | Primary Claims & Experiments |
 | :--- | :--- | :--- | :--- |
-| **Paper 5 (Verifier Messages)** | *Permission-to-Defer Prompts, Narrow Verifiers, and Delegation Tradeoffs* (`papers/paper5_passing_checks_worse_decisions/`) | **REVISION REQUIRED BEFORE SUBMISSION** — Current `main.pdf` (`e136c9c`) MUST be revised after `EXP-085` (`CLM-184`, refined `DE-029`) to correct the `EXP-082` prompt-permission confound & misquoted math banner, and to split off sensors/nav/notes | `EXP-085` (`CLM-184`, superseding `CLM-178`'s bare-`PASS` attribution), `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`), `EXP-060`/`062`/`063` (`CLM-106`–`108`, `121`–`126`) |
-| **Standalone Sensor Paper (NEW)** | *Full-Rank Phase Entanglement and Zero-Retraining Orbit-Pooling Recovery in Cross-Sensor Pretext Representations* | **NEWLY SUBMISSION-READY TODAY (`$0` CPU)** — Complete arc: linear reversal, unanimous `33/33` nonlinear persistence, full-rank phase geometry (`DE-031`), causal `>100%` orbit-pooling recovery, and CNN seam controls | `EXP-076`–`078` (`CLM-163`–`171`), `EXP-084` (`CLM-182`–`183`), **`EXP-086`** (**`CLM-185`–`186`**, `DE-031`) |
-| **Paper Candidate 2** | *Verbatim Copying, Multi-Branch Hindsight, and Best-of-N vs. Tree Search for Verifier-Free Discrete Notes* | **Short diagnostic / negative paper ready (single seed); 3-seed + structural-change run to expand** | `EXP-079` (`CLM-172`–`174`, `DE-028`), `EXP-080a`/`EXP-080` (`CLM-175`–`176`, `DE-030`), `EXP-081` (`CLM-177`) |
+| **Paper 5 (Verifier Messages & Routing)** | *Permission-to-Defer Prompts, Output-Interface Token Economics, and Graded-Strictness Delegation Tradeoffs* (`papers/paper5_passing_checks_worse_decisions/`) | **REVISION REQUIRED BEFORE SUBMISSION** — Current `main.pdf` (`e136c9c`) MUST still be revised before submission to integrate `EXP-085` + `EXP-087` (first-order accounting framing; scratch `λ* <= 1.86`, `0/9` at `λ=2`), run `EXP-091` (designed-`π` + `ACCEPT` pointer), cite `PRIOR_ART.md` §4.1, and split off sensors/nav/notes | `EXP-085` (`CLM-184`, superseding `CLM-178`), `EXP-087` (`CLM-187`–`188`), `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`), `EXP-060`/`062`/`063`; queued `EXP-091` |
+| **Standalone Sensor Paper** | *Full-Rank Phase Entanglement and `1×`-FLOPs Orbit Distillation in Cross-Sensor Pretext Representations* | **STRONGEST TRACK (`EXP-090` finalizes)** — Complete `1×` rescue (`distill_d` beats `2d` `5/6`, both teacher & `2d` `4/6`), `H3` phase variance retired for model selection; run `EXP-090` (whitening/untrained-teacher dissection + EuroSAT `D4`) and cite `2010.13713` & `1910.05872` | `EXP-076`–`078` (`CLM-163`–`171`), `EXP-084` (`CLM-182`–`183`), `EXP-086` (`CLM-185`–`186`), `EXP-088` (`CLM-189`–`191`); queued `EXP-090` |
+| **Paper Candidate 2** | *Why Likelihood-Rewarded Discrete Memory Misses State: Verbatim Baselines, Hindsight, and Total-NLL Saturation* | **EXPOSED (`InfoMem 2606.03329`); `EXP-092` LAST CHANCE** — `EXP-089` Stage 2 confirmed distractor filtering (`+4.986` nats) yet added only `+0.009` nats swap-sensitive content (`swap_ed` `-28.5%`, spec `-53.1%`); run `EXP-092` Stage 0 raw-span/derangement gate -> sibling-contrastive reward | `EXP-079` (`CLM-172`–`174`, `DE-028`), `EXP-080a`/`EXP-080` (`CLM-175`–`176`, `DE-030`), `EXP-081` (`CLM-177`), `EXP-089` (`CLM-192`–`194`); queued `EXP-092` |
 
 ---
 
@@ -76,9 +76,9 @@ Full SHA-256 digests and commits for every claim below are listed in §3.1.
 | Domain | Experiments & Claims | Proxy Improved | Downstream Decision | Verified Reversal | Evidence Grade |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Live LLM math delegation** | `EXP-044`, `053`, `060`, `082`, **`085`** (`CLM-082`, `094`, `106`–`107`, `179`, **`184`**) | Equation AST check (`100%` planted-slip detection; `155/160` unselected `PASS`) | Accept, check, or repair `160` unselected math drafts (`1.5B`, `7B`, `Phi-4`, `Llama-3.1-8B`) | `EXP-085` (`CLM-184`, superseding `CLM-178`'s bare-`PASS` attribution) proves clean `PASS` vs. `bare_draft` is null (`Holm p=1.0`, `Phi-4` `160/160` on all 9 clean arms), while `legacy_checker` permission wording reproduces `-24`/`-27`/`-21` (pooled `-15.83 pp`, `Phi-4` tokens `198.7→134.8`, `true_pass` overwrites `5.1%–11.9%`); `Llama-3.1-8B` also shows pure draft anchoring (`96.2%→82.5%`); zero Pareto gains (`CLM-179`) | **Strong (de-confounded 3-family proof):** byte-identical neutral scaffolds vs. `legacy_checker` across `Qwen-7B`, `Phi-4`, `Llama-3.1-8B` |
-| **LLM code delegation, routing & oversight** | `EXP-051`, `060`, `062`, `063`, `083`, **`085`** (`CLM-108`, `112`, `115`, `121`–`126`, `180`–`181`, **`184`**) | Visible unit-test gate (`110/160` visible pass; `50/62` wrong drafts caught); lower ranking regret; lower reward ECE | Return passing draft vs. invoke reader (`route_draft_self`); neutral `PASS` vs. `bare_draft` vs. `legacy_checker` on live MBPP (`n=160`) | Live `EXP-083` confirms `H3` prospective routing escape tradeoff (`route_draft_self` `0.549×`/`0.452×` FLOPs, escapes `9→15`/`6→14`, lottery `λ*=3.67/2.81` & `4.73/3.46`) and `H0_no_delegation_headroom` (`CLM-180`–`181`). **`EXP-085` Stage 1** shows clean `PASS` vs. `bare_draft` / `asym_silent` vs. `symmetric_banner` are null across `3/3` families (`Holm p=1.0`, pooled `-0.42 pp`, `CLM-184`) | **Strong (live prospective + de-confounded):** unified `python3 -I` sandbox, unselected `N=160`, 3 families, full FLOPs & wall-clock |
+| **LLM code delegation, routing & oversight** | `EXP-051`, `060`, `062`, `063`, `083`, `085`, **`087`** (`CLM-108`, `112`, `115`, `121`–`126`, `180`–`181`, `184`, **`187`–`188`**) | Visible unit-test gate (graded `k=1,2,3`: $\pi_k: 80.89\% \to 85.41\% \to 86.52\%$); lower ranking regret; lower reward ECE | Return passing draft vs. invoke reader (`route_draft_self`); neutral `PASS` vs. `bare_draft` vs. permission-to-defer across `k=1,2,3` on MBPP+ (`n=350`) | `EXP-085` shows clean `PASS` vs. `bare_draft` is null (`Holm p=1.0`, `CLM-184`). **`EXP-087`** (`CLM-187`–`188`) aligns with first-order accounting (`r=0.7804`/`0.9139` on `~3` independent readers; `-1.23/+1.29 pp` on `|π-s|>=1pp` vs. `-0.52/+1.20 pp` all-cell), keeps `clean_vs_bare` null (`Holm p=1.0` `9/9`), falsifies code token savings (`-6.1%`, output-interface effect queued in `EXP-091`), and proves `route_draft_self` 2D-dominates `solve_scratch` in the exact `5/9` cells with $\pi_k > s_k$ (`λ*` vs. scratch `<= 1.86`, `0/9` beating scratch at `λ=2`) | **Strong (live prospective + de-confounded; designed-`π` + `ACCEPT` queued in `EXP-091`):** unified `python3 -I` EvalPlus sandbox, unselected `N=350`, 3 families |
 | **Wikipedia detours & citation transfer** | `EXP-064`–`075` (`CLM-130`, `132`, `141`, `147`–`149`, `152`–`162`) | Click pairing; offered-move match (`+5.51` pp); unfinished-detour log-loss (`0.075` nats over chance, `65.0%` match) | Multi-step greedy forward navigation within `+1` click of shortest path | 2-click lookup flips paired-click vs. degree rank (`1,870` vs. `1,610`, `CLM-130`, `132`); link vs. click `-9.72` pp choice swing is `100%` outdegree tie-break on missing goal vectors (`74.8%` vs. `6.3%`, `CLM-147`–`148`, `DE-023`); 4-weight detour fit beats shuffled controls (`+34.72` pp) yet **loses `-2.31` pp** route completion to unfitted equal-weight overlap (`47.4%` vs. `49.7%`, `569` rescues vs. `830` losses, `2.33` pp located in late decisions; `CLM-154`–`157`, `DE-024`) | **Strong (Wikispeedia); Weak (transfer):** prospective CPU; Cora favors outdegree without late penalty (`CLM-160`–`161`), CiteSeer & unrecorded panel underpowered (`CLM-159`, `162`) |
-| **Phone-sensor clock alignment (Standalone Sensor Paper)** | `EXP-076`–`078`, `084`, **`086`** (`CLM-163`–`171`, `182`–`183`, **`185`–`186`**) | Cross-sensor gyro variance explained (`26.6%–36.0%`, `A−B` `+10.5`–`+20.4 pp`) and timing ID | 6-class human activity recognition across 4 encoders + 10 zero-retraining inference repairs on unseen people | Unanimous `33/33` linear reversal across 4 encoders (`CLM-182`); **`EXP-086`** proves phase in `A_sync` is **full-rank** (`eff_rank_ph/d = 0.66–0.78`, `mlp_6→mlp_16` `4.68→12.05`/`4.67→10.62`), defeating linear subspace removal (`-2.22..+0.86 pp`, `CLM-185`, `DE-031`), while zero-retraining orbit pooling (`embed_shift_avg`, `[mean, amp]`) recovers **`>100%`** on every nonlinear encoder (`+16.81–+26.88 pp`, Pillai's trace exceeding `B`, `CLM-186`), verified against CNN seam controls (`S=16` vs `S=128`, seam-free crops `29.6%`/`48.5%`) | **Strong (standalone submission-ready):** 2 subject-disjoint archives, 4 architectures, 10 causal repairs, CNN seam controls (`$0` CPU) |
+| **Phone-sensor clock alignment (Standalone Sensor Paper)** | `EXP-076`–`078`, `084`, `086`, **`088`** (`CLM-163`–`171`, `182`–`183`, `185`–`186`, **`189`–`191`**) | Cross-sensor gyro variance explained (`26.6%–36.0%`, `A−B` `+10.5`–`+20.4 pp`) and timing ID | 6-class human activity recognition across 4 encoders, `16×` orbit pooling, `1×` orbit distillation, & $\alpha$ mixing | Unanimous `33/33` linear reversal (`CLM-182`); `EXP-086` proves full-rank phase (`eff_rank_ph/d=0.66–0.78`) defeats linear removal (`CLM-185`, `DE-031`) while `16×` `[mean, amp]` recovers `>100%` (`CLM-186`). **`EXP-088`** (`CLM-189`–`191`) amortizes recovery to **`1×` FLOPs** (`92.0%–112.2%`; `distill_d` beats `2d` in `5/6` and both teacher & `2d` in `4/6`; whitening & untrained-teacher controls queued in `EXP-090`), beats `summary_15` by `+4.67 pp` on MotionSense `mlp_16` (trails UCI `-7.22 pp`), and **retires `H3` phase variance as a model-selection signal** (capacity Simpson's paradox `-0.232/-0.254` & cross-method contradiction `aux_orbit_joint` vs. `distill_d`) | **Strongest track (whitening/untrained-teacher + EuroSAT `D4` queued in `EXP-090`):** 2 subject-disjoint archives, 4 architectures, `1×` distillation (`$0` CPU) |
 
 ### 1.4 Prior-Work Boundaries, Novelty & Uncertainty
 
@@ -92,14 +92,20 @@ All identifiers below were verified in `research/SYNTHESIS_PROXY_DECISION.md`:
 
 **What overlaps (do not claim novelty):** Goodhart proxy overoptimization, pretext invariance vs. linear-probe trade-offs, selective-labels bias in evaluation pools, and imperfect-verifier limits on test-time resampling are established.
 
-**What appears new (updated after Round 4 `EXP-085`–`086`):** (1) On LLM delegation (`EXP-082`, `083`, `085`), the sharp dissociation between **bare narrow-verifier `PASS` badges** (statistically null under neutral prompts across `3/3` families, `Holm p=1.0`) and **permission-to-defer prompt scaffolding** (`-15.83 pp` pooled collapse, reasoning-length truncation, and `true_pass` overwrites across `3/3` families; `CLM-184`, refined `DE-029`); and (2) on cross-sensor representation learning (`EXP-076`–`078`, `084`, `086`), proving **full-rank phase entanglement** (`eff_rank_ph/d = 0.66–0.78`) defeats single-pass linear removal (`DE-031`) while **zero-retraining orbit pooling** (`embed_shift_avg`, `[mean, amp]`) recovers `>100%` of the raw linear gap across all nonlinear encoders (`CLM-185`–`186`).
+- **Round 5 Prior-Art Overlaps (Claude Opus 5.6 MCP Audit — full table in [`research/PRIOR_ART.md` §4](PRIOR_ART.md#4-round-5-prior-art-audit-across-active-publication-tracks-audited-2026-12-22-claude-opus-56-mcp-review)):**
+  - *Track 1 (Paper 5):* Learning to Defer (`2006.01862`), FrugalGPT (`2305.05176`), AutoMix (`2310.12963`), unified routing & cascading (`2410.10347`), *"When Does Verification Pay Off?"* (`2512.02304`), *"Easier to Mislead Than to Correct"* (`2606.01637`).
+  - *Track 2 (Sensor Paper):* **Cross-dimensional HAR pretext (`2010.13713` — exact same UCI HAR + MotionSense datasets!)**, **Self-Supervised Label Augmentation (`1910.05872`)**, Frame Averaging (`2110.03336`), Equivariant SSL (`2111.00899`), Whitening SSL (`2007.06346`), VICReg (`2105.04906`), RankMe (`2210.02885`).
+  - *Track 3 (Discrete Notes — most exposed):* **`InfoMem` (`2606.03329` — essentially identical answer-LL-gain memory reward!)**, **`RECAP` (`2611.31258`)**, PCRL (`2308.08758`), Nano-Capsulator (`2402.18700`), Quiet-STaR (`2403.09629`).
+
+**What appears new (tightened after Round 5 Opus 5.6 critique `#207`):** (1) On LLM delegation (`EXP-082`, `083`, `085`, `087`), separating **neutral `PASS` badges** (null, `Holm p=1.0`) from **permission-to-defer prompt scaffolding** (`CLM-184`, `DE-029`) and isolating **output-interface-driven token economics** (full re-emission `-6.1%` on code vs. CoT skipping `-32%` on math; `ACCEPT` pointer queued in `EXP-091`, demoting the "Sign-Flip Law" to first-order accounting on `~3` independent readers with `λ*` vs. scratch `<= 1.86`); (2) on cross-sensor representations (`EXP-076`–`078`, `084`, `086`, `088`), documenting the synchronized-sensor reversal & full-rank phase geometry (`DE-031`) and recovering activity via **orbit amplitude `[mean, amp]` amortized to `1×` FLOPs** (`distill_d` beats `2d` `5/6` and both teacher & `2d` `4/6`; whitening & untrained-teacher controls queued in `EXP-090`; `H3` phase variance retired for model selection); and (3) on likelihood-rewarded discrete notes (`EXP-079`–`081`, `089`), showing empirically that **total-NLL memory rewards saturate on non-state / shared-context content** (`+0.009` nats swap-sensitive gain despite `+4.99` nats total, `swap_ed` `-28.5%`, spec `-53.1%`; `EXP-092` tests raw-span/derangement gate & sibling-contrastive reward).
 
 **What remains uncertain:** A negative literature search cannot prove novelty. Concurrent 2025–2026 evaluation, human-AI trust calibration, automation-bias, or representation-geometry papers may examine closely related phenomena under different terminology.
 
-### 1.5 Publication Readiness Split (Portfolio Split After Round 4)
+### 1.5 Publication Readiness Split & Ranked Round 6 Queue
 
-- **NEWLY SUBMISSION-READY TODAY — Standalone Sensor Paper (`EXP-076`–`078`, `084`, `086`, `$0` CPU):** Self-contained, clean, and fully verified: linear reversal across 2 archives (`EXP-076`–`078`), unanimous `33/33` subject persistence across nonlinear encoders (`EXP-084`, `CLM-182`–`183`), full-rank phase geometry explaining linear-removal failure (`EXP-086`, `CLM-185`, `DE-031`), and causal zero-retraining orbit-pooling recovery (`[mean, amp]` `>100%` on every nonlinear encoder, shift-invariant Pillai's trace exceeding `B_shift_avg`, CNN `S=16/S=128` & seam-free crop controls verified; `CLM-186`).
-- **MANDATORY REVISION BEFORE SUBMISSION — Paper 5 (`papers/paper5_passing_checks_worse_decisions/main.pdf` at `e136c9c`):** Do **NOT** submit `e136c9c` as drafted! `EXP-085` Stage 1 (`CLM-184`) proved the `EXP-082` math drop was driven by `legacy_checker`'s permission-to-defer wording rather than a bare `PASS` badge (`Holm p=1.0` under neutral prompts across `3/3` families). Before submission, Paper 5 must (i) reframe around the permission-to-defer prompt confound & reasoning-length collapse (`DE-029` refined), (ii) correct the misquoted math banner (`main.tex` L134/L330) and disclose exact prompts + `Llama-3.1-8B` pure draft anchoring, (iii) fix the FLOPs statement on `draft_warning` (it uses slightly *more* FLOPs than `draft_checker` because `draft_checker` truncates reasoning), and (iv) strip sensors/navigation/notes into separate manuscripts.
+- **STRONGEST TRACK — Standalone Sensor Paper (`EXP-076`–`078`, `084`, `086`, `088` -> `EXP-090`):** Run `EXP-090` (IMU whitening/untrained-teacher dissection + EuroSAT `D4`, CPU + `<$2` GPU) to confirm pretext transfer and generality; cite `2010.13713` (exact same UCI HAR + MotionSense datasets) & `1910.05872`; keep `H3` phase variance retired for model selection.
+- **MANDATORY REVISION BEFORE SUBMISSION — Paper 5 (`papers/paper5_passing_checks_worse_decisions/main.pdf` at `e136c9c` -> `EXP-091`):** Do **NOT** submit `e136c9c` as drafted! Run `EXP-091` (`$0` item-switch check + fixed-prompt designed-`π` crossing + `ACCEPT` pointer; stop graded-`k` sweeps), then revise Paper 5 (`EXP-082`, `083`, `085`, `087`, `091`) with first-order accounting framing, scratch `λ* <= 1.86` (`0/9` at `λ=2`), corrected math banner (`main.tex` L134/L330), exact prompts, and full prior-art citations (`PRIOR_ART.md` §4.1).
+- **LAST CHANCE — Paper Candidate 2 (`EXP-079`–`081`, `089` -> `EXP-092`):** Because `EXP-089` Stage 2 added only `+0.009` nats swap-sensitive content (`swap_ed` `-28.5%`) and `InfoMem` (`2606.03329`) overlaps directly with total-NLL memory rewards, gate Stage 1 strictly on `EXP-092` Stage 0 (`<$1`, all-binding derangement + best-of-8 raw spans + palette-only reference); do **not** rerun `state_tracking_tight` (`p=0.0569`).
 
 ---
 
@@ -115,6 +121,7 @@ All three studies evaluated frozen `Qwen/Qwen2.5-1.5B` (`N_eval = 100`, `200` co
 | **`EXP-080a`** (Aborted v1, `1.46` L40S GPU-hrs, `~$2.63`) | `python_bg` Stage 2 v1 (`seed=8001`, cancelled at `87.5` min before 2h timeout) | Engineering failure catch (`DE-030`) | `sft_writer_step` left `shared_model.training=True`, causing `600` per-example `eval()→train()` `kernelize()` calls on `transformers 5.x` (`4.2m → 30.3m` eval), while `past_key_values → cache` rename silently disabled KV cache. Fixed at `f2ad714f`. | `ABORTED` (`DE-030`; superseded by `EXP-080`) |
 | **`EXP-080`** (Exploratory Stage 2 ExIt, `seed=8001`, `2.45` GPU-hrs: `$0` A100 + `~$1.83` L40S) | 2 rounds (`40` matched steps) shared-LoRA (`r=16`, `α=32`) `BoN-Multi` ExIt, strictly frozen reader (`reader_frozen_verified=True`, `steps_matched=True`), zero-search greedy eval | Zero-search ExIt vs. `base_writer`, matched-step `random_notes` SFT, `note_swapped`, & `literal_excerpt` | **`state_tracking`** (`|Z|/|B|=0.690`, `K*=6.57`): `+6.665` vs. local (`87.3%` recovery, `+200/200`), **`+3.413`** vs. `base_writer` (`p=1.19e-7`), **`+3.941`** vs. `random_notes` (`p=1.49e-8`), **`4.07×`** symmetric swap specificity (`+0.658` edited vs. `+0.162` unedited); dead heat behind `literal_excerpt` (`-0.140` nats, `-2/200`, `25%` both-branch; `Δcov3=+0.1508` crossed `+0.15` boundary by `+0.0008` while `4g` dropped `0.0396→0.0255` and `LCS` stayed flat `0.0988→0.1103`).<br>**`python_bg`** (`|Z|/|B|=0.369`, `K*=2.51`): `+1.422` vs. local (`24.3%` recovery), **`+0.551`** vs. `base_writer`, **`+0.705`** (`+30/200` branch / `+32/100` example net rescues, `p=0.064` both-branch) vs. `random_notes`, zero copy shortcut (`cov3 0.0231→0.0258`, `LCS 0.0392→0.0442`), yet **`-2.392` nats / `-108/200`** behind `literal_excerpt` and `-0.083` intact-prefix interference (`full_plus_note - full`). | `PARTIAL / CONDITIONAL` (`CLM-175`, `176`; does not overturn `EXP-079` stop-loss) |
 | **`EXP-081`** (Stage 1 tight compression, `seed=8101`, `0.19` A100 GPU-hrs, `$0`) | 4–6-event `state_tracking` (`4` containers, `3` distractors), `max_note=16`, `budget=128`, verified `|Z|/|B|=0.1218` (`mean |B|=130.01`, `mean |Z|=15.83`, `K*=1.42`, `bg_dep=+7.260`) | `BoN-Multi` (`12,749` tokens, `1,600` calls) vs. equal-length `literal_excerpt` | Beats `local_only` (`+3.953` nats, `54.5%` recovery, `+188/200`) & `note_swapped` (`+3.376`), yet **loses decisively to `literal_excerpt`** (`-0.529` nats, `20%` both-branch vs. `≥55%` gate, `-32/200` branch / `-10/100` example net rescues; `literal_excerpt` recovers `61.8%` vs. `54.5%` by narrowing container colors). Stage 2 withheld. | `FALSIFIED` (`CLM-177`) |
+| **`EXP-089`** (Stage 1 scale & placement + conditional Stage 2 `7B` ExIt, `seed=8901`, `1.8164` A100 GPU-hrs, `$4.54`) | `state_tracking_tight` (`|Z|/|B|=0.119–0.123`, `K*=1.59–1.60`) & `state_tracking_buried_mid` (`|Z|/|B|=0.067–0.069`, `K*=1.31`, `0/100` head/tail state leaks), `max_note=16`, `N=8` `BoN-Multi` (`1.5B` base, `1.5B-Inst`, `7B-Inst`) + Stage 2 `7B` ExIt (`40/40` matched steps, frozen reader verified) strictly on `buried_mid` | (a) Scale jump on `tight` vs. BOTH `head` & `tail`<br>(b) `buried_mid` crossover vs. BOTH `head` & `tail`<br>(c) Stage 2 zero-search `7B` ExIt vs. `base`, `random_notes`, `head`, `tail`, `swapped` | (a) Monotonic `tight` jump: `1.5B` `-52/-82` $\to$ `1.5B-Inst` `+40/-16` $\to$ `7B-Inst` `101.9%` recovery, `7/7` vs. `head`, `6/7` vs. `tail` (missed ONLY `mcnemar_example_p=0.0569`; do not rerun).<br>(b) `buried_mid`: all 3 models pass `7/7` vs. BOTH `head` & `tail` (`7B` `+5.070/+5.153`, `89.8%` rec, `100/0` vs. `tail`; preamble caveat `79%` vs. `90%` binary vs. `1.5B-Inst`).<br>(c) Stage 2 `7B` ExIt cleared preregistered `H3` gates (`+4.986` vs. local, `69.1%` rec, `+3.599/+3.677` & `+108/+132` vs. `head`/`tail`, `both_beat_both=63.0%` vs. `28.0%/27.0%`, `3.79×`, `cov3=0.100`), **yet added only `+0.009` nats of swap-sensitive content (`0.293 -> 0.302`, `p=0.162`) while `swap_ed` fell `-28.5%` (`0.669 -> 0.479`) and specificity fell `-53.1%` (`0.751 -> 0.352`)** — confirming distractor filtering while exposing a total-NLL objective flaw (`EXP-092`). | `H2_BURIED_MID_PASSED` / `H3_DISTRACTOR_FILTERING_ONLY` (`CLM-192`–`194`) |
 
 **Four-part takeaway:** (a) For short discrete notes, flat Best-of-N beats stepwise continuation-scored tree search at matched reader calls because intermediate prefix scoring halves terminal candidate diversity (`DE-028`); (b) single-branch hindsight scoring overfits the realized continuation and is cured by multi-branch scoring (`CLM-173`); (c) frozen-reader ExIt genuinely amortizes multi-branch search into single-pass notes without collapse or long-substring copying (`CLM-175`, `176`); yet (d) frozen-reader `1.5B` discrete notes never beat equal-length verbatim `literal_excerpt` on paired net rescues across any tested compression ratio (`0.72×`, `0.37×`, `0.27×`, `0.122×`; `CLM-174`–`177`).
 
@@ -205,13 +212,21 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | **`CLM-184`** *(supersedes `CLM-178`)* | `EXP-085` | `falsifies` | `phase1_pilot/results/exp085_stage1_gate.json` | `fb0833640508a331` (`fb0833640508a331e580b6a54649bc8d2e540cdc5949cab154f65adfa6cc59a3`) | `8694eae` | `a1c26c1` |
 | **`CLM-185`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` (`2b7d69c016e1c9a25a41fe4068eaae952541eee6440e53ad7858a82e06628786`) | `ebd55ee` | `a1c26c1` |
 | **`CLM-186`** | `EXP-086` | `supports` | `phase1_pilot/results/exp086_sensor_subspace_geometry.json` | `2b7d69c016e1c9a2` | `ebd55ee` | `a1c26c1` |
+| **`CLM-187`** | `EXP-087` | `supports` | `phase1_pilot/results/exp087_signflip_delegation.json` | `95485489001ec3e9` (`95485489001ec3e903f71085a75c1e7e1c73b896c98b4483a4e587b5222fdd2b`) | `3921fdb` | *(pending commit)* |
+| **`CLM-188`** | `EXP-087` | `supports` | `phase1_pilot/results/exp087_signflip_delegation.json` | `95485489001ec3e9` | `3921fdb` | *(pending commit)* |
+| **`CLM-189`** | `EXP-088` | `supports` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` (`d699110be47d472cfb490673e1082ab5d4918cedcfb7abf0438ff8eb5d930590`) | `0ee3e90` | *(pending commit)* |
+| **`CLM-190`** | `EXP-088` | `methodological` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` | `0ee3e90` | *(pending commit)* |
+| **`CLM-191`** | `EXP-088` | `methodological` | `phase1_pilot/results/exp088_orbit_distill_sweep.json` | `d699110be47d472c` | `0ee3e90` | *(pending commit)* |
+| **`CLM-192`** | `EXP-089` | `supports` | `phase1_pilot/results/exp089_stage1_scale_crossover.json` | `7fe5ae78c54639aa` (`7fe5ae78c54639aa86a25b632fd2c7ebfb66f11e857c2dbfc6b97e2f492bbe20`) | `5e1aa51` | *(pending commit)* |
+| **`CLM-193`** | `EXP-089` | `supports` | `phase1_pilot/results/exp089_stage1_scale_crossover.json` | `7fe5ae78c54639aa` | `5e1aa51` | *(pending commit)* |
+| **`CLM-194`** | `EXP-089` | `methodological` | `phase1_pilot/results/exp089_stage2_qwen7b_exit.json` | `33147bffbf63f450` (`33147bffbf63f45069ad21e86fb2e276d5437d15cf0f88077be4fe5f27707ae2`) | `5e1aa51` | *(pending commit)* |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
 Always verify the ledger before citing any claim or drafting a table:
 
 ```bash
-# 1. Full cryptographic & JSON-path verification of all 89 experiments and 186 claims
+# 1. Full cryptographic & JSON-path verification of all 92 experiments and 194 claims
 python3 phase1_pilot/scripts/mine_research.py audit
 
 # 2. Hypothesis evidence matrix and compute totals
@@ -229,9 +244,9 @@ python3 phase1_pilot/scripts/mine_research.py query --active-only --exp EXP-080 
 python3 phase1_pilot/scripts/mine_research.py render-status
 ```
 
-### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-086`)
+### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-089`)
 
-Every command below matches the live CLI arguments of `exp079_search_exit_notes.py`, `exp082_unselected_delegation.py`, `exp083_live_code_delegation.py`, `exp084_nonlinear_sensor_reversal.py`, `exp085_asymmetric_verification.py`, and `exp086_sensor_subspace_geometry.py` at `4690e36`.
+Every command below matches the live CLI arguments of `exp079_search_exit_notes.py`, `exp082_unselected_delegation.py`, `exp083_live_code_delegation.py`, `exp084_nonlinear_sensor_reversal.py`, `exp085_asymmetric_verification.py`, `exp086_sensor_subspace_geometry.py`, `exp087_signflip_delegation.py`, `exp088_orbit_distill_sweep.py`, and `exp089_notes_scale_crossover.py` at `56c7194`.
 
 ```bash
 # EXP-079: Stage 1 flat Best-of-N vs. matched-budget tree search & single- vs. multi-branch hindsight
@@ -308,6 +323,40 @@ python3 phase1_pilot/scripts/exp085_asymmetric_verification.py \
 cd phase1_pilot && uv run python scripts/exp086_sensor_subspace_geometry.py \
   --data-dir runs/motion --output results/exp086_sensor_subspace_geometry.json \
   --report runs/exp086_report.md --torch-threads 4
+
+# EXP-087: Sign-Flip Law of permission-to-defer verification across k=1,2,3 on MBPP+ (n=350)
+python3 phase1_pilot/scripts/exp087_signflip_delegation.py \
+  --writer-model Qwen/Qwen2.5-1.5B-Instruct \
+  --readers Qwen/Qwen2.5-7B-Instruct microsoft/phi-4 NousResearch/Meta-Llama-3.1-8B-Instruct \
+  --backend vllm --task-source mbppplus --n-tasks 350 --k-levels 1 2 3 \
+  --writer-visible-tests 1 --writer-max-new-tokens 384 \
+  --max-new-tokens 512 --max-model-len 2048 --gpu-memory-utilization 0.85 \
+  --sandbox-timeout 3.0 --sandbox-workers 8 \
+  --output phase1_pilot/results/exp087_signflip_delegation.json \
+  --report phase1_pilot/runs/exp087_report.md
+
+# EXP-088: Pretext mixing curve & 1x-FLOPs orbit-distillation rescue ($0 local CPU)
+cd phase1_pilot && uv run python scripts/exp088_orbit_distill_sweep.py \
+  --data-dir runs/motion --output results/exp088_orbit_distill_sweep.json \
+  --report runs/exp088_report.md --torch-threads 4
+
+# EXP-089 Stage 1 & conditional Stage 2: 7B vs 1.5B scale & buried-mid verbatim crossover + ExIt
+python3 phase1_pilot/scripts/exp089_notes_scale_crossover.py \
+  --mode stage1 --regimes state_tracking_tight,state_tracking_buried_mid \
+  --stage1-models Qwen/Qwen2.5-1.5B-Instruct,Qwen/Qwen2.5-7B-Instruct --include-base-anchor \
+  --writer-prompt-style concise --seed 8901 --n-train 100 --n-eval 100 \
+  --budget-tokens 128 --max-note-tokens 16 --temperature 0.8 --top-p 0.95 --device cuda \
+  --output-json phase1_pilot/results/exp089_stage1_scale_crossover.json
+
+python3 phase1_pilot/scripts/exp089_notes_scale_crossover.py \
+  --mode stage2 --regimes state_tracking_tight,state_tracking_buried_mid \
+  --stage2-model Qwen/Qwen2.5-7B-Instruct \
+  --stage1-gate-json phase1_pilot/results/exp089_stage1_scale_crossover.json \
+  --writer-prompt-style concise --seed 8901 --n-train 100 --n-eval 100 \
+  --budget-tokens 128 --max-note-tokens 16 --rounds 2 --lora-rank 16 --lora-alpha 32.0 \
+  --lr 2e-5 --batch-size 4 --sft-epochs 1 --max-steps-per-round 20 \
+  --temperature 0.8 --top-p 0.95 --device cuda \
+  --output-json phase1_pilot/results/exp089_stage2_qwen7b_exit.json
 ```
 
 ### 3.4 Pre-Deployment Proxy Audit Checklist (`DE-015`–`DE-031`)
@@ -345,7 +394,7 @@ All four legacy December 7 working drafts (plus `papers/zenodo/build_figures.py`
 
 ### 4.2 All Nine Superseded or Withdrawn Claims in `research/evidence.jsonl`
 
-Never cite, quote, or resurrect any of these `9` retired claim IDs (out of `186` total; `177` active) as current active conclusions:
+Never cite, quote, or resurrect any of these `9` retired claim IDs (out of `194` total; `185` active) as current active conclusions:
 
 | Retired Claim | Exp | Date | Status | Replaced By | Reason Retired |
 | :---: | :---: | :---: | :--- | :---: | :--- |

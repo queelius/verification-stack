@@ -54,3 +54,38 @@ Kohli (`2605.29800`) and Afrin & Shihab (`2608.08002`) establish *why* correlate
 
 ### Clear Novelty Gap (Track 3)
 Existing LLM replay work (**HINDCAST**, **OpenForecaster**, **Turtel et al.**) handles *passive prediction*, while **PPI / Predictions as Surrogates** handles *static* observational inference. **Our contribution (`H3` + `CCMV`)** targets **active RL under delayed feedback**: unifying propensity-logged AIPW replay (in-support), co-adaptive simulation + budgeted randomized micro-pilots (quantifying an irreducible **Causal Latency Floor** outside support), and **Prentice-criterion auto-decaying milestone weights (CCMV)** that automatically quarantine a surrogate endpoint the moment slow Tier 3 outcomes reveal it is being Goodharted (`EXP-015`).
+
+---
+
+## 4. Round 5 Prior-Art Audit Across Active Publication Tracks (Audited `2026-12-22`, Claude Opus 5.6 MCP Review)
+
+> **Audit Note:** Surfaced via Hugging Face Papers + arXiv search during the Round 5 independent Area Chair critique (`claude-opus-5-6`, `/dev/shm/opus56_review_round5.md`). Abstracts/openings checked; a failed search cannot establish novelty. Cite every overlapping paper below explicitly in the corresponding manuscript.
+
+### 4.1 Paper 5 / Delegation & Routing (`EXP-082`, `083`, `085`, `087`, `EXP-091`)
+| Paper | arXiv / Reference | Overlap With Our Work | Narrow Potentially New Angle |
+| :--- | :--- | :--- | :--- |
+| **Learning to Defer** (Mozannar & Sontag) | `arXiv:2006.01862` | Optimal accept/defer threshold when verifier precision beats fallback (`π > s`); classical Chow's reject rule. | Separates a **neutral `PASS` badge** (`Holm p=1.0`, null) from **permission-to-defer prompt scaffolding** (`EXP-085`, `CLM-184`) and tests **output-interface-driven token economics** (full re-emission `-6.1%` on code vs. CoT skipping `-32%` on math vs. `ACCEPT` pointer in `EXP-091`). |
+| **FrugalGPT** (Chen et al.) | `arXiv:2305.05176` | Cascading cheap drafts to stronger LLMs via confidence/scoring gates. | Full unselected-stream 3D `(FLOPs, Acc, Hidden-Escapes)` accounting & `λ*` breakeven vs. `solve_scratch` (`EXP-083`, `087`). |
+| **AutoMix** (Aggarwal et al.) | `arXiv:2310.12963` | Self-verification-gated small-to-large LLM routing. | Live prospective unified-sandbox escape accounting (`0/9` cells beat scratch at `λ=2` in `EXP-087`). |
+| **Unified Routing & Cascading** | `arXiv:2410.10347` | Formalizes routing vs. cascading tradeoffs across cost/quality frontiers. | Direct empirical comparison of `route_draft_self` vs. `perm_pass_fail` / `clean_pass_fail` / `bare_draft` under byte-identical prompts. |
+| **When Does Verification Pay Off?** | `arXiv:2512.02304` | Analyzes conditions under which test-time verification yields net accuracy gains. | Explicitly cross-checks prompt-permission confounds and `π - s` sign crossing under fixed prompts. |
+| **Easier to Mislead Than to Correct** | `arXiv:2606.01637` | Shows authority/verifier labels raise draft adoption regardless of correctness. | De-confounds bare authority badges (null under neutral scaffolds) from explicit permission-to-defer clauses. |
+
+### 4.2 Standalone Sensor Representation Paper (`EXP-076`–`078`, `084`, `086`, `088`, `EXP-090`)
+| Paper | arXiv / Reference | Overlap With Our Work | Narrow Potentially New Angle |
+| :--- | :--- | :--- | :--- |
+| **Cross-Dimensional HAR Pretext** | **`arXiv:2010.13713`** | **Uses the exact same two datasets (UCI HAR + MotionSense)** with a cross-axis sensor prediction pretext! Must cite prominently and compare protocols. | Documents the **clock-synchronization proxy-vs-decision reversal** (`33/33` subjects across 4 encoders), full-rank phase geometry (`DE-031`), and **orbit amplitude `[mean, amp]` as recovered activity signal** amortized to `1×` FLOPs (`EXP-086`, `088`; subject to `EXP-090` whitening & untrained-teacher controls). |
+| **Self-Supervised Label Augmentation (SLA)** | **`arXiv:1910.05872`** | Multi-transform self-supervision and distilling multi-transform inference into a single pass (alongside Data Distillation). | Unlabeled orbit-moment `[mean, amp]` distillation specifically rescuing synchronized-sensor phase entanglement. |
+| **Frame Averaging** (Puny et al.) | `arXiv:2110.03336` | Exact group-orbit averaging to build invariant representations from non-invariant backbones. | Extends orbit mean to `[mean, amp]` (`EXP-086`) and amortizes `16×` orbit inference to `1×` student (`EXP-088`). |
+| **Equivariant SSL** (Dangovski et al.) | `arXiv:2111.00899` | Partial invariance / equivariance beating strict invariance on downstream tasks. | Explains interior `α` mixing via `α²` multi-task weight on temporal targets + orbit amplitude extraction. |
+| **Whitening SSL (`W-MSE`)** / **VICReg** | `arXiv:2007.06346` / `arXiv:2105.04906` | Decorrelation/whitening of representation coordinates during SSL. | Directly explains our `EXP-088` `orbit_distill_1x_d` PCA-target whitening confound hypothesis (dissected in `EXP-090`). |
+| **RankMe** (Garrido et al.) | `arXiv:2210.02885` | Label-free effective-rank quality diagnostics for SSL representations. | Our `EXP-088` shows phase-variance diagnostics fail across architectures (capacity Simpson's paradox) and across methods (`aux_orbit_joint` vs. `distill_d`), retiring it for model selection. |
+
+### 4.3 Verifier-Free Background-Deletion Notes (`EXP-079`–`081`, `089`, `EXP-092`) — Most Exposed Track
+| Paper | arXiv / Reference | Overlap With Our Work | Narrow Potentially New Angle |
+| :--- | :--- | :--- | :--- |
+| **InfoMem** | **`arXiv:2606.03329`** | **Rewards memory construction via answer log-likelihood gain with vs. without memory** — essentially identical to our continuation-LL reward signal! Do **not** claim "likelihood-rewarded notes" as novel. | Only viable novel angle: demonstrating empirically that **total-NLL memory rewards saturate on non-state / shared-context content** (`EXP-089` Stage 2: `+0.009` nats swap-sensitive gain despite `+4.99` nats total gain, `swap_ed` down `-28.5%`) and testing a **sibling-contrastive reward** fix (`EXP-092`). |
+| **RECAP** | **`arXiv:2611.31258`** | Preserving full-context continuation behavior under compact memory/context compression. | Exposes failure modes under strict frozen-reader background deletion (`[Z, L]`) against raw-span / `literal_head` / `literal_tail` baselines. |
+| **PCRL** (RL Prompt Compression) | `arXiv:2308.08758` | RL-trained discrete prompt compression for frozen LLMs. | Multi-branch hindsight trap (`EXP-079`) + total-NLL state-vs-palette objective flaw (`EXP-089`, `092`). |
+| **Nano-Capsulator** | `arXiv:2402.18700` | Prompt/context compression into short natural-language capsules preserving downstream semantics. | Counterfactual swap-specificity & derangement decomposition separating distractor filtering from state tracking. |
+| **Quiet-STaR** / **BoLT** / **TRIP** | `arXiv:2403.09629` / `2503.18866` / `2612.05253` | Continuation-likelihood thought optimization (`Quiet-STaR`), MC-EM discrete thoughts (`BoLT`), prepended intact-prefix thoughts (`TRIP`). | Strict deleted-background `[Z, L]` evaluation against verbatim slices and raw-span baselines. |
