@@ -45,16 +45,23 @@ exp095_image = (
         "sympy>=1.13.0",
         "numpy>=1.26.0",
         "huggingface_hub>=0.25.0",
+        "hf_transfer>=0.1.8",
+        "tiktoken>=0.7.0",
         "safetensors>=0.4.5",
         "sentencepiece>=0.2.0",
         "protobuf>=4.25.0",
     )
     .env(
         {
-            "HF_HUB_ENABLE_HF_TRANSFER": "0",
+            "HF_HUB_ENABLE_HF_TRANSFER": "1",
             "TOKENIZERS_PARALLELISM": "false",
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
         }
+    )
+    .add_local_dir(
+        str(PILOT_DIR / "phase1_pilot"),
+        remote_path="/workspace/phase1_pilot/phase1_pilot",
+        ignore=["__pycache__", "*.pyc", ".venv"],
     )
     .add_local_dir(
         str(PILOT_DIR / "scripts"),
@@ -90,6 +97,8 @@ def _run_remote_cli(cmd: list[str], out_json: Path, out_report: Path) -> dict[st
 @app.function(
     image=exp095_image,
     gpu=DEFAULT_E1_GPU,
+    cpu=16.0,
+    memory=65536,
     timeout=3600,
 )
 def run_e1_remote(
@@ -130,6 +139,8 @@ def run_e1_remote(
 @app.function(
     image=exp095_image,
     gpu=DEFAULT_E2_GPU,
+    cpu=16.0,
+    memory=131072,
     timeout=14400,
 )
 def run_e2_remote(

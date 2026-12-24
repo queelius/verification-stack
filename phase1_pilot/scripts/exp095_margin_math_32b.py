@@ -1706,18 +1706,21 @@ class TorchBatchedExp095Backend:
             self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
             self._dtype = torch.bfloat16 if self._device.type == "cuda" else torch.float32
             self._tok = AutoTokenizer.from_pretrained(model_id)
-            load_kwargs: dict[str, Any] = {}
+            load_kwargs: dict[str, Any] = {"low_cpu_mem_usage": True}
             if self._device.type == "cuda":
                 load_kwargs["attn_implementation"] = "sdpa"
+                load_kwargs["device_map"] = {"": 0}
             try:
                 self._model = AutoModelForCausalLM.from_pretrained(
                     model_id, dtype=self._dtype, **load_kwargs
-                ).to(self._device)
+                )
             except TypeError:
                 load_kwargs.pop("attn_implementation", None)
                 self._model = AutoModelForCausalLM.from_pretrained(
                     model_id, torch_dtype=self._dtype, **load_kwargs
-                ).to(self._device)
+                )
+            if self._device.type != "cuda":
+                self._model = self._model.to(self._device)
 
         if self._tok.pad_token_id is None:
             eos_set = sorted(exp083._normalize_eos_ids(self._tok.eos_token_id))
