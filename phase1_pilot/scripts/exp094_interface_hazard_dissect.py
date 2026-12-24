@@ -898,13 +898,13 @@ def assert_no_hidden_leakage_exp094(
     for marker in exp083.FORBIDDEN_TRACEBACK_MARKERS:
         if marker in prompt.scaffold_text or marker in prompt.badge_line:
             raise AssertionError(f"Traceback marker {marker!r} leaked on task {task.task_id}")
+    draft_code = draft.code if draft is not None else ""
     for marker in exp087.FORBIDDEN_EVALPLUS_MARKERS:
-        if marker in full_text:
+        if marker in full_text and marker not in draft_code:
             raise AssertionError(f"EvalPlus hidden marker {marker!r} leaked on task {task.task_id}")
 
     vis_0 = task.visible_tests_for_k(1)
     hidden_all = task.hidden_assertions_for_k(1)
-    draft_code = draft.code if draft is not None else ""
     public_surface = "\n".join([task.text, *vis_0, draft_code])
     for ht in hidden_all:
         ht_c = ht.strip()

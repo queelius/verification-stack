@@ -291,7 +291,7 @@ def assert_exp096_prompt_clean(
         if marker in prompt.scaffold_text:
             raise AssertionError(f"Traceback marker {marker!r} leaked on task {task.task_id}")
     for marker in exp087.FORBIDDEN_EVALPLUS_MARKERS:
-        if marker in full_text:
+        if marker in full_text and marker not in draft_code:
             raise AssertionError(f"EvalPlus marker {marker!r} leaked on task {task.task_id}")
 
     vis_0 = task.visible_tests_for_k(1)

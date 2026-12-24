@@ -445,3 +445,34 @@ def test_end_to_end_synthetic_smoke_cli_and_serialization() -> None:
         assert "Direct Length-Selection Controls" in md_txt
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_evalplus_marker_in_model_draft_allowed_but_scaffold_blocked() -> None:
+    """Regression: model-generated draft using np.allclose( must pass, while leaked scaffold raises."""
+    from scripts import exp087_signflip_delegation as exp087
+    from scripts import exp094_interface_hazard_dissect as exp094
+    from scripts.exp096_survivors_tail_excess import assert_exp096_prompt_clean, build_exp096_verifier_prompt
+
+    task = exp087.GradedCodeTask(
+        task_id=129,
+        text="Check whether two floats are close.",
+        fn_sig="def is_close(a, b):",
+        fn_name="is_close",
+        test_setup_code="",
+        visible_assertions=("assert is_close(1.0, 1.0)", "assert not is_close(1.0, 2.0)"),
+        extra_hidden_assertions=(),
+        evalplus_hidden_code="",
+        ref_code="def is_close(a, b):\n    return abs(a - b) < 1e-6\n",
+    )
+    draft_with_np = "import numpy as np\ndef is_close(a, b):\n    return bool(np.allclose(a, b))\n"
+    clean_prompt = build_exp096_verifier_prompt(task, draft_with_np)
+    assert_exp096_prompt_clean(clean_prompt, task, draft_with_np)
+
+    import dataclasses
+
+    leaked_prompt = dataclasses.replace(
+        clean_prompt,
+        user=clean_prompt.user + "\n# leaked: np.allclose(x, y)",
+    )
+    with pytest.raises(AssertionError, match="EvalPlus marker"):
+        assert_exp096_prompt_clean(leaked_prompt, task, "def is_close(a, b):\n    return a == b\n")
