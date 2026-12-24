@@ -1,3 +1,7 @@
+> [!NOTE]
+> **Historical document (predates Rounds 2–7).** Retained as archival theoretical background; several early hypotheses and tracks have since been revised, bounded, or closed.
+> For current empirical state, active claims, and manuscript status, start with [`research/STATE.md`](research/STATE.md) and [`research/FINDINGS_DOSSIER.md`](research/FINDINGS_DOSSIER.md) (see also [`papers/README.md`](papers/README.md)).
+
 # Track 1 · When does another computation help?
 
 A student with pencil and paper can multiply numbers that are hard to multiply mentally. The paper contributes no new fact. It lets the student carry an intermediate result into the next operation. Can a small language model learn to use a scratchpad in that way from the continuations already present in a text corpus?

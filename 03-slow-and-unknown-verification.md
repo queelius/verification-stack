@@ -1,3 +1,7 @@
+> [!NOTE]
+> **Historical document (predates Rounds 2–7).** Retained as archival theoretical background; several early hypotheses and tracks have since been revised, bounded, or closed.
+> For current empirical state, active claims, and manuscript status, start with [`research/STATE.md`](research/STATE.md) and [`research/FINDINGS_DOSSIER.md`](research/FINDINGS_DOSSIER.md) (see also [`papers/README.md`](papers/README.md)).
+
 # Track 3 · Which outcome do we still need to observe?
 
 A code generator gets an immediate signal from a public test. An overnight job can run the full suite. A customer may report a new failure months later. The three observations refer to different propositions. Waiting longer for the public test will never tell us how a program behaves on an input it never ran.
