@@ -63,6 +63,11 @@ image = (
         remote_path="/workspace/phase1_pilot/scripts",
         ignore=["__pycache__", "*.pyc", ".venv"],
     )
+    .add_local_dir(
+        PILOT_DIR / "phase1_pilot",
+        remote_path="/workspace/phase1_pilot/phase1_pilot",
+        ignore=["__pycache__", "*.pyc", ".venv"],
+    )
 )
 
 
