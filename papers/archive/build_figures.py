@@ -13,11 +13,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[1]
-P1A_FIGS = REPO / "papers" / "paper1a_error_propagation" / "figs"
-P1B_FIGS = REPO / "papers" / "paper1b_prepend_tag_echo" / "figs"
-P2A_FIGS = REPO / "papers" / "paper2a_docstring_bias_and_peer_prediction" / "figs"
-P2B_FIGS = REPO / "papers" / "paper2b_live_grpo_partial_tests" / "figs"
+REPO = Path(__file__).resolve().parents[2]
+P1A_FIGS = REPO / "papers" / "archive" / "error-propagation" / "figs"
+P1B_FIGS = REPO / "papers" / "prepend-tag-echo" / "figs"
+P2A_FIGS = REPO / "papers" / "archive" / "docstring-peer-prediction" / "figs"
+P2B_FIGS = REPO / "papers" / "archive" / "live-grpo-partial-tests" / "figs"
 for _d in (P1A_FIGS, P1B_FIGS, P2A_FIGS, P2B_FIGS):
     _d.mkdir(parents=True, exist_ok=True)
 

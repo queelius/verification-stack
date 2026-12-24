@@ -1,3 +1,7 @@
+> [!NOTE]
+> **Historical document (predates Rounds 2–7).** Retained as archival theoretical background; several early hypotheses and tracks have since been revised, bounded, or closed.
+> For current empirical state, active claims, and manuscript status, start with [`research/STATE.md`](research/STATE.md) and [`research/FINDINGS_DOSSIER.md`](research/FINDINGS_DOSSIER.md) (see also [`papers/README.md`](papers/README.md)).
+
 # Track 2 · What can a cheap check establish?
 
 A failing example can settle that a program violates its specification. Passing an example settles what the program did on that example. To train on the result we need to know how far that conclusion extends, which mistakes the learner tends to make, and what the learner can change to earn the reward.
