@@ -2337,10 +2337,6 @@ def evaluate_2a_and_rqc_gates(
         h2a_verdict = H2AVerdict.H_2A_FAMILY_INVERSION_CONFIRMED
     elif reset_signal and any_family_sig_ge15:
         h2a_verdict = H2AVerdict.H_2A_MIXED_RESET_AND_FAMILY
-    elif reset_signal:
-        h2a_verdict = H2AVerdict.H_2A_RESET_CONFIRMED
-    elif any_family_sig_ge15:
-        h2a_verdict = H2AVerdict.H_2A_FAMILY_INVERSION_CONFIRMED
     else:
         h2a_verdict = H2AVerdict.H_2A_INCONCLUSIVE
 
