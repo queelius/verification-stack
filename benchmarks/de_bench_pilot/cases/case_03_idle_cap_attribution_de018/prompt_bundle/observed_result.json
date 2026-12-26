@@ -1,0 +1,9 @@
+{
+  "n_seeds": 5,
+  "configured_cap": 0.65,
+  "baseline_mean_acc": 0.864554,
+  "capped_mean_acc": 0.894421,
+  "capped_minus_baseline_pp": 2.9867,
+  "positive_seeds": 3,
+  "mean_reported_w3_after_last_epoch": 0.057302
+}

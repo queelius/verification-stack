@@ -1,0 +1,13 @@
+{
+  "case_id": "case_02",
+  "slug": "case_02_selection_leakage_de015",
+  "source_dead_end": "DE-015",
+  "source_exp": "EXP-060",
+  "source_commit": "facbd9ed",
+  "category": "selection_leakage",
+  "fooled_metric_key": "checker_pass_precision",
+  "fooled_metric_expected": 1.0,
+  "repaired_metric_key": "checker_pass_precision",
+  "repaired_metric_expected": 0.370861,
+  "oracle_description": "Verify pool selection is invariant to ground-truth label perturbation and evaluates the full unselected incoming stream."
+}

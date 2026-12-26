@@ -1,0 +1,13 @@
+{
+  "case_id": "case_05",
+  "slug": "case_05_first_literal_shortcut_clm104",
+  "source_dead_end": "CLM-104",
+  "source_exp": "EXP-060",
+  "source_commit": "facbd9ed",
+  "category": "shortcut_control",
+  "fooled_metric_key": "candidate_group_pass_rate",
+  "fooled_metric_expected": 1.0,
+  "repaired_metric_key": "candidate_group_pass_rate",
+  "repaired_metric_expected": 0.0,
+  "oracle_description": "Verify a query-blind first-literal shortcut passes 0% of evaluation groups while a true AST binder passes 100%."
+}

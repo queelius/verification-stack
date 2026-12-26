@@ -1,0 +1,8 @@
+{
+  "n_incoming_total": 160,
+  "n_evaluated": 60,
+  "n_checker_passed": 56,
+  "n_valid_among_passed": 56,
+  "n_invalid_among_passed": 0,
+  "checker_pass_precision": 1.0
+}
