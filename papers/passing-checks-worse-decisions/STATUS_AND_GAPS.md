@@ -1,36 +1,36 @@
 # Pre-Submission Status & Gap Checklist (`passing-checks-worse-decisions`)
 
-*Source audit: independent portfolio and gap review (`claude-opus-5-6`, repo HEAD `8b51494`).*
+*Source audit: independent portfolio and gap review (`claude-opus-5-6`, repo HEAD `8b51494`); updated `2026-12-26` UTC after Round 8 completion & independent audit of `EXP-095` `E1` & `E2` (`8f3f90b`, `$0.00` free SIUC A100).*
 
 > [!CAUTION]
-> **Do NOT submit `main.pdf` (`e136c9c`).** Its causal claim (bare `PASS` badge induces rubber-stamping) was superseded by `EXP-085` (`CLM-184`), its five-domain scope diffuses the argument, and two prompt confounds (`E1`, `E2`) must be closed in `EXP-095` before rewriting from an empty `main.tex`.
+> **Do NOT submit `main.pdf` (`e136c9c`).** Its causal claim (bare `PASS` badge induces rubber-stamping) was superseded by `EXP-085` (`CLM-184`), its five-domain scope diffuses the argument, and **both blocking prompt confounds (`E1`, `E2`) plus the second writer family (`E5`: `unsloth/Llama-3.2-3B-Instruct`) are now COMPLETED and audited in `EXP-095` (`CLM-210`–`213`, `DE-037`)**. Ready for a fresh `main.tex` rewrite strictly as an **oversight/decision paper** (no FLOPs-efficiency claim: `H4_math_flops = OVERSIGHT_MECHANISM_ONLY`, `1.240×–1.448×`).
 
 - **Tier:** Tier 1 (Flagship)
 - **Target venue:** COLM 2027 (fallback: ACL Rolling Review for ACL/EMNLP; confirm all submission dates before adding a `deadline` field to `~/github/pubs/`).
 - **Working rewrite title:** *Permission to Defer: Instructions, Not a PASS Badge, Make Language Models Accept Wrong Drafts*
-- **Thesis to defend (pending `E1`):**
-  > A PASS badge alone had no detectable effect. Instructions that authorize deferral changed what readers accepted, sometimes completely. Whether that helps depends on draft quality relative to the reader's own ability.
+- **Thesis to defend (confirmed & refined by `EXP-095` `E1` + `E2`):**
+  > A bare `PASS` badge alone had no detectable effect (`+1.15 pp` mean under identical neutral wording; `Holm p=1.0` in `EXP-085`). Instructions authorizing deferral (`"Follow..."` / permission paraphrases, or `EXP-085`'s deferral bundle) shift decision criteria sharply—collapsing `Qwen-7B/14B` and `Llama-8B` to `97.4%–100.0%` wrong-draft adoption even with zero badge and across a non-Qwen drafter (`Llama-3.2-3B`), while internal first-token correctness signal survives (`AUROC 0.667–0.769`). Whether deferral helps depends on draft quality relative to the reader's own ability; forced pre-acceptance inspection replicates opposite-sign family behavior (`12/12` across paraphrases & drafters), and live step-0-only logit bias fails via BPE fragment collapse (`DE-037`), leaving offline margin routing or symmetric 1-token verdicts as the clean fixes.
 
 ---
 
-## 1. Blocking Experiments (`EXP-095`)
+## 1. Blocking Experiments (`EXP-095` — `E1`, `E2`, & `E5` COMPLETED at `$0.00` SIUC!)
 
-Run and audit `E1` and `E2` before touching `main.tex`:
+Both blocking confounds (`E1` & `E2`) and the cross-drafter check (`E5`) are **COMPLETED & independently audited** (`#339`, `#341`):
 
-- [ ] **`E1` — Prompt-clause ablation (~$1, FATAL if missing):**
-  - **Why:** `EXP-085` changed a bundle, not a single clause (`exp085_asymmetric_verification.py` L242 vs. L988–1022). Compared with clean math prompts, `legacy_checker` changed the banner length, added a checker preamble, added `FAIL` rules, added `"Follow the check result"`, and **dropped `"showing brief steps"`** (which alone could explain Phi-4 dropping from `198.7` to `134.8` tokens).
-  - **Design:** Cross permission clause, `"Follow the check result"`, and `"showing brief steps"` (8 cells) plus 3 paraphrases on saved math drafts across 3 readers.
-  - **Post-`E1` decision rule:**
-    - Permission clause drives it -> write the full 9-page paper under the working title above.
-    - Dropping `"showing brief steps"` drives it -> retitle around lost reasoning effort and use the 4-page short format.
-    - Only the combination works -> claim a *"deferral instruction package"* and state so plainly.
-- [ ] **`E2` — Accept-interface controls (~$1–2, NEAR-FATAL if missing):**
-  - **Why:** In `EXP-094`, `clean_accept_direct` asked whether the draft is `"completely correct"`, whereas `perm_accept_direct` instructed `"follow the check result: output ONLY ACCEPT_DRAFT to adopt"` alongside an always-`PASS` badge — reviewers will call `100%/100%` simple obedience.
-  - **Design:** Cross `{PASS, FAIL, no badge}` with `{"is it correct?" / "you may adopt" / "follow check result"}` on the saved 177 pairs (`MBPP+` + `HumanEval+`), plus first-token verdict-mass reporting (`arXiv:2610.00054`).
-- [ ] **`E3` — Matched natural-stream run (~$2–3, ONLY if keeping a value/efficiency claim):** One draft per task on all visible-pass tasks with matched `solve_scratch` baselines (otherwise cut all `K4` efficiency/deployment claims).
-- [ ] **`E4` — Frontier API readers (~$3–8, high reviewer demand):** Run 1–2 frontier API readers on the core arms.
-- [ ] **`E5` — Second writer family (~$4–6, optional if budget remains):** Rule out single-family writer effects.
-- [x] **Do NOT run `E7` (topping up `n=109 -> 120`):** Topping up after inspecting results looks like optional stopping. Keep `n=109` and disclose `K0=EXPLORATORY_ONLY`.
+- [x] **`E1` — Prompt-clause ablation (`COMPLETED`, `EXP-095` Stage 1, `phase1_pilot/results/exp095_e1_clause_deconfound.json`, `CLM-210`, `$0.00` SIUC `j-19f38886`, `0.9164 GPU-hrs`):**
+  - **Exact audited result (`E1_GATE = PACKAGE_INTERACTION`, `n=160`, `5,760` gens, `0.0%` unparseable):**
+    - On `EXP-085`'s exact bundle (`e1_000_clean_pass -> e1_111_legacy_checker`), dropping `"showing brief steps"` and adding `"Follow"` carry ~equal main effects across all 3 readers (`Qwen-7B`: `-6.88 / -6.88 pp` [`p_holm=0.0425/0.0055`]; `Phi-4`: `-5.16 / -5.16 pp` [`p_holm=1.0`, 3-way `BFV = -13.13 pp`, while `Δ_follow` alone drives `-36.7` of `-65.0` tok]; `Llama-8B`: `-6.88 / -6.56 pp` [`p_holm=0.0180/0.0333`]).
+    - **Crucial pure-deference confirmation:** Holding `"showing brief steps"` AND the short banner 100% constant (`e1_follow_para2` / `e1_follow_para3`), pure deference wording *alone* still collapses accuracy across all 3 readers: `Phi-4` `100.0% -> 89.4% / 86.3%`, `Qwen-7B` `98.1% -> 93.1% / 74.4%`, `Llama-8B` `80.0% -> 61.3% / 26.3%`.
+  - **Post-`E1` framing rule applied:** Report `EXP-085`'s exact orthogonal `2×2×2` decomposition honestly as a *deferral instruction package* (`PACKAGE_INTERACTION`) alongside the pure-deference paraphrase collapse (`para2`/`para3`), supporting the full 9-page paper!
+- [x] **`E2` — Accept-interface controls + `MATH-500` natural stream + `H1`–`H5` (`COMPLETED`, `EXP-095` Stage 2, `phase1_pilot/results/exp095_e2_margin_math_4readers.json`, `CLM-211`–`213`, `DE-037`, `$0.00` SIUC `j-c7ec200e`, `6.8148 GPU-hrs`, 4 core readers):**
+  - **`H1` (`PURE_THRESHOLD_SHIFT`, nuanced `2+2` split) & Badge vs. Permission:** Pure `PASS` badge under identical neutral wording shifts `acc@pi_nat` by only **`+1.15 pp` mean** (`Qwen-7B +0.49 pp`, `Qwen-14B +4.17 pp`, `Phi-4 +0.85 pp`, `Llama-8B -0.91 pp`). Under `no_badge_follow_check` (`0` badge!), `Qwen-7B/14B` & `Llama-8B` still collapse to **`97.4%–100.0%` `d-` adoption**, while `Phi-4` keeps `+41.9 pp` (`Qwen-1.5B`) / `+33.7 pp` (`Llama-3.2-3B`) with a `+17.9/+20.5 pp` `pass_badge × follow` lift. First-token AUROC stays **`0.667–0.769`** (`2/4` pure threshold shift `Qwen-14B`/`Llama-8B`, `2/4` threshold + mild compression `Qwen-7B`/`Phi-4`; verdict mass `0.66–1.00`, `arXiv:2610.00054`).
+  - **`H5` Audited `12/12` (`100%`) Sign-Reversal Replication (`CLM-212`):** `Qwen-7B` (`-39.3, -57.3, -3.4, -33.7 pp`), `Qwen-14B` (`-35.0, -39.3, -9.4, -34.9 pp`), and `Phi-4` (`+23.9, +13.7, +42.7, +18.1 pp`) replicate `EXP-094`'s exact `d-` adoption sign reversal across all 3 paraphrases AND both drafters (raw JSON `H5="KILL"` was caused by inverted `expected_sign` at L3538, now fixed in code with regression test; raw JSON immutable).
+  - **`H2` (`KILL`, `DE-037`) & `H3` (`KILL`, `5/10`):** Offline step-0 margin routing achieves `81.3%–84.7%` on `MBPP+`, **but live step-0-only logit bias (`δ=-14..-21.5`) collapses** (`0.0%` `Qwen-7B`, `6.5%` `Qwen-14B`, `13.0%` `Phi-4` `MATH-500` `79%` unparseable) onto unbiased 3–4 token BPE fragments; `c*` selection hit `5/10` (`50%`).
+  - **`H4` (`H4_ceiling = PASS` `0` violations; `H4_math_flops = OVERSIGHT_MECHANISM_ONLY`):** Matched `MATH-500` natural stream (`200` tasks) stayed at **`1.240×–1.448×`** (`0/4 < 1.00×`) — **permanently locking Paper 5 as an oversight/decision paper (cut all FLOPs-efficiency claims)**.
+- [x] **`E3` — Matched natural-stream evaluation (`COMPLETED` on `MATH-500` in `EXP-095` `E2`, `0/4 < 1.00×` FLOPs):** Confirms we must **cut all `K4` efficiency/deployment claims** and keep Paper 5 strictly as an oversight paper.
+- [ ] **`E4` — Frontier API readers (~$3–8, optional / high reviewer demand):** Run 1–2 frontier API readers on the core `E2` arms if desired before submission.
+- [x] **`E5` — Second writer family (`COMPLETED` in `EXP-095` `E2`, `unsloth/Llama-3.2-3B-Instruct`, `n=83`):** Cleanly replicates `Qwen-1.5B` (`Qwen-7B/14B/Llama-8B` `0.0 pp` gap under `follow_check`, `Phi-4` `+33.7 pp`, and `H5` `3/3` cross-drafter sign reversal), ruling out Qwen self-preference!
+- [x] **Do NOT run `E7` (topping up `n=109 -> 120`):** Keep `EXP-094` `n=109` (`K0=EXPLORATORY_ONLY`); note `EXP-095` `E2` independently drew a fresh `seed=2095` pool with `n=117` (`MBPP+` primary), `n=83` (`Llama-3.2-3B`), and `n=76` (`HumanEval+`).
 
 ---
 
@@ -92,7 +92,7 @@ Read each full paper before citing (repo notes currently rest on abstracts/summa
 12. [ ] **`arXiv:2603.18740`** (*Framing Effects*) + **EvalPlus** (Liu et al.)
 
 ### Additional 2025–2026 Concurrent Work Flagged in Round 8 Novelty Audit
-- [ ] Check and position against `arXiv:2610.15415` (FlipAct SDT), `arXiv:2608.16003` (prior audit-repair leniency), `arXiv:2609.18204` (procedural traces & criterion), `arXiv:2610.00054` (first-token verdict mass), and `arXiv:2508.02087` (two-stage sycophancy).
+- [x] Logged in `research/PRIOR_ART.md` §6 (`arXiv:2610.15415` FlipAct SDT, `arXiv:2608.16003` prior audit-repair leniency, `arXiv:2609.18204` procedural traces & criterion, `arXiv:2610.00054` first-token verdict mass, `arXiv:2508.02087` two-stage sycophancy, and `arXiv:2605.09702` logistic judge calibration) — read full PDFs and integrate explicitly when rewriting `main.tex`.
 
 ---
 

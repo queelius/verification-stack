@@ -10,14 +10,14 @@
 | `H1a` | 7 | 1 | 0 | 3 | 0 |
 | `H1b` | 5 | 3 | 4 | 2 | 2 |
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
-| `H2` | 25 | 3 | 1 | 15 | 1 |
+| `H2` | 25 | 4 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 63 | 28 | 5 | 39 | 8 |
-| `RQ-02` | 44 | 13 | 3 | 19 | 2 |
+| `RQ-01` | 65 | 29 | 5 | 40 | 8 |
+| `RQ-02` | 46 | 15 | 3 | 20 | 2 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 39 | 26 | 2 | 14 | 1 |
+| `RQ-04` | 41 | 28 | 2 | 15 | 1 |
 
-## Ledger Totals: 90 completed, 4 planned/preregistered, 3 aborted (97 total records), 208 structured claims (199 active), 133.50 GPU-hours + 20.70 CPU-hours (154.21 total logged compute-hours).
+## Ledger Totals: 92 completed, 4 planned/preregistered, 3 aborted (99 total records), 213 structured claims (204 active), 143.21 GPU-hours + 20.70 CPU-hours (163.91 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -35,10 +35,12 @@ _None — every preregistered experiment is logged._
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 | `EXP-080a` | `aborted` | EXP-080 python_bg v1 cancelled before 2h timeout due to post-SFT eval() thrashing and transformers 5.x cache kwarg |
 
-## Completed Experiments (90 Verified)
+## Completed Experiments (92 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-096` | 2026-12-25 | 1.97 | GPU-hr | `CLM-209` | `phase1_pilot/results/exp096_stage0_survivors_tail.json` | `KILL_NO_TAIL_EXCESS` |
+| `EXP-095` | 2026-12-25 | 7.73 | GPU-hr | `CLM-210`, `CLM-211`, `CLM-212`, `CLM-213` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `E1_PACKAGE_INTERACTION_H1_PURE_THRESHOLD_SHIFT_H2_KILL_STEP0_BPE_COLLAPSE_H3_KILL_5OF10_H4_CEILING_PASS_OVERSIGHT_ONLY_H5_AUDITED_PASS_12OF12` |
 | `EXP-094` | 2026-12-22 | 2.32 | GPU-hr | `CLM-205`, `CLM-206`, `CLM-207`, `CLM-208` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `K0_EXPLORATORY_N109_K1_MIXTURE_ZERO_NEUTRAL_RS_K2_THRESHOLD_SHIFT_AT_CEILING_K3_INSPECT_KILLED_0OF16_K4_OVERSIGHT_ONLY_K5_FAMILY_OVER_SCALE` |
 | `EXP-093` | 2026-12-22 | 0.96 | GPU-hr | `CLM-203`, `CLM-204` | `phase1_pilot/results/exp093_stageA_gate.json` | `STOP_G1_COMPETENCE_TOY_SETTING` |
 | `EXP-092` | 2026-12-22 | 0.65 | GPU-hr | `CLM-201`, `CLM-202` | `phase1_pilot/results/exp092_stage0_derangement_gate.json` | `STAGE0_GATE_FAILED_KILL_TRACK3` |

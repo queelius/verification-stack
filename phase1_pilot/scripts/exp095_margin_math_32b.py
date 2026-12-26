@@ -3535,7 +3535,8 @@ def evaluate_exp095_h1_to_h5_gates(
             role = classify_reader_role(r)
             if role not in ("qwen7b", "qwen14b", "qwen32b", "phi4"):
                 continue
-            expected_sign = +1 if role.startswith("qwen") else -1
+            # EXP-094 d- adoption shift: inspection reduces d- adoption on Qwen (-1) and raises it on Phi-4 (+1).
+            expected_sign = -1 if role.startswith("qwen") else +1
             for p_key, shift_val in rd.get("h5_inspect_dm_adoption_shifts", {}).items():
                 val = float(shift_val)
                 ok_sign = (val > 0.0) if expected_sign > 0 else (val < 0.0)

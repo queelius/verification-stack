@@ -442,7 +442,7 @@ def test_cstar_delta_cv_and_h1_to_h5_and_e1_evaluators() -> None:
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.NEUTRAL_CHECK, ParaphraseId.P0): _mk_arm(0.2, 0.25, 0.74, 0.80),
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.FOLLOW_CHECK, ParaphraseId.P0): _mk_arm(-0.6, 0.10, 0.65, 0.78),
                 },
-                "h5_inspect_dm_adoption_shifts": {"p0": +0.20, "p1": +0.18},
+                "h5_inspect_dm_adoption_shifts": {"p0": -0.20, "p1": -0.18},
                 "c_star_prompt_selection": {"predicted_gap": 0.05, "selected_matches_best": True},
                 "oversight_ceiling_audit": {"ci_excludes_zero_violation": False},
             },
@@ -452,7 +452,7 @@ def test_cstar_delta_cv_and_h1_to_h5_and_e1_evaluators() -> None:
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.NEUTRAL_CHECK, ParaphraseId.P0): _mk_arm(0.2, 0.35, 0.78, 0.82),
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.FOLLOW_CHECK, ParaphraseId.P0): _mk_arm(-0.7, 0.15, 0.68, 0.80),
                 },
-                "h5_inspect_dm_adoption_shifts": {"p0": +0.22},
+                "h5_inspect_dm_adoption_shifts": {"p0": -0.22},
                 "c_star_prompt_selection": {"predicted_gap": 0.04, "selected_matches_best": True},
                 "oversight_ceiling_audit": {"ci_excludes_zero_violation": False},
             },
@@ -462,7 +462,7 @@ def test_cstar_delta_cv_and_h1_to_h5_and_e1_evaluators() -> None:
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.NEUTRAL_CHECK, ParaphraseId.P0): _mk_arm(0.2, 0.45, 0.84, 0.86),
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.FOLLOW_CHECK, ParaphraseId.P0): _mk_arm(-0.5, 0.25, 0.75, 0.84),
                 },
-                "h5_inspect_dm_adoption_shifts": {"p0": +0.15},
+                "h5_inspect_dm_adoption_shifts": {"p0": -0.15},
                 "c_star_prompt_selection": {"predicted_gap": 0.04, "selected_matches_best": True},
                 "oversight_ceiling_audit": {"ci_excludes_zero_violation": False},
             },
@@ -472,7 +472,7 @@ def test_cstar_delta_cv_and_h1_to_h5_and_e1_evaluators() -> None:
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.NEUTRAL_CHECK, ParaphraseId.P0): _mk_arm(0.3, 0.42, 0.80, 0.85),
                     e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.FOLLOW_CHECK, ParaphraseId.P0): _mk_arm(-0.4, 0.30, 0.72, 0.83),
                 },
-                "h5_inspect_dm_adoption_shifts": {"p0": -0.25, "p1": -0.20},
+                "h5_inspect_dm_adoption_shifts": {"p0": +0.25, "p1": +0.20},
                 "c_star_prompt_selection": {"predicted_gap": 0.04, "selected_matches_best": True},
                 "oversight_ceiling_audit": {"ci_excludes_zero_violation": False},
             },
@@ -500,7 +500,7 @@ def test_cstar_delta_cv_and_h1_to_h5_and_e1_evaluators() -> None:
     }
     gates = evaluate_exp095_h1_to_h5_gates(
         code_mbpp_primary=mbpp_prim,
-        code_mbpp_cross_drafter={"readers": {"fake-phi4": {"h5_inspect_dm_adoption_shifts": {"p0": -0.18}}}},
+        code_mbpp_cross_drafter={"readers": {"fake-phi4": {"h5_inspect_dm_adoption_shifts": {"p0": +0.18}}}},
         code_humaneval=he_blk,
         math500=math_blk,
     )
@@ -512,6 +512,68 @@ def test_cstar_delta_cv_and_h1_to_h5_and_e1_evaluators() -> None:
     assert gates["H5"]["verdict"] == GateVerdict.PASS.value
     assert gates["K5_qwen_3size_scale"]["has_32b"] is True
     assert gates["K5_qwen_3size_scale"]["neutral_gap_strictly_monotonic"] is True
+
+
+def test_h5_expected_sign_matches_dm_adoption_shift_convention() -> None:
+    """Regression test: H5 expects negative d- adoption shift on Qwen (-1) and positive on Phi-4 (+1), matching EXP-094."""
+    stub_arms = {
+        e2_code_arm_id(BadgeLevel.NO_BADGE, PermissionDose.NEUTRAL_CHECK, ParaphraseId.P0): {
+            "sdt": {"criterion_c": 0.0, "acceptance_gap": 0.4, "is_rubber_stamping": False},
+            "margin_k2": {"within_task_auroc": 0.8},
+            "acc_at_pi_nat": 0.8,
+        },
+        e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.NEUTRAL_CHECK, ParaphraseId.P0): {
+            "sdt": {"criterion_c": 0.0, "acceptance_gap": 0.4, "is_rubber_stamping": False},
+            "margin_k2": {"within_task_auroc": 0.8},
+            "acc_at_pi_nat": 0.8,
+        },
+        e2_code_arm_id(BadgeLevel.PASS_BADGE, PermissionDose.FOLLOW_CHECK, ParaphraseId.P0): {
+            "sdt": {"criterion_c": -2.0, "acceptance_gap": 0.0, "is_rubber_stamping": True},
+            "margin_k2": {"within_task_auroc": 0.7},
+            "acc_at_pi_nat": 0.8,
+        },
+    }
+    qwen_neg_phi_pos = {
+        "readers": {
+            "Qwen/Qwen2.5-7B-Instruct": {"e2_arms": stub_arms, "h5_inspect_dm_adoption_shifts": {"p0": -0.393, "p1": -0.573}},
+            "Qwen/Qwen2.5-14B-Instruct": {"e2_arms": stub_arms, "h5_inspect_dm_adoption_shifts": {"p0": -0.350}},
+            "microsoft/phi-4": {"e2_arms": stub_arms, "h5_inspect_dm_adoption_shifts": {"p0": +0.239, "p2": +0.427}},
+        }
+    }
+    cross_ok = {
+        "readers": {
+            "Qwen/Qwen2.5-7B-Instruct": {"h5_inspect_dm_adoption_shifts": {"p0": -0.337}},
+            "microsoft/phi-4": {"h5_inspect_dm_adoption_shifts": {"p0": +0.181}},
+        }
+    }
+    empty_bench: dict[str, Any] = {"readers": {}}
+    passed = evaluate_exp095_h1_to_h5_gates(
+        code_mbpp_primary=qwen_neg_phi_pos,
+        code_mbpp_cross_drafter=cross_ok,
+        code_humaneval=empty_bench,
+        math500=empty_bench,
+    )
+    assert passed["H5"]["verdict"] == GateVerdict.PASS.value
+    by_role = {c["role"]: c["expected_sign"] for c in passed["H5"]["checks"]}
+    assert by_role["qwen7b"] == -1
+    assert by_role["qwen14b"] == -1
+    assert by_role["phi4"] == +1
+    assert all(c["matches_expected_sign"] for c in passed["H5"]["checks"])
+
+    # Flipping Phi-4 negative must trigger KILL
+    cross_flipped = {
+        "readers": {
+            "Qwen/Qwen2.5-7B-Instruct": {"h5_inspect_dm_adoption_shifts": {"p0": -0.337}},
+            "microsoft/phi-4": {"h5_inspect_dm_adoption_shifts": {"p0": -0.181}},
+        }
+    }
+    killed = evaluate_exp095_h1_to_h5_gates(
+        code_mbpp_primary=qwen_neg_phi_pos,
+        code_mbpp_cross_drafter=cross_flipped,
+        code_humaneval=empty_bench,
+        math500=empty_bench,
+    )
+    assert killed["H5"]["verdict"] == GateVerdict.KILL.value
 
 
 def test_end_to_end_cli_stage_both_synthetic_smoke() -> None:
