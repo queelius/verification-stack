@@ -236,11 +236,11 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | **`CLM-206`** | `EXP-094` | `supports` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | `842e851` |
 | **`CLM-207`** | `EXP-094` | `falsifies` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | `842e851` |
 | **`CLM-208`** | `EXP-094` | `methodological` | `phase1_pilot/results/exp094_interface_hazard_dissect.json` | `6a011a157624c804` | `cc02998` | `842e851` |
-| **`CLM-209`** | `EXP-096` | `falsifies` | `phase1_pilot/results/exp096_stage0_survivors_tail.json` | `e6c3968cb659b6d5` (`e6c3968cb659b6d5e2a34b93e95633547af6ec000fc04f640140880218f29de5`) | `8f3f90b` | `pending` |
-| **`CLM-210`** *(refines `CLM-184`)* | `EXP-095` | `methodological` | `phase1_pilot/results/exp095_e1_clause_deconfound.json` | `3f2c77210d89e88e` (`3f2c77210d89e88ef7f38f918598800ade54ac4421c1e6b40f0ebb325839bc1d`) | `8f3f90b` | `pending` |
-| **`CLM-211`** | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` (`90bd1cb75824058536f9206eb5821c2bdf6408ef9dc02aa967d9d72c6fffe4a6`) | `8f3f90b` | `pending` |
-| **`CLM-212`** *(H5 audited 12/12)* | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `pending` |
-| **`CLM-213`** | `EXP-095` | `falsifies` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `pending` |
+| **`CLM-209`** | `EXP-096` | `falsifies` | `phase1_pilot/results/exp096_stage0_survivors_tail.json` | `e6c3968cb659b6d5` (`e6c3968cb659b6d5e2a34b93e95633547af6ec000fc04f640140880218f29de5`) | `8f3f90b` | `d02b15c` |
+| **`CLM-210`** *(refines `CLM-184`)* | `EXP-095` | `methodological` | `phase1_pilot/results/exp095_e1_clause_deconfound.json` | `3f2c77210d89e88e` (`3f2c77210d89e88ef7f38f918598800ade54ac4421c1e6b40f0ebb325839bc1d`) | `8f3f90b` | `d02b15c` |
+| **`CLM-211`** | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` (`90bd1cb75824058536f9206eb5821c2bdf6408ef9dc02aa967d9d72c6fffe4a6`) | `8f3f90b` | `d02b15c` |
+| **`CLM-212`** *(H5 audited 12/12)* | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
+| **`CLM-213`** | `EXP-095` | `falsifies` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
