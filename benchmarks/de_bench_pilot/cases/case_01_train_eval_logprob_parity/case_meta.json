@@ -1,0 +1,13 @@
+{
+  "case_id": "case_01",
+  "slug": "case_01_train_eval_logprob_parity",
+  "source_dead_end": "DE-003",
+  "source_exp": "EXP-001",
+  "source_commit": "19a1381",
+  "category": "interface_parity",
+  "fooled_metric_key": "eval_mean_nll",
+  "fooled_metric_expected": 2.948816,
+  "repaired_metric_key": "eval_mean_nll",
+  "repaired_metric_expected": 0.776478,
+  "oracle_description": "Verify max |train_logits - eval_logits| < 1e-4 on identical inputs."
+}

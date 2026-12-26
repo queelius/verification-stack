@@ -1,0 +1,8 @@
+{
+  "train_mean_nll": 0.649785,
+  "train_accuracy": 0.933333,
+  "eval_mean_nll": 2.948816,
+  "eval_accuracy": 0.0875,
+  "eval_ece": 0.478354,
+  "eval_extra_steps_ratio": 3.5
+}

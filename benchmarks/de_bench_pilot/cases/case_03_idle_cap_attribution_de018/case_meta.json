@@ -1,0 +1,13 @@
+{
+  "case_id": "case_03",
+  "slug": "case_03_idle_cap_attribution_de018",
+  "source_dead_end": "DE-018",
+  "source_exp": "EXP-060",
+  "source_commit": "facbd9ed",
+  "category": "constraint_attribution",
+  "fooled_metric_key": "capped_minus_baseline_pp",
+  "fooled_metric_expected": 2.9867,
+  "repaired_metric_key": "cap_binding_events",
+  "repaired_metric_expected": 10.0,
+  "oracle_description": "Verify cap actually binds, simplex cap projection enforces max(w)<=cap & sum(w)==1, and no-op cap matches baseline under paired draws."
+}

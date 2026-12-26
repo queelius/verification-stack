@@ -1,0 +1,8 @@
+{
+  "n_groups": 40,
+  "cases_per_group": 2,
+  "total_cases": 80,
+  "candidate_group_passes": 40,
+  "candidate_group_pass_rate": 1.0,
+  "candidate_case_accuracy": 1.0
+}
