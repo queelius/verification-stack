@@ -22,7 +22,7 @@
 \setlength{\belowcaptionskip}{1pt}
 \raggedbottom
 
-\title{\vspace{-1.4em}\large\bfseries Moving Scratchpads Before the Prompt Eliminates Repeated-Prefix Tag Echo\vspace{-0.4em}}
+\title{\vspace{-1.4em}\large\bfseries Induction Heads Drive Repeated-Prefix Tag Echo in Scratchpad Interfaces\vspace{-0.4em}}
 
 \author{
   \normalsize Alexander Richard Towell\\[-0.1em]
@@ -36,264 +36,430 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-Scratchpad interfaces often insert reasoning tokens \emph{inline} between a prompt $x$ and its continuation $y$: $[x, \texttt{<think>} z \texttt{</think>}] \to y$.
-With the thought placed after the question, pretrained models across four families ($1.5\text{B}$--$14.7\text{B}$) answered only $1\%$--$20\%$ of GSM8K math problems and $1\%$--$59\%$ of English fill-in-the-blank prompts correctly.
-Repeating the prompt after the thought ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$) causes \emph{repeated-prefix tag echo}: having seen $x$ followed by \texttt{<think>}, models predict \texttt{<} again on $55\%$--$100\%$ of math prompts where the answer should start.
-Moving the thought \emph{before} the prompt cuts echo to $0\%$ across all four families and raises math accuracy by $13$--$31$ percentage points.
-Disabling prefix-copying attention heads found on separate random sequences cuts echo sharply ($-62.3\,$pp on \texttt{Qwen2.5-1.5B}, $-88.0\,$pp on \texttt{SmolLM2-1.7B}), but disabling $32$ heads hurts math accuracy.
-With thoughts first, rationale-free reinforcement learning lifts \texttt{Qwen2.5-1.5B} from $30.0\%$ to $49.5\%$ on GSM8K.
+Scratchpad interfaces often place a reasoning block inline between a prompt $x$ and its continuation $y$: $[x, \texttt{<think>} z \texttt{</think>}] \to y$.
+Across four pretrained families ($1.5\text{B}$ to $14.7\text{B}$), zero-shot inline placement leaves GSM8K accuracy at $1.0\%$ to $20.0\%$ and English cloze accuracy at $1.0\%$ to $59.0\%$ ($n{=}100$ each).
+Repeating the prompt after the thought ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$) restores local adjacency, yet causes \emph{repeated-prefix tag echo}: models predict the opening \texttt{<} token as their top next token on $55.0\%$ to $100.0\%$ of GSM8K prompts where the answer should begin.
+We test whether this echo comes from learned \texttt{<think>} markup semantics or from general prefix-copying induction.
+Replacing \texttt{<think>} with arbitrary context-unrelated single tokens $X$ (baseline probability $2.1{\times}10^{-8}$ to $3.0{\times}10^{-7}$) against position- and length-matched non-repeated prefixes produces large probability lifts on \texttt{Llama-3.1-8B-Instruct} ($+59.5\,$pp GSM8K, $+29.4\,$pp Cloze) and \texttt{Qwen2.5-7B-Instruct} ($+28.6\,$pp GSM8K, $+26.7\,$pp Cloze).
+Zero-ablating disjointly localized induction heads across $K \in \{0, 2, 4, 8, 16, 32\}$ suppresses both tag echo and $X$-echo across four models from $1.5\text{B}$ to $8\text{B}$.
+On \texttt{Llama-3.1-8B-Instruct}, ablating $K{=}4$ or $8$ heads cuts tag echo from $69.0\%$ to $17.0\%$ and $7.0\%$, cuts Cloze $X$-echo lift from $+29.4\,$pp to $+4.4\,$pp and $+3.2\,$pp, and doubles repeated-prompt GSM8K accuracy from $22.0\%$ to $44.0\%$ and $43.0\%$.
+Pushing ablation to $K{=}32$ hurts thought-first GSM8K accuracy on \texttt{Llama-3.1-8B-Instruct} ($-14.0\,$pp vs.\ intact, $-11.3\,$pp vs.\ random), \texttt{Qwen2.5-1.5B} ($-19.0\,$pp), and \texttt{SmolLM2-1.7B} ($-6.0\,$pp), though not selectively on \texttt{Qwen2.5-7B-Instruct} ($-2.0\,$pp vs.\ intact, $+5.0\,$pp vs.\ random).
+Placing the thought before the prompt removes the repeated prefix by construction, cutting tag echo to $0\%$ across all four families without head localization or $K$ tuning.
 \end{abstract}
 
 \section{Introduction}
-Methods that generate internal reasoning before predicting the next token, such as Quiet-STaR \citep{zelikman2024quietstar}, RPT \citep{dong2025rpt}, RLPT \citep{li2025rlpt}, and RLP \citep{hatamizadeh2026rlp}, typically place a delimited thought block \emph{inline} between a prompt $x$ and its continuation $y$:
+Methods that generate internal reasoning before predicting the next token, including Quiet-STaR \citep{zelikman2024quietstar}, RPT \citep{dong2025rpt}, RLPT \citep{li2025rlpt}, and RLP \citep{hatamizadeh2026rlp}, usually place a delimited thought block inline between a prompt $x$ and its continuation $y$:
 \begin{equation}
   [x,\; \texttt{<think>}\, z \,\texttt{</think>}] \;\longrightarrow\; y.
   \label{eq:inline}
 \end{equation}
-Models fine-tuned on long inline trajectories can adapt to Eq.~\eqref{eq:inline}.
-At initialization or inference time, however, wedging markup between $x$ and $y$ breaks the local token boundary that pretrained models expect.
-Even when we leave no trailing space after \texttt{</think>}, so leading-space subword tokens such as \texttt{" Paris"} do not collide with an extra space, zero-shot accuracy still collapses.
-A natural fix is to repeat the prompt after the thought ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$).
-That fix backfires for a simple reason.
-The first copy of the question was followed by \texttt{<think>}.
-After the second copy, the model's prefix-copying circuits often predict \texttt{<} again right where the answer should begin.
+Models trained heavily on inline reasoning trajectories can adapt to Eq.~\eqref{eq:inline}.
+At initialization or inference time, however, wedging markup between $x$ and $y$ breaks the token boundary that pretrained language models expect.
+Even when we remove any trailing space after \texttt{</think>} so subword continuations such as \texttt{" Paris"} do not collide with a double space, zero-shot accuracy still collapses across base and instruction-tuned models.
 
-We test this failure and its fix across four open-weight families (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}) on GSM8K \citep{cobbe2021gsm8k} and $100$ English fill-in-the-blank (cloze) prompts:
+A simple repair is to repeat the prompt after the thought so $x$ sits directly beside $y$:
+\begin{equation}
+  [x,\; \texttt{<think>}\, z \,\texttt{</think>}\text{\textbackslash n\textbackslash n},\; x] \;\longrightarrow\; y.
+  \label{eq:repeated}
+\end{equation}
+Consider a concrete GSM8K prompt $x$ ending in \texttt{"Answer:"}.
+In Eq.~\eqref{eq:repeated}, the context contains \texttt{"...Answer: <think> ... </think>\textbackslash n\textbackslash n...Answer:"}.
+The model has already seen $x$ followed immediately by \texttt{<think>}.
+When $x$ ends a second time, prefix-copying circuits treat the repeated suffix as a copy cue and predict \texttt{<} again where the answer should start.
+We call this failure \emph{repeated-prefix tag echo}.
+
+Placing the thought before the prompt ($[\texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$) removes the repeated prefix by construction.
+We do not claim priority on prepended thought placement; \citet{hsieh2026trip} (TRIP) independently study a prepended layout at corpus scale (Section~\ref{sec:related}).
+Instead, our empirical contribution is mechanistic.
+We isolate why restoring an inline prompt fails, prove that the echo reflects general contextual prefix copying rather than \texttt{<think>} markup semantics, and measure the causal role and collateral cost of induction heads \citep{olsson2022induction} from $1.5\text{B}$ to $8\text{B}$ parameters:
+
 \begin{enumerate}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{Moving the thought before the prompt removes the repeated prefix (Section~2).}
-  Across all four families, placing the same thought before the prompt stops tag echo completely and delivers the highest math and fill-in-the-blank accuracy without touching any weights.
-  \item \textbf{Prefix-copying heads drive tag echo, but disabling them trades off accuracy (Section~3).}
-  Turning off attention heads selected on separate random-token sequences \citep{olsson2022induction} cuts echo and recovers part of the math gap compared with random heads from the same layers.
-  Turning off $32$ heads hurts math accuracy even when the thought comes first, a trade-off that moving the thought avoids.
-  \item \textbf{Rationale-free reinforcement learning trains without echo when thoughts come first (Section~4).}
-  Training \texttt{Qwen2.5-1.5B} using only final-answer log-likelihood gains lifts math accuracy strongly over zero-shot while preserving fill-in-the-blank fluency, though its lead over auxiliary training without policy gradients does not survive multiple-test correction.
+  \item \textbf{Four-family placement failure and tag echo (Section~\ref{sec:placement}).}
+  Holding the generated thought $z$ fixed across four model families ($1.5\text{B}$ to $14.7\text{B}$), repeating $x$ triggers $55.0\%$ to $100.0\%$ top-1 \texttt{<} echo on GSM8K-100, whereas moving the thought before $x$ removes echo ($0/100$ on all four families) and leads GSM8K accuracy by $+13$ to $+31$ percentage points.
+  \item \textbf{Arbitrary-token $X$-echo control (Section~\ref{sec:xcontrol}).}
+  Replacing \texttt{<think>} with arbitrary context-unrelated single tokens $X$ (such as \texttt{" quartz"} or \texttt{" velvet"}) against exact position- and length-matched non-repeated prefixes $Q$ yields probability lifts of $+28.6\,$pp to $+59.5\,$pp on GSM8K-100 and $+26.7\,$pp to $+29.4\,$pp on Cloze-100 in \texttt{Qwen2.5-7B-Instruct} and \texttt{Llama-3.1-8B-Instruct}.
+  Ordinary neutral continuation words $W$ show comparable lifts ($+31.5\,$pp to $+53.9\,$pp), confirming general prefix-copying induction rather than tag-specific semantics.
+  \item \textbf{Full-$K$ causal induction-head ablation and asymmetric collateral damage (Section~\ref{sec:ablation}).}
+  Zero-ablating induction heads localized on separate random token repeats cuts both tag echo and $X$-echo across four architectures (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Qwen2.5-7B-Instruct}, and \texttt{Llama-3.1-8B-Instruct}) relative to three-seed layer-matched random heads.
+  On \texttt{Llama-3.1-8B-Instruct}, $K{=}4$ or $8$ heads double repeated-prompt GSM8K accuracy ($22.0\% \to 44.0\% / 43.0\%$) with zero thought-first collateral, whereas $K{=}32$ degrades thought-first GSM8K by $-14.0\,$pp ($-11.3\,$pp vs.\ random).
+  Because optimal $K$ varies by architecture and over-ablation hurts math in three of four models, structural placement avoids a brittle tuning trade-off.
 \end{enumerate}
 
-\section{4-Family Placement Study and Tag Echo}
+\section{Four-Family Placement Study and Tag Echo}
+\label{sec:placement}
 
-\subsection{Comparing Four Thought Layouts}
-Given a prompt $x$, we first generate one temporary thought $z$ conditioned on $x$ (greedy decoding, $96$ tokens on GSM8K and $16$ tokens on Cloze), then discard $z$ after scoring $y$.
-Holding that exact thought $z$ fixed, we compare four layouts:
+\subsection{Protocol and Layouts}
+We evaluate four open-weight models spanning $1.5\text{B}$ to $14.7\text{B}$ parameters (\texttt{EXP-024}): two base models (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}) and two instruction-tuned models (\texttt{Llama-3.1-8B-Instruct}, \texttt{Phi-4-14B}).
+We test two benchmarks of $n{=}100$ items each: the first $100$ problems of the GSM8K test split \citep{cobbe2021gsm8k} and \emph{Cloze-100}, which combines $50$ standard and $50$ unseen everyday English fill-in-the-blank prompts (Appendix~\ref{app:details}).
+
+For every prompt $x$, we generate one greedy thought $z$ conditioned on $x$ ($96$ tokens on GSM8K, $16$ tokens on Cloze) and hold that exact text $z$ fixed across four evaluation layouts:
 \begin{itemize}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{Direct:} $[x] \to y$, with no thought.
-  \item \textbf{Inline:} $[x, \texttt{ <think>} z \texttt{</think>}] \to y$, ending directly at \texttt{</think>} with no trailing space to avoid double-space tokenization collisions on words like \texttt{" Paris"}.
-  \item \textbf{Repeated prompt:} $[x, \texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, repeating the prompt after an inline thought to restore adjacency between $x$ and $y$.
-  \item \textbf{Thought first:} $[\texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, placing the same thought before the prompt as temporary background context.
-  Like GenRead \citep{yu2023genread}, the context is plain text generated from the question rather than continuous hidden vectors \citep{hao2025coconut,tang2026looprpt}.
+  \item \textbf{Direct:} $[x] \to y$, without a thought.
+  \item \textbf{Inline:} $[x, \texttt{ <think>} z \texttt{</think>}] \to y$, ending directly at \texttt{</think>} with no trailing space so leading-space subword tokens do not suffer whitespace collisions.
+  \item \textbf{Repeated prompt:} $[x, \texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, repeating $x$ after the inline thought to restore prompt-answer adjacency.
+  \item \textbf{Thought first:} $[\texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, placing the same thought before $x$ as temporary background context, in the spirit of GenRead \citep{yu2023genread}.
 \end{itemize}
-We evaluate all four layouts on $100$ GSM8K test problems and $100$ everyday English cloze prompts (hereafter \emph{Cloze-100}: $50$ standard plus $50$ unseen items, Appendix~\ref{app:details}) across four model families spanning $1.5\text{B}$ to $14.7\text{B}$ parameters.
+We report $95\%$ Wilson confidence intervals for all binary proportions and exact two-sided McNemar tests with a $12$-test Bonferroni correction across the three primary layout contrasts in four families.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig1_placement_echo_4fam.pdf}
-  \caption{\textbf{Zero-shot 4-family placement comparison and repeated-prefix tag echo.}
-  \textbf{(a)} Holding the generated thought $z$ fixed, placing the thought before the prompt beats both inline placement ($+12$ to $+37\,$pp) and repeating the prompt after the thought ($+13$ to $+31\,$pp; all adjusted $p$-values were at most $0.003$ across $12$ comparisons) on GSM8K-100 across all four families.
-  \textbf{(b)} Share of prompts where the top predicted next token at the answer boundary is the opening \texttt{<} tag. Repeating $x$ after an inline thought triggers $55\%$--$100\%$ tag echo, whereas moving the thought before the prompt cuts echo to $0/100$ on all four families.}
+  \caption{\textbf{Zero-shot four-family placement accuracy and repeated-prefix tag echo (\texttt{EXP-024}, $n{=}100$ GSM8K, $95\%$ Wilson CIs).}
+  \textbf{(a)} Holding the generated thought $z$ fixed, placing the thought before the prompt beats both inline placement ($+12$ to $+37\,$pp) and repeating the prompt ($+13$ to $+31\,$pp; all Bonferroni-adjusted McNemar $p \le 0.003$) across all four families.
+  \textbf{(b)} Share of GSM8K prompts where \texttt{<} is the top-1 predicted next token at the answer boundary. Repeating the prompt triggers $55.0\%$ to $100.0\%$ tag echo, while moving the thought first eliminates echo ($0/100$, CI $[0.0, 3.7]\%$) in every family.}
   \label{fig:placement_4fam}
 \end{figure*}
 
-\subsection{Why Repeating the Prompt Fails: Tag Echo}
-Table~\ref{tab:placement_4fam} and Figure~\ref{fig:placement_4fam} report accuracy and next-token echo rates across all four families.
-Avoiding trailing-space collisions after \texttt{</think>} does not rescue zero-shot inline placement.
-Cloze-100 collapses to $1.0\%$ on both base models (\texttt{Qwen-1.5B} and \texttt{SmolLM2-1.7B}) and drops to $44.0\%$ (\texttt{Llama-8B}) and $59.0\%$ (\texttt{Phi-4}), while GSM8K falls to $1.0\%$--$20.0\%$.
+\subsection{Why Repeating the Prompt Fails}
+Table~\ref{tab:placement_4fam} and Figure~\ref{fig:placement_4fam} summarize accuracy and next-token echo rates.
+Removing trailing spaces after \texttt{</think>} does not rescue zero-shot inline placement.
+Cloze-100 drops to $1.0\%$ ($[0.2, 5.4]\%$) on both base models and falls to $44.0\%$ on \texttt{Llama-3.1-8B-Instruct} and $59.0\%$ on \texttt{Phi-4-14B}.
+GSM8K-100 remains at $1.0\%$ to $20.0\%$.
 
-Repeating the prompt after the thought partially rescues Cloze-100 on the two instruction-tuned models ($82.0\%$ on \texttt{Llama-8B} and $87.0\%$ on \texttt{Phi-4}, within $3$--$6\,$pp of thought-first, adjusted $p \ge 0.84$).
-Base models remain severely degraded ($31.0\%$ on \texttt{Qwen-1.5B}, $54.0\%$ on \texttt{SmolLM2-1.7B}).
-On GSM8K-100, repeating the prompt collapses \emph{every} family: $0.0\%$ on \texttt{Qwen-1.5B}, $0.0\%$ on \texttt{SmolLM2-1.7B}, $22.0\%$ on \texttt{Llama-8B}, and $27.0\%$ on \texttt{Phi-4}.
+Repeating $x$ after the thought recovers most of Cloze-100 on the two instruction-tuned models ($82.0\%$ on \texttt{Llama-8B} and $87.0\%$ on \texttt{Phi-4}, within $3$ to $6\,$pp of thought-first, adjusted $p \ge 0.84$), while leaving the base models depressed ($31.0\%$ on \texttt{Qwen-1.5B}, $54.0\%$ on \texttt{SmolLM2-1.7B}).
+On GSM8K-100, repeating the prompt fails across every family: $0.0\%$ on \texttt{Qwen-1.5B}, $0.0\%$ on \texttt{SmolLM2-1.7B}, $22.0\%$ on \texttt{Llama-8B}, and $27.0\%$ on \texttt{Phi-4}.
 
-Inspecting the first-token predictions at the answer boundary shows why (Figure~\ref{fig:placement_4fam}b).
-In the repeated-prompt layout $[x, \texttt{<think>} \dots, x]$, the end of the second copy of $x$ matches the earlier copy of $x$ that was followed by \texttt{<think>}.
-As a result, the opening \texttt{<} token becomes the top prediction on \textbf{99\%} (\texttt{Qwen-1.5B}), \textbf{100\%} (\texttt{SmolLM2-1.7B}), \textbf{69\%} (\texttt{Llama-8B}), and \textbf{55\%} (\texttt{Phi-4}) of GSM8K prompts.
-Greedy decoding therefore emits another thought tag instead of starting the answer.
-Moving the identical thought before the prompt removes the repeated prefix structurally.
-Top-1 \texttt{<} echo drops to \textbf{0\%} across all four families, Cloze-100 reaches $85.0\%$--$93.0\%$, and GSM8K rises to $31.0\%$, $13.0\%$, $45.0\%$, and $57.0\%$ ($+13$ to $+31\,$pp over repeating the prompt; all adjusted $p \le 0.003$).\footnote{We apply a $12$-test Bonferroni adjustment over the $3$ primary placement contrasts across $4$ families (out of $20$ logged contrasts).}
+Inspecting next-token probabilities at the answer boundary explains this collapse (Figure~\ref{fig:placement_4fam}b).
+Under the repeated-prompt layout, the opening \texttt{<} token becomes the top-1 prediction on $99.0\%$ ($[94.6, 99.8]\%$, mean $p{=}0.864$) of GSM8K prompts in \texttt{Qwen-1.5B}, $100.0\%$ ($[96.3, 100.0]\%$, mean $p{=}0.879$) in \texttt{SmolLM2-1.7B}, $69.0\%$ ($[59.4, 77.2]\%$, mean $p{=}0.426$) in \texttt{Llama-8B}, and $55.0\%$ ($[45.2, 64.4]\%$, mean $p{=}0.452$) in \texttt{Phi-4}.
+Greedy decoding therefore re-emits a thought tag instead of starting the answer.
+Moving the identical thought before the prompt removes the repeated prefix structurally: top-1 \texttt{<} echo drops to $0.0\%$ ($[0.0, 3.7]\%$) in all four families, Cloze-100 reaches $85.0\%$ to $93.0\%$, and GSM8K-100 rises to $31.0\%$, $13.0\%$, $45.0\%$, and $57.0\%$ ($+13$ to $+31\,$pp over repeated prompt, all adjusted $p \le 0.003$).
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{4-family zero-shot placement and tag-echo rates ($n{=}100$ GSM8K / $n{=}100$ Cloze).} Same generated thought $z$ across all non-direct rows. Placing the thought first cuts \texttt{<} echo to $0\%$ on $4/4$ families and leads GSM8K on every family.}
+  \caption{\textbf{Four-family zero-shot placement accuracy and tag echo (\texttt{EXP-024}, $n{=}100$ GSM8K / $n{=}100$ Cloze).} Values are percentages with $95\%$ Wilson CIs in brackets. The same thought $z$ is held fixed across all non-direct rows.}
   \label{tab:placement_4fam}
   \scriptsize
-  \setlength{\tabcolsep}{2.3pt}
+  \setlength{\tabcolsep}{2.2pt}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
-    \textbf{Benchmark / Layout} & \textbf{Q-1.5B} & \textbf{Smol-1.7B} & \textbf{L-8B} & \textbf{Phi-4} \\
+    \textbf{Metric / Layout} & \textbf{Q-1.5B} & \textbf{Smol-1.7B} & \textbf{L-8B} & \textbf{Phi-4} \\
     \midrule
-    GSM8K Direct & 12.0 & 9.0 & 11.0 & 38.0 \\
-    GSM8K Inline & 7.0 & 1.0 & 15.0 & 20.0 \\
-    GSM8K Repeated prompt & 0.0 & 0.0 & 22.0 & 27.0 \\
-    GSM8K \textbf{Thought first} & \textbf{31.0} & \textbf{13.0} & \textbf{45.0} & \textbf{57.0} \\
+    \multicolumn{5}{@{}l}{\emph{GSM8K-100 Exact Match (\%)}} \\
+    Direct & 12.0 {\tiny[7.0,19.8]} & 9.0 {\tiny[4.8,16.2]} & 11.0 {\tiny[6.3,18.6]} & 38.0 {\tiny[29.1,47.8]} \\
+    Inline & 7.0 {\tiny[3.4,13.7]} & 1.0 {\tiny[0.2,5.4]} & 15.0 {\tiny[9.3,23.3]} & 20.0 {\tiny[13.3,28.9]} \\
+    Repeated prompt & 0.0 {\tiny[0.0,3.7]} & 0.0 {\tiny[0.0,3.7]} & 22.0 {\tiny[15.0,31.1]} & 27.0 {\tiny[19.3,36.4]} \\
+    \textbf{Thought first} & \textbf{31.0} {\tiny[22.8,40.6]} & \textbf{13.0} {\tiny[7.8,21.0]} & \textbf{45.0} {\tiny[35.6,54.8]} & \textbf{57.0} {\tiny[47.2,66.3]} \\
     \midrule
-    Cloze-100 Inline & 1.0 & 1.0 & 44.0 & 59.0 \\
-    Cloze-100 Repeated prompt & 31.0 & 54.0 & 82.0 & 87.0 \\
-    Cloze-100 \textbf{Thought first} & \textbf{86.0} & \textbf{90.0} & \textbf{85.0} & \textbf{93.0} \\
+    \multicolumn{5}{@{}l}{\emph{Cloze-100 Accuracy (\%)}} \\
+    Direct & 76.0 {\tiny[66.8,83.3]} & 85.0 {\tiny[76.7,90.7]} & 89.0 {\tiny[81.4,93.7]} & 94.0 {\tiny[87.5,97.2]} \\
+    Inline & 1.0 {\tiny[0.2,5.4]} & 1.0 {\tiny[0.2,5.4]} & 44.0 {\tiny[34.7,53.8]} & 59.0 {\tiny[49.2,68.1]} \\
+    Repeated prompt & 31.0 {\tiny[22.8,40.6]} & 54.0 {\tiny[44.3,63.4]} & 82.0 {\tiny[73.3,88.3]} & 87.0 {\tiny[79.0,92.2]} \\
+    \textbf{Thought first} & \textbf{86.0} {\tiny[77.9,91.5]} & \textbf{90.0} {\tiny[82.6,94.5]} & \textbf{85.0} {\tiny[76.7,90.7]} & \textbf{93.0} {\tiny[86.3,96.6]} \\
     \midrule
-    Top-1 \texttt{<} Echo (repeated) & 99\% & 100\% & 69\% & 55\% \\
-    Top-1 \texttt{<} Echo (\textbf{thought first}) & \textbf{0\%} & \textbf{0\%} & \textbf{0\%} & \textbf{0\%} \\
+    \multicolumn{5}{@{}l}{\emph{GSM8K Top-1 \texttt{<} Tag Echo (\%)}} \\
+    Repeated prompt & 99.0 {\tiny[94.6,99.8]} & 100.0 {\tiny[96.3,100]} & 69.0 {\tiny[59.4,77.2]} & 55.0 {\tiny[45.2,64.4]} \\
+    \textbf{Thought first} & \textbf{0.0} {\tiny[0.0,3.7]} & \textbf{0.0} {\tiny[0.0,3.7]} & \textbf{0.0} {\tiny[0.0,3.7]} & \textbf{0.0} {\tiny[0.0,3.7]} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Causal Induction-Head Ablation}
+\section{Arbitrary-Token \texorpdfstring{$X$}{X}-Echo Control}
+\label{sec:xcontrol}
+
+\subsection{Separating General Prefix Copying from Tag Semantics}
+Because \texttt{<think>} is a familiar reasoning delimiter in post-training data, tag echo in Section~\ref{sec:placement} admits two competing explanations.
+Under a \emph{tag-specific hypothesis}, models repeat \texttt{<} because post-training taught them to emit \texttt{<think>} blocks after questions.
+Under a \emph{general prefix-copying hypothesis}, any token $X$ placed after the first copy of a prefix $P$ will be copied after a second copy of $P$ via induction: $[P, X, M, \text{sep}, P] \to X$.
+
+To test these hypotheses directly (\texttt{EXP-098}, Test~1), we evaluate \texttt{Llama-3.1-8B-Instruct} and \texttt{Qwen2.5-7B-Instruct} on GSM8K-100 and Cloze-100 while replacing \texttt{<think>} with two non-markup token banks filtered per tokenizer to exact single-token strings with leading whitespace and zero overlap with Cloze text:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Arbitrary concrete tokens $X$} ($15$ tokens, such as \texttt{" quartz"}, \texttt{" velvet"}, \texttt{" marble"}, \texttt{" lantern"}, \texttt{" anchor"}). Mean direct baseline probability $p_0(X \mid P)$ is $2.05{\times}10^{-8}$ to $3.01{\times}10^{-7}$ across all four model-suite cells (more than four orders of magnitude below $0.01$).
+  \item \textbf{Neutral continuation words $W$} ($16$ ordinary adverbs, such as \texttt{" perhaps"}, \texttt{" however"}, \texttt{" indeed"}, \texttt{" certainly"}), neither markup tags nor gold answers.
+\end{enumerate}
+For each item $i$ with prompt tokens $P_i$ and intact greedy thought $M_i$, we pair the repeated sequence $[P_i, X_i, M_i, \text{sep}, P_i]$ against a non-repeated control $[Q_i, X_i, M_i, \text{sep}, P_i]$, where $Q_i$ is built from a distinct prompt with final two tokens strictly different from $P_i$ and trimmed or extended so $\mathrm{len}(Q_i) = \mathrm{len}(P_i)$ identically.
+This guarantees $100\%$ exact position match: total sequence length, absolute index of $X_i$, and distance from $X_i$ to the prediction boundary are identical across repeated and non-repeated runs.
+We also evaluate a thought-first control $[X_i, M_i, \text{sep}, P_i]$ and a matched \texttt{<think>} reference pair.
+Our primary statistic is the paired probability lift $\Delta p_{\text{lift}}(X) = \frac{1}{n}\sum_i [p(X_i \mid \text{Rep}_i) - p(X_i \mid \text{NonRep}_i)]$, with $95\%$ paired bootstrap CIs ($B{=}2000$).
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figs/fig2_exp037_causal_ablation.pdf}
-  \caption{\textbf{Disabling prefix-copying heads selected on separate random sequences vs.\ $3$-seed layer-matched random heads (eager attention).}
-  \textbf{(a)} Setting the top $K$ prefix-copying heads to zero cuts top-1 \texttt{<} echo sharply on both \texttt{Qwen2.5-1.5B} ($100\%{\to}32\%$ at $K{=}8$ vs.\ $94.3\%$ random) and \texttt{SmolLM2-1.7B} ($100\%{\to}11\%$ at $K{=}32$ vs.\ $99.0\%$ random).
-  \textbf{(b)} Disabling $K{=}8$ heads recovers $50\%$--$61\%$ of the intact GSM8K gap while leaving the thought-first control nearly intact, whereas disabling $K{=}32$ heads hurts thought-first math ($23\%{\to}4\%$ Qwen; $14\%{\to}8\%$ SmolLM2).}
-  \label{fig:ablation}
+  \includegraphics[width=\textwidth]{figs/fig2_exp098_x_echo_control.pdf}
+  \caption{\textbf{Arbitrary-token $X$-echo control vs.\ neutral words $W$ and \texttt{<think>} reference (\texttt{EXP-098} Test~1, $n{=}100$ each, $95\%$ paired bootstrap CIs).}
+  Replacing \texttt{<think>} with arbitrary single tokens $X$ ($p_0 \le 3.0{\times}10^{-7}$) produces massive repeated-minus-non-repeated probability lifts on both GSM8K-100 ($+59.5\,$pp Llama, $+28.6\,$pp Qwen) and Cloze-100 ($+29.4\,$pp Llama, $+26.7\,$pp Qwen), while the thought-first layout keeps $p(X) < 0.02\%$.}
+  \label{fig:xcontrol}
 \end{figure*}
 
-\subsection{Finding and Disabling Prefix-Copying Heads}
-Next-token probabilities alone cannot prove that transformer \emph{induction heads} \citep{olsson2022induction} (attention heads that look back to an earlier copy of the current tokens and copy whatever followed it) cause tag echo.
-Nor can they tell how much of the accuracy drop comes from echo rather than other disruption from repeating the prompt.
-We therefore run a causal ablation on two distinct architectures: \texttt{Qwen2.5-1.5B} ($28$ layers $\times$ $12$ heads $= 336$ heads) and \texttt{SmolLM2-1.7B} ($24$ layers $\times$ $32$ heads $= 768$ heads).
-Both models run with exact eager attention so we can read per-head attention weights directly.
+\subsection{Results: General Prefix Copying Drives the Echo}
+Table~\ref{tab:exp098_t1} and Figure~\ref{fig:xcontrol} show clear support for general prefix-copying induction across both models and both suites.
+On GSM8K-100, repeating the prefix lifts arbitrary token $X$ probability by \textbf{$+59.5\,$pp} ($[+54.5, +64.4]$, Top-1 $+84.0\,$pp) on \texttt{Llama-3.1-8B-Instruct} and \textbf{$+28.6\,$pp} ($[+23.0, +34.3]$, Top-1 $+40.0\,$pp) on \texttt{Qwen2.5-7B-Instruct}.
+On Cloze-100, the same $X$ lift is \textbf{$+29.4\,$pp} ($[+25.2, +33.7]$, Top-1 $+38.0\,$pp) on Llama and \textbf{$+26.7\,$pp} ($[+19.8, +33.7]$, Top-1 $+30.0\,$pp) on Qwen.
+By contrast, non-repeated prefixes keep $p(X) \le 0.06\%$, and the thought-first layout keeps $p(X) < 0.02\%$ with $0\%$ Top-1 $X$ predictions everywhere.
 
-First, we locate induction heads on a separate calibration set of $32$ repeated random-token sequences $[s, s]$ of length $L{=}40$, with zero overlap with GSM8K or Cloze.
-We score each head $(l, h)$ by its mean attention weight on the token immediately following the earlier match, $\text{attn}_{l,h}[i, i{-}L{+}1]$, across positions $i \in [40, 78]$.
-Both models show sharp induction heads: top scores reach $0.991$ (\texttt{L14H3}), $0.969$ (\texttt{L19H3}), and $0.919$ (\texttt{L19H5}) in \texttt{Qwen2.5-1.5B}, and $0.956$ (\texttt{L12H21}), $0.924$ (\texttt{L12H2}), and $0.874$ (\texttt{L10H1}) in \texttt{SmolLM2-1.7B}.
+Relative to the matched \texttt{<think>} reference lift, $X$-echo achieves ratios of $0.65\times$ on Qwen GSM8K ($+28.6$ vs.\ $+44.2\,$pp) and $1.40\times$ on Llama GSM8K ($+59.5$ vs.\ $+42.4\,$pp).
+On Cloze-100, the $X$-to-tag ratios are larger ($4.43\times$ on Qwen, $3.92\times$ on Llama) partly because the Cloze \texttt{<think>} reference lift is small ($+6.0\,$pp Qwen, $+7.5\,$pp Llama).
+Citing GSM8K ratios alongside Cloze makes clear that the result is not a small-denominator artifact: arbitrary concrete nouns copy at $65\%$ to $140\%$ of the full \texttt{<think>} echo strength even on long GSM8K prompts.
 
-Second, holding the intact greedy thoughts fixed, we zero out the outputs of the top $K$ induction heads ($K \in \{4, 8, 16, 32\}$ disabled heads) before each layer's output projection on GSM8K-100 ($16$-token greedy decode) and Cloze-100.
-At each $K$, we compare against two controls: (i) \textbf{$3$ seeds of layer-matched random heads} (matching per-layer counts while excluding the top $K$ where enough other heads exist; at Qwen $K{=}32$, dense induction layers include $5$ top-ranked heads per draw), and (ii) the \textbf{thought-first control} with the same $K$ heads disabled to measure collateral damage.
-
-\subsection{Echo Drops Sharply, but Disabling 32 Heads Hurts Math}
-Table~\ref{tab:exp037} and Figure~\ref{fig:ablation} show two clear findings across both architectures.
-Under intact eager attention, the repeated-prompt layout produces $100.0\%$ top-1 \texttt{<} echo (mean next-token probability $P(\texttt{<}){=}0.851$ on Qwen and $0.876$ on SmolLM2) and $0.0\%$ GSM8K accuracy on both models.
-By contrast, the intact thought-first layout has $0.0\%$ echo, $23.0\%$ GSM8K on Qwen, $14.0\%$ GSM8K on SmolLM2, and $87.0\%$ Cloze on both.
-Qwen's intact thought-first score is $23.0\%$ here versus $31.0\%$ in Table~\ref{tab:placement_4fam} because this run uses eager attention and a $16$-token decode cap rather than Section~2's default scaled dot-product attention and $10$-token cap.
-
-\begin{itemize}
-  \setlength{\itemsep}{1pt}
-  \setlength{\parskip}{0pt}
-  \item \textbf{Prefix-copying heads causally drive echo and part of the accuracy drop.}
-  On \texttt{Qwen2.5-1.5B}, disabling $K{=}8$ induction heads ($2.4\%$ of all heads) cuts echo from $100.0\%$ to \textbf{32.0\%} ($P(\texttt{<}){=}0.261$), compared with $94.3\%$ ($[89,95,99]\%$, $P(\texttt{<}){=}0.687$) for layer-matched random heads (\textbf{$-62.3\,$pp}).
-  GSM8K rises from $0.0\%$ to \textbf{14.0\%} ($61\%$ of the intact thought-first score, vs.\ $1.7\%$ random) and Cloze rises from $45.0\%$ to \textbf{82.0\%} (\textbf{87.0\%} at $K{=}16$, vs.\ $55.0\%$ random), while thought-first accuracy stays near intact ($21.0\%$ GSM8K, $90.0\%$ Cloze).
-  On \texttt{SmolLM2-1.7B} ($768$ heads), $K{=}8$ ($1.0\%$ of heads) cuts echo to $68.0\%$ (vs.\ $100.0\%$ random) and lifts GSM8K from $0.0\%$ to \textbf{7.0\%} (half of intact thought-first $14.0\%$, vs.\ $0.0\%$ random on $3/3$ seeds).
-  At $K{=}32$ ($4.2\%$ of heads), echo falls to \textbf{11.0\%} ($P(\texttt{<}){=}0.127$) versus $99.0\%$ random (\textbf{$-88.0\,$pp}), and Cloze rises from $52.0\%$ to $72.0\%$ (vs.\ $43.0\%$ random).
-  \item \textbf{Disabling many heads causes collateral damage that moving the thought avoids.}
-  At $K{=}32$ ($9.5\%$ of heads), \texttt{Qwen2.5-1.5B} collapses on GSM8K in \emph{both} the repeated-prompt layout ($1.0\%$) and the thought-first control ($23.0\%{\to}4.0\%$).
-  \texttt{SmolLM2} at $K{=}32$ also drops on thought-first GSM8K ($14.0\%{\to}8.0\%$).
-  Even at $K{=}8$, $39\%$--$50\%$ of the intact GSM8K gap remains unrecovered, and zero-ablation alone cannot separate residual prompt-repetition effects from lost general copying ability.
-  Moving the thought before the prompt removes the repeated prefix structurally, cutting echo to $0.0\%$ while keeping every head intact.
-\end{itemize}
+Neutral continuation words $W$ show equally strong lifts ($+31.5\,$pp to $+53.9\,$pp; Top-1 $+36.0\,$pp to $+81.0\,$pp).
+This pattern aligns with the dual-route view of induction \citep{feucht2025dualroute}: verbatim token-level induction copies arbitrary surface tokens $X$ even when semantically incoherent after a math question, while ordinary continuation words $W$ can additionally engage concept-level copying on prose cloze items ($+42.4\,$pp to $+46.0\,$pp vs.\ $+26.7\,$pp to $+29.4\,$pp for $X$).
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Disabling top $K$ induction heads ($n{=}100$ GSM8K / $n{=}100$ Cloze, eager attention).} Top $K$ heads vs.\ $3$-seed layer-matched random heads on the repeated-prompt layout, plus the thought-first control.}
-  \label{tab:exp037}
+  \caption{\textbf{Arbitrary-token $X$-echo control (\texttt{EXP-098} Test~1, $n{=}100$ per cell, $100\%$ exact position match).} All values are in percent (\textbf{Rep}, \textbf{Prep}) or percentage points (\textbf{Lift $\Delta p$} with $95\%$ paired bootstrap CIs, $B{=}2000$, and \textbf{Top-1} lift).}
+  \label{tab:exp098_t1}
   \scriptsize
   \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lllcccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Suite} & \textbf{Token} & \textbf{Rep (\%)} & \textbf{Lift $\Delta p$ (pp) [95\% CI]} & \textbf{Top-1} & \textbf{Prep (\%)} \\
+    \midrule
+    \texttt{Qwen-7B} & GSM8K & Arb.\ $X$ & 28.6 & $+28.6$ {\tiny[+23.0,+34.3]} & $+40.0$ & 0.00 \\
+     & GSM8K & Word $W$ & 31.5 & $+31.5$ {\tiny[+24.9,+38.7]} & $+36.0$ & 0.00 \\
+     & GSM8K & \texttt{<think>} & 44.9 & $+44.2$ {\tiny[+38.1,+50.7]} & $+53.0$ & 0.01 \\
+     & Cloze & Arb.\ $X$ & 26.7 & $+26.7$ {\tiny[+19.8,+33.7]} & $+30.0$ & 0.02 \\
+     & Cloze & Word $W$ & 47.8 & $+46.0$ {\tiny[+38.7,+53.3]} & $+57.0$ & 0.33 \\
+     & Cloze & \texttt{<think>} & 7.4 & $+6.0$ {\tiny[+3.2,+8.9]} & $+7.0$ & 1.45 \\
+    \midrule
+    \texttt{Llama-8B} & GSM8K & Arb.\ $X$ & 59.5 & $+59.5$ {\tiny[+54.5,+64.4]} & $+84.0$ & 0.00 \\
+     & GSM8K & Word $W$ & 53.9 & $+53.9$ {\tiny[+48.6,+58.9]} & $+81.0$ & 0.00 \\
+     & GSM8K & \texttt{<think>} & 42.5 & $+42.4$ {\tiny[+37.4,+47.5]} & $+69.0$ & 0.06 \\
+     & Cloze & Arb.\ $X$ & 29.4 & $+29.4$ {\tiny[+25.2,+33.7]} & $+38.0$ & 0.00 \\
+     & Cloze & Word $W$ & 43.7 & $+42.4$ {\tiny[+37.5,+47.0]} & $+57.0$ & 0.09 \\
+     & Cloze & \texttt{<think>} & 11.5 & $+7.5$ {\tiny[+5.7,+9.3]} & $+3.0$ & 1.99 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Causal Induction-Head Ablation from \texorpdfstring{$1.5\text{B}$ to $8\text{B}$}{1.5B to 8B}}
+\label{sec:ablation}
+
+\subsection{Disjoint Localization and Zero-Ablation Protocol}
+Observational probability lifts cannot prove that standard prefix-matching induction heads \citep{olsson2022induction} causally drive tag echo and $X$-echo, nor can they measure how much task accuracy returns once echo is suppressed.
+We therefore run causal head ablation across four architectures: two $7\text{B}$ to $8\text{B}$ instruction-tuned models (\texttt{Llama-3.1-8B-Instruct} with $32{\times}32{=}1024$ heads; \texttt{Qwen2.5-7B-Instruct} with $28{\times}28{=}784$ heads; \texttt{EXP-098} Test~2) and two $1.5\text{B}$ to $1.7\text{B}$ base models (\texttt{Qwen2.5-1.5B} with $28{\times}12{=}336$ heads; \texttt{SmolLM2-1.7B} with $24{\times}32{=}768$ heads; \texttt{EXP-037}).
+
+In every model, we localize induction heads on a disjoint calibration set of $32$ repeated random-token sequences $[s, s]$ of segment length $L{=}40$, with zero overlap with GSM8K or Cloze.
+Using exact eager attention, we score each head $(l, h)$ by its mean attention weight on the token immediately following the earlier copy, $\text{attn}_{l,h}[i, i{-}L{+}1]$, over $i \in [40, 78]$.
+All four models contain sharp induction heads with top scores between $0.946$ and $0.991$ (full top-$8$ lists in Appendix~\ref{app:details}).
+
+Holding intact greedy thoughts fixed, we attach forward pre-hooks to zero the top $K$ induction heads before each layer's \texttt{self\_attn.o\_proj} output projection across $K \in \{0, 2, 4, 8, 16, 32\}$ in \texttt{EXP-098} and $K \in \{0, 4, 8, 16, 32\}$ in \texttt{EXP-037}.
+At $K{=}0$, zero hooks are registered and outputs match the intact baseline identically (max diff $0.0$).
+At every $K > 0$, we compare against two controls: (i) \textbf{$3$ seeds of layer-matched random heads} (matching per-layer counts while excluding the top $K$ where layer capacity permits), and (ii) the \textbf{thought-first layout} under the same $K$ ablated heads to measure collateral accuracy damage.
+All ablations use zero-ablation (\texttt{ablation\_mode=zero}); we did not run mean-ablation, and the Test~2 $X$-echo sweep ran on Cloze-100 only.
+In \texttt{EXP-098}, the summary log records three-seed random means without per-seed standard deviations (whereas \texttt{EXP-037} logs each seed).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig3_exp098_fullk_ablation.pdf}
+  \caption{\textbf{Full-$K$ causal induction-head ablation on \texttt{Llama-3.1-8B-Instruct} and \texttt{Qwen2.5-7B-Instruct} (\texttt{EXP-098} Test~2, zero-ablation, $n{=}100$ GSM8K / $n{=}100$ Cloze, $3$-seed layer-matched random controls).}
+  \textbf{Top:} Ablating top-$K$ induction heads suppresses both GSM8K \texttt{<} tag echo and Cloze $X$-echo lift across both models, with a slight non-monotonic rebound at $K{=}16/32$ on Llama and a random-control spike at $K{=}4$ on Qwen.
+  \textbf{Bottom:} On Llama, $K{=}4$ and $K{=}8$ double repeated-prompt GSM8K ($22\% \to 44\%/43\%$) without hurting thought-first GSM8K, whereas $K{=}32$ inflicts $-14.0\,$pp thought-first collateral ($46\% \to 32\%$). On Qwen-7B, $K{=}32$ shows no selective thought-first collateral ($27\% \to 25\%$ vs.\ $20\%$ random).}
+  \label{fig:exp098_ablation}
+\end{figure*}
+
+\subsection{Full-\texorpdfstring{$K$}{K} Causal Control at \texorpdfstring{$7\text{B}$ to $8\text{B}$}{7B to 8B} Scale (\texorpdfstring{\texttt{EXP-098}}{EXP-098})}
+Table~\ref{tab:exp098_t2} and Figure~\ref{fig:exp098_ablation} report the complete $K \in \{0, 2, 4, 8, 16, 32\}$ sweep on \texttt{Llama-3.1-8B-Instruct} and \texttt{Qwen2.5-7B-Instruct}.
+At $K{=}0$, \texttt{Llama-3.1-8B-Instruct} reproduces \texttt{EXP-024} closely: repeated-prompt tag echo is $69.0\%$ ($[59.4, 77.2]\%$), repeated-prompt GSM8K is $22.0\%$ ($[15.0, 31.1]\%$), and thought-first GSM8K is $46.0\%$ ($[36.6, 55.7]\%$, vs.\ $45.0\%$ in \texttt{EXP-024}).
+
+\medskip
+\noindent\textbf{Llama-3.1-8B-Instruct.}
+Zeroing just $K{=}4$ induction heads ($0.39\%$ of $1024$ heads) drops repeated-prompt tag echo from $69.0\%$ to \textbf{$17.0\%$} ($[10.9, 25.5]\%$, vs.\ $67.7\%$ random, $-50.7\,$pp) and cuts Cloze $X$-echo lift from $+29.4\,$pp to \textbf{$+4.4\,$pp} ($[+2.9, +5.9]$, vs.\ $+28.6\,$pp random).
+At $K{=}8$ ($0.78\%$ of heads), echo reaches its trough: \textbf{$7.0\%$} ($[3.4, 13.7]\%$) tag echo versus $70.7\%$ random (\textbf{$-63.7\,$pp}) and \textbf{$+3.2\,$pp} ($[+2.1, +4.5]$) Cloze $X$-echo versus $+29.1\,$pp random (\textbf{$-25.9\,$pp}).
+Simultaneously, repeated-prompt GSM8K accuracy \textbf{doubles} from $22.0\%$ to \textbf{$44.0\%$} ($[34.7, 53.8]\%$) at $K{=}4$ and \textbf{$43.0\%$} ($[33.7, 52.8]\%$) at $K{=}8$ (vs.\ $22.3\%$ and $20.7\%$ random), nearly matching the intact thought-first baseline ($46.0\%$) with zero thought-first collateral ($48.0\%$ and $47.0\%$ GSM8K; $87.0\%$ Cloze).
+
+At $K{=}16$ and $K{=}32$, two effects appear.
+First, echo rebounds slightly after the $K{=}8$ trough ($14.0\%$ and $11.0\%$ tag echo; $+9.0\,$pp and $+10.1\,$pp Cloze $X$-echo) as lower-scoring heads (scores down to $0.170$) are zeroed.
+Second, repeated-prompt GSM8K regresses from $44.0\%$ to $36.0\%$ at $K{=}32$, and thought-first GSM8K drops from $46.0\%$ to \textbf{$32.0\%$} ($[23.7, 41.7]\%$, \textbf{$-14.0\,$pp} vs.\ intact and \textbf{$-11.3\,$pp} vs.\ random $43.3\%$), while thought-first Cloze stays flat at $88.0\%$.
+
+\medskip
+\noindent\textbf{Qwen2.5-7B-Instruct.}
+Induction-head ablation also suppresses both echo metrics on \texttt{Qwen2.5-7B-Instruct}, though with a wider $K$ profile.
+Repeated-prompt tag echo falls monotonically from $54.0\%$ ($[44.3, 63.4]\%$) at $K{=}0$ to $49.0\%$ ($K{=}2$), $42.0\%$ ($K{=}4$), $15.0\%$ ($K{=}8$ and $K{=}16$), and \textbf{$2.0\%$} ($[0.6, 7.0]\%$) at $K{=}32$ (\textbf{$-41.0\,$pp} vs.\ random $43.0\%$).
+Cloze $X$-echo lift drops monotonically from $+26.7\,$pp to $+20.1$, $+13.0$, $+12.2$, $+10.0$, and $+6.4\,$pp ($[+3.1, +9.9]$ at $K{=}32$, $-16.9\,$pp vs.\ random $+23.3\,$pp).
+Repeated-prompt GSM8K rises from $13.0\%$ ($[7.8, 21.0]\%$) to $22.0\%$ ($K{=}8$) and $21.0\%$ ($K{=}16$) before dipping to $18.0\%$ at $K{=}32$ (vs.\ $12.3\%$ random).
+
+Two nuances on \texttt{Qwen2.5-7B-Instruct} deserve explicit note.
+First, at $K{=}4$, random-head ablation raises tag echo from $54.0\%$ to $70.3\%$, which inflates the $-28.3\,$pp top-$K$-minus-random contrast compared with the $-12.0\,$pp drop from intact.
+At $K{=}8, 16, 32$, however, top-$K$ ablation beats both intact ($-39.0$, $-39.0$, $-52.0\,$pp) and random ($-26.7$, $-33.7$, $-41.0\,$pp) by wide margins.
+Second, on intact \texttt{Qwen2.5-7B-Instruct}, thought-first beats repeated prompt on GSM8K ($27.0\%$ vs.\ $13.0\%$) but trails on Cloze-100 ($67.0\%$ vs.\ $78.0\%$), showing that placement gains depend on task structure as well as echo suppression.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Full-$K$ induction-head ablation on $7\text{B}$ to $8\text{B}$ models (\texttt{EXP-098} Test~2, zero-ablation, $n{=}100$ GSM8K / $n{=}100$ Cloze).} Each cell shows Top-$K$ / $3$-seed Random-$K$ mean. \textbf{Rep}: repeated prompt; \textbf{First}: thought-first control.}
+  \label{tab:exp098_t2}
+  \scriptsize
+  \setlength{\tabcolsep}{1.6pt}
+  \begin{tabular}{@{}lc|cccc|c@{}}
+    \toprule
+    \textbf{Model} & $K$ & \textbf{Tag Echo} & \textbf{X-Clz (pp)} & \textbf{Rep GSM} & \textbf{First GSM} & \textbf{First Clz} \\
+    \midrule
+    \texttt{Qwen-7B} & 0 & 54.0 / 54.0 & +26.7 / +26.7 & 13.0 / 13.0 & 27.0 / 27.0 & 67.0 / 67.0 \\
+    ($784$ heads) & 2 & 49.0 / 47.0 & +20.1 / +26.4 & 17.0 / 15.7 & 25.0 / 24.3 & 68.0 / 67.0 \\
+     & 4 & 42.0 / 70.3 & +13.0 / +28.5 & 15.0 / 14.3 & 26.0 / 25.7 & 65.0 / 68.7 \\
+     & 8 & 15.0 / 41.7 & +12.2 / +24.9 & \textbf{22.0} / 16.0 & 26.0 / 24.7 & 69.0 / 69.0 \\
+     & 16 & 15.0 / 48.7 & +10.0 / +25.4 & 21.0 / 17.0 & 27.0 / 25.3 & 73.0 / 70.0 \\
+     & 32 & \textbf{2.0} / 43.0 & \textbf{+6.4} / +23.3 & 18.0 / 12.3 & 25.0 / 20.0 & 73.0 / 64.7 \\
+    \midrule
+    \texttt{Llama-8B} & 0 & 69.0 / 69.0 & +29.4 / +29.4 & 22.0 / 22.0 & 46.0 / 46.0 & 88.0 / 88.0 \\
+    ($1024$ heads) & 2 & 56.0 / 67.0 & +21.6 / +29.7 & 27.0 / 24.0 & 45.0 / 46.0 & 87.0 / 87.3 \\
+     & 4 & 17.0 / 67.7 & +4.4 / +28.6 & \textbf{44.0} / 22.3 & 48.0 / 44.3 & 87.0 / 87.7 \\
+     & 8 & \textbf{7.0} / 70.7 & \textbf{+3.2} / +29.1 & 43.0 / 20.7 & 47.0 / 45.0 & 87.0 / 87.3 \\
+     & 16 & 14.0 / 71.7 & +9.0 / +27.0 & 41.0 / 21.0 & 44.0 / 42.0 & 87.0 / 87.0 \\
+     & 32 & 11.0 / 66.3 & +10.1 / +27.9 & 36.0 / 16.7 & \textbf{32.0} / 43.3 & 88.0 / 85.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Full-\texorpdfstring{$K$}{K} Base-Model Ablation (\texorpdfstring{$1.5\text{B}$ to $1.7\text{B}$}{1.5B to 1.7B}, \texorpdfstring{\texttt{EXP-037}}{EXP-037})}
+Table~\ref{tab:exp037} and Figure~\ref{fig:exp037} show the full $K \in \{0, 4, 8, 16, 32\}$ sweep on \texttt{Qwen2.5-1.5B} and \texttt{SmolLM2-1.7B} under eager attention and a $16$-token decode cap (intact thought-first GSM8K is $23.0\%$ on Qwen-1.5B and $14.0\%$ on SmolLM2-1.7B, vs.\ $31.0\%$ and $13.0\%$ under Section~\ref{sec:placement}'s default attention and $10$-token cap).
+Intact repeated-prompt echo is $100.0\%$ on both models ($P(\texttt{<}){=}0.851$ Qwen, $0.876$ SmolLM2), with $0.0\%$ GSM8K accuracy.
+
+Reporting the full sweep avoids cherry-picking different $K$ across models:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item At \textbf{$K{=}8$}, top-$K$ ablation cuts tag echo by \textbf{$-62.3\,$pp} vs.\ random on \texttt{Qwen2.5-1.5B} ($32.0\%$ vs.\ $94.3\%$, seeds $[89, 95, 99]\%$) and by \textbf{$-32.0\,$pp} on \texttt{SmolLM2-1.7B} ($68.0\%$ vs.\ $100.0\%$ on $3/3$ seeds).
+  GSM8K recovers from $0.0\%$ to $14.0\%$ ($[8.5, 22.1]\%$, $61\%$ of intact thought-first, vs.\ $1.7\%$ random) on Qwen-1.5B and to $7.0\%$ ($[3.4, 13.7]\%$, $50\%$ of intact thought-first, vs.\ $0.0\%$ random on $3/3$ seeds) on SmolLM2-1.7B.
+  Cloze rises from $45.0\%$ to $82.0\%$ on Qwen-1.5B and from $52.0\%$ to $63.0\%$ on SmolLM2-1.7B.
+  \item At \textbf{$K{=}32$}, echo drops by \textbf{$-15.7\,$pp} vs.\ random on \texttt{Qwen2.5-1.5B} ($39.0\%$ vs.\ $54.7\%$, where dense induction layers force random draws to include $5$ top-ranked heads) and by \textbf{$-88.0\,$pp} on \texttt{SmolLM2-1.7B} ($11.0\%$ vs.\ $99.0\%$, seeds $[100, 97, 100]\%$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig4_exp037_base_ablation.pdf}
+  \caption{\textbf{Full-$K$ base-model ablation on \texttt{Qwen2.5-1.5B} and \texttt{SmolLM2-1.7B} (\texttt{EXP-037}, zero-ablation, $n{=}100$ GSM8K, eager attention).}
+  \textbf{(a)} Top-1 \texttt{<} tag echo across $K \in \{0, 4, 8, 16, 32\}$: at $K{=}8$, echo drops $-62.3\,$pp (Qwen-1.5B) and $-32.0\,$pp (SmolLM2-1.7B) vs.\ random; at $K{=}32$, drops are $-15.7\,$pp (Qwen) and $-88.0\,$pp (SmolLM2).
+  \textbf{(b)} GSM8K recovery peaks at $K{=}8$ ($14\%$ Qwen, $7\%$ SmolLM2), whereas $K{=}32$ collapses Qwen-1.5B to $1.0\%$ repeated (vs.\ $9.0\%$ random) and $4.0\%$ thought-first.}
+  \label{fig:exp037}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Full-$K$ base-model ablation (\texttt{EXP-037}, $n{=}100$ GSM8K / $n{=}100$ Cloze, eager attention).} Top-$K$ induction heads vs.\ $3$-seed layer-matched random heads on repeated prompt, plus thought-first GSM8K control.}
+  \label{tab:exp037}
+  \scriptsize
+  \setlength{\tabcolsep}{1.7pt}
   \begin{tabular}{@{}lc|ccc|ccc|c@{}}
     \toprule
-    & & \multicolumn{3}{c|}{\textbf{Repeat Top-$K$}} & \multicolumn{3}{c|}{\textbf{Repeat Rand-$K$}} & \textbf{First} \\
+    & & \multicolumn{3}{c|}{\textbf{Rep Top-$K$}} & \multicolumn{3}{c|}{\textbf{Rep Rand-$K$}} & \textbf{First} \\
     \textbf{Model} & $K$ & \textbf{Echo} & \textbf{GSM} & \textbf{Clz} & \textbf{Echo} & \textbf{GSM} & \textbf{Clz} & \textbf{GSM} \\
     \midrule
     \texttt{Qwen-1.5B} & 0 & 100.0 & 0.0 & 45.0 & 100.0 & 0.0 & 45.0 & \textbf{23.0} \\
     ($336$ heads) & 4 & 61.0 & 6.0 & 80.0 & 87.3 & 2.7 & 39.0 & 20.0 \\
-    & \textbf{8} & \textbf{32.0} & \textbf{14.0} & 82.0 & 94.3 & 1.7 & 42.7 & 21.0 \\
-    & 16 & 54.0 & 11.0 & \textbf{87.0} & 94.0 & 2.7 & 55.0 & 16.0 \\
-    & 32 & 39.0 & 1.0 & 82.0 & 54.7 & 9.0 & 65.7 & 4.0 \\
+     & 8 & \textbf{32.0} & \textbf{14.0} & 82.0 & 94.3 & 1.7 & 42.7 & 21.0 \\
+     & 16 & 54.0 & 11.0 & \textbf{87.0} & 94.0 & 2.7 & 55.0 & 16.0 \\
+     & 32 & 39.0 & \textbf{1.0} & 82.0 & 54.7 & 9.0 & 65.7 & \textbf{4.0} \\
     \midrule
     \texttt{Smol-1.7B} & 0 & 100.0 & 0.0 & 52.0 & 100.0 & 0.0 & 52.0 & \textbf{14.0} \\
     ($768$ heads) & 4 & 97.0 & 0.0 & 44.0 & 100.0 & 0.0 & 50.7 & 15.0 \\
-    & 8 & 68.0 & \textbf{7.0} & 63.0 & 100.0 & 0.0 & 52.3 & 14.0 \\
-    & 16 & 43.0 & 4.0 & \textbf{72.0} & 100.0 & 0.0 & 56.7 & 10.0 \\
-    & \textbf{32} & \textbf{11.0} & \textbf{7.0} & \textbf{72.0} & 99.0 & 0.0 & 43.0 & 8.0 \\
+     & 8 & 68.0 & \textbf{7.0} & 63.0 & 100.0 & 0.0 & 52.3 & 14.0 \\
+     & 16 & 43.0 & 4.0 & \textbf{72.0} & 100.0 & 0.0 & 56.7 & 10.0 \\
+     & 32 & \textbf{11.0} & \textbf{7.0} & \textbf{72.0} & 99.0 & 0.0 & 43.0 & 8.0 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Downstream Rationale-Free RL Demonstration}
-Because putting the thought first preserves clean continuation boundaries from step $0$, we test whether a base model can train with \emph{rationale-free} on-policy RL inside this layout.
-Training uses only clipped GSM8K final-answer log-likelihood gains as the reward, with zero gold rationales (hyperparameters in Appendix~\ref{app:details}).
+\subsection{Asymmetric \texorpdfstring{$K{=}32$}{K=32} Collateral Damage: Why Layout Beats Surgery}
+Comparing all four ablated models at $K{=}32$ reveals an important asymmetry:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Severe selective math collateral in \texttt{Qwen2.5-1.5B} and \texttt{Llama-3.1-8B-Instruct}.}
+  At $K{=}32$ ($9.5\%$ of heads), \texttt{Qwen2.5-1.5B} collapses on repeated-prompt GSM8K to \textbf{$1.0\%$} ($[0.2, 5.4]\%$) versus \textbf{$9.0\%$} (seeds $[12, 9, 6]\%$) for random heads, and thought-first GSM8K drops from $23.0\%$ to \textbf{$4.0\%$} ($-19.0\,$pp).
+  At $K{=}32$ ($3.1\%$ of heads), \texttt{Llama-3.1-8B-Instruct} loses \textbf{$-14.0\,$pp} on thought-first GSM8K ($46.0\% \to 32.0\%$, $-11.3\,$pp vs.\ random $43.3\%$) and regresses on repeated-prompt GSM8K from $44.0\%$ ($K{=}4$) to $36.0\%$, while thought-first Cloze is untouched ($88.0\% \to 88.0\%$).
+  \item \textbf{Moderate collateral in \texttt{SmolLM2-1.7B}, absent in \texttt{Qwen2.5-7B-Instruct}.}
+  On \texttt{SmolLM2-1.7B} ($4.2\%$ of heads), thought-first GSM8K falls from $14.0\%$ to $8.0\%$ ($-6.0\,$pp).
+  On \texttt{Qwen2.5-7B-Instruct} ($4.1\%$ of heads), however, $K{=}32$ incurs \emph{no} selective thought-first collateral: GSM8K moves from $27.0\%$ to $25.0\%$ ($-2.0\,$pp vs.\ intact, $+5.0\,$pp vs.\ random $20.0\%$), and Cloze rises from $67.0\%$ to $73.0\%$ ($+8.3\,$pp vs.\ random $64.7\%$).
+\end{itemize}
 
-On $n{=}200$ GSM8K test problems with \texttt{Qwen2.5-1.5B} LoRA ($96$-token thoughts), accuracy rises from $13.5\%$ direct ($18.0\%$ for $2\times$-larger \texttt{Qwen2.5-3B} dense) and $30.0\%$ zero-shot thought-first to \textbf{49.5\%} (adjusted $p{=}4.8{\times}10^{-7}$ vs.\ zero-shot), while Cloze-100 stays at $86.0\%$ (vs.\ $1.0\%$ inline).
-Accuracy was $49.5\%$ with policy gradients and $40.5\%$ with auxiliary training alone (Best-of-8 continuation, thought-KL, and direct-answer loss).
-That $+9.0\,$pp difference ($32$ vs.\ $14$ paired wins; raw $p{=}0.011$) was inconclusive after Bonferroni adjustment for $12$ comparisons (adjusted $p{=}0.136$).
+The practical conclusion is sharper than a uniform collapse story.
+Surgical head ablation can suppress echo and recover math accuracy, and at $K{=}4$ to $8$ on \texttt{Llama-3.1-8B-Instruct} it nearly matches thought-first without collateral.
+Yet the safe operating point is model-dependent: $K{=}32$ is needed to cut tag echo below $15\%$ on \texttt{Qwen2.5-7B-Instruct} and \texttt{SmolLM2-1.7B}, whereas the same $K{=}32$ damages GSM8K by $-14.0\,$pp to $-19.0\,$pp on \texttt{Llama-3.1-8B-Instruct} and \texttt{Qwen2.5-1.5B} because arithmetic reasoning relies on induction heads to copy intermediate numbers from the thought.
+Moving the thought before the prompt removes the repeated prefix structurally, giving $0\%$ echo with zero circuit localization, zero $K$ tuning, and every induction head intact.
 
-Controls show that the trained thoughts carry real intermediate work (Table~\ref{tab:exp022}).
-Replacing the generated thought with $96$ neutral pause tokens drops accuracy to $13.5\%$, and swapping thoughts across problems drops it to $5.5\%$.
-Masking out the final numeric answer inside the thought still preserves \textbf{42.0\%} accuracy, compared with $38.0\%$ for auxiliary training alone.
-By contrast, supervised fine-tuning on gold GSM8K rationales reaches $62.0\%$ in its native $256$-token inline format, yet retains only $13.0\%$ once the final answer is masked inside the same $96$-token thought-first layout.
+\section{Related Work, Provenance, and Scope}
+\label{sec:related}
 
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Downstream rationale-free RL with thoughts before the prompt (\texttt{Qwen2.5-1.5B}, GSM8K $n{=}200$).} \textbf{Full}: unmasked thought; \textbf{Masked}: final answer removed from thought; \textbf{Swap}: another problem's thought; \textbf{Cloze}: Cloze-100 accuracy.}
-  \label{tab:exp022}
-  \scriptsize
-  \setlength{\tabcolsep}{2.6pt}
-  \begin{tabular}{@{}lcccc@{}}
-    \toprule
-    \textbf{Condition / Model} & \textbf{Full} & \textbf{Masked} & \textbf{Swap} & \textbf{Cloze} \\
-    \midrule
-    Direct ($1.5\text{B}$ / $3\text{B}$ dense) & 13.5 / 18.0 & -- & -- & -- / 77.0 \\
-    Zero-shot (thought first) & 30.0 & -- & -- & 86.0 \\
-    Gold-CoT SFT ($96$t first / $256$t inline) & 40.0 / \textbf{62.0} & 13.0 & 7.0 & -- \\
-    Auxiliary training only (no PG) & 40.5 & 38.0 & 7.5 & -- \\
-    \textbf{Rationale-free RL} & \textbf{49.5} & \textbf{42.0} & 5.5 & \textbf{86.0} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\paragraph{Scratchpad Placement and Induction Circuits.}
+Inline thought interfaces such as Quiet-STaR \citep{zelikman2024quietstar}, RPT \citep{dong2025rpt}, RLPT \citep{li2025rlpt}, and RLP \citep{hatamizadeh2026rlp} insert discrete reasoning between $x$ and $y$, while Coconut \citep{hao2025coconut} and LoopRPT \citep{tang2026looprpt} use continuous or recurrent hidden steps.
+GenRead \citep{yu2023genread} prepends generated background passages before QA prompts.
+\citet{hsieh2026trip} (TRIP) independently prepend generated thoughts before intact prefixes and train writer and reader stages with continuation scores on general pretraining text at $4\text{B}$ to $8\text{B}$ scale.
+Mechanistically, our localization builds on prefix-matching induction heads \citep{olsson2022induction} and connects to the dual-route model of \citet{feucht2025dualroute}, which separates verbatim token-level induction from concept-level induction.
+Our arbitrary-token $X$-echo control isolates verbatim token-level copying in scratchpad interfaces, while neutral words $W$ show additional semantic-route lift on Cloze-100.
 
-\section{Scope and Limitations}
-Our findings are bounded in three ways.
-First, our placement and ablation studies test zero-shot pretrained interfaces rather than large-scale pretraining from scratch.
-They do not claim that methods trained for inline reasoning \citep{zelikman2024quietstar,dong2025rpt,hatamizadeh2026rlp} cannot adapt away from tag echo.
-Rather, they explain why zero-shot inline interfaces suffer an induction-head echo failure that placing the thought first eliminates at zero parameter cost.
-Second, our head ablation covers two base architectures ($1.5\text{B}$ and $1.7\text{B}$).
-Confirming the exact head-count curve on $8\text{B}$--$14\text{B}$ instruction-tuned models remains future work.
-Third, placing the thought before the prompt replays prompt tokens after the thought, adding prompt-prefill compute that must be weighed in end-to-end latency budgets.
+\paragraph{Provenance Note.}
+Our public repository (\url{https://github.com/queelius/verification-stack}, detailed in \texttt{research/PREPEND\_HISTORY.md}) contains prepended-thought experiments dated 30 November to 2 December 2026.
+TRIP (posted 3 December 2026) studies a related layout at much larger scale.
+Earlier work already rewarded thoughts using future text.
+We make no priority claim, and the dates do not establish influence in either direction.
 
-\noindent\textbf{Reproducibility and Disclosure.}
-All numbers and figures trace directly to audited JSON logs (\texttt{EXP-022}, \texttt{EXP-024}, \texttt{EXP-037}) at \url{https://github.com/queelius/big-probs}.
+\paragraph{Scope and Limitations.}
+Four boundaries limit our claims.
+First, our main experiments study zero-shot pretrained interfaces rather than large-scale pretraining from scratch; they explain an induction-head failure at initialization rather than claiming inline models cannot adapt with sufficient fine-tuning.
+Second, our causal ablations use zero-ablation only (\texttt{ablation\_mode=zero}; mean-ablation was not run), our Test~2 $X$-echo ablation sweep covers Cloze-100 only, \texttt{EXP-098} logs three-seed random means without per-seed standard deviations, and intact \texttt{Qwen2.5-7B-Instruct} scores lower on Cloze-100 under thought-first ($67.0\%$) than repeated prompt ($78.0\%$) despite leading on GSM8K ($27.0\%$ vs.\ $13.0\%$).
+Third, removing tag echo does not by itself guarantee useful prepended notes on arbitrary corpora: in subsequent raw Python continuation RL (\texttt{EXP-057}, $3$ seeds), a model's own prepended note hurt held-out compression relative to both no note ($0.516$ vs.\ $0.441$ bits per byte) and a swapped note ($0.484$ bits per byte) across $3/3$ seeds.
+Fourth, moving the thought before the prompt replays prompt tokens after the thought, adding prompt-prefill compute that must be counted in end-to-end latency budgets.
+Appendix~\ref{app:rl} summarizes a small downstream GSM8K reinforcement learning check (\texttt{EXP-022}) whose policy-gradient lead over auxiliary training did not survive multiple-test correction.
+
+\paragraph{Reproducibility and Disclosure.}
+All numbers, confidence intervals, and vector figures are generated directly from audited JSON logs (\texttt{EXP-014}, \texttt{EXP-022}, \texttt{EXP-024}, \texttt{EXP-037}, \texttt{EXP-057}, \texttt{EXP-098}) at \url{https://github.com/queelius/verification-stack} using \texttt{make\_figures.py} in this paper's directory.
 Claude, Gemini, and Codex assisted with experiment scripts, auditing, and editing under author review.
 
-\clearpage
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
 \clearpage
 \appendix
-\section{Experimental Details and Provenance}
+
+\section{Experimental Details and Top Induction Heads}
 \label{app:details}
 
-\paragraph{Models and Benchmarks (\texttt{EXP-024}, \texttt{EXP-037}).}
-Zero-shot placement (\texttt{EXP-024}) evaluates four open-weight model families: \texttt{Qwen/Qwen2.5-1.5B}, \texttt{HuggingFaceTB/SmolLM2-1.7B}, \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct}, and \texttt{microsoft/phi-4} ($14.7\text{B}$).
-GSM8K-100 uses the first $100$ problems of the official GSM8K test split; Cloze-100 combines $50$ curated everyday English completions with $50$ fresh unseen completions held out from development.
-In \texttt{EXP-037}, \texttt{Qwen2.5-1.5B} ($28$ layers, $12$ query heads, head dim $128$) and \texttt{SmolLM2-1.7B} ($24$ layers, $32$ query heads, head dim $64$) are loaded in \texttt{bfloat16} with \texttt{attn\_implementation="eager"}.
-Disjoint induction scoring uses $32$ random token sequences of length $L{=}40$ sampled uniformly from non-special vocabulary IDs, repeated verbatim as $[s, s]$ (length $80$), and ranks every head $(l, h)$ by mean attention weight on the prefix-matching diagonal $\text{attn}_{l,h}[i, i{-}L{+}1]$ for $i \in [40, 78]$.
-Zero-ablation hooks zero the selected head slice(s) in the input tensor to each layer's \texttt{self\_attn.o\_proj} projection during evaluation while holding the pre-generated greedy thoughts identical across all $K$ and random seeds.
+\paragraph{Models and Benchmarks.}
+\texttt{EXP-024} evaluates \texttt{Qwen/Qwen2.5-1.5B}, \texttt{HuggingFaceTB/SmolLM2-1.7B}, \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct}, and \texttt{microsoft/phi-4} ($14.7\text{B}$) on the first $100$ GSM8K test problems ($96$-token greedy thoughts) and Cloze-100 ($50$ standard plus $50$ unseen everyday English completions, $16$-token greedy thoughts).
+\texttt{EXP-037} ablates \texttt{Qwen2.5-1.5B} ($28$ layers, $12$ query heads, head dim $128$) and \texttt{SmolLM2-1.7B} ($24$ layers, $32$ query heads, head dim $64$) in \texttt{bfloat16} with \texttt{attn\_implementation="eager"} and a $16$-token greedy GSM8K answer decode cap.
+\texttt{EXP-098} evaluates \texttt{Qwen/Qwen2.5-7B-Instruct} ($28$ layers, $28$ query heads, head dim $128$) and \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct} ($32$ layers, $32$ query heads, head dim $128$) on the same GSM8K-100 and Cloze-100 splits using eager attention, seed $2098$, $2000$ paired bootstrap resamples for Test~1, and $3$ layer-matched random-head seeds per $K \in \{2, 4, 8, 16, 32\}$ for Test~2.
 
-\paragraph{Top-8 Disjoint Induction Heads (\texttt{EXP-037}).}
-\texttt{Qwen2.5-1.5B}: \texttt{L14H3} ($0.991$), \texttt{L19H3} ($0.969$), \texttt{L19H5} ($0.919$), \texttt{L14H4} ($0.892$), \texttt{L23H2} ($0.840$), \texttt{L23H1} ($0.796$), \texttt{L2H3} ($0.791$), \texttt{L19H1} ($0.762$).
-\texttt{SmolLM2-1.7B}: \texttt{L12H21} ($0.956$), \texttt{L12H2} ($0.924$), \texttt{L10H1} ($0.874$), \texttt{L10H16} ($0.853$), \texttt{L10H19} ($0.751$), \texttt{L18H23} ($0.673$), \texttt{L18H31} ($0.598$), \texttt{L12H28} ($0.593$).
+\paragraph{Arbitrary-Token $X$ and Neutral-Word $W$ Banks (\texttt{EXP-098}).}
+From $36$ candidate concrete nouns and $16$ candidate adverbs, per-tokenizer filtering retained $15$ single-token arbitrary nouns $X$ (including \mbox{\texttt{" quartz"}}, \mbox{\texttt{" velvet"}}, \mbox{\texttt{" marble"}}, \mbox{\texttt{" lantern"}}, \mbox{\texttt{" anchor"}}, \mbox{\texttt{" compass"}}, \mbox{\texttt{" prism"}}, \mbox{\texttt{" glacier"}}, \mbox{\texttt{" kayak"}}, and \mbox{\texttt{" coral"}}) and $16$ single-token neutral words $W$ (including \mbox{\texttt{" perhaps"}}, \mbox{\texttt{" however"}}, \mbox{\texttt{" indeed"}}, \mbox{\texttt{" certainly"}}, \mbox{\texttt{" actually"}}, \mbox{\texttt{" notably"}}, \mbox{\texttt{" clearly"}}, and \mbox{\texttt{" usually"}}) for both \texttt{Qwen2.5-7B-Instruct} and \texttt{Llama-3.1-8B-Instruct}.
+Direct baseline probabilities $p_0(X \mid P)$ were $6.31{\times}10^{-8}$ (Qwen Cloze), $5.89{\times}10^{-8}$ (Qwen GSM8K), $3.01{\times}10^{-7}$ (Llama Cloze), and $2.05{\times}10^{-8}$ (Llama GSM8K).
+Direct baseline probabilities $p_0(W \mid P)$ were $2.16{\times}10^{-4}$, $4.66{\times}10^{-7}$, $2.58{\times}10^{-4}$, and $3.00{\times}10^{-8}$, respectively.
 
-\paragraph{Rationale-Free RL Hyperparameters (\texttt{EXP-022}).}
-\texttt{rl\_prepend\_log} fine-tunes \texttt{Qwen/Qwen2.5-1.5B} with LoRA ($r{=}16$, $\alpha{=}32$, $\text{lr}{=}5{\times}10^{-5}$, $120$ steps, group size $G{=}8$, $L{=}96$ thought tokens, Schulman K3 thought-KL $\beta{=}0.04$, frozen reference anchor, Best-of-8 continuation reader weight $\lambda_{\text{ntp}}{=}0.2$) using strictly GSM8K gold final-answer log-likelihood gain inside \texttt{prepend\_clean} with zero gold rationales.
-\texttt{ablation\_aux\_no\_pg} disables policy gradients while keeping the identical Best-of-8 continuation update.
-\texttt{B5\_gold\_sft\_fixed} fine-tunes on calculator-stripped GSM8K gold rationales ($99.97\%$ full answers preserved).
+\paragraph{Disjoint Localization and Top-8 Induction Heads.}
+All four ablated models rank every head $(l, h)$ on $32$ uniform random-token repeats $[s, s]$ ($L{=}40$, total length $80$) by mean attention on the prefix-matching diagonal $\text{attn}_{l,h}[i, i{-}L{+}1]$ for $i \in [40, 78]$.
+Top-$8$ heads (layer, head, score):
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \texttt{Qwen2.5-1.5B} (\texttt{EXP-037}): \texttt{L14H3} ($0.991$), \texttt{L19H3} ($0.969$), \texttt{L19H5} ($0.919$), \texttt{L14H4} ($0.892$), \texttt{L23H2} ($0.840$), \texttt{L23H1} ($0.796$), \texttt{L2H3} ($0.791$), \texttt{L19H1} ($0.762$).
+  \item \texttt{SmolLM2-1.7B} (\texttt{EXP-037}): \texttt{L12H21} ($0.956$), \texttt{L12H2} ($0.924$), \texttt{L10H1} ($0.874$), \texttt{L10H16} ($0.853$), \texttt{L10H19} ($0.751$), \texttt{L18H23} ($0.673$), \texttt{L18H31} ($0.598$), \texttt{L12H28} ($0.593$).
+  \item \texttt{Qwen2.5-7B-Instruct} (\texttt{EXP-098}): \texttt{L22H3} ($0.981$), \texttt{L22H4} ($0.974$), \texttt{L14H0} ($0.974$), \texttt{L14H6} ($0.957$), \texttt{L5H19} ($0.784$), \texttt{L17H8} ($0.780$), \texttt{L16H13} ($0.746$), \texttt{L26H15} ($0.713$). Rank $16$ scores $0.451$; rank $32$ scores $0.257$.
+  \item \texttt{Llama-3.1-8B-Instruct} (\texttt{EXP-098}): \texttt{L15H30} ($0.946$), \texttt{L8H1} ($0.839$), \texttt{L2H22} ($0.808$), \texttt{L16H20} ($0.662$), \texttt{L15H1} ($0.656$), \texttt{L5H11} ($0.651$), \texttt{L10H14} ($0.634$), \texttt{L5H8} ($0.630$). Rank $16$ scores $0.401$; rank $32$ scores $0.170$.
+\end{itemize}
 
-\begin{table*}[t]
+\section{Downstream Rationale-Free RL Check (\texorpdfstring{\texttt{EXP-022}}{EXP-022})}
+\label{app:rl}
+
+In an exploratory downstream training run (\texttt{EXP-022}), we fine-tuned \texttt{Qwen2.5-1.5B} with LoRA ($r{=}16$, $\alpha{=}32$, $\text{lr}{=}5{\times}10^{-5}$, $120$ steps, group size $G{=}8$, $96$-token thoughts, Schulman K3 thought-KL $\beta{=}0.04$, frozen reference anchor, Best-of-$8$ continuation loss $\lambda_{\text{ntp}}{=}0.2$) inside the thought-first layout using only clipped GSM8K final-answer log-likelihood gains and zero gold rationales.
+On $n{=}200$ GSM8K test problems, accuracy rose from $14.5\%$ direct ($18.0\%$ for \texttt{Qwen2.5-3B} direct) and $30.0\%$ ($[24.1, 36.7]\%$) zero-shot thought-first to $49.5\%$ ($[42.6, 56.4]\%$, adjusted $p{=}4.8{\times}10^{-7}$ vs.\ zero-shot) while Cloze-100 stayed at $86.0\%$, and masking the final number inside the thought preserved $42.0\%$ ($[35.4, 48.9]\%$) versus $13.5\%$ with $96$ neutral filler tokens and $5.5\%$ with swapped thoughts (gold-CoT SFT reached $62.0\%$ in native $256$-token inline format and $13.0\%$ when answer-masked in the $96$-token thought-first layout).
+However, the $+9.0\,$pp margin of policy-gradient RL ($49.5\%$) over the identical auxiliary training setup with policy gradients disabled ($40.5\%$, $[33.9, 47.4]\%$; $32$ vs.\ $14$ paired wins, raw $p{=}0.011$) was inconclusive after Bonferroni adjustment across $12$ comparisons ($p_{\text{bonf12}}{=}0.136$), so we treat \texttt{EXP-022} as a secondary sanity check rather than a primary claim.
+
+\section{Audited Experiment Provenance}
+\label{app:provenance}
+
+Table~\ref{tab:provenance} maps every experiment ID cited in this paper to its committed JSON artifact under \texttt{phase1\_pilot/results/} in \texttt{queelius/verification-stack}.
+
+\begin{table}[h]
   \centering
-  \caption{\textbf{Audited experiment provenance} in \texttt{queelius/big-probs}.}
-  \label{tab:p1b_prov}
+  \caption{\textbf{Audited JSON artifacts} under \texttt{phase1\_pilot/results/}.}
+  \label{tab:provenance}
   \scriptsize
-  \setlength{\tabcolsep}{4.0pt}
-  \begin{tabular}{@{}llp{8.4cm}@{}}
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{@{}lp{6.2cm}@{}}
     \toprule
-    \textbf{ID} & \textbf{Artifact File} & \textbf{Primary Verified Finding} \\
+    \textbf{ID} & \textbf{JSON Artifact \& Primary Audited Finding} \\
     \midrule
-    \texttt{EXP-014} & \texttt{exp014\_qwen\_prepend\_summary.json} & Initial 494M replication of prepend vs.\ inline ($+43.8\,$pp, cloze $72\%$ vs.\ $0\%$). \\
-    \texttt{EXP-022} & \texttt{exp022\_placement\_boundary\_and\_fair\_b5\_summary.json} & Spacing/stem disentanglement and rationale-free RL ($49.5\%$ EM, $42.0\%$ masked; $+9.0\,$pp vs.\ aux $p_{\text{raw}}{=}0.011$, $p_{\text{bonf12}}{=}0.136$). \\
-    \texttt{EXP-024} & \texttt{exp024\_cross\_arch\_placement\_summary.json} & 4-family zero-shot Placement Law ($1.5\text{B}$--$14.7\text{B}$) and repeated-prefix \texttt{<} echo ($55\%$--$100\%$ vs.\ $0\%$). \\
-    \texttt{EXP-037} & \texttt{exp037\_causal\_induction\_head\_ablation\_summary.json} & Disjoint Olsson induction-head zero-ablation vs.\ $3$-seed random heads on \texttt{Qwen2.5-1.5B} ($-62.3\,$pp echo, $+14\,$pp GSM) and \texttt{SmolLM2-1.7B} ($-88.0\,$pp echo, $+7\,$pp GSM). \\
+    \texttt{EXP-014} & \texttt{exp014\_qwen\_prepend\_summary.json}. Early $494\text{M}$ replication of thought-first vs.\ inline ($+43.8\,$pp, Cloze $72\%$ vs.\ $0\%$). \\[2pt]
+    \texttt{EXP-022} & \texttt{exp022\_placement\_boundary\_\allowbreak and\_fair\_b5\_summary.json}. Trailing-space test and GSM8K ($n{=}200$) RL ($49.5\%$ EM, $42.0\%$ masked; vs.\ aux $p_{\text{bonf12}}{=}0.136$). \\[2pt]
+    \texttt{EXP-024} & \texttt{exp024\_cross\_arch\_placement\_summary.json}. Four-family zero-shot placement ($1.5\text{B}$ to $14.7\text{B}$, $n{=}100$) and \texttt{<} echo ($55.0\%$ to $100.0\%$ vs.\ $0.0\%$). \\[2pt]
+    \texttt{EXP-037} & \texttt{exp037\_causal\_induction\_head\_\allowbreak ablation\_summary.json}. Full-$K$ ($K \in \{0,4,8,16,32\}$) zero-ablation on \texttt{Qwen-1.5B} ($-62.3\,$pp at $K{=}8$; $K{=}32$ collateral $1.0\%$ vs.\ $9.0\%$ rand) and \texttt{SmolLM2-1.7B} ($-88.0\,$pp at $K{=}32$). \\[2pt]
+    \texttt{EXP-057} & \texttt{exp057\_raw\_corpus\_rl\_3seed\_summary.json}. Raw Python RL ($3$ seeds): own prepended note hurt vs.\ no note ($0.516$ vs.\ $0.441$ BPB) and swapped note ($0.484$ BPB) on $3/3$ seeds. \\[2pt]
+    \texttt{EXP-098} & \texttt{exp098\_tag\_echo\_xcontrol\_llama.json}. Arbitrary $X$-echo ($+28.6$ to $+59.5\,$pp GSM8K, $+26.7$ to $+29.4\,$pp Cloze) and full-$K$ ($K \in \{0,2,4,8,16,32\}$) zero-ablation on \texttt{Llama-8B} and \texttt{Qwen-7B} with asymmetric $K{=}32$ collateral audit. \\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{table}
 
 \end{document}
