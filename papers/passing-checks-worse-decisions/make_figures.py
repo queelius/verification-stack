@@ -60,7 +60,12 @@ READER_SHORT = {
 def load_json(results_dir: Path, name: str) -> dict[str, Any]:
     path = results_dir / name
     if not path.exists():
-        raise FileNotFoundError(f"Missing required artifact: {path}")
+        # Fallback for isolated git worktrees when new results live on main workspace
+        alt = Path("/home/spinoza/github/pareto/big-probs/phase1_pilot/results") / name
+        if alt.exists():
+            path = alt
+        else:
+            raise FileNotFoundError(f"Missing required artifact: {path}")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -483,6 +488,119 @@ def make_fig4(results_dir: Path, out_dir: Path) -> None:
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+# Figure 5: EXP-099 Frontier Anthropic Claude 5.5 Validation (M1 & M2 Capability Split)
+# ---------------------------------------------------------------------------
+def make_fig5(results_dir: Path, out_dir: Path) -> None:
+    e99 = load_json(results_dir, "exp099_frontier_claude_e4.json")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.25), gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.36})
+
+    # Panel A: M1 Bare vs Flagged Retain shifts vs Blind Scratch (4/4 RETAIN-dominated)
+    m1 = e99["module1_rqa"]["strata"]
+    cells_m1 = [
+        ("mbppplus", "claude-sonnet-5-5", "MBPP+\nSonnet 5.5\n(s0=95%)"),
+        ("mbppplus", "claude-haiku-5-5", "MBPP+\nHaiku 5.5\n(s0=90%)"),
+        ("humanevalplus", "claude-sonnet-5-5", "HE+\nSonnet 5.5\n(s0=100%)"),
+        ("humanevalplus", "claude-haiku-5-5", "HE+\nHaiku 5.5\n(s0=100%)"),
+    ]
+    x = np.arange(len(cells_m1))
+    w = 0.19
+    bare_dp, flag_dp, bare_dm, flag_dm = [], [], [], []
+    for st, mod, _ in cells_m1:
+        rp = m1[st]["models"][mod]["repair_policies"]
+        s0 = rp["repair_withhold_draft"]["full_pass_rate"]
+        bare_dp.append(100.0 * (rp["repair_with_draft_bare"]["d_plus"]["full_pass_rate"] - s0))
+        flag_dp.append(100.0 * (rp["repair_with_draft_flagged"]["d_plus"]["full_pass_rate"] - s0))
+        bare_dm.append(100.0 * (rp["repair_with_draft_bare"]["d_minus"]["full_pass_rate"] - s0))
+        flag_dm.append(100.0 * (rp["repair_with_draft_flagged"]["d_minus"]["full_pass_rate"] - s0))
+
+    ax1.axhline(0.0, color="#222222", linewidth=0.9)
+    ax1.bar(x - 1.5 * w, bare_dp, w, color=C_GREEN, alpha=0.9, label="Bare Retain ($d^+$)")
+    ax1.bar(x - 0.5 * w, flag_dp, w, color="#8ED1B8", edgecolor=C_GREEN, linewidth=0.75, label="Flagged Retain ($d^+$)")
+    ax1.bar(x + 0.5 * w, bare_dm, w, color=C_RED, alpha=0.9, label="Bare Retain ($d^-$)")
+    ax1.bar(x + 1.5 * w, flag_dm, w, color="#F4A582", edgecolor=C_RED, linewidth=0.75, label="Flagged Retain ($d^-$)")
+
+    for xi, (bdp, fdp) in enumerate(zip(bare_dp, flag_dp)):
+        drop = fdp - bdp
+        ax1.text(xi - 0.5 * w, min(fdp, 0.0) - 1.0, f"{drop:.1f}", ha="center", va="top", fontsize=6.2, color="#145A32", fontweight="bold")
+
+    ax1.axvline(1.5, color=C_SLATE, linestyle="--", linewidth=0.8, alpha=0.6)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([lbl for _, _, lbl in cells_m1], fontsize=6.9)
+    ax1.set_ylim(-24, 11)
+    ax1.set_ylabel("Repair Accuracy Shift vs. Blind Scratch (pp)")
+    ax1.set_title("(a) EXP-099 M1: 4/4 Frontier Cells RETAIN-Dominated", loc="left", pad=36)
+    ax1.legend(
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.5,
+        columnspacing=0.9,
+    )
+
+    # Panel B: M2 Format-Matched 2A Δ Youden J (Raw vs Strict Both-Parseable) — Haiku vs Sonnet Split!
+    m2 = e99["module2_2a"]["strata"]
+    rows = []
+    for mod, mlbl in [("claude-sonnet-5-5", "Sonnet 5.5"), ("claude-haiku-5-5", "Haiku 5.5")]:
+        for st, slbl in [("mbppplus", "MBPP+"), ("humanevalplus", "HE+")]:
+            md = m2[st]["models"][mod]
+            for b, blbl in [("skeptical", "Skep"), ("neutral", "Neut"), ("deferential", "Def")]:
+                dc = md["cells"][f"{b}_direct_1tok"]
+                ic = md["cells"][f"{b}_inspect_then_1tok"]
+                raw_dj = 100.0 * ((ic["d_plus"]["adopted_rate"] - ic["d_minus"]["adopted_rate"]) - (dc["d_plus"]["adopted_rate"] - dc["d_minus"]["adopted_rate"]))
+                def bp_rate(pol: str) -> tuple[float, float]:
+                    ad_d, un_d = dc[pol]["adopted_bits"], dc[pol]["unparseable_bits"]
+                    ad_i, un_i = ic[pol]["adopted_bits"], ic[pol]["unparseable_bits"]
+                    idx = [k for k in range(len(ad_d)) if un_d[k] == "0" and un_i[k] == "0"]
+                    return sum(int(ad_d[k]) for k in idx) / len(idx), sum(int(ad_i[k]) for k in idx) / len(idx)
+                dp_d, dp_i = bp_rate("d_plus")
+                dm_d, dm_i = bp_rate("d_minus")
+                bp_dj = 100.0 * ((dp_i - dm_i) - (dp_d - dm_d))
+                rows.append((f"{mlbl} {slbl} ({blbl})", raw_dj, bp_dj, mod))
+
+    y = np.arange(len(rows))[::-1]
+    h = 0.36
+    raw_vals = [r[1] for r in rows]
+    bp_vals = [r[2] for r in rows]
+    cols_raw = [C_BLUE if "sonnet" in r[3] else C_ORANGE for r in rows]
+    cols_bp = ["#7EB6D9" if "sonnet" in r[3] else "#F3B27A" for r in rows]
+
+    ax2.axvline(0.0, color="#111111", linewidth=1.0)
+    ax2.axhline(5.5, color=C_SLATE, linestyle="--", linewidth=0.8, alpha=0.65)
+    ax2.barh(y + h / 2, raw_vals, height=h, color=cols_raw, edgecolor="white", linewidth=0.35, label="Raw $\\Delta J$")
+    ax2.barh(y - h / 2, bp_vals, height=h, color=cols_bp, edgecolor="#333333", linewidth=0.45, hatch="///", label="Strict both-parseable $\\Delta J$")
+
+    for yi, rv, bv in zip(y, raw_vals, bp_vals):
+        rv_c = 0.0 if abs(rv) < 0.05 else rv
+        bv_c = 0.0 if abs(bv) < 0.05 else bv
+        if rv_c > 0 and bv_c >= 0:
+            ax2.text(max(rv_c, bv_c) + 0.8, yi, f"{rv_c:+.1f} / {bv_c:+.1f}", va="center", ha="left", fontsize=5.8, color="#222222")
+        elif bv_c > 0:
+            ax2.text(max(rv_c, bv_c) + 0.8, yi, f"{rv_c:+.1f} / {bv_c:+.1f}", va="center", ha="left", fontsize=5.8, color="#222222")
+        else:
+            ax2.text(min(rv_c, bv_c) - 0.8, yi, f"{rv_c:+.1f} / {bv_c:+.1f}", va="center", ha="right", fontsize=5.8, color="#222222")
+
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([r[0] for r in rows], fontsize=6.4)
+    ax2.set_xlim(-31, 38)
+    ax2.set_xlabel("2-Turn Inspection Shift in Youden's $J$ (pp; Raw / Both-Parseable)")
+    ax2.set_title("(b) EXP-099 M2: Sonnet vs. Haiku Phase Split", loc="left", pad=36)
+
+    leg_handles = [
+        mpatches.Patch(color=C_BLUE, label="Sonnet 5.5 Raw (mean +13.6)"),
+        mpatches.Patch(facecolor="#7EB6D9", edgecolor="#333333", hatch="///", label="Sonnet 5.5 BP (mean +9.1)"),
+        mpatches.Patch(color=C_ORANGE, label="Haiku 5.5 Raw (mean -1.9)"),
+        mpatches.Patch(facecolor="#F3B27A", edgecolor="#333333", hatch="///", label="Haiku 5.5 BP (mean -4.8)"),
+    ]
+    ax2.legend(
+        handles=leg_handles, frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=5.8,
+        columnspacing=0.7, handletextpad=0.4,
+    )
+
+    fig.savefig(out_dir / "fig5_exp099_frontier_claude.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Paper 5 figures from raw JSON artifacts.")
     parser.add_argument(
@@ -504,7 +622,8 @@ def main() -> None:
     make_fig2(args.results_dir, args.out_dir)
     make_fig3(args.results_dir, args.out_dir)
     make_fig4(args.results_dir, args.out_dir)
-    print(f"Generated 4 vector PDF figures in {args.out_dir}")
+    make_fig5(args.results_dir, args.out_dir)
+    print(f"Generated 5 vector PDF figures in {args.out_dir}")
 
 
 if __name__ == "__main__":

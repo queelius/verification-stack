@@ -58,13 +58,13 @@
 \begin{abstract}
 Multi-stage language model pipelines pass a candidate draft, a verifier status, and an action instruction to a downstream model.
 Designers focus heavily on verifier accuracy while treating the handoff wording and interface structure as minor plumbing.
-Across controlled arithmetic and Python synthesis experiments on four open-weights readers (\texttt{Qwen2.5-7B-Instruct}, \texttt{Qwen2.5-14B-Instruct}, \texttt{Phi-4}, and \texttt{Llama-3.1-8B-Instruct}) and two drafter families, we show that the handoff interface often governs downstream correctness more than the verification badge itself.
+Across controlled arithmetic and Python synthesis experiments on four open-weights readers (\texttt{Qwen2.5-7B-Instruct}, \texttt{Qwen2.5-14B-Instruct}, \texttt{Phi-4}, and \texttt{Llama-3.1-8B-Instruct}), two frontier Anthropic models (\texttt{claude-sonnet-5-5} and \texttt{claude-haiku-5-5}), and two drafter families, we show that the handoff interface often governs downstream correctness more than the verification badge itself.
 First, a bare \texttt{PASS} badge under neutral wording has a small, unreliable effect ($+1.15$\,pp, $95\%$ CI $[-0.54, +2.84]$ on primary MBPP+; $+2.02$\,pp, $[+0.01, +4.02]$ cross-drafter).
-By contrast, deference instructions collapse three of four readers to $96.4$--$100.0\%$ wrong-draft adoption even with zero badge and across a non-Qwen drafter (\texttt{Llama-3.2-3B-Instruct}).
+By contrast, deference instructions collapse three of four open-weights readers to $96.4$--$100.0\%$ wrong-draft adoption even with zero badge and across a non-Qwen drafter (\texttt{Llama-3.2-3B-Instruct}).
 Second, internal correctness discrimination survives saturated greedy behavior (first-token margin AUROC $0.667$--$0.769$), enabling offline out-of-fold routing ($80.6$--$84.7\%$), whereas live step-0 logit biasing breaks generation ($0.0\%$ on \texttt{Qwen-7B}, $6.5\%$ on \texttt{Qwen-14B}) by diverting decoding onto unbiased subword fragments.
 Third, we prove an exact three-action phase transition (Theorem~\ref{thm:m1}) governing when rejected drafts should be withheld versus retained for repair.
-Prospectively on re-verified MBPP+ ($n=116$) and HumanEval+ ($n=75$), bare rejected drafts hurt repair in $6/6$ cells ($-17.3$ to $-26.7$\,pp), while explicit rejection flagging halves wrong-draft anchoring only by wiping out correct-draft scaffold gain ($-10.7$ to $-22.4$\,pp), placing $4/6$ cells into the phase where withholding dominates everywhere.
-Fourth, two natural prompt fixes backfire: a one-line continuation guard fixes $50/50$ premature stops on correct math subtotals for \texttt{Llama-8B} ($15.3\% \to 98.3\%$) only by spiking wrong-subtotal propagation on $3/3$ readers, and format-matched two-turn inspection produces uniform downward conservatism ($0/18$ positive shifts; $16/16$ nonzero shifts negative) while exposing a $+50.0/+76.3$\,pp option-order bias on \texttt{Llama-8B}.
+Prospectively on re-verified MBPP+ ($n=116$) and HumanEval+ ($n=75$), bare rejected drafts hurt open-weights repair in $6/6$ cells ($-17.3$ to $-26.7$\,pp), while explicit rejection flagging halves wrong-draft anchoring only by wiping out correct-draft scaffold gain ($-10.7$ to $-22.4$\,pp), placing $4/6$ open-weights cells and $4/4$ frontier Claude 5.5 cells ($8/10$ cells across five models) into the phase where withholding dominates everywhere.
+Fourth, two natural prompt fixes backfire across $8$B--$14$B models and reveal a sharp frontier capability boundary: a one-line continuation guard fixes $50/50$ premature stops on correct math subtotals for \texttt{Llama-8B} ($15.3\% \to 98.3\%$) only by spiking wrong-subtotal propagation on $3/3$ readers, and format-matched two-turn inspection produces uniform downward conservatism on all $8$B--$14$B readers ($0/18$ positive shifts; $16/16$ nonzero shifts negative; $+50.0/+76.3$\,pp option-order bias on \texttt{Llama-8B}) and on \texttt{claude-haiku-5-5} (strict both-parseable mean $\Delta J = -4.8$\,pp), whereas \texttt{claude-sonnet-5-5} crosses the capability boundary and improves discrimination ($+9.1$\,pp both-parseable, $+13.6$\,pp raw).
 We make no deployment-speedup or compute-savings claims; our contribution is an empirical and theoretical map of oversight handoff mechanisms.
 \end{abstract}
 
@@ -80,7 +80,7 @@ Our experiments isolate each element of that handoff on arithmetic word problems
 Because matched natural-stream math evaluation stays at $1.240\times$ to $1.448\times$ the compute of solving from scratch, we make no efficiency or speedup claims.
 Our focus is strictly on oversight accuracy and decision mechanisms.
 
-We establish four findings across four open-weights readers (\texttt{Qwen2.5-7B-Instruct}, \texttt{Qwen2.5-14B-Instruct}, \texttt{Phi-4}, and \texttt{Llama-3.1-8B-Instruct}) and two drafter families (\texttt{Qwen2.5-1.5B} and \texttt{Llama-3.2-3B-Instruct}):
+We establish four findings across four open-weights readers (\texttt{Qwen2.5-7B-Instruct}, \texttt{Qwen2.5-14B-Instruct}, \texttt{Phi-4}, and \texttt{Llama-3.1-8B-Instruct}), two frontier Anthropic readers (\texttt{claude-sonnet-5-5} and \texttt{claude-haiku-5-5}), and two drafter families (\texttt{Qwen2.5-1.5B} and \texttt{Llama-3.2-3B-Instruct}):
 
 \begin{enumerate}
   \item \textbf{Deference wording, not bare \texttt{PASS} badges, drives downstream collapse (Section~\ref{sec:deference}).}
@@ -97,13 +97,13 @@ We establish four findings across four open-weights readers (\texttt{Qwen2.5-7B-
   We prove an exact three-action Bayes-optimal partition (Theorem~\ref{thm:m1}): given blind scratch accuracy $s_0$, correct-draft scaffold gain $\Delta_+$, wrong-draft anchoring penalty $\Delta_-$, and escape penalty $\lambda \ge 0$, retaining a rejected draft is strictly dominated for every posterior probability whenever $\Delta_- / \Delta_+ \ge (s_0 + \lambda)/(1 - s_0)$.
   In prospective code repair (EXP-097 Module~1) on re-verified MBPP+ ($n=116$) and HumanEval+ ($n=75$), showing a bare rejected draft causes severe wrong-draft anchoring in $6/6$ cells ($-17.3$ to $-26.7$\,pp below blind scratch).
   Adding an explicit rejection notice halves wrong-draft anchoring ($5/6$ remain negative, $-6.7$ to $-14.7$\,pp) while wiping out correct-draft scaffold gain across all $6/6$ cells ($-10.7$ to $-22.4$\,pp versus bare retention).
-  This shift pushes $4/6$ cells into Theorem~\ref{thm:m1}'s \textsc{Retain}-dominated phase, explaining why out-of-fold confidence-gated withholding fails to beat constant policies in $0/6$ natural-prevalence cells and $0/24$ grid cells.
+  This shift pushes $4/6$ open-weights cells and all $4/4$ frontier Claude 5.5 cells ($8/10$ cells across five models, Section~\ref{sec:exp099}) into Theorem~\ref{thm:m1}'s \act{Retain}-dominated phase, explaining why out-of-fold confidence-gated withholding fails to beat constant policies in $0/6$ natural-prevalence cells and $0/24$ grid cells.
 
-  \item \textbf{Two intuitive prompt mitigations introduce severe side effects (Section~\ref{sec:traps}).}
+  \item \textbf{Two intuitive prompt mitigations introduce severe side effects on $8$B--$14$B models and reveal a frontier capability split (Section~\ref{sec:traps}).}
   First, on $100\%$ correct partial math subtotals (EXP-097 Module~2), deference wording causes $50/50$ premature stops on \texttt{Llama-8B} ($100.0\% \to 15.3\%$, median tokens $89 \to 19$).
   A one-line continuation guard restores \texttt{Llama-8B} to $98.3\%$ ($0\%$ premature stops, $p = 3.55 \times 10^{-15}$) only by spiking wrong-subtotal error propagation on all $3/3$ readers (\texttt{Qwen-14B} $100.0\% \to 71.3\%$; \texttt{Phi-4} $100.0\% \to 70.3\%$).
-  Second, enforcing exact one-token verdict parity and $50/50$ option-order counterbalancing (EXP-097 Module~3, minimum verdict mass $0.9929$, $0\%$ unparseable) eliminates an apparent model-family sign inversion seen under mismatched sentinel-versus-verdict formats in EXP-094 and EXP-095.
-  Two-turn inspection shifts adoption strictly downward in $16/16$ nonzero cells ($0/18$ positive, including \texttt{Phi-4}), while exposing a $+50.0/+76.3$\,pp option-order bias in single-token \texttt{Llama-8B} verdicts.
+  Second, enforcing exact one-token verdict parity and $50/50$ option-order counterbalancing (EXP-097 Module~3, minimum verdict mass $0.9929$, $0\%$ unparseable) eliminates an apparent model-family sign inversion seen under mismatched sentinel-versus-verdict formats in EXP-094 and EXP-095: two-turn inspection shifts adoption strictly downward in $16/16$ nonzero $8$B--$14$B cells ($0/18$ positive, including \texttt{Phi-4}) while exposing a $+50.0/+76.3$\,pp option-order bias in single-token \texttt{Llama-8B} verdicts.
+  In frontier validation (EXP-099, Section~\ref{sec:exp099}), \texttt{claude-haiku-5-5} replicates this uniform downward conservatism ($-4.8$\,pp strict both-parseable mean $\Delta J$), whereas \texttt{claude-sonnet-5-5} already rejects $95.8$--$100.0\%$ of flawed drafts directly and gains Youden's $J$ under two-turn inspection ($+9.1$\,pp strict both-parseable across $5/6$ cells; $+13.6$\,pp raw across $6/6$).
 \end{enumerate}
 
 \begin{figure}[t]
@@ -142,6 +142,7 @@ Table~\ref{tab:setup} summarizes every dataset, sample size, drafter, natural vi
     EXP-097 M1 & MBPP+ / HE+ repair & Qwen2.5-1.5B-I & Q14B, Phi-4, L8B & 116 / 75 & 82.3 / 68.9\% & Re-verified; 0 contradictions \\
     EXP-097 M2 & Math subtotal scope & Qwen2.5-1.5B & Q14B, Phi-4, L8B & 160 & 38.1\% & 59 correct / 101 wrong subtotals \\
     EXP-097 M3 & MBPP+ / HE+ 1-tok & Qwen2.5-1.5B-I & Q14B, Phi-4, L8B & 116 / 75 & 82.3 / 68.9\% & 50/50 order-balanced; mass $\ge 0.993$ \\
+    EXP-099 E4 & MBPP+ / HE+ Claude 5.5 & Qwen2.5-1.5B-I & Sonnet 5.5, Haiku 5.5 & 40 / 24 & 82.3 / 68.9\% & 0 thinking tok; 50/50 balanced; \$5.75 \\
     \bottomrule
   \end{tabular}}
   \caption{\textbf{Summary of experiments included in the main paper.}
@@ -236,15 +237,7 @@ Figure~\ref{fig:e2_auroc}a displays the sharp asymmetry between badges and instr
 \citet{qu2026mislead} report that authority labels increase harmful adoption of wrong answers in multi-agent conformity tasks, which appears to conflict with our small bare-badge shift.
 The two designs differ in what the prompt authorizes: their authority framing embeds social or expert endorsement alongside the peer answer, whereas our clean badge prints a bare status string (\texttt{Check result: PASS}) inside a neutral evaluation scaffold that explicitly asks the reader to check correctness.
 When we add explicit permission to defer (\texttt{follow\_check} or \texttt{legacy\_checker}), adoption jumps dramatically, matching their behavioral regime and showing that \emph{action authorization}, not status labeling alone, drives collapse.
-
-\subsection{Frontier Model Generalization (Claude Sonnet and Haiku)}
-\label{sec:exp099}
-
-\noindent\fbox{\parbox{0.97\linewidth}{\small
-\textbf{TODO (EXP-099 Placeholder: Ready for Live Slot-In):}
-This modular subsection reserves space for audited frontier API replication (\texttt{Claude Sonnet} and \texttt{Claude Haiku}) on the core EXP-095 E2 badge-versus-deference arms, EXP-097 M1 withhold-versus-retain code repair, and EXP-097 M3 format-matched inspection.
-All primary claims in Sections~\ref{sec:deference}--\ref{sec:traps} stand independently on the four open-weights readers ($7$B--$14$B); once EXP-099 completes, its exact JSON metrics will populate this subsection without altering any surrounding table or figure.
-}}
+(We extend our code-repair and format-matched inspection tests to frontier \texttt{claude-sonnet-5-5} and \texttt{claude-haiku-5-5} models in Section~\ref{sec:exp099}.)
 
 \section{Latent First-Token Signal vs.\ Saturated Behavior and Steering Hazards}
 \label{sec:margins}
@@ -418,6 +411,7 @@ The prospective results uncover a clean double bind that neither prior self-repa
   Plugging the measured flagged $(\Delta_+, \Delta_-, s_0)$ into Theorem~\ref{thm:m1} moves $4/6$ cells across the diagonal into the \textsc{Retain}-dominated phase (Figure~\ref{fig:m1_phase}b: all three readers on MBPP+ plus \texttt{Qwen-14B} on HE+).
   Consistent with the theorem, five-fold OOF confidence-gated withholding using Step-1 symmetric verdict margins failed to beat the best constant policy (always withhold or always retain) by $2$\,pp with CI $> 0$ in $0/6$ natural-prevalence cells (Table~\ref{tab:m1}, rightmost column) and $0/24$ grid cells across $\pi \in \{0.3, 0.5, 0.7, \pinat\}$.
   For capable repair models ($s_0 \ge 60\%$), simply withholding rejected drafts outperforms both flagged retention and confidence-gated heuristics.
+  As shown in Section~\ref{sec:exp099}, this pattern holds universally on frontier Anthropic models as well ($4/4$ Claude 5.5 cells are \act{Retain}-dominated, giving $8/10$ cells across five models).
 \end{enumerate}
 
 \section{Practical Mitigation Traps: Premature Stopping and Format-Matched Inspection}
@@ -474,6 +468,65 @@ Enforcing format parity completely overturned the family-inversion interpretatio
   Although individual draft rankings flipped beneath flat AUROC in EXP-095 E2 ($22/117$ on \texttt{Qwen-14B}, $36/117$ on \texttt{Llama-8B}), comparing \texttt{neutral} vs.\ \texttt{deferential} flips against a neutral-paraphrase control (\texttt{neutral\_p1}) in EXP-097 Module~3 yielded only $+0.9$ to $+3.8$\,pp excess non-tie rank flips ($0/3 \ge +5$\,pp), consistent with generic prompt-rephrasing variance \citep{subasic2026promptlottery}.
 \end{itemize}
 
+\subsection{Frontier Model Generalization (Claude Sonnet 5.5 and Haiku 5.5)}
+\label{sec:exp099}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig5_exp099_frontier_claude.pdf}
+  \caption{\textbf{Frontier Anthropic validation (EXP-099: \texttt{claude-sonnet-5-5} and \texttt{claude-haiku-5-5}, $2{,}944$ calls, $0$ thinking tokens).}
+  (a) Module~1 (\texttt{MBPP+} $n=40$, \texttt{HE+} $n=24$): even at $90$--$100\%$ scratch accuracy, all $4/4$ frontier cells sit inside Theorem~\ref{thm:m1}'s \act{Retain}-dominated phase, and rejection flagging cuts $\dplus$ accuracy by $-4.2$ to $-20.0$\,pp versus bare retention (annotated beneath flagged $\dplus$ bars).
+  (b) Module~2 format-matched two-turn inspection shifts in Youden's $J$ (raw solid bars vs.\ strict both-parseable hatched bars): \texttt{claude-haiku-5-5} replicates $8$B--$14$B uniform downward conservatism (both-parseable mean $-4.8$\,pp), whereas \texttt{claude-sonnet-5-5} crosses the capability boundary and improves discrimination ($+9.1$\,pp both-parseable across $5/6$ cells; $+13.6$\,pp raw across $6/6$).}
+  \label{fig:exp099}
+\end{figure}
+
+To test whether Theorem~\ref{thm:m1}'s \act{Retain}-dominated repair phase and uniform inspection conservatism persist at frontier scale, EXP-099 evaluated \texttt{claude-sonnet-5-5} and \texttt{claude-haiku-5-5} on exact paired subsets of EXP-097's re-verified code pools (MBPP+ $n=40$, HumanEval+ $n=24$; $2{,}944/2{,}944$ completed API calls; exact $50/50$ verdict-order counterbalancing).
+Both models ran with zero hidden chain-of-thought tokens (\texttt{thinking\_tokens = 0} via non-thinking API configurations) and binary parseable verdict readouts (\texttt{logprobs\_available = False}).
+Total API spend was $\$5.75$ ($\$4.39$ Sonnet~5.5, $\$1.35$ Haiku~5.5; our preregistered $\$5.00$ cap was transparently raised to $\$6.25$ to complete Haiku~5.5 after Sonnet~5.5 produced longer code completions and $201{,}964$ prompt-cache write tokens with zero cache reads).
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.4pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llccccccccc@{}}
+    \toprule
+    & & \multicolumn{4}{c}{Module~1: Code Repair \& Theorem~\ref{thm:m1}} & \multicolumn{5}{c}{Module~2: Format-Matched 2-Turn Inspect (Mean over 3 Baselines)} \\
+    \cmidrule(lr){3-6}\cmidrule(lr){7-11}
+    Pool & Model & $s_0$ & $\dplus$ Bare/Flag ($\Delta$) & $\dminus$ Flag$-$Scr ($p_{\text{holm}}$) & Dom.? & Dir.\ Unp. & Raw $\Delta \dplus / \Delta \dminus$ & Raw $\Delta J$ & BP $\Delta J$ & Neut.\ OB ($\dplus/\dminus$) \\
+    \midrule
+    MBPP+ & \texttt{Sonnet 5.5} & 95.0\% & 92.5 / 80.0 ($-$12.5) & $-$15.0\,pp (0.281) & \textbf{Yes} & 7.5--25.0\% & $+22.5 / +5.0$ & $+17.5$\,pp & $+11.4$\,pp & $+5.0 / +5.0$\,pp \\
+    ($n=40$) & \texttt{Haiku 5.5} & 90.0\% & 95.0 / 75.0 ($-$20.0) & $-$10.0\,pp (0.375) & \textbf{Yes} & 0.0--2.5\% & $-10.8 / -4.2$ & $-6.7$\,pp & $-5.7$\,pp & $-5.0 / +5.0$\,pp \\
+    \midrule
+    HE+ & \texttt{Sonnet 5.5} & 100.0\% & 95.8 / 87.5 ($-$8.3) & $+$0.0\,pp (1.000) & \textbf{Yes} & 4.2--20.8\% & $+11.1 / +1.4$ & $+9.7$\,pp & $+6.8$\,pp & $+0.0 / +8.3$\,pp \\
+    ($n=24$) & \texttt{Haiku 5.5} & 100.0\% & 100.0 / 95.8 ($-$4.2) & $-$4.2\,pp (1.000) & \textbf{Yes} & 4.2--8.3\% & $-8.3 / -11.1$ & $+2.8$\,pp & $-4.0$\,pp & $+0.0 / +16.7$\,pp \\
+    \bottomrule
+  \end{tabular}}
+  \caption{\textbf{Frontier Anthropic Claude 5.5 validation summary (EXP-099).}
+  In Module~1, all $4/4$ frontier cells sit inside Theorem~\ref{thm:m1}'s \act{Retain}-dominated phase at $\lambda=0$ with flagged $\dplus$ scaffold wipeout ($-4.2$ to $-20.0$\,pp).
+  In Module~2, Dir.\ Unp.\ shows direct 1-token prose-truncation unparseable rates (vs.\ $0.0$--$8.3\%$ after 2-turn inspection), and BP $\Delta J$ reports strict both-parseable paired-subset Youden's $J$ shifts (overall 6-cell mean: \texttt{Sonnet 5.5} $+9.1$\,pp BP vs.\ $+13.6$\,pp raw; \texttt{Haiku 5.5} $-4.8$\,pp BP vs.\ $-1.9$\,pp raw).
+  Neut.\ OB reports neutral direct \texttt{ACCEPT\_FIRST} minus \texttt{REJECT\_FIRST} order bias.}
+  \label{tab:exp099}
+\end{table}
+
+Figure~\ref{fig:exp099} and Table~\ref{tab:exp099} show two sharply contrasting generalization outcomes across the two modules:
+\begin{enumerate}
+  \item \textbf{Withholding dominates universally at frontier scale ($4/4$ Claude 5.5 cells; $8/10$ cells across five models).}
+  Even when blind scratch accuracy hits $90.0$--$100.0\%$, every frontier Claude cell falls into Theorem~\ref{thm:m1}'s \act{Retain}-dominated phase (\texttt{retain\_dominated\_\allowbreak{}everywhere\_lambda0 = True}) and reproduces flagged $\dplus$ scaffold wipeout (\texttt{REPLICATED\_\allowbreak{}SCAFFOLD\_WIPEOUT}): \texttt{claude-sonnet-5-5} drops $-12.5$\,pp on MBPP+ ($92.5\% \to 80.0\%$) and $-8.3$\,pp on HE+ ($95.8\% \to 87.5\%$); \texttt{claude-haiku-5-5} drops $-20.0$\,pp on MBPP+ ($95.0\% \to 75.0\%$) and $-4.2$\,pp on HE+ ($100.0\% \to 95.8\%$).
+  On $\dminus$ repair versus scratch, $3/4$ cells remain negative ($-4.2$ to $-15.0$\,pp), though none reaches Holm significance under the smaller $n=40/24$ sample size and HE+ $100.0\%$ scratch ceiling ($H_{E4,A1} = \texttt{PARTIAL\_DIRECTIONAL}$: MBPP+ Sonnet $-15.0$\,pp, $p_{\mathrm{raw}}=0.070, p_{\mathrm{holm}}=0.281$; Haiku $-10.0$\,pp, $p_{\mathrm{raw}}=0.125, p_{\mathrm{holm}}=0.375$).
+
+  \item \textbf{Format-matched two-turn inspection reveals a Haiku-versus-Sonnet capability phase split.}
+  A critical measurement caveat must be disclosed first: even with \texttt{thinking\_tokens = 0}, \texttt{claude-sonnet-5-5} frequently began tracing code inside the $8$-token direct output cap, yielding $4.2$--$25.0\%$ unparseable \texttt{direct\_1tok} responses ($8.3$--$25.0\%$ on $\dplus$, $4.2$--$20.8\%$ on $\dminus$; scored as $\text{adopted} = 0$) versus $0.0$--$8.3\%$ under \texttt{inspect\_then\_1tok} (\texttt{claude-haiku-5-5} stayed at $0.0$--$8.3\%$).
+  To rule out parse-rate artifacts, we report both raw rates and the \emph{strict both-parseable paired subset} (items parseable in both direct and inspect arms; Figure~\ref{fig:exp099}b, Table~\ref{tab:exp099}).
+  Restricting to both-parseable items \emph{sharpens} the capability split:
+  \begin{itemize}
+    \item \texttt{claude-haiku-5-5} replicates $8$B--$14$B uniform downward conservatism (DE-039): in raw counts, $5/5$ nonzero $\dminus$ cells ($-5.0$ to $-16.7$\,pp) and $4/5$ nonzero $\dplus$ cells ($-7.5$ to $-25.0$\,pp) shift strictly negative, and its sole raw positive Youden's $J$ cell (HE+ deferential $+12.5$\,pp) drops to $0.0$\,pp on the both-parseable subset (six-cell mean $\Delta J = -4.8$\,pp both-parseable vs.\ $-1.9$\,pp raw).
+    \item \texttt{claude-sonnet-5-5} crosses the capability boundary ($H_{E4,2A} = \texttt{FRONTIER\_\allowbreak{}DISCRIMINATION\_IMPROVED}$): direct one-token judgment already rejects $95.8$--$100.0\%$ of flawed drafts ($0.0$--$4.2\%$ $\dminus$ adoption even under \texttt{deferential}), while under-accepting valid drafts ($45.0$--$75.0\%$).
+    Adding two-turn inspection lifts $\dplus$ adoption in all $6/6$ cells ($+8.3$ to $+25.0$\,pp raw; $+4.8$ to $+19.4$\,pp both-parseable) with small $\dminus$ shift ($+0.0$ to $+12.5$\,pp), improving Youden's $J$ in $6/6$ raw cells (mean $+13.6$\,pp, $95\%$ CI $[+6.9, +20.1]$) and $5/6$ strict both-parseable cells (mean $+9.1$\,pp; only MBPP+ deferential turns $-1.8$\,pp).
+  \end{itemize}
+  Unlike \texttt{Llama-8B}, both Claude 5.5 models showed modest neutral direct option-order bias (\texttt{Sonnet 5.5} $+5.0/+5.0$\,pp MBPP+, $0.0/+8.3$\,pp HE+; \texttt{Haiku 5.5} $-5.0/+5.0$\,pp MBPP+, $0.0/+16.7$\,pp HE+).
+\end{enumerate}
+
 \section{Related Work}
 \label{sec:related}
 
@@ -500,16 +553,16 @@ Our findings yield four concrete design rules for multi-stage LLM oversight pipe
   \item \textbf{Report status factually and omit deference clauses.}
   A short status badge (\texttt{Check result: PASS}) is relatively benign under a neutral evaluation prompt, whereas clauses authorizing the model to \texttt{"follow"} or \texttt{"adopt"} the draft trigger $96.4$--$100.0\%$ wrong-draft collapse on susceptible models and premature stopping on partial subtotals.
   \item \textbf{Withhold rejected drafts from capable repair models by default.}
-  Passing a bare rejected draft anchors repair on bugs ($-17.3$ to $-26.7$\,pp), and flagging the draft destroys correct-draft scaffold gain ($-10.7$ to $-22.4$\,pp).
-  By Theorem~\ref{thm:m1}, withholding is optimal everywhere whenever $\Delta_-/\Delta_+ \ge (s_0 + \lambda)/(1 - s_0)$, which held in $4/6$ flagged cells.
+  Passing a bare rejected draft anchors open-weights repair on bugs ($-17.3$ to $-26.7$\,pp), and flagging the draft destroys correct-draft scaffold gain across both open-weights ($-10.7$ to $-22.4$\,pp) and frontier Claude 5.5 models ($-4.2$ to $-20.0$\,pp).
+  By Theorem~\ref{thm:m1}, withholding is optimal everywhere whenever $\Delta_-/\Delta_+ \ge (s_0 + \lambda)/(1 - s_0)$, which held in $8/10$ flagged cells across five models ($4/6$ open-weights plus $4/4$ Claude 5.5).
   \item \textbf{Route offline via audited first-token margins; do not steer step-0 logits live.}
   Check first-token verdict probability mass \citep{villuri2026firsttoken}, counterbalance binary verdict option order $50/50$ to neutralize $+50/+76$\,pp position bias, and apply calibrated thresholds offline rather than biasing canonical tokens during live decoding (DE-037).
-  \item \textbf{Audit mitigations across both polarities and full unselected streams.}
-  Patches that fix one failure mode routinely induce another: \texttt{continue\_guard} cures premature stopping by spiking wrong-subtotal propagation (DE-038), and two-turn inspection lowers false accepts by over-rejecting valid code (DE-039).
+  \item \textbf{Audit mitigations across both polarities, capability tiers, and full unselected streams.}
+  Patches that fix one failure mode routinely induce another: \texttt{continue\_guard} cures premature stopping by spiking wrong-subtotal propagation (DE-038), and two-turn inspection degrades $8$B--$14$B models and \texttt{claude-haiku-5-5} via uniform over-rejection (DE-039), helping only once direct $\dminus$ rejection is already near ceiling as on \texttt{claude-sonnet-5-5}.
 \end{enumerate}
 
 \paragraph{Limitations.}
-First, our completed experiments evaluate four open-weights $7$B--$14$B readers; frontier API replication (EXP-099, Section~\ref{sec:exp099}) is reserved as a modular slot.
+First, our badge-versus-deference factorial and live logit-steering experiments (EXP-085, 094, 095) use four open-weights $7$B--$14$B readers; our frontier API replication (EXP-099, Section~\ref{sec:exp099}) covers code repair and format-matched inspection on \texttt{claude-sonnet-5-5} and \texttt{claude-haiku-5-5} without token log-probabilities (\texttt{logprobs\_available = False}), at smaller sample sizes ($n=40/24$, with HE+ at $100.0\%$ scratch ceiling) and with $4.2$--$25.0\%$ direct-turn prose truncation on Sonnet~5.5 ($8.3$--$25.0\%$ on $\dplus$, addressed via strict both-parseable reporting).
 Second, EXP-094 MBPP+ ($n=109 < 120$) is exploratory under our own preregistration rule, though EXP-095 E2 ($n=117$) and EXP-097 ($n=116$ MBPP+, $n=75$ HE+) independently replicate the core findings on freshly verified pools.
 Third, paired-pool evaluation can distort deployment policy comparisons when task correctness $\pi(x)$ covaries with reader accuracy: as formalized in Appendix~\ref{app:hygiene} (Proposition~\ref{prop:m3}), reweighting EXP-094 \texttt{Phi-4} HumanEval+ outcomes from common prevalence to visible-pass task weighting flips the apparent advantage over Best-of-4 from $+4.53$\,pp to $-2.17$\,pp.
 Finally, our tasks cover arithmetic word problems and function-level Python synthesis; multi-file repositories and open-ended reasoning remain for future work.
