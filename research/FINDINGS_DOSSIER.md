@@ -1,27 +1,29 @@
 # Verification Stack · Publication & Mining Dossier
 
-*Updated 26 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `8f3f90b`.*
+*Updated 27 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `0dc648f`.*
 
 **Drift check (run before quoting any figure below):**
 
 ```bash
-git diff 8f3f90b..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
+git diff 0dc648f..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
 python3 phase1_pilot/scripts/mine_research.py audit
 ```
 
-If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `8f3f90b` + Round 8 ledger (`92` completed studies, `4` planned/preregistered, `3` aborted; `213` structured claims, `204` active; `143.21` GPU-hours + `20.70` CPU-hours logged in CPU-only rows + `1.1842` hybrid Round 6–7 CPU-hours; Round 8 paid spend `$0.00` on free SIUC A100 across `9.7054 GPU-hrs` + `5.17h` shared writer pre-warm).
+If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `0dc648f` + Round 9 ledger (`94` completed studies, `4` planned/preregistered, `3` aborted = `101` records; `219` structured claims, `209` active; `147.33` GPU-hours + `20.70` CPU-hours logged in CPU-only rows + `1.1842` hybrid Round 6–7 CPU-hours; plus `14.52 GPU-h` audited in `10` null-`compute_hours` `EXP-028..037` JSONs + `5.17h` `EXP-095` shared writer pre-warm; Round 9 paid spend `$0.00` on free SIUC A100 across `4.1275 GPU-hrs`).
 
 ---
 
 ## Executive Map
 
-This dossier packages the repository's verified discoveries into our **flagship Track 1 / Paper 5 (with both Round 8 blocking confounds `E1`/`E2` + cross-drafter now closed at `$0.00` SIUC)** plus three cleanly closed negative/boundary tracks (Wildcard #1 `EXP-096`, Track 2, Track 3), a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
+This dossier packages the repository's verified discoveries into our **Post-Round 9 `26 -> 2+1` portfolio** (**Lead #1 Paper 5** now 100% experimentally complete after `EXP-097` + `r9_evidence_boundary_audit`; **Lead #2 `prepend-tag-echo`** with `2B` completed by `EXP-098`; **Lead #3 Wikispeedia** frozen ready to write as-is; plus standalone **`DE-Bench-6`** seed at `0dc648f`) alongside three cleanly closed negative/boundary tracks (Wildcard #1 `EXP-096`, Track 2, Track 3), a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
 
-| Track | Working Title | Status at Round 8 (`EXP-095`–`096`, `$0.00` free SIUC) | Primary Claims & Experiments |
+| Track | Working Title | Status at Round 9 (`EXP-097`–`098` + `$0` Audit + `DE-Bench-6`, `$0.00` free SIUC) | Primary Claims & Experiments |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Paper 5 (Verifier Messages & Oversight Interface)** | *Permission to Defer: Instructions, Not a PASS Badge, Make Language Models Accept Wrong Drafts* (`papers/passing-checks-worse-decisions/` — **`main.tex` untouched!**) | **BLOCKING CONFOUNDS CLOSED — READY FOR FRESH `main.tex` REWRITE (OVERSIGHT/DECISION PAPER ONLY)** — `EXP-095` (`$0.00` SIUC, `7.7313 GPU-hrs`) closed `E1` (`PACKAGE_INTERACTION` on `EXP-085`'s bundle + pure-deference `para2`/`para3` collapse), `E2` `H1` (`+1.15 pp` pure badge vs. `97.4%–100.0%` zero-badge `follow_check` collapse across `Qwen-1.5B` & `Llama-3.2-3B` cross-drafter), `H5` audited `12/12` `100%` family sign reversal, offline margin routing (`81.3%–84.7%`) vs. live step-0 logit bias collapse (`DE-037`), `H3=KILL` (`5/10`), and `H4_ceiling=PASS` / `H4_math_flops=OVERSIGHT_MECHANISM_ONLY` (`1.240×–1.448×`) | `EXP-085` (`CLM-184`, superseding `CLM-178`), `EXP-087` (`CLM-187`–`188`), `EXP-091` (`CLM-198`–`200`), `EXP-094` (`CLM-205`–`208`, `DE-035`), **`EXP-095` (`CLM-210`–`213`, `DE-037`)**, `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`) |
-| **Wildcard #1 — Sequential Best-of-$N$ Survivors** | *Survivors Fool Everyone: Super-Gaussian Upper-Tail Correlated Oversight* | **CLEANLY KILLED AT STAGE 0 (`EXP-096`, `DE-036`, `$0.00` SIUC, `1.9741 GPU-hrs`)** — `KILL_NO_TAIL_EXCESS` (`0/12` pairs, `0/10` cross-family) across `284` tasks (`3,637` wrong drafts, `14,548` forward passes, `100.0%` top-1 verdict token). Survivor premiums are large (`+0.486..+1.009 SD`) and non-length-driven (`3.7%` median), yet strictly sub-Gaussian (`TER = 0.68×–0.90×`, rank-normal `0.73×–0.92×`, `hidden_escape_only` `0.59×–0.88×`) due to stronger lower-tail `argmin` agreement (`lower_TER = 0.89×–1.21×`) | **`EXP-096` (`CLM-209`, `DE-036`)** |
-| **Track 2 — Group-Orbit Pretext & Post-Hoc Invariance** | *Vector-Bottleneck Phase Capture vs. Spatial-GAP Invariance in Cross-Modal Pretext* | **CLOSED AT EXACT GAP BOUNDARY (`EXP-093`, `DE-034`, Stage B blocked saving `~$5.00`)** — `G0` passed probe hygiene (`0.0000 pp` rescale drift; `cond` retracted in `DE-033`; `EXP-090` `cnn_d32` seed `t`-CI `[-1.66, +5.04] pp`), and Stage A failed ALL 3 gates on `ResNet18D4` EuroSAT (`G1` `69.54% < rgb_12 72.65%`; `G2` non-circular `B05–B07` refit `+0.0112 R²` falsifying Thesis A; `G3` `B_inv - A_sync` GAP negative `4/4` probes with `0.08%` vs. `0.09%` phase var) | `EXP-076`–`078` (`CLM-163`–`171`), `EXP-084` (`CLM-182`–`183`), `EXP-086` (`CLM-185`–`186`), `EXP-088` (`CLM-189`–`191`), `EXP-090` (`CLM-195`–`197`), **`EXP-093` (`CLM-203`–`204`, `DE-034`)** |
+| **Lead #1 — Paper 5 (Verifier Messages & Oversight Interface)** | *Permission to Defer / What Should an Oversight System Tell the Next-Stage Model?* (`papers/passing-checks-worse-decisions/` — **`main.tex` untouched!**) | **100% EXPERIMENTALLY COMPLETE — READY FOR FRESH `main.tex` REWRITE (OVERSIGHT/DECISION PAPER ONLY)** — `EXP-095` closed `E1`/`E2` + cross-drafter (`$0.00` SIUC); `r9_evidence_boundary_audit.json` (`CLM-214`, `$0` CPU) repaired all evidence boundaries (`MBPP 162`/`HE+ 100060`, `96.39%` floor, badge CIs, OOF routing, `Phi-4` HE+ prevalence flip); **`EXP-097`** (`CLM-215`–`217`, `DE-038`, `DE-039`, `3.1122 GPU-hrs`, `$0.00` SIUC) settled `RQ A` + Theorem M1 (`H_A1=PARTIAL_DIRECTIONAL`, `4/6` `retain_dominated_everywhere_lambda0=True`, `H_A2=KILL`), `RQ B` (`H_B1=PASS` `50/50` prem stops on `Llama-8B` vs. `H_B2=KILL` `continue_guard` universal wrong-subtotal propagation), and format-matched `2A` + `RQ C` (`0/18` positive cells -> uniform downward conservatism superseding `CLM-212`'s family-inversion interpretation, `+50/+76 pp` `Llama-8B` option-order bias, `H_C1=KILL`) | `EXP-085` (`CLM-184`, superseding `CLM-178`), `EXP-087` (`CLM-187`–`188`), `EXP-091` (`CLM-198`–`200`), `EXP-094` (`CLM-205`–`208`, `DE-035`), `EXP-095` (`CLM-210`–`213`, `DE-037`; `CLM-212` superseded by `CLM-217`), **`r9_audit` (`CLM-214`)**, **`EXP-097` (`CLM-215`–`217`, `DE-038`, `DE-039`)**, `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`) |
+| **Lead #2 — `prepend-tag-echo` (`2B` Complete)** | *Prefix-Copying Induction Heads & Layout vs. Ablation Collateral Damage* (`papers/prepend-tag-echo/`) | **`2B` COMPLETED — READY FOR CLEAN WORKSHOP DRAFT (HOLD UNTIL PAPER 5 SUBMITTED)** — **`EXP-098`** (`CLM-218`–`219`, `1.0153 GPU-hrs`, `$0.00` SIUC) passed BOTH `T1=PASS_GENERAL_PREFIX_COPYING` (`arbitrary_x` `+28.6/+59.5 pp` GSM8K, `+26.7/+29.4 pp` Cloze, `mean_p_direct=2e-8..3e-7 << 0.01`, Top-1 `+40/+84 pp` GSM8K) and `T2=PASS_8B_CAUSAL_ABLATION` (full `K={0,2,4,8,16,32}`: `Llama-8B` `K=4/8` crushes echo `69%->17%/7%` and doubles Inline GSM8K `22%->44%/43%`, while `K=32` degrades Prepend GSM8K `-14.0/-11.3 pp` vs. no selective `K=32` collateral on `Qwen-7B`) | `EXP-024`, `EXP-037`, **`EXP-098` (`CLM-218`–`219`)** |
+| **Lead #3 (`+1`) — Wikispeedia Eval Note + `DE-Bench-6`** | *Fallback Tie-Breaks & Late Detour-Fit Reversals in Graph Navigation* + `benchmarks/de_bench_pilot/` | **FROZEN READY TO WRITE AS-IS (`$0` NEW COMPUTE)** + `DE-Bench-6` (`6/6` real blinded cases passing in `1.92s`, `0` spoilers, committed at `0dc648f`) | `EXP-064`–`075` (`CLM-130`–`162`, `DE-023`, `DE-024`) |
+| **Wildcard #1 — Sequential Best-of-$N$ Survivors** | *Survivors Fool Everyone: Super-Gaussian Upper-Tail Correlated Oversight* | **CLEANLY KILLED AT STAGE 0 (`EXP-096`, `DE-036`, `$0.00` SIUC, `1.9741 GPU-hrs`)** — `KILL_NO_TAIL_EXCESS` (`0/12` pairs, `0/10` cross-family) across `284` tasks (`3,637` wrong drafts, `14,548` forward passes, `100.0%` top-1 verdict token). Strictly sub-Gaussian (`TER = 0.68×–0.90×`, mirrored lower-tail `TER = 0.803–1.210`, `lower > upper` in `9/12` directions) | `EXP-096` (`CLM-209`, `DE-036`), `r9_audit` (`CLM-214`) |
+| **Track 2 — Group-Orbit Pretext & Post-Hoc Invariance** | *Vector-Bottleneck Phase Capture vs. Spatial-GAP Invariance in Cross-Modal Pretext* | **CLOSED AT EXACT GAP BOUNDARY (`EXP-093`, `DE-034`, Stage B blocked saving `~$5.00`)** — `G0` passed probe hygiene (`0.0000 pp` rescale drift; `cond` retracted in `DE-033`; `EXP-090` `cnn_d32` seed `t`-CI `[-1.66, +5.04] pp`), and Stage A failed ALL 3 gates on `ResNet18D4` EuroSAT (`G1` `69.54% < rgb_12 72.65%`; `G2` non-circular `B05–B07` refit `+0.0112 R²` falsifying Thesis A; `G3` `B_inv - A_sync` GAP negative `4/4` probes with `0.08%` vs. `0.09%` phase var) | `EXP-076`–`078` (`CLM-163`–`171`), `EXP-084` (`CLM-182`–`183`), `EXP-086` (`CLM-185`–`186`), `EXP-088` (`CLM-189`–`191`), `EXP-090` (`CLM-195`–`197`), `EXP-093` (`CLM-203`–`204`, `DE-034`) |
 | **Track 3 — Paper Candidate 2 (Discrete Notes)** | *Why Likelihood-Rewarded Discrete Memory Misses State: Zero-Binding Palettes and Raw-Span Baselines* | **PERMANENTLY CLOSED (`EXP-092`, `DE-032`)** — `EXP-092` Stage 0 (`$1.62`; Stage 1 blocked at `$0`) triggered Kill (i) (`palette_only_oracle` `+6.894` > `full_state_oracle` `+6.630` on `vs_local`) & Kill (ii) (`best_of_8_raw_16tok_spans` beat `bon_multi_cap16` on both axes); `4/5` saved `EXP-089` ExIt notes had `0/2` bindings | `EXP-079` (`CLM-172`–`174`, `DE-028`), `EXP-080a`/`EXP-080` (`CLM-175`–`176`, `DE-030`), `EXP-081` (`CLM-177`), `EXP-089` (`CLM-192`–`194`), `EXP-092` (`CLM-201`–`202`, `DE-032`) |
 
 ---
@@ -239,15 +241,21 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | **`CLM-209`** | `EXP-096` | `falsifies` | `phase1_pilot/results/exp096_stage0_survivors_tail.json` | `e6c3968cb659b6d5` (`e6c3968cb659b6d5e2a34b93e95633547af6ec000fc04f640140880218f29de5`) | `8f3f90b` | `d02b15c` |
 | **`CLM-210`** *(refines `CLM-184`)* | `EXP-095` | `methodological` | `phase1_pilot/results/exp095_e1_clause_deconfound.json` | `3f2c77210d89e88e` (`3f2c77210d89e88ef7f38f918598800ade54ac4421c1e6b40f0ebb325839bc1d`) | `8f3f90b` | `d02b15c` |
 | **`CLM-211`** | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` (`90bd1cb75824058536f9206eb5821c2bdf6408ef9dc02aa967d9d72c6fffe4a6`) | `8f3f90b` | `d02b15c` |
-| **`CLM-212`** *(H5 audited 12/12)* | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
-| **`CLM-213`** | `EXP-095` | `falsifies` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
+| `CLM-212` *(superseded by `CLM-217`; raw counts exact)* | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
+| `CLM-213` | `EXP-095` | `falsifies` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
+| **`CLM-214`** | `EXP-095` | `methodological` | `phase1_pilot/results/r9_evidence_boundary_audit.json` | `8abb1c8eb8d46343` (`8abb1c8eb8d46343d1ccaa9bcdaf6cf291fca8b4ea7d60cad9a43ba4c26668b3`) | `5c83ba3` | `5c83ba3` |
+| **`CLM-215`** | `EXP-097` | `methodological` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` (`e1d6375b1aefe61598aa9e950fc0955bfa82ad6b0b6d0eca9fc61908fbe3994c`) | `0dc648f` | *(uncommitted)* |
+| **`CLM-216`** | `EXP-097` | `falsifies` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` | `0dc648f` | *(uncommitted)* |
+| **`CLM-217`** *(supersedes `CLM-212`)* | `EXP-097` | `falsifies` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` | `0dc648f` | *(uncommitted)* |
+| **`CLM-218`** | `EXP-098` | `supports` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `86dedd9342d6b7c7` (`86dedd9342d6b7c76446eab43685147da5b6ffdf58b67acee952706d073ad147`) | `aee6843` | *(uncommitted)* |
+| **`CLM-219`** | `EXP-098` | `supports` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `86dedd9342d6b7c7` | `aee6843` | *(uncommitted)* |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
 Always verify the ledger before citing any claim or drafting a table:
 
 ```bash
-# 1. Full cryptographic & JSON-path verification of all 99 experiments and 213 claims
+# 1. Full cryptographic & JSON-path verification of all 101 experiments and 219 claims
 python3 phase1_pilot/scripts/mine_research.py audit
 
 # 2. Hypothesis evidence matrix and compute totals
@@ -265,7 +273,7 @@ python3 phase1_pilot/scripts/mine_research.py query --active-only --exp EXP-080 
 python3 phase1_pilot/scripts/mine_research.py render-status
 ```
 
-### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-094`)
+### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-098`)
 
 Every command below matches the live CLI arguments of `exp079_search_exit_notes.py`, `exp082_unselected_delegation.py`, `exp083_live_code_delegation.py`, `exp084_nonlinear_sensor_reversal.py`, `exp085_asymmetric_verification.py`, `exp086_sensor_subspace_geometry.py`, `exp087_signflip_delegation.py`, `exp088_orbit_distill_sweep.py`, `exp089_notes_scale_crossover.py`, `exp090_whitening_eurosat_d4.py`, `exp091_designed_pi_interface.py`, `exp092_contrastive_notes_gate.py`, `exp093_resnet_eurosat_d4_gates.py`, and `exp094_interface_hazard_dissect.py` at `44e214a`.
 
@@ -455,9 +463,27 @@ python3 phase1_pilot/scripts/exp096_survivors_tail_excess.py \
   --n-samples 64 --temperature 0.7 --top-p 0.95 --writer-seed 2094 --stats-seed 9601 \
   --output phase1_pilot/results/exp096_stage0_survivors_tail.json \
   --report phase1_pilot/results/exp096_stage0_survivors_tail.md
+
+# Round 9 Move 1 ($0 CPU): Deterministic Evidence Boundary Audit across EXP-094/095/096 & EXP-028..037
+python3 phase1_pilot/scripts/audit_r9_evidence_boundary.py \
+  --out-json phase1_pilot/results/r9_evidence_boundary_audit.json \
+  --out-md phase1_pilot/results/r9_evidence_boundary_audit.md
+
+# EXP-097 ($0.00 free SIUC A100): RQ A (Withhold-vs-Retain + Theorem M1) + RQ B (Premature Stopping + Guard) + Format-Matched 2A & RQ C
+python3 phase1_pilot/scripts/exp097_withhold_stopping_reset.py \
+  --modules all --mode real --batch-size 32 \
+  --cache-dir /scratch/siu856591280/verification_stack_exp095_e2/cache \
+  --output phase1_pilot/results/exp097_withhold_stopping_reset.json \
+  --report phase1_pilot/results/exp097_withhold_stopping_reset.md
+
+# EXP-098 ($0.00 free SIUC A100): Surgical 2B Arbitrary-Token X-Echo Control & Full-K Llama-3.1-8B / Qwen2.5-7B Ablation
+python3 phase1_pilot/scripts/exp098_tag_echo_xcontrol_llama.py \
+  --mode real --ks 0,2,4,8,16,32 --n-gsm8k 100 --n-cloze 100 --n-rand-seeds 3 --ablation-mode zero \
+  --output phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json \
+  --report phase1_pilot/results/exp098_tag_echo_xcontrol_llama.md
 ```
 
-### 3.4 Pre-Deployment Proxy Audit Checklist (`DE-015`–`DE-037`)
+### 3.4 Pre-Deployment Proxy Audit Checklist (`DE-015`–`DE-039`)
 
 Run these ten checks before shipping or claiming gains for any verifier, router, representation, or note-search procedure:
 
@@ -476,15 +502,17 @@ Run these ten checks before shipping or claiming gains for any verifier, router,
 13. **Symmetric-verdict & `d+` overcorrection checks (`DE-035`):** Never prescribe free-form `inspect_then_accept` chains without verifying `d+` overcorrection (`Agresti-Min 95% CI > -3 pp`) and full FLOPs; compare against `symmetric_1tok_verdict` and first-token log-prob margin thresholding (`EXP-094` `K2`/`K3`, replicated `12/12` in `EXP-095` `H5`).
 14. **Linear-Gaussian upper-tail null & lower-tail diagnostic (`DE-036`):** Normalize Best-of-$N$ cross-verifier survivor premiums against the exact linear-Gaussian order-statistic null $\hat{\rho}_{AB}\mathbb{E}[Z_{(N_i)}]$ and compare upper-tail (`argmax`) vs. lower-tail (`argmin`) agreement before claiming super-Gaussian shared adversarial traps (`EXP-096`).
 15. **Live autoregressive vs. offline step-0 logit steering (`DE-037`):** Never assume offline step-0 margin thresholding transfers directly to live step-0-only logit bias (`Token0AcceptBiasProcessor`) on saturated prompts; verify live unparseable rates and token lengths to catch BPE fragment/alias escapes (`EXP-095` `H2`).
+16. **Continuation-scope guard wrong-subtotal propagation (`DE-038`):** Never patch partial-check premature stopping (`Llama-8B` `100% -> 15.3%`, `50/50` exact premature stops on 100% correct subtotals) with a 1-line continuation guard without auditing `wrong_subtotal` propagation on EVERY reader (`Qwen-14B` `100% -> 71.3%` [`+18.8 pp` prop], `Phi-4` `100% -> 70.3%` [`+17.8 pp` prop], `Llama-8B` `+7.9 pp`; `EXP-097` `H_B2`).
+17. **Format-matched counterbalanced 1-token verdicts (`DE-039`):** Never compare an asymmetric sentinel-vs-rewrite direct interface against a `VERDICT:` inspection interface to claim family sign inversion (`CLM-212` superseded by `CLM-217`), and never evaluate 1-token verdict prompts without 50/50 option-order counterbalancing (`Llama-8B` `direct_1tok` order bias `+50.0/+76.3 pp` `d+`, `+27.6/+50.0 pp` `d-`, slashed to `-1.7/+2.6 pp` by 2-turn inspect) and first-token verdict mass auditing (`>= 0.9929`; `EXP-097` `H_2A`).
 
 ---
 
 ## 4. Hazard Warnings for Future Mining
 
-### 4.0 MANDATORY REVISION GATE — Current `papers/passing-checks-worse-decisions/main.pdf` (`e136c9c`) MUST NOT Be Submitted As Drafted (`main.tex` Untouched Pending Alex's Green Light)
+### 4.0 MANDATORY REVISION GATE — Current `papers/passing-checks-worse-decisions/main.pdf` (`e136c9c`) MUST NOT Be Submitted As Drafted (`main.tex` Untouched; 100% Experimentally Complete After `EXP-097`)
 
 > [!CAUTION]
-> **`papers/passing-checks-worse-decisions/main.pdf` (commit `e136c9c`) remains untouched on disk and MUST be rewritten from an empty `main.tex` before submission.** With **`EXP-095`** (`E1` + `E2`, 4 core readers, `$0.00` SIUC) complete and audited (`CLM-210`–`213`, `DE-037`), both blocking Opus 5.6 prompt confounds and the cross-drafter check (`unsloth/Llama-3.2-3B-Instruct`, `n=83`) are now closed: (1) `E1` returns `PACKAGE_INTERACTION` on `EXP-085`'s exact bundle (`-6.88/-6.88` Qwen-7B, `-5.16/-5.16` Phi-4 with 3-way `BFV=-13.13 pp`, `-6.88/-6.56` Llama-8B) **yet** pure deference paraphrases (`e1_follow_para2/para3`, constant `"showing brief steps"` & short banner) still collapse accuracy on `3/3` readers; (2) `E2` `H1` confirms pure `PASS` badge adds only `+1.15 pp` mean under identical neutral wording while `no_badge_follow_check` (`0` badge) still collapses `Qwen-7B/14B` & `Llama-8B` to `97.4%–100.0%` `d-` adoption across BOTH `Qwen-1.5B` and `Llama-3.2-3B` (ruling out Qwen self-preference; `AUROC 0.667–0.769`, verdict mass `0.66–1.00`); (3) `H5` replicates **`12/12` (`100%`)** family sign reversal across all 3 paraphrases and both drafters (after fixing L3538 sign bug); (4) offline step-0 margin routing succeeds (`81.3%–84.7%`), while live step-0-only logit bias collapses via BPE fragment escape (`H2=KILL`, `DE-037`) and `H3` `c*` hits `5/10`; and (5) `H4_ceiling=PASS` (`0` violations) while `H4_math_flops=OVERSIGHT_MECHANISM_ONLY` (`1.240×–1.448×`, `0/4 < 1.00×`), permanently locking Paper 5 as an **oversight/decision paper** (cut all FLOPs-efficiency claims, notes, and sensors; Wildcard #1 [`DE-036`], Track 2 [`DE-034`], and Track 3 [`DE-032`] are all cleanly closed).
+> **`papers/passing-checks-worse-decisions/main.pdf` (commit `e136c9c`) remains untouched on disk and MUST be rewritten from an empty `main.tex` before submission.** With **`EXP-095`** (`E1` + `E2`, `$0.00` SIUC), **`r9_evidence_boundary_audit.json`** (`CLM-214`, `$0` CPU), and **`EXP-097`** (`CLM-215`–`217`, `DE-038`, `DE-039`, `$0.00` SIUC) all complete and independently audited, Paper 5 is **100% experimentally complete** as an **oversight/decision paper** (`H4_math_flops=OVERSIGHT_MECHANISM_ONLY`): (1) `E1` returns `PACKAGE_INTERACTION` on `EXP-085`'s bundle yet pure deference paraphrases (`para2`/`para3`) still collapse accuracy on `3/3` readers; (2) `E2` `H1` confirms pure `PASS` badge adds `+1.15 pp [-0.54,+2.84]` primary (`+2.02 pp [+0.01,+4.02]` cross-drafter) while zero-badge `follow_check` collapses `Qwen-7B/14B` & `Llama-8B` to `96.39%–100.0%` `d-` adoption across `Qwen-1.5B` & `Llama-3.2-3B`; (3) **`EXP-097` Module 1 (`RQ A` + Theorem M1)** shows bare unflagged anchoring (`-17.3..-26.7 pp`, `6/6`) is halved by explicit rejection flagging (`5/6` negative, `H_A1=PARTIAL_DIRECTIONAL`) at the cost of wiping out `d+` scaffold gain (`-10.7..-22.4 pp`, `6/6`), pushing `4/6` cells into `retain_dominated_everywhere_lambda0=True` (`H_A2=KILL`); (4) **`EXP-097` Module 2 (`RQ B`, `DE-038`)** proves `50/50` premature stopping on 100% correct subtotals (`Llama-8B` `100%->15.3%`, `H_B1=PASS`) while `continue_guard` fails wrong-subtotal propagation safety on ALL `3/3` readers (`H_B2=KILL`); and (5) **`EXP-097` Module 3 (Format-Matched `2A`, `CLM-217` superseding `CLM-212`, `DE-039`)** proves `Phi-4`'s positive inspection shift disappears completely under 1-token format parity + 50/50 counterbalancing (`0/18` positive, `16/16` nonzero strictly negative — uniform downward conservatism), exposes `+50/+76 pp` `Llama-8B` option-order bias, and kills `RQ C` (`H_C1=KILL`). Cut all FLOPs-efficiency claims, notes, and sensors.
 
 ### 4.1 Do NOT Submit or Mine Headlines from the Four Legacy Drafts Archived in `papers/zenodo/`
 
@@ -495,9 +523,9 @@ All four legacy December 7 working drafts (plus `papers/zenodo/build_figures.py`
 - `papers/zenodo/paper2a_docstring_bias_and_peer_prediction/main.tex` (& `main.pdf`, `refs.bib`) — *"Docstring Bias, Correlated Code Judges, and Adaptive Multi-Null Peer Prediction"*: predates `EXP-060` monitoring reassessment (`CLM-109`–`114`, `DE-017`) and `CLM-097` (`EXP-058`) supersession.
 - `papers/zenodo/paper2b_live_grpo_partial_tests/main.tex` (& `main.pdf`, `refs.bib`) — *"Training Code Generators Under Partial Tests: Decomposing Judge Rewards and Spot-Audit Alarms"*: predates `EXP-060` delayed-feedback and oversight reassessment (`CLM-112`, `CLM-115`–`118`, `DE-017`–`018`) and `CLM-084` (`EXP-046`) supersession.
 
-### 4.2 All Nine Superseded or Withdrawn Claims in `research/evidence.jsonl`
+### 4.2 All Ten Superseded or Withdrawn Claims in `research/evidence.jsonl`
 
-Never cite, quote, or resurrect any of these `9` retired claim IDs (out of `213` total; `204` active) as current active conclusions:
+Never cite, quote, or resurrect any of these `10` retired claim IDs (out of `219` total; `209` active) as current active conclusions:
 
 | Retired Claim | Exp | Date | Status | Replaced By | Reason Retired |
 | :---: | :---: | :---: | :--- | :---: | :--- |
@@ -510,3 +538,4 @@ Never cite, quote, or resurrect any of these `9` retired claim IDs (out of `213`
 | **`CLM-096`** | `EXP-059` | `2026-12-10` | `superseded` | `CLM-107` | `70B` selected-pair delegation gain was confounded by privileged filtering and subtotal leakage (`DE-015`). |
 | **`CLM-097`** | `EXP-058` | `2026-12-11` | `superseded` | `CLM-111` | `2.6B` Thinking AUROC drop across depth conflated Battery A only with non-comparable denominators. |
 | **`CLM-178`** | `EXP-082` | `2026-12-19` | `superseded` | `CLM-184` | Raw `EXP-082` numbers remain exact under `legacy_checker`, but causal attribution to a bare `PASS` stamp is superseded by `EXP-085` (`CLM-184`, refined `DE-029`), which proved the drop came from the permission-to-defer prompt clause (`Holm p=1.0` under neutral prompts across `3/3` families). |
+| **`CLM-212`** | `EXP-095` | `2026-12-25` | `superseded` | `CLM-217` | Raw `EXP-095` `12/12` counts under the mismatched sentinel-vs-`VERDICT:` interface remain exact, but the model-family inspection-inversion interpretation is superseded by `EXP-097` Module 3 (`CLM-217`, `DE-039`), which proved exact 1-token format parity + 50/50 counterbalancing eliminates `Phi-4`'s positive shift (`0/18` positive cells; `16/16` nonzero strictly negative — uniform downward conservatism). |

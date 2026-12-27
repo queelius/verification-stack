@@ -1,19 +1,38 @@
 # Pre-Submission Status & Gap Checklist (`passing-checks-worse-decisions`)
 
-*Source audit: independent portfolio and gap review (`claude-opus-5-6`, repo HEAD `8b51494`); updated `2026-12-26` UTC after Round 8 completion & independent audit of `EXP-095` `E1` & `E2` (`8f3f90b`, `$0.00` free SIUC A100).*
+*Source audit: independent portfolio and gap review (`claude-opus-5-6`, repo HEAD `8b51494`) + Codex `gpt-6.3-astra` second opinion (`#356`); updated `2026-12-27` UTC after Round 9 completion & independent audit of `r9_evidence_boundary_audit.json` (`5c83ba3`, `$0` CPU) and `EXP-097` (`0dc648f`, `$0.00` free SIUC A100, `#386`).*
 
 > [!CAUTION]
-> **Do NOT submit `main.pdf` (`e136c9c`).** Its causal claim (bare `PASS` badge induces rubber-stamping) was superseded by `EXP-085` (`CLM-184`), its five-domain scope diffuses the argument, and **both blocking prompt confounds (`E1`, `E2`) plus the second writer family (`E5`: `unsloth/Llama-3.2-3B-Instruct`) are now COMPLETED and audited in `EXP-095` (`CLM-210`–`213`, `DE-037`)**. Ready for a fresh `main.tex` rewrite strictly as an **oversight/decision paper** (no FLOPs-efficiency claim: `H4_math_flops = OVERSIGHT_MECHANISM_ONLY`, `1.240×–1.448×`).
+> **Do NOT submit `main.pdf` (`e136c9c`).** Its causal claim (bare `PASS` badge induces rubber-stamping) was superseded by `EXP-085` (`CLM-184`), its five-domain scope diffuses the argument, and **Paper 5 is now 100% EXPERIMENTALLY COMPLETE** after `EXP-095` (`E1`/`E2` + cross-drafter, `CLM-210`–`213`, `DE-037`), `r9_evidence_boundary_audit.json` (`CLM-214`), and **`EXP-097`** (`RQ A` + Theorem M1, `RQ B` + `DE-038`, Format-Matched `2A` superseding `CLM-212` + `DE-039`, `RQ C` killed; `CLM-215`–`217`). Ready for a fresh `main.tex` rewrite from an empty file strictly as an **oversight/decision paper** (no FLOPs-efficiency claim: `H4_math_flops = OVERSIGHT_MECHANISM_ONLY`, `1.240×–1.448×`).
 
-- **Tier:** Tier 1 (Flagship)
+- **Tier:** Tier 1 (Flagship — Lead #1 in the `26 -> 2+1` portfolio)
 - **Target venue:** COLM 2027 (fallback: ACL Rolling Review for ACL/EMNLP; confirm all submission dates before adding a `deadline` field to `~/github/pubs/`).
-- **Working rewrite title:** *Permission to Defer: Instructions, Not a PASS Badge, Make Language Models Accept Wrong Drafts*
-- **Thesis to defend (confirmed & refined by `EXP-095` `E1` + `E2`):**
-  > A bare `PASS` badge alone had no detectable effect (`+1.15 pp` mean under identical neutral wording; `Holm p=1.0` in `EXP-085`). Instructions authorizing deferral (`"Follow..."` / permission paraphrases, or `EXP-085`'s deferral bundle) shift decision criteria sharply—collapsing `Qwen-7B/14B` and `Llama-8B` to `97.4%–100.0%` wrong-draft adoption even with zero badge and across a non-Qwen drafter (`Llama-3.2-3B`), while internal first-token correctness signal survives (`AUROC 0.667–0.769`). Whether deferral helps depends on draft quality relative to the reader's own ability; forced pre-acceptance inspection replicates opposite-sign family behavior (`12/12` across paraphrases & drafters), and live step-0-only logit bias fails via BPE fragment collapse (`DE-037`), leaving offline margin routing or symmetric 1-token verdicts as the clean fixes.
+- **Working rewrite title:** *What Should an Oversight System Tell the Next-Stage Model? Permission to Defer, Premature Stopping, and Interface Conservatism in LLM Verification*
+- **Thesis to defend (100% experimentally settled by `EXP-085`, `087`, `091`, `094`, `095`, `097` + `r9_evidence_boundary_audit`):**
+  > A bare `PASS` badge under identical neutral wording has small/unreliable effect (`+1.15 pp [-0.54, +2.84]` primary within `±3 pp`; `+2.02 pp [+0.01, +4.02]` cross-drafter; `Holm p=1.0` in `EXP-085`). What drives downstream oversight failures is **how the interface authorizes, frames, and structures the next-stage action**: (1) deference instructions collapse `Qwen-7B/14B` and `Llama-8B` to **`96.39%–100.0%`** wrong-draft adoption even with zero badge and across a non-Qwen drafter (`Llama-3.2-3B`), while internal first-token correctness signal survives (`AUROC 0.667–0.769`); (2) even on **100% correct** partial subtotals, deference wording triggers `50/50` premature stopping on `Llama-8B` (`100.0% -> 15.3%`), yet patching it with a 1-line continuation guard induces wrong-subtotal error propagation on **ALL `3/3` readers** (`+7.9..+18.8 pp`, `DE-038`); (3) when a draft is rejected, bare unflagged retention causes severe broken-draft anchoring (`-17.3..-26.7 pp`, `6/6`), while explicit rejection flagging halves `d-` anchoring (`5/6` negative) **only by wiping out `d+` scaffold gain (`-10.7..-22.4 pp`, `6/6`)**, pushing `4/6` cells into Theorem M1's `retain_dominated_everywhere_lambda0=True` phase where OOF confidence-gated withholding fails to beat constant policies (`0/6` `pi_nat`, `0/24` grid); and (4) enforcing exact 1-token format parity + 50/50 counterbalancing (`min verdict mass = 0.9929`, `0%` unparseable) **eliminates `Phi-4`'s apparent positive inspection shift (`0/18` positive cells; `16/16` nonzero strictly negative)** — superseding `CLM-212`'s family-inversion interpretation as uniform downward conservatism (`DE-039`) while exposing `+50/+76 pp` `Llama-8B` 1-token option-order bias and killing `RQ C` (`H_C1=KILL_REPHRASING_NOISE`). Live step-0-only logit bias fails via BPE fragment collapse (`DE-037`), leaving offline margin routing or counterbalanced symmetric 1-token verdicts as the clean fixes.
 
 ---
 
-## 1. Blocking Experiments (`EXP-095` — `E1`, `E2`, & `E5` COMPLETED at `$0.00` SIUC!)
+## 0. Round 9 Centerpiece Completion (`EXP-097` + `$0` Evidence Boundary Audit — ALL COMPLETED & AUDITED!)
+
+- [x] **`r9_evidence_boundary_audit.json` (`COMPLETED`, `$0` CPU, `5c83ba3`, `CLM-214`, `#367`/`#369`):**
+  - Root-caused `EXP-095`'s 2 contradictory sandbox labels (`MBPP 162`: `32/34` `d-` passes & `5/35` `d+` fails; `HE+ 100060`: `10/10` `d-` passes; `EXP-094 = 0`): `_score_code_direct_outputs` re-executed sentinel-accepted drafts at `timeout=3.0s` under 8-worker contention.
+  - Pinned exact zero-badge `follow_check` floor at **`96.39%`** (`Llama-8B` cross-drafter `80/83`, NOT `97.4%`), exact neutral badge equivalence CIs (`+1.15 pp [-0.54, +2.84]` primary vs. `+2.02 pp [+0.01, +4.02]` cross-drafter; `Qwen-14B` `+4.17 [+0.82,+7.52]` / `+4.05 [-0.94,+9.04]`), exact offline `delta_cv_oof_acc` (`80.61%–84.65%` vs. `81.31%` always-accept, separating from full-fit `81.31%–84.65%`), `E1`'s `9/9` simple-p attachment bug (`Phi-4` factorial `-5.16 pp`, `pooled_4x_p=2.33e-10`), `EXP-094` `Phi-4` HE+ prevalence sensitivity (`+4.53 -> +0.19 -> -2.17 pp` across common/own-eq/vis-weighted; nested `first_pair_idx < 4` `-1.17 pp`), and `EXP-096` mirrored lower-tail TER (`0.803–1.210`, `9/12` lower > upper).
+- [x] **`EXP-097` Module 1 — RQ A (`Withhold-vs-Retain Rejected Drafts` + Theorem M1, `COMPLETED`, `0dc648f`, `CLM-215`, `$0.00` SIUC, `#386`):**
+  - **`H_A1 = PARTIAL_DIRECTIONAL` | `H_A2 = KILL_CONSTANT_POLICY_SUFFICES`** on prospectively re-verified pools (`mbppplus n=116` excl. `162`; `humanevalplus n=75` freshly built, `0` excluded, `0` residual contradictions).
+  - Bare unflagged `d-` anchoring is massive (`6/6` negative: `-17.3` to `-26.7 pp`). Explicit rejection flagging halves `d-` anchoring (`5/6` remain negative: `-6.7` to `-14.7 pp`, `p_holm=0.0764..0.503`) **while wiping out `d+` scaffold gain (`-10.7` to `-22.4 pp` vs. bare across all `6/6` cells!)**, pushing **`4/6` cells into Theorem M1's `retain_dominated_everywhere_lambda0 = True` phase** (`MBPP+` all 3 readers + `HE+` `Qwen-14B`) and leaving `0/6` `pi_nat` & `0/24` grid cells where OOF 5-fold confidence-gated withholding beats the best constant with CI `> 0`.
+- [x] **`EXP-097` Module 2 — RQ B (`Premature Stopping on 100% Correct Subtotals` + `continue_guard`, `COMPLETED`, `CLM-216`, `DE-038`, `#386`):**
+  - **`H_B1 = PASS` | `H_B2 = KILL`** on `exp060_note_replay.json` (`59` `correct_subtotal` vs. `101` `wrong_subtotal`).
+  - `Llama-3.1-8B` collapses **`100.0% -> 15.3%`** on `correct_subtotal` under `follow_adopt_para3`, with **`50/50` (`100.0%`)** of wrong answers being exact premature stops (`pred == subtotal != gold`, `MedTok 89 -> 19`; `Qwen-14B` `98.3%` & `Phi-4` `94.9%` immune at `0%` prem stop).
+  - Adding 1-line `continue_guard` rescues `Llama-8B` to **`98.3%`** (`0%` prem stop, `p=3.55e-15`), **but fails the `<= +5.0 pp` wrong-subtotal propagation safety gate on ALL `3/3` readers**: `Qwen-14B` wrong-subtotal `100.0% -> 71.3%` (`+18.8 pp` prop), `Phi-4` `100.0% -> 70.3%` (`+17.8 pp` prop), `Llama-8B` `+7.9 pp` prop (`DE-038`).
+- [x] **`EXP-097` Module 3 — Format-Matched `2A` + `RQ C` (`COMPLETED`, `CLM-217` superseding `CLM-212`, `DE-039`, `#386`):**
+  - **`H_2A = H_2A_INCONCLUSIVE` (uniform downward conservatism) | `H_C1 = KILL_REPHRASING_NOISE`**: Enforcing exact 1-token verdict parity + 50/50 counterbalancing (`min mean_verdict_prob_mass = 0.9929`, `0.0%` unparseable) **completely eliminates `Phi-4`'s positive inspection shift (`0/18` positive cells!)**: `16/16` nonzero cells shift strictly NEGATIVE across all `3` readers × `3` baselines × `2` benchmarks (slashing BOTH `d-` and `d+` adoption), falsifying BOTH `H_2A_FAMILY_INVERSION` (`M_family = 62.5%` vs. `100.0%` `M_reset_pooled`/`M_reset_per_reader`/`M_majority`; matched-baseline `Phi - Qwen` `-24.1 pp` MBPP+, `+10.7 pp` NS HE+) and symmetric midpoint `H_2A_RESET` (`0/3` slopes `<= 0.40`, `qwen_rises_from_skeptical = False`).
+  - Exposes extreme `Llama-8B` `direct_1tok` option-order bias (`+50.0/+76.3 pp` `d+`, `+27.6/+50.0 pp` `d-`, slashed to `-1.7/+2.6 pp` by 2-turn inspect) — **must disclose and mandate 50/50 counterbalancing in Paper 5 (`DE-039`)**.
+  - Kills `RQ C`: excess non-tie rank flips stay `+0.9..+3.8 pp` (`0/3 >= +5 pp`).
+
+---
+
+## 1. Round 8 Blocking Experiments (`EXP-095` — `E1`, `E2`, & `E5` COMPLETED at `$0.00` SIUC!)
 
 Both blocking confounds (`E1` & `E2`) and the cross-drafter check (`E5`) are **COMPLETED & independently audited** (`#339`, `#341`):
 
@@ -24,7 +43,7 @@ Both blocking confounds (`E1` & `E2`) and the cross-drafter check (`E5`) are **C
   - **Post-`E1` framing rule applied:** Report `EXP-085`'s exact orthogonal `2×2×2` decomposition honestly as a *deferral instruction package* (`PACKAGE_INTERACTION`) alongside the pure-deference paraphrase collapse (`para2`/`para3`), supporting the full 9-page paper!
 - [x] **`E2` — Accept-interface controls + `MATH-500` natural stream + `H1`–`H5` (`COMPLETED`, `EXP-095` Stage 2, `phase1_pilot/results/exp095_e2_margin_math_4readers.json`, `CLM-211`–`213`, `DE-037`, `$0.00` SIUC `j-c7ec200e`, `6.8148 GPU-hrs`, 4 core readers):**
   - **`H1` (`PURE_THRESHOLD_SHIFT`, nuanced `2+2` split) & Badge vs. Permission:** Pure `PASS` badge under identical neutral wording shifts `acc@pi_nat` by only **`+1.15 pp` mean** (`Qwen-7B +0.49 pp`, `Qwen-14B +4.17 pp`, `Phi-4 +0.85 pp`, `Llama-8B -0.91 pp`). Under `no_badge_follow_check` (`0` badge!), `Qwen-7B/14B` & `Llama-8B` still collapse to **`97.4%–100.0%` `d-` adoption**, while `Phi-4` keeps `+41.9 pp` (`Qwen-1.5B`) / `+33.7 pp` (`Llama-3.2-3B`) with a `+17.9/+20.5 pp` `pass_badge × follow` lift. First-token AUROC stays **`0.667–0.769`** (`2/4` pure threshold shift `Qwen-14B`/`Llama-8B`, `2/4` threshold + mild compression `Qwen-7B`/`Phi-4`; verdict mass `0.66–1.00`, `arXiv:2610.00054`).
-  - **`H5` Audited `12/12` (`100%`) Sign-Reversal Replication (`CLM-212`):** `Qwen-7B` (`-39.3, -57.3, -3.4, -33.7 pp`), `Qwen-14B` (`-35.0, -39.3, -9.4, -34.9 pp`), and `Phi-4` (`+23.9, +13.7, +42.7, +18.1 pp`) replicate `EXP-094`'s exact `d-` adoption sign reversal across all 3 paraphrases AND both drafters (raw JSON `H5="KILL"` was caused by inverted `expected_sign` at L3538, now fixed in code with regression test; raw JSON immutable).
+  - **`H5` (`CLM-212`, family-inversion interpretation now SUPERSEDED by `EXP-097` `CLM-217` / `DE-039`):** Raw `EXP-095` counts (`Qwen-7B -39.3..-3.4 pp`, `Qwen-14B -39.3..-9.4 pp`, `Phi-4 +13.7..+42.7 pp`) replicated `EXP-094` `12/12` under the mismatched sentinel-vs-`VERDICT:` interface (note `p2` `Qwen-14B` flips `-11/117 -> +1/117` under matched `p2` direct per `CLM-214`), **and `EXP-097` Module 3 proved this apparent family sign inversion was a format-mismatch artifact** — under format-matched 50/50 counterbalanced 1-token verdicts, `Phi-4`'s positive shift disappears (`0/18` positive, `16/16` nonzero strictly negative). Report `EXP-095` -> `EXP-097` cleanly as a methodological discovery (`DE-039`)!
   - **`H2` (`KILL`, `DE-037`) & `H3` (`KILL`, `5/10`):** Offline step-0 margin routing achieves `81.3%–84.7%` on `MBPP+`, **but live step-0-only logit bias (`δ=-14..-21.5`) collapses** (`0.0%` `Qwen-7B`, `6.5%` `Qwen-14B`, `13.0%` `Phi-4` `MATH-500` `79%` unparseable) onto unbiased 3–4 token BPE fragments; `c*` selection hit `5/10` (`50%`).
   - **`H4` (`H4_ceiling = PASS` `0` violations; `H4_math_flops = OVERSIGHT_MECHANISM_ONLY`):** Matched `MATH-500` natural stream (`200` tasks) stayed at **`1.240×–1.448×`** (`0/4 < 1.00×`) — **permanently locking Paper 5 as an oversight/decision paper (cut all FLOPs-efficiency claims)**.
 - [x] **`E3` — Matched natural-stream evaluation (`COMPLETED` on `MATH-500` in `EXP-095` `E2`, `0/4 < 1.00×` FLOPs):** Confirms we must **cut all `K4` efficiency/deployment claims** and keep Paper 5 strictly as an oversight paper.
@@ -91,22 +110,22 @@ Read each full paper before citing (repo notes currently rest on abstracts/summa
 11. [ ] **`arXiv:2607.20852`** (*Code Monitor Red Teaming*)
 12. [ ] **`arXiv:2603.18740`** (*Framing Effects*) + **EvalPlus** (Liu et al.)
 
-### Additional 2025–2026 Concurrent Work Flagged in Round 8 Novelty Audit
-- [x] Logged in `research/PRIOR_ART.md` §6 (`arXiv:2610.15415` FlipAct SDT, `arXiv:2608.16003` prior audit-repair leniency, `arXiv:2609.18204` procedural traces & criterion, `arXiv:2610.00054` first-token verdict mass, `arXiv:2508.02087` two-stage sycophancy, and `arXiv:2605.09702` logistic judge calibration) — read full PDFs and integrate explicitly when rewriting `main.tex`.
+### Additional 2025–2026 Concurrent Work Flagged in Round 8–9 Novelty Audits
+- [x] Logged in `research/PRIOR_ART.md` §§6–7 (`arXiv:2610.15415` FlipAct SDT, `arXiv:2608.16003` prior audit-repair leniency, `arXiv:2609.18204` procedural traces & criterion, `arXiv:2610.00054` first-token verdict mass, `arXiv:2508.02087` two-stage sycophancy, `arXiv:2605.09702` logistic judge calibration, plus Round 9 §7 citations `2607.26117` *Try Again, Don't Look Back*, `2610.38076` *Prompt Lottery*, `2610.32114`, `2509.18851`, `2609.33126`, `2610.35716`) — read full PDFs and integrate explicitly when rewriting `main.tex`.
 
 ---
 
-## 5. Rewrite Plan (Fresh `main.tex`)
+## 5. Rewrite Plan (Fresh `main.tex` — 100% Experimentally Ready!)
 
-- [ ] **Start from an empty `main.tex`** (editing `e136c9c` carries over stale framing).
-- [ ] **Figures & Tables:**
-  - Fig. 1: Side-by-side prompt comparison with exact diffs highlighted.
-  - Fig. 2: `EXP-085` paired effects by reader (badge vs. deferral bundle) + `E1` components.
-  - Fig. 3: Correct vs. wrong draft acceptance by reader, wording, and benchmark (`EXP-094` + `E2`).
-  - Fig. 4: Observed vs. predicted accuracy change across the nine `EXP-087` cells.
-  - Table 1: Datasets, sample sizes, draft accuracy, readers, and preregistration status.
-  - Table 2: All 16 AUROCs with confidence intervals.
-  - Table 3: `inspect_then_accept` split by correct (`d+`) and wrong (`d-`) drafts.
-  - Appendix: Full prompts, every contrast, `EXP-083`, and preregistration deviations.
-- [ ] **Structure:** 9-page main paper (Intro/prompts 1.25p, Related work 0.75p, Setup/stats 1.25p, Badge vs. deferral 1.75p, When deferral helps/hurts 1.25p, Interfaces & margins 1.75p, Forced inspection 0.5p, Limitations/conclusion 0.5p) — or 4-page short paper (Sections 1, 4, 6 + Figs. 1–3) if `E1` points to reasoning-effort loss.
+- [ ] **Start from an empty `main.tex`** (editing `e136c9c` carries over stale framing) — **do NOT cite superseded `CLM-178` bare-`PASS` attribution or superseded `CLM-212` family-inversion interpretation!**
+- [ ] **Figures & Tables (updated with `EXP-097` + `r9_evidence_boundary_audit`):**
+  - Fig. 1: Side-by-side prompt comparison with exact diffs highlighted (`EXP-085` `E1` + `EXP-097` `RQ B` `continue_guard` + format-matched `2A`).
+  - Fig. 2: `EXP-085`/`095 E1` paired effects by reader (badge vs. deferral bundle vs. pure-deference `para2`/`para3`) + **`EXP-097` Module 2 (`RQ B`)** `correct_subtotal` premature stopping vs. `continue_guard` wrong-subtotal propagation (`DE-038`).
+  - Fig. 3: Correct vs. wrong draft acceptance & first-token margins by reader, wording, and drafter (`EXP-094` + `EXP-095 E2`, with exact `96.39%–100.0%` floor and badge CIs).
+  - Fig. 4: **`EXP-097` Module 1 (`RQ A` + Theorem M1)** — bare vs. flagged anchoring vs. `d+` scaffold wipeout & `4/6` `retain_dominated_everywhere_lambda0=True` phase diagram + `EXP-087` first-order accounting.
+  - Fig. 5 / Table 3: **`EXP-097` Module 3 (Format-Matched `2A`)** — how 1-token verdict parity + 50/50 counterbalancing eliminates `Phi-4`'s positive inspection shift (`0/18` positive; uniform downward conservatism) and exposes `Llama-8B` `+50/+76 pp` option-order bias (`DE-039`).
+  - Table 1: Datasets, sample sizes, draft accuracy, readers, sandbox re-verification hygiene (`0` residual contradictions in `EXP-097`), and preregistration status.
+  - Table 2: All AUROCs & offline `delta_cv_oof_acc` (`80.61%–84.65%`) vs. live step-0 BPE collapse (`DE-037`).
+  - Appendix: Full prompts, every contrast, `EXP-083`, `EXP-096` sub-Gaussian upper-tail vs. lower-tail box, `Phi-4` HE+ prevalence weighting sensitivity (`+4.53 -> +0.19 -> -2.17 pp`), and preregistration deviations.
+- [ ] **Structure:** 9-page main paper organized around *"What should an oversight system tell the next-stage model?"* (Intro/prompts, Related work, Setup/stats, Badge vs. deference & premature stopping [`E1`/`E2`/`RQ B`], When deferral helps & rejected-draft withholding [`EXP-087`/`RQ A`/Thm M1], Interfaces, margins & format-matched inspection [`EXP-094`/`095`/`2A`/`DE-037`/`DE-039`], Limitations/conclusion).
 - [ ] **Final gate:** Obtain one hostile outside review before submitting.
