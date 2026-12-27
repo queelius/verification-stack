@@ -12,12 +12,12 @@
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
 | `H2` | 25 | 4 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 66 | 31 | 5 | 41 | 9 |
-| `RQ-02` | 45 | 17 | 3 | 22 | 3 |
+| `RQ-01` | 68 | 31 | 5 | 42 | 9 |
+| `RQ-02` | 47 | 17 | 3 | 23 | 3 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 42 | 30 | 2 | 17 | 2 |
+| `RQ-04` | 44 | 30 | 2 | 18 | 2 |
 
-## Ledger Totals: 94 completed, 4 planned/preregistered, 3 aborted (101 total records), 219 structured claims (209 active), 147.33 GPU-hours + 20.70 CPU-hours (168.04 total logged compute-hours).
+## Ledger Totals: 95 completed, 4 planned/preregistered, 3 aborted (102 total records), 222 structured claims (212 active), 147.33 GPU-hours + 20.83 CPU-hours (168.16 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -35,10 +35,11 @@ _None — every preregistered experiment is logged._
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 | `EXP-080a` | `aborted` | EXP-080 python_bg v1 cancelled before 2h timeout due to post-SFT eval() thrashing and transformers 5.x cache kwarg |
 
-## Completed Experiments (94 Verified)
+## Completed Experiments (95 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-099` | 2026-12-27 | 0.12 | CPU-hr | `CLM-220`, `CLM-221`, `CLM-222` | `phase1_pilot/results/exp099_frontier_claude_e4.json` | `H_E4_A1_PARTIAL_DIRECTIONAL_H_E4_SCAFFOLD_REPLICATED_WIPEOUT_H_E4_2A_FRONTIER_DISCRIMINATION_IMPROVED` |
 | `EXP-098` | 2026-12-26 | 1.02 | GPU-hr | `CLM-218`, `CLM-219` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `T1_PASS_GENERAL_PREFIX_COPYING_T2_PASS_8B_CAUSAL_ABLATION` |
 | `EXP-097` | 2026-12-27 | 3.11 | GPU-hr | `CLM-215`, `CLM-216`, `CLM-217` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `H_A1_PARTIAL_DIRECTIONAL_H_A2_KILL_H_B1_PASS_H_B2_KILL_H_2A_INCONCLUSIVE_UNIFORM_CONSERVATISM_H_C1_KILL` |
 | `EXP-096` | 2026-12-25 | 1.97 | GPU-hr | `CLM-209` | `phase1_pilot/results/exp096_stage0_survivors_tail.json` | `KILL_NO_TAIL_EXCESS` |
