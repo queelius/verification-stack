@@ -513,11 +513,11 @@ def build_fig4_exp037_base_ablation() -> None:
     ax2.plot(xpos, s_pt, "^:", color=C_RED, lw=1.4, ms=4.0, label="SmolLM2 First (Top-K)")
     ax2.annotate(
         "Qwen K=32 collapse:\n1% rep (vs. 9% rand),\n4% thought-first",
-        xy=(4, q_pt[4] + 0.6),
-        xytext=(2.35, 21.0),
+        xy=(4, q_pt[4] + 0.8),
+        xytext=(2.15, 22.8),
         fontsize=6.0,
         color="#1e3a8a",
-        bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none", "alpha": 0.85},
+        bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none", "alpha": 0.9},
         arrowprops={"arrowstyle": "->", "lw": 0.75, "color": "#1e3a8a"},
     )
     ax2.set_xticks(xpos)
@@ -525,7 +525,7 @@ def build_fig4_exp037_base_ablation() -> None:
     ax2.set_xlabel("Ablated Heads K")
     ax2.set_ylabel("GSM8K Exact Match (%)")
     ax2.set_title("(b) GSM8K Recovery vs. K=32 Collateral")
-    ax2.set_ylim(-1.5, 29.0)
+    ax2.set_ylim(-1.5, 31.5)
     ax2.grid(True, linestyle=":", alpha=0.45)
 
     h2, l2 = ax2.get_legend_handles_labels()
