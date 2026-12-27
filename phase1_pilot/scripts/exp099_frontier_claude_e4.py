@@ -634,16 +634,22 @@ class AnthropicMessagesBackend:
 
     def _ant_cli_post(self, payload: dict[str, Any]) -> dict[str, Any]:
         body = json.dumps(payload, allow_nan=False)
-        proc = subprocess.run(
-            [self._ant_bin, "messages", "create"],
-            input=body,
-            text=True,
-            capture_output=True,
-            timeout=self._timeout_s,
-            check=False,
-        )
-        if proc.returncode != 0:
+        last_err_s = ""
+        last_rc = 1
+        for cli_attempt in range(4):
+            proc = subprocess.run(
+                [self._ant_bin, "messages", "create"],
+                input=body,
+                text=True,
+                capture_output=True,
+                timeout=self._timeout_s,
+                check=False,
+            )
+            if proc.returncode == 0:
+                return json.loads(proc.stdout)
+            last_rc = proc.returncode
             err_s = (proc.stderr or proc.stdout or "").strip()
+            last_err_s = err_s
             # Detect retryable HTTP status codes cleanly without printing sensitive auth details
             m_code = re.search(r"\b(429|500|502|503|504|529)\b", err_s)
             if m_code:
@@ -655,8 +661,14 @@ class AnthropicMessagesBackend:
                 raise urllib.error.HTTPError(
                     ANTHROPIC_MESSAGES_URL, 529, "ant CLI transient overload", hdrs=None, fp=None  # type: ignore[arg-type]
                 )
-            raise RuntimeError(f"ant CLI failed (rc={proc.returncode}): {err_s[:240]}")
-        return json.loads(proc.stdout)
+            # Fail fast on non-retryable 4xx API errors (400/401/403/404)
+            if re.search(r"\b40[0134]\b", err_s):
+                raise RuntimeError(f"ant CLI failed (rc={proc.returncode}): {err_s[:240]}")
+            # Retry transient CLI failures (e.g. stdin/OAuth contention) up to 3 times with jittered backoff
+            if cli_attempt < 3:
+                time.sleep((0.5 * (2**cli_attempt)) + random.uniform(0.1, 0.5))
+                continue
+        raise RuntimeError(f"ant CLI failed (rc={last_rc}): {last_err_s[:240]}")
 
     def _default_http_post(self, payload: dict[str, Any]) -> dict[str, Any]:
         if self.resolved_transport == TransportKind.ANT_CLI.value:
