@@ -239,7 +239,11 @@ def make_fig2(results_dir: Path, out_dir: Path) -> None:
     for xi, (af, lv) in enumerate(zip(auroc_foll, live_mbpp)):
         ax2.text(xi + w2 / 2, af + 0.015, f"{af:.2f}", ha="center", va="bottom", fontsize=6.5, color=C_ORANGE, fontweight="bold")
         if lv < 20:
-            ax2_r.text(xi, lv + 3.8, f"{lv:.1f}%", ha="center", va="bottom", fontsize=6.8, color=C_RED, fontweight="bold")
+            ax2_r.text(
+                xi, lv + 4.2, f"{lv:.1f}%", ha="center", va="bottom",
+                fontsize=6.8, color=C_RED, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.88),
+            )
 
     ax2.set_xticks(x)
     ax2.set_xticklabels([READER_SHORT[r] for r in readers])
@@ -333,8 +337,8 @@ def make_fig3(results_dir: Path, out_dir: Path) -> None:
         ("humanevalplus", "NousResearch/Meta-Llama-3.1-8B-Instruct"): "H-L8",
     }
     label_offsets = {
-        "M-Q14": (-0.12, -0.055),
-        "M-Phi": (-0.19, 0.02),
+        "M-Q14": (-0.18, -0.055),
+        "M-Phi": (-0.19, 0.025),
         "M-L8": (-0.16, 0.03),
         "H-Q14": (-0.04, 0.035),
         "H-Phi": (0.04, -0.05),

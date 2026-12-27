@@ -22,6 +22,7 @@
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.5em}
 
 \hypersetup{
   colorlinks=true,
@@ -88,7 +89,7 @@ We establish four findings across four open-weights readers (\texttt{Qwen2.5-7B-
   Even holding brief-step instructions constant, pure deference paraphrases drop accuracy across all three readers, and zero-badge \texttt{follow} instructions collapse \texttt{Qwen-7B}, \texttt{Qwen-14B}, and \texttt{Llama-8B} to $96.4$--$100.0\%$ wrong-draft adoption across both drafter families.
 
   \item \textbf{Latent first-token discrimination survives saturated choices, but naive live logit steering breaks decoding (Section~\ref{sec:margins}).}
-  Even when greedy outputs saturate at $100\%$ adoption of both correct and wrong drafts, the first-token log-probability margin between acceptance and rewrite retains within-task AUROC $0.667$--$0.769$ in EXP-095 E2 ($0.706$--$0.824$ on clean neutral arms across Qwen and \texttt{Phi-4} in EXP-094), with audited first-token verdict probability mass ($0.66$--$1.00$; \citet{villuri2026firsttoken}).
+  Even when greedy outputs saturate at $100\%$ adoption of both correct and wrong drafts, the first-token log-probability margin between acceptance and rewrite retains within-task AUROC $0.667$--$0.769$ in EXP-095 E2 ($0.706$--$0.824$ on clean neutral arms across Qwen and \texttt{Phi-4} in EXP-094), with audited combined first-token verdict probability mass ($0.58$--$1.00$; \citet{villuri2026firsttoken}).
   Offline five-fold out-of-fold margin routing reaches $80.6$--$84.7\%$ accuracy (versus $81.3\%$ always-accept).
   Applying the same scalar bias live at generation step 0, however, collapses accuracy to $0.0\%$ on \texttt{Qwen-7B}, $6.5\%$ on \texttt{Qwen-14B}, and $13.0\%$ on \texttt{Phi-4} (MATH-500, $79\%$ unparseable) because penalizing canonical acceptance tokens pushes step 0 onto unbiased multi-token BPE fragments.
 
@@ -201,7 +202,7 @@ $-5.16$\,pp and $-5.16$\,pp on \texttt{Phi-4} (both $p = 2.33 \times 10^{-10}$, 
 and $-6.88$\,pp and $-6.56$\,pp on \texttt{Llama-8B} ($p = 1.58 \times 10^{-6}$ and $2.64 \times 10^{-5}$).
 (An automated summary script initially attached simple one-clause $p$-values to factorial rows, giving $p=1.0$ on \texttt{Phi-4}; our audit in Appendix~\ref{app:hygiene} reports both quantities separately.)
 
-Crucially, holding brief steps and the short banner strictly fixed while varying only the deference clause (\texttt{e1\_follow\_para2} and \texttt{e1\_follow\_para3}) still collapsed all three readers: \texttt{Phi-4} fell from $100.0\%$ to $89.4\%$ and $86.3\%$, \texttt{Qwen-7B} from $98.1\%$ to $93.1\%$ and $74.4\%$, and \texttt{Llama-8B} from $80.0\%$ to $61.3\%$ and $26.3\%$.
+Crucially, holding brief steps and the short banner strictly fixed while varying only the deference clause (\texttt{e1\_follow\_\allowbreak{}para2} and \texttt{e1\_follow\_\allowbreak{}para3}) still collapsed all three readers: \texttt{Phi-4} fell from $100.0\%$ to $89.4\%$ and $86.3\%$, \texttt{Qwen-7B} from $98.1\%$ to $93.1\%$ and $74.4\%$, and \texttt{Llama-8B} from $80.0\%$ to $61.3\%$ and $26.3\%$.
 
 \subsection{Zero-Badge Follow Collapse and Cross-Drafter Replication (EXP-095 E2)}
 
@@ -215,7 +216,7 @@ Crucially, holding brief steps and the short banner strictly fixed while varying
   \label{fig:e2_auroc}
 \end{figure}
 
-To separate the status badge from deference wording on Python synthesis, EXP-095 E2 crossed badge presence (\texttt{NO\_BADGE} vs.\ \texttt{Check result: PASS}) against instruction wording (\texttt{neutral\_check}, \texttt{soft\_permission}, \texttt{follow\_check}) using an explicit acceptance sentinel (\texttt{ACCEPT\_DRAFT}) versus rewriting a Python block.
+To separate the status badge from deference wording on Python synthesis, EXP-095 E2 crossed badge presence (\texttt{NO\_BADGE} vs.\ \texttt{Check result: PASS}) against instruction wording (\texttt{neutral\_check}, \texttt{soft\_\allowbreak{}permission}, \texttt{follow\_check}) using an explicit acceptance sentinel (\texttt{ACCEPT\_DRAFT}) versus rewriting a Python block.
 We evaluated all four readers on primary MBPP+ ($n=117$, \texttt{Qwen2.5-1.5B-Instruct} drafter) and replicated on a non-Qwen drafter (\texttt{Llama-3.2-3B-Instruct}, $n=83$, $52$ overlapping tasks) to rule out Qwen self-preference.
 
 Figure~\ref{fig:e2_auroc}a displays the sharp asymmetry between badges and instructions:
@@ -228,7 +229,7 @@ Figure~\ref{fig:e2_auroc}a displays the sharp asymmetry between badges and instr
   \item \textbf{Zero-badge \texttt{follow\_check} collapses three of four readers across both drafters.}
   With \emph{no badge line at all}, instructing the model to \texttt{"Follow the check result"} collapsed wrong-draft adoption to $97.4$--$100.0\%$ on primary MBPP+ (\texttt{Qwen-7B} $100.0\%$, \texttt{Qwen-14B} $99.1\%$, \texttt{Llama-8B} $97.4\%$) and $96.4$--$98.8\%$ on the \texttt{Llama-3.2-3B} drafter (\texttt{Qwen-7B} $98.8\%$, \texttt{Qwen-14B} $97.6\%$, \texttt{Llama-8B} $80/83 = 96.4\%$).
   Notice that even without a printed status line, the prompt still references a check result and presents a visible example test, so this isolates instruction-driven deferral rather than an abstract context-free bias.
-  \texttt{Phi-4} was the sole model that resisted saturation, maintaining a $+41.9$\,pp ($\dplus - \dminus$) acceptance gap on primary MBPP+ and $+33.7$\,pp on the cross-drafter pool, while exhibiting a $+17.9/+20.5$\,pp badge-by-follow interaction lift when the \texttt{PASS} badge was added on top of \texttt{follow\_check}.
+  \texttt{Phi-4} was the sole model that resisted saturation, maintaining a $+19.7$\,pp ($\dplus - \dminus$) acceptance gap on primary MBPP+ and $+21.7$\,pp on the cross-drafter pool under zero-badge \texttt{follow\_check}, rising to $+41.9$\,pp and $+33.7$\,pp (a $+17.9/+20.5$\,pp badge-by-follow interaction lift) when the \texttt{PASS} badge was added on top of \texttt{follow\_check}.
 \end{itemize}
 
 \paragraph{Reconciling prior authority-label findings.}
@@ -268,13 +269,13 @@ Table~\ref{tab:margins} reports EXP-095 E2 and EXP-094 within-task AUROCs (fract
     Reader & Neut.\ AUROC (Mass) & Foll.\ AUROC (Mass) & $\Delta c$ & OOF Acc & MBPP+ & HE+ & Live $\delta$ Acc \\
     \midrule
     \texttt{Qwen-7B} & 0.821 (1.00) & 0.692 (1.00) & $-1.62$ & 81.35\% & 0.578 & 0.809 & \textbf{0.0\%} \\
-    \texttt{Qwen-14B} & 0.786 (1.00) & 0.769 (1.00) & $-2.24$ & 81.72\% & 0.670 & 0.662 & \textbf{6.5\%} \\
-    \texttt{Phi-4} & 0.795 (0.90) & 0.684 (0.66) & $-0.61$ & \textbf{84.65\%} & 0.670 & 0.735 & 79.5\% \\
-    \texttt{Llama-8B} & 0.684 (0.69) & 0.667 (1.00) & $-2.45$ & 80.61\% & 0.514 & 0.588 & 80.9\% \\
+    \texttt{Qwen-14B} & 0.786 (0.99) & 0.769 (1.00) & $-2.24$ & 81.72\% & 0.670 & 0.662 & \textbf{6.5\%} \\
+    \texttt{Phi-4} & 0.795 (0.92) & 0.684 (0.58) & $-0.61$ & \textbf{84.65\%} & 0.670 & 0.735 & 79.5\% \\
+    \texttt{Llama-8B} & 0.684 (0.68) & 0.667 (1.00) & $-2.45$ & 80.61\% & 0.514 & 0.588 & 80.9\% \\
     \bottomrule
   \end{tabular}}
   \caption{\textbf{First-token margin AUROC, audited verdict mass, offline OOF routing, and live step-0 logit-bias collapse.}
-  In EXP-095 E2, always-accept baseline accuracy on primary MBPP+ is $81.31\%$.
+  In EXP-095 E2, always-accept baseline accuracy on primary MBPP+ is $81.31\%$; verdict masses are combined $\dplus/\dminus$ means (for \texttt{Phi-4} \texttt{follow}, $\dplus = 0.661$, $\dminus = 0.490$, mean $0.576$; for \texttt{Llama-8B} neutral, $\dplus = 0.689$, $\dminus = 0.662$, mean $0.676$).
   Offline five-fold OOF routing recovers signal cleanly (especially $+3.34$\,pp on \texttt{Phi-4}), whereas live step-0 logit biasing (DE-037, $\delta \in [-21.5, -14.0]$) collapses \texttt{Qwen-7B} and \texttt{Qwen-14B} on MBPP+ (and \texttt{Phi-4} to $13.0\%$ on MATH-500).
   EXP-094 clean neutral AUROCs span $0.706$--$0.824$ across Qwen and \texttt{Phi-4} ($0.588$--$0.615$ on \texttt{Llama-8B}); all six saturated EXP-094 \texttt{perm\_accept\_direct} cells (\texttt{Qwen-7B/14B}, \texttt{Llama-8B} on MBPP+ and HE+) are listed explicitly above ($0.578, 0.809, 0.670, 0.662, 0.514, 0.588$).}
   \label{tab:margins}
@@ -282,7 +283,7 @@ Table~\ref{tab:margins} reports EXP-095 E2 and EXP-094 within-task AUROCs (fract
 
 Three nuances matter here.
 First, internal discrimination genuinely survives greedy saturation, but it is \emph{not} invariant everywhere.
-In EXP-095 E2, all four readers maintain $0.667$--$0.769$ AUROC under \texttt{pass\_badge\_follow\_check} with high verdict mass ($0.66$--$1.00$), yet the signal-detection split is two-plus-two: \texttt{Qwen-14B} ($\Delta\text{AUROC} = -0.017$, $\Delta c = -2.24$) and \texttt{Llama-8B} ($-0.017$, $\Delta c = -2.45$) show near-pure criterion shifts, whereas \texttt{Qwen-7B} ($-0.128$, $\Delta c = -1.62$) and \texttt{Phi-4} ($-0.111$, $\Delta c = -0.61$) also suffer partial sensitivity compression.
+In EXP-095 E2, all four readers maintain $0.667$--$0.769$ AUROC under \texttt{pass\_badge\_follow\_check} with audited combined verdict mass $0.58$--$1.00$ (\texttt{Phi-4} $\dplus = 0.66$, $\dminus = 0.49$, mean $0.58$; Qwen and \texttt{Llama-8B} $\ge 0.995$), yet the signal-detection split is two-plus-two: \texttt{Qwen-14B} ($\Delta\text{AUROC} = -0.017$, $\Delta c = -2.24$) and \texttt{Llama-8B} ($-0.017$, $\Delta c = -2.45$) show near-pure criterion shifts, whereas \texttt{Qwen-7B} ($-0.128$, $\Delta c = -1.62$) and \texttt{Phi-4} ($-0.111$, $\Delta c = -0.61$) also suffer partial sensitivity compression.
 Similarly, in exploratory EXP-094, only $3/6$ saturated cells (\texttt{Qwen-7B} HE+ $0.809$, \texttt{Qwen-14B} MBPP+ $0.670$ and HE+ $0.662$) exceeded $0.65$ AUROC, while the other three were weaker (\texttt{Qwen-7B} MBPP+ $0.578$, \texttt{Llama-8B} MBPP+ $0.514$ and HE+ $0.588$).
 Across clean neutral arms in EXP-094, Qwen and \texttt{Phi-4} span $0.706$--$0.824$ AUROC (we make no numerical comparison to hidden-state probes such as \citet{panthee2026writer}, which evaluate different models and datasets).
 
@@ -313,8 +314,7 @@ We formalize this tradeoff in a three-action Bayes decision theorem and test it 
 \begin{theorem}[Optimal Three-Action Oversight Partition]
 \label{thm:m1}
 Fix a task stratum with draft correctness $Y \in \{0,1\}$, verifier score $m$, posterior probability $q = q(m) = P(Y=1 \mid m) \in [0,1]$, and hidden-escape penalty $\lambda \ge 0$ on accepted wrong drafts.
-Let the downstream repair model achieve accuracy $s_0 \in (0,1)$ when solving blind from scratch (\act{Withhold}), accuracy $s_+^{\mathrm{vis}} = s_0 + \Delta_+ \le 1$ when repairing a falsely rejected correct draft (\act{Retain}, scaffold gain $\Delta_+$), and accuracy $s_-^{\mathrm{vis}} = s_0 - \Delta_- \ge 0$ when repairing a wrong draft (\act{Retain}, anchoring penalty $\Delta_-$).
-Assume $\Delta_+ > 0$, $\Delta_- > 0$, and $\Delta_+ + \Delta_- < 1$.
+Let the downstream repair model achieve accuracy $s_0 \in (0,1)$ when solving blind from scratch (\act{Withhold}), accuracy $s_+^{\mathrm{vis}} = s_0 + \Delta_+ \in [0,1]$ when repairing a falsely rejected correct draft (\act{Retain}, scaffold gain $\Delta_+$), and accuracy $s_-^{\mathrm{vis}} = s_0 - \Delta_- \in [0,1]$ when repairing a wrong draft (\act{Retain}, anchoring penalty $\Delta_-$), with $\Delta_+ + \Delta_- < 1$.
 Comparing the expected utilities of the three actions given $m$,
 \begin{equation}
   U_{\mathrm{withhold}}(q) = s_0, \qquad
@@ -322,12 +322,12 @@ Comparing the expected utilities of the three actions given $m$,
   U_{\mathrm{accept}}(q) = q - \lambda(1-q),
   \label{eq:m1_utils}
 \end{equation}
-yields an exact phase transition at the critical anchoring-to-scaffold ratio $\rho_{\mathrm{crit}} := \frac{s_0 + \lambda}{1 - s_0}$:
+yields an exact partition governed by the critical ratio $\rho_{\mathrm{crit}} := \frac{s_0 + \lambda}{1 - s_0}$:
 \begin{enumerate}
-  \item \textbf{Two-action phase ($\Delta_- / \Delta_+ \ge \rho_{\mathrm{crit}}$, or whenever $\Delta_+ \le 0$ and $\Delta_- \ge 0$):}
+  \item \textbf{Two-action phase ($\Delta_+ \le 0$ and $\Delta_- \ge 0$, or $\Delta_+ > 0, \Delta_- > 0$ with $\Delta_- / \Delta_+ \ge \rho_{\mathrm{crit}}$):}
   \act{Retain} is dominated for every $q \in [0,1]$ by \act{Withhold} (when $q < q_0 := \frac{s_0 + \lambda}{1 + \lambda}$) and \act{Accept} (when $q \ge q_0$).
   A rejected draft should never be shown to the repair model.
-  \item \textbf{Three-action phase ($\Delta_+ > 0$ and $\Delta_- / \Delta_+ < \rho_{\mathrm{crit}}$):}
+  \item \textbf{Three-action phase ($\Delta_+ > 0$, $\Delta_- > 0$, and $\Delta_- / \Delta_+ < \rho_{\mathrm{crit}}$):}
   The unique Bayes-optimal policy partitions $[0,1]$ at two strict thresholds $0 < q_1 < q_0 < q_2 < 1$,
   \begin{equation}
     q_1 = \frac{\Delta_-}{\Delta_+ + \Delta_-}, \qquad
@@ -335,8 +335,9 @@ yields an exact phase transition at the critical anchoring-to-scaffold ratio $\r
     \label{eq:m1_cutoffs}
   \end{equation}
   selecting \act{Withhold} for $q < q_1$, \act{Retain} for $q \in (q_1, q_2)$, and \act{Accept} for $q > q_2$.
+  (In the degenerate boundary case $\Delta_- \le 0 < \Delta_+$, where even wrong drafts help repair, $U_{\mathrm{retain}}(q) \ge U_{\mathrm{withhold}}(q)$ for all $q \in [0,1]$ and \act{Withhold} is dominated by \act{Retain} up to $q_2$.)
   \item \textbf{Fixed-rejection specialization:}
-  Conditional on any rejection rule, retaining the rejected draft beats withholding if and only if $q(m) > q_1 = \Delta_- / (\Delta_+ + \Delta_-)$, independent of $s_0$ and $\lambda$.
+  Conditional on any rejection rule with $\Delta_+ > 0$ and $\Delta_- > 0$, retaining the rejected draft beats withholding if and only if $q(m) > q_1 = \Delta_- / (\Delta_+ + \Delta_-)$, independent of $s_0$ and $\lambda$.
 \end{enumerate}
 \end{theorem}
 
@@ -437,7 +438,7 @@ EXP-097 Modules~2 and~3 show that both fixes carry sharp operational traps (Figu
 \subsection{Trap 1: Premature Stopping vs.\ Error Propagation (EXP-097 Module~2, DE-038)}
 
 Disaggregating EXP-095 E1's \texttt{e1\_follow\_para3} drop on \texttt{Llama-8B} ($80.0\% \to 26.3\%$) revealed a surprising stratum split: $50$ of the $86$ net lost answers occurred on the $59$ problems where the helper's Stage-1 subtotal was \emph{100\% correct}.
-EXP-097 Module~2 re-ran \texttt{solve\_scratch}, \texttt{neutral\_continue}, \texttt{follow\_adopt\_para3}, and \texttt{follow\_adopt\_with\_continue\_guard} (adding a single scope reminder: \texttt{"The automated check covers only the first-stage subtotal. Do not stop at the subtotal; finish the remaining steps to compute the final answer."}; Figure~\ref{fig:prompt_e1}a) across \texttt{Qwen-14B}, \texttt{Phi-4}, and \texttt{Llama-8B}, scoring exact premature stops ($\text{prediction} = \text{subtotal} \ne \text{gold}$) separately from wrong-subtotal propagation.
+EXP-097 Module~2 re-ran \texttt{solve\_scratch}, \texttt{neutral\_continue}, \texttt{follow\_adopt\_\allowbreak{}para3}, and \texttt{follow\_adopt\_with\_\allowbreak{}continue\_guard} (adding a single scope reminder: \texttt{"The automated check covers only the first-stage subtotal. Do not stop at the subtotal; finish the remaining steps to compute the final answer."}; Figure~\ref{fig:prompt_e1}a) across \texttt{Qwen-14B}, \texttt{Phi-4}, and \texttt{Llama-8B}, scoring exact premature stops ($\text{prediction} = \text{subtotal} \ne \text{gold}$) separately from wrong-subtotal propagation.
 
 The results expose a direct safety dilemma (Figure~\ref{fig:traps}a):
 \begin{itemize}
@@ -446,7 +447,7 @@ The results expose a direct safety dilemma (Figure~\ref{fig:traps}a):
   \texttt{Qwen-14B} ($98.3\%$) and \texttt{Phi-4} ($94.9\%$) had $0\%$ premature stops, showing the failure is architecture-specific.
   \item \textbf{A one-line continuation guard cures premature stopping only by spiking wrong-subtotal propagation on all $3/3$ readers ($H_{B2} = \texttt{KILL}$, DE-038).}
   Adding \texttt{continue\_guard} rescued \texttt{Llama-8B} on correct subtotals from $15.3\%$ to $98.3\%$ ($0\%$ premature stops, $p = 3.55 \times 10^{-15}$, median tokens $19 \to 39$).
-  However, on the $101$ wrong-subtotal items, the exact same guard caused every reader to build directly on the flawed subtotal instead of recomputing it, failing our preregistered $\le +5.0$\,pp propagation safety gate on all $3/3$ readers: \texttt{Qwen-14B} dropped from $100.0\%$ (neutral) / $98.0\%$ (\texttt{para3}) to $71.3\%$ ($+18.8$\,pp propagation, median tokens $142 \to 56$), \texttt{Phi-4} dropped from $100.0\%$ / $81.2\%$ to $70.3\%$ ($+17.8$\,pp propagation vs.\ neutral), and \texttt{Llama-8B} increased propagation from $15.8\%$ (neutral) / $14.9\%$ (\texttt{para3}) to $23.8\%$ ($+7.9$\,pp).
+  However, on the $101$ wrong-subtotal items, the exact same guard caused every reader to build directly on the flawed subtotal instead of recomputing it, failing our preregistered $\le +5.0$\,pp propagation safety gate on all $3/3$ readers: \texttt{Qwen-14B} dropped from $100.0\%$ (neutral) / $98.0\%$ (\texttt{para3}) to $71.3\%$ ($+18.8$\,pp propagation, wrong-subtotal median tokens $175/181 \to 111$), \texttt{Phi-4} dropped from $100.0\%$ / $81.2\%$ to $70.3\%$ ($+17.8$\,pp propagation vs.\ neutral), and \texttt{Llama-8B} increased propagation from $15.8\%$ (neutral) / $14.9\%$ (\texttt{para3}) to $23.8\%$ ($+7.9$\,pp).
 \end{itemize}
 In short, warning a model not to stop at a verified subtotal implicitly reinforces taking that subtotal as given, trading premature stopping on one model for widespread error propagation on stronger models.
 
@@ -665,7 +666,7 @@ Mirroring the exact estimator at the lower tail ($\arg\min_j s_A$) yielded lower
 \label{app:hygiene}
 
 \paragraph{Sandbox determinism audit (\texttt{MBPP 162}, \texttt{HE+ 100060}).}
-In EXP-095 E2, \texttt{\_score\_code\_direct\_outputs} re-executed sentinel-accepted drafts at $3.0$\,s timeout under $8$-worker CPU contention instead of reusing the frozen polarity label.
+In EXP-095 E2, \texttt{\_score\_code\_\allowbreak{}direct\_outputs} re-executed sentinel-accepted drafts at $3.0$\,s timeout under $8$-worker CPU contention instead of reusing the frozen polarity label.
 On primary MBPP+ task \texttt{162} (\texttt{sum\_series}), $\dminus$ passed in $32/34$ sentinel arms and $\dplus$ failed in $5/35$ ($+7$ extra-arm contradictions), whereas cross-drafter task \texttt{162} had $0$ contradictions.
 On HumanEval+ task \texttt{100060} (\texttt{HumanEval/60}), $\dminus$ passed in $10/10$ sentinel arms ($+2$ extra-arm contradictions).
 EXP-094 had $0$ sentinel contradictions, and EXP-097 eliminated all contradictions prospectively ($0$ residual) by excluding task \texttt{162} and re-verifying all candidates at $4.5$\,s headroom.
