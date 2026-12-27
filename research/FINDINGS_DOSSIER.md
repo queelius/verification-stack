@@ -244,11 +244,11 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | `CLM-212` *(superseded by `CLM-217`; raw counts exact)* | `EXP-095` | `supports` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
 | `CLM-213` | `EXP-095` | `falsifies` | `phase1_pilot/results/exp095_e2_margin_math_4readers.json` | `90bd1cb758240585` | `8f3f90b` | `d02b15c` |
 | **`CLM-214`** | `EXP-095` | `methodological` | `phase1_pilot/results/r9_evidence_boundary_audit.json` | `8abb1c8eb8d46343` (`8abb1c8eb8d46343d1ccaa9bcdaf6cf291fca8b4ea7d60cad9a43ba4c26668b3`) | `5c83ba3` | `5c83ba3` |
-| **`CLM-215`** | `EXP-097` | `methodological` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` (`e1d6375b1aefe61598aa9e950fc0955bfa82ad6b0b6d0eca9fc61908fbe3994c`) | `0dc648f` | *(uncommitted)* |
-| **`CLM-216`** | `EXP-097` | `falsifies` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` | `0dc648f` | *(uncommitted)* |
-| **`CLM-217`** *(supersedes `CLM-212`)* | `EXP-097` | `falsifies` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` | `0dc648f` | *(uncommitted)* |
-| **`CLM-218`** | `EXP-098` | `supports` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `86dedd9342d6b7c7` (`86dedd9342d6b7c76446eab43685147da5b6ffdf58b67acee952706d073ad147`) | `aee6843` | *(uncommitted)* |
-| **`CLM-219`** | `EXP-098` | `supports` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `86dedd9342d6b7c7` | `aee6843` | *(uncommitted)* |
+| **`CLM-215`** | `EXP-097` | `methodological` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` (`e1d6375b1aefe61598aa9e950fc0955bfa82ad6b0b6d0eca9fc61908fbe3994c`) | `0dc648f` | `70ec68a` |
+| **`CLM-216`** | `EXP-097` | `falsifies` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` | `0dc648f` | `70ec68a` |
+| **`CLM-217`** *(supersedes `CLM-212`)* | `EXP-097` | `falsifies` | `phase1_pilot/results/exp097_withhold_stopping_reset.json` | `e1d6375b1aefe615` | `0dc648f` | `70ec68a` |
+| **`CLM-218`** | `EXP-098` | `supports` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `86dedd9342d6b7c7` (`86dedd9342d6b7c76446eab43685147da5b6ffdf58b67acee952706d073ad147`) | `aee6843` | `70ec68a` |
+| **`CLM-219`** | `EXP-098` | `supports` | `phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json` | `86dedd9342d6b7c7` | `aee6843` | `70ec68a` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
