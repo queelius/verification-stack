@@ -1,28 +1,18 @@
-# Permission to Defer (Flagship Manuscript · `passing-checks-worse-decisions`)
+# What Should an Oversight System Show (and Withhold From) the Next-Stage Model?
 
-> [!WARNING]
-> **The current PDF on disk (`main.pdf`, built from `e136c9c`) is SUPERSEDED and MUST NOT be submitted.**
-> Its central bare-`PASS` attribution was overturned by `EXP-085` (`CLM-184`), its five-domain scope must be cut, and `EXP-095` (`E1`/`E2`) must finish before rewriting from an empty `main.tex`. See [`STATUS_AND_GAPS.md`](STATUS_AND_GAPS.md) for the exact pre-submission checklist.
-
-- **Working rewrite title:** *Permission to Defer: Instructions, Not a PASS Badge, Make Language Models Accept Wrong Drafts* (contingent on `EXP-095` `E1` decision rule)
-- **Former directory name:** `papers/paper5_passing_checks_worse_decisions/`
-- **Repository:** [`queelius/verification-stack`](https://github.com/queelius/verification-stack) (`papers/passing-checks-worse-decisions/`)
+- **Manuscript:** `papers/passing-checks-worse-decisions/main.tex` (`main.pdf`)
 - **Author:** Alexander Richard Towell (`atowell@siue.edu`, `lex@metafunctor.com`, ORCID `0000-0001-6443-9897`)
-- **Portfolio & research state:** [`papers/README.md`](../README.md) · [`research/STATE.md`](../../research/STATE.md) · [`research/FINDINGS_DOSSIER.md`](../../research/FINDINGS_DOSSIER.md) · [`STATUS_AND_GAPS.md`](STATUS_AND_GAPS.md)
+- **Repository:** [`queelius/verification-stack`](https://github.com/queelius/verification-stack) (`papers/passing-checks-worse-decisions/`)
+- **Scope:** Strictly an oversight and decision-mechanism paper (zero FLOPs-efficiency or deployment-speedup claims). Includes a modular `EXP-099` placeholder subsection (`\ref{sec:exp099}`) for frontier Claude Sonnet and Haiku replication.
 
-## Active Evidence Scope (for the Rewrite)
+## Evidence Scope (Programmatically Verified From `phase1_pilot/results/*.json`)
 
-- `EXP-082` (motivation): Live unselected math delegation (`phase1_pilot/results/exp082_unselected_delegation.json`)
-- `EXP-085` + pending `EXP-095` `E1`: Badge vs. deferral-instruction de-confounding (`phase1_pilot/results/exp085_stage1_gate.json`)
-- `EXP-087` & `EXP-091`: First-order delegation accounting decomposition & crossing point (`phase1_pilot/results/exp087_*.json`, `exp091_*.json`)
-- `EXP-094` + pending `EXP-095` `E2`: Acceptance interfaces, first-token margins, and forced-inspection failure (`phase1_pilot/results/exp094_interface_hazard_dissect.json`)
-- `EXP-083` (appendix only): Live prospective MBPP code delegation (`phase1_pilot/results/exp083_live_code_delegation.json`)
+- **Finding 1 (Deference wording vs. bare `PASS` badge):** `EXP-082`, `EXP-085`, `EXP-095` E1 (`2x2x2` factorial + pure paraphrases) & E2 (zero-badge `follow_check` + cross-drafter `Llama-3.2-3B-Instruct`).
+- **Finding 2 (Latent first-token discrimination vs. live steering collapse):** `EXP-094`, `EXP-095` E2 (`DE-037`), `EXP-087`, `EXP-091`.
+- **Finding 3 (Withholding vs. retaining rejected drafts & Theorem 1):** `EXP-097` Module 1 (`MBPP+` `n=116` excl. `162`, `HumanEval+` `n=75`, zero residual contradictions).
+- **Finding 4 (Practical mitigation traps & appendix box):** `EXP-097` Module 2 (`continue_guard` premature-stopping vs. error-propagation dilemma, `DE-038`), `EXP-097` Module 3 (format-matched 2-turn inspection uniform conservatism & `Llama-8B` option-order bias, `DE-039`, `RQ C` killed), `EXP-083` (Appendix B), and `EXP-096` (Appendix C box, `DE-036`).
 
-*(Cut from the rewrite: `EXP-084` phone sensors, `EXP-079`–`081` discrete notes, `EXP-064`–`075` Wikispeedia, and the five-step audit protocol.)*
-
-## Rebuilding the Legacy Snapshot (`e136c9c`)
-
-Do not edit `main.tex` incrementally for the rewrite; start from a clean `main.tex` after `EXP-095` finishes. The commands below rebuild the archived `e136c9c` snapshot only:
+## Rebuilding Figures and PDF
 
 ```bash
 cd papers/passing-checks-worse-decisions
@@ -30,4 +20,4 @@ uv run --with matplotlib --with numpy python3 make_figures.py
 pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
 
-Pass `--results-dir /path/to/phase1_pilot/results` to `make_figures.py` if building from an isolated worktree whose local `phase1_pilot/results/` does not yet contain the JSON files.
+Pass `--results-dir /path/to/phase1_pilot/results` to `make_figures.py` if building from an external directory.

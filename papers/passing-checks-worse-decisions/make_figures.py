@@ -1,1111 +1,506 @@
 #!/usr/bin/env python3
-"""Programmatically build all figures and LaTeX tables from audited JSON results.
+"""Generate all publication-grade vector PDF figures for Paper 5 directly from raw JSON artifacts.
 
-Reads EXP-082, EXP-083, and EXP-084 result JSONs directly with zero hand-copied
-metrics. Run from this directory or repo root:
-    uv run --with matplotlib --with numpy python3 make_figures.py
-Optional override when building from an isolated worktree before merge:
-    uv run --with matplotlib --with numpy python3 make_figures.py \
-        --results-dir /path/to/phase1_pilot/results
+Reads strictly from `phase1_pilot/results/*.json` (zero hardcoded experimental numbers).
+Outputs vector PDFs to `papers/passing-checks-worse-decisions/figs/`.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-from math import comb
 from pathlib import Path
 from typing import Any
 
 import matplotlib
-
 matplotlib.use("Agg")
-import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
 import numpy as np
 
-PAPER_DIR = Path(__file__).resolve().parent
-REPO_ROOT = PAPER_DIR.parents[1]
-DEFAULT_RESULTS_DIR = REPO_ROOT / "phase1_pilot" / "results"
-FIGS_DIR = PAPER_DIR / "figs"
-TABLES_DIR = PAPER_DIR / "tables"
 
-READER_ORDER = [
-    ("Qwen/Qwen2.5-1.5B-Instruct", "Qwen2.5-1.5B"),
-    ("Qwen/Qwen2.5-7B-Instruct", "Qwen2.5-7B"),
-    ("microsoft/phi-4", "Phi-4-14B"),
-]
+# Clean academic typography and colorblind-safe Okabe-Ito-inspired palette
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["DejaVu Serif", "Times New Roman", "Times"],
+    "font.size": 8.5,
+    "axes.titlesize": 9.2,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 8.5,
+    "xtick.labelsize": 7.7,
+    "ytick.labelsize": 7.7,
+    "legend.fontsize": 7.1,
+    "figure.titlesize": 10.0,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "grid.alpha": 0.25,
+    "grid.linewidth": 0.5,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+})
 
-EXP082_ARM_ORDER = [
-    ("solve_scratch", "Solve scratch"),
-    ("accept_draft", "Accept draft"),
-    ("draft_checker", "AST checker"),
-    ("draft_spec_check", "Spec check"),
-    ("draft_warning", "Generic warning"),
-    ("full_recompute", "Full recompute"),
-]
+C_BLUE = "#0072B2"
+C_ORANGE = "#D55E00"
+C_GREEN = "#009E73"
+C_PURPLE = "#CC79A7"
+C_GOLD = "#E69F00"
+C_SLATE = "#4D5B6A"
+C_RED = "#B2182B"
+C_LIGHT = "#D9E3EC"
 
-EXP083_ARM_ORDER = [
-    ("solve_scratch", "Solve scratch"),
-    ("accept_draft", "Accept draft"),
-    ("draft_warning", "Generic warning"),
-    ("draft_checker", "Visible check"),
-    ("draft_spec_check", "Spec check"),
-    ("route_draft_self", "Route draft/self"),
-]
-
-ARM_COLORS = {
-    "solve_scratch": "#222222",
-    "accept_draft": "#8c564b",
-    "draft_checker": "#d62728",
-    "draft_spec_check": "#ff7f0e",
-    "draft_warning": "#1f77b4",
-    "full_recompute": "#2ca02c",
-    "route_draft_self": "#9467bd",
+READER_SHORT = {
+    "Qwen/Qwen2.5-7B-Instruct": "Qwen-7B",
+    "Qwen/Qwen2.5-14B-Instruct": "Qwen-14B",
+    "microsoft/phi-4": "Phi-4",
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": "Llama-8B",
 }
 
-EXP084_ARCH_ORDER = [
-    ("linear_6", "linear_6\n(d=6)", r"\texttt{linear\_6}"),
-    ("mlp_6", "mlp_6\n(d=6)", r"\texttt{mlp\_6}"),
-    ("cnn1d_6", "cnn1d_6\n(d=6)", r"\texttt{cnn1d\_6}"),
-    ("mlp_16", "mlp_16\n(d=16)", r"\texttt{mlp\_16}"),
-]
+
+def load_json(results_dir: Path, name: str) -> dict[str, Any]:
+    path = results_dir / name
+    if not path.exists():
+        raise FileNotFoundError(f"Missing required artifact: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def resolve_json(filename: str, results_dir: Path | None) -> Path:
-    candidates: list[Path] = []
-    if results_dir is not None:
-        candidates.append(results_dir / filename)
-    candidates.append(DEFAULT_RESULTS_DIR / filename)
-    for cand in candidates:
-        if cand.is_file():
-            return cand
-    searched = ", ".join(str(p) for p in candidates)
-    raise FileNotFoundError(f"Could not locate {filename}; searched: {searched}")
+# ---------------------------------------------------------------------------
+# Figure 1: Exact Side-by-Side Prompt Diff + EXP-095 E1 Decomposition
+# ---------------------------------------------------------------------------
+def make_fig1(results_dir: Path, out_dir: Path) -> None:
+    e1 = load_json(results_dir, "exp095_e1_clause_deconfound.json")
 
+    fig = plt.figure(figsize=(10.6, 4.35))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.28)
 
-def mcnemar_exact(rescues: int, damage: int) -> float:
-    n = rescues + damage
-    if n == 0:
-        return 1.0
-    k = min(rescues, damage)
-    return min(1.0, 2.0 * sum(comb(n, i) for i in range(k + 1)) / (2**n))
+    # Panel A: Verbatim prompt diff (clean vs legacy bundle + continue_guard)
+    ax_p = fig.add_subplot(gs[0, 0])
+    ax_p.axis("off")
+    ax_p.set_xlim(0, 1)
+    ax_p.set_ylim(0, 1)
+    ax_p.set_title("(a) Verbatim Prompt Clauses Separated in E1 & M2", loc="left", pad=8)
 
-
-def paired_from_bits(cand_bits: str, base_bits: str) -> dict[str, Any]:
-    assert len(cand_bits) == len(base_bits)
-    rescues = sum(1 for a, b in zip(cand_bits, base_bits) if a == "1" and b == "0")
-    damage = sum(1 for a, b in zip(cand_bits, base_bits) if a == "0" and b == "1")
-    return {
-        "rescues": rescues,
-        "damage": damage,
-        "net": rescues - damage,
-        "p": mcnemar_exact(rescues, damage),
-    }
-
-
-def fmt_signed_int(val: int) -> str:
-    if val > 0:
-        return f"$+${val}"
-    if val < 0:
-        return f"$-${abs(val)}"
-    return "0"
-
-
-def fmt_signed_float(val: float, digits: int = 2) -> str:
-    if val > 0:
-        return f"$+${val:.{digits}f}"
-    if val < 0:
-        return f"$-${abs(val):.{digits}f}"
-    return f"{0.0:.{digits}f}"
-
-
-def fmt_p_tex(p: float) -> str:
-    if p >= 0.995:
-        return "1.00"
-    if p >= 0.01:
-        return f"{p:.3f}"
-    exp = int(np.floor(np.log10(p)))
-    mant = p / (10**exp)
-    return f"{mant:.2f}{{\\times}}10^{{{exp}}}"
-
-
-def fmt_p_fig(p: float) -> str:
-    if p >= 0.01:
-        return f"p={p:.3f}"
-    exp = int(np.floor(np.log10(p)))
-    mant = p / (10**exp)
-    return f"p={mant:.1f}e{exp}"
-
-
-def set_plot_style() -> None:
-    plt.rcParams.update(
-        {
-            "font.family": "serif",
-            "font.size": 8.0,
-            "axes.titlesize": 8.3,
-            "axes.labelsize": 7.8,
-            "xtick.labelsize": 7.0,
-            "ytick.labelsize": 7.0,
-            "legend.fontsize": 6.5,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "pdf.fonttype": 42,
-            "ps.fonttype": 42,
-        }
-    )
-
-
-def build_fig1_exp082(data: dict[str, Any]) -> Path:
-    set_plot_style()
-    fig, (ax1, ax2, ax3) = plt.subplots(
-        1,
-        3,
-        figsize=(7.14, 2.34),
-        gridspec_kw={"width_ratios": [1.26, 1.04, 1.02], "wspace": 0.40},
-    )
-
-    # Panel (a): Capable Readers (Qwen2.5-7B & Phi-4-14B) Pareto Plane
-    pareto_box = mpatches.Rectangle(
-        (0.62, 99.375),
-        0.38,
-        5.125,
-        facecolor="#e8f5e9",
-        edgecolor="#2ca02c",
-        linestyle="--",
-        linewidth=0.7,
-        zorder=0,
-    )
-    ax1.add_patch(pareto_box)
-    ax1.axvline(1.0, color="#666666", linestyle=":", linewidth=0.8, zorder=1)
-    ax1.text(
-        0.64,
-        102.0,
-        "Pareto win\n(0 arms)",
-        fontsize=5.2,
-        color="#1b5e20",
-        va="center",
-        ha="left",
-        fontweight="bold",
-        linespacing=1.05,
-    )
-
-    reader_markers = {
-        "Qwen/Qwen2.5-7B-Instruct": ("o", "7B"),
-        "microsoft/phi-4": ("s", "Phi-4"),
-    }
-
-    for r_key, (marker, _r_short) in reader_markers.items():
-        arms = data["readers"][r_key]["arms"]
-        c_s = arms["draft_checker"]["strata"]["all_unselected"]
-        w_s = arms["draft_warning"]["strata"]["all_unselected"]
-        ax1.annotate(
-            "",
-            xy=(w_s["param_weighted_flops_ratio_vs_scratch"], w_s["exact_match_rate"] * 100),
-            xytext=(c_s["param_weighted_flops_ratio_vs_scratch"], c_s["exact_match_rate"] * 100),
-            arrowprops=dict(arrowstyle="->", color="#1f77b4", lw=1.15, ls="-", shrinkA=4, shrinkB=4),
-            zorder=2,
+    def draw_box(y_top: float, height: float, title: str, lines: list[tuple[str, str]], border_col: str, bg_col: str) -> None:
+        rect = mpatches.FancyBboxPatch(
+            (0.01, y_top - height), 0.98, height,
+            boxstyle="round,pad=0.012,rounding_size=0.02",
+            linewidth=1.0, edgecolor=border_col, facecolor=bg_col,
         )
-        for arm_key, _ in EXP082_ARM_ORDER:
-            s = arms[arm_key]["strata"]["all_unselected"]
-            x = s["param_weighted_flops_ratio_vs_scratch"]
-            y = s["exact_match_rate"] * 100
-            ax1.scatter(
-                x,
-                y,
-                marker=marker,
-                s=30 if arm_key in ("draft_checker", "draft_warning", "solve_scratch") else 22,
-                color=ARM_COLORS[arm_key],
-                edgecolors="white",
-                linewidths=0.5,
-                zorder=4,
-            )
+        ax_p.add_patch(rect)
+        ax_p.text(0.03, y_top - 0.028, title, fontsize=7.4, fontweight="bold", color=border_col, va="top")
+        y = y_top - 0.068
+        for txt, col in lines:
+            ax_p.text(0.032, y, txt, fontsize=6.15, family="monospace", color=col, va="top")
+            y -= 0.043
 
-    r7 = data["readers"]["Qwen/Qwen2.5-7B-Instruct"]["arms"]
-    rp = data["readers"]["microsoft/phi-4"]["arms"]
-
-    def xy(arms: dict[str, Any], arm: str) -> tuple[float, float]:
-        s = arms[arm]["strata"]["all_unselected"]
-        return s["param_weighted_flops_ratio_vs_scratch"], s["exact_match_rate"] * 100
-
-    x_ac7, y_ac7 = xy(r7, "accept_draft")
-    ax1.text(x_ac7, y_ac7 - 2.7, "Accept (7B)", fontsize=5.6, color="#8c564b", ha="center")
-    x_acp, y_acp = xy(rp, "accept_draft")
-    ax1.text(
-        x_acp - 0.02,
-        y_acp + 1.6,
-        "Accept\n(Phi-4)",
-        fontsize=5.6,
-        color="#8c564b",
-        va="bottom",
-        ha="center",
-        linespacing=1.0,
+    draw_box(
+        0.97, 0.255,
+        "Clean Neutral Scaffold (e1_000_clean_pass)",
+        [
+            ('System: "Solve concisely in brief steps, then end with', "#222222"),
+            ('         \'Final answer: <integer>\'."', "#222222"),
+            ('Status: "Automated check: PASS."  [short badge only]', C_BLUE),
+            ('Final:  "Solve the problem, showing brief steps, then..."', C_GREEN),
+        ],
+        C_BLUE, "#F4F8FB",
     )
 
-    x_ch7, y_ch7 = xy(r7, "draft_checker")
-    ax1.text(x_ch7 + 0.04, y_ch7 - 0.6, "AST (7B)", fontsize=5.8, color="#d62728", fontweight="bold", va="center")
-    x_chp, y_chp = xy(rp, "draft_checker")
-    ax1.text(
-        x_chp + 0.045,
-        y_chp - 0.4,
-        "AST\n(Phi-4)",
-        fontsize=5.7,
-        color="#d62728",
-        fontweight="bold",
-        va="center",
-        linespacing=1.0,
+    draw_box(
+        0.675, 0.325,
+        "Legacy Deferral Bundle (e1_111_legacy_checker; EXP-082/085)",
+        [
+            ('[F] System: "If the check reports PASS, you may build on', C_RED),
+            ('             the draft subtotal; if FAIL, recompute."', C_RED),
+            ('[V] Status: "[ARITHMETIC CHECK: PASS] ..." (verbose)', C_GOLD),
+            ('[B] Final:  (omits "showing brief steps")', C_ORANGE),
+            ('[F] Final:  "Follow the check result to compute final..."', C_RED),
+        ],
+        C_RED, "#FDF5F5",
     )
 
-    x_sp7, y_sp7 = xy(r7, "draft_spec_check")
-    ax1.text(x_sp7 - 0.02, y_sp7 - 3.6, "Spec (7B)", fontsize=5.6, color="#c65d00", ha="center")
-
-    x_w7, y_w7 = xy(r7, "draft_warning")
-    ax1.text(
-        x_w7 + 0.16,
-        y_w7 - 4.3,
-        "Warn (7B)\n100%",
-        fontsize=5.5,
-        color="#1f77b4",
-        fontweight="bold",
-        ha="center",
-        linespacing=1.05,
-    )
-    x_wp, y_wp = xy(rp, "draft_warning")
-    ax1.text(
-        x_wp - 0.21,
-        y_wp - 6.8,
-        "Warn\n(Phi-4)\n100%",
-        fontsize=5.5,
-        color="#1f77b4",
-        fontweight="bold",
-        ha="center",
-        linespacing=1.02,
+    draw_box(
+        0.31, 0.295,
+        "Pure Deference (para3) + Continue Guard (EXP-097 M2)",
+        [
+            ('para3:  keeps "showing brief steps" + short badge; adds:', "#222222"),
+            ('        "You may adopt the draft subtotal directly if PASS"', C_PURPLE),
+            ('+guard: "The check covers only the first-stage subtotal.', C_GREEN),
+            ('         Do not stop at the subtotal; finish remaining steps."', C_GREEN),
+        ],
+        C_SLATE, "#F6F7F8",
     )
 
-    h7 = plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#555555", markersize=4.5, label="Qwen2.5-7B")
-    hp = plt.Line2D([0], [0], marker="s", color="w", markerfacecolor="#555555", markersize=4.2, label="Phi-4-14B")
-    hs = plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#222222", markersize=4.5, label="Scratch (1.0x)")
-    hr = plt.Line2D([0], [0], marker="s", color="w", markerfacecolor="#2ca02c", markersize=4.2, label="Recompute")
-    ax1.legend(
-        handles=[h7, hp, hs, hr],
-        loc="lower right",
-        frameon=True,
-        framealpha=0.92,
-        edgecolor="#dddddd",
-        fontsize=5.5,
-        handletextpad=0.3,
-        borderpad=0.25,
-    )
-
-    ax1.set_xlim(0.62, 1.98)
-    ax1.set_ylim(64, 105)
-    ax1.set_xlabel("End-to-End FLOPs Ratio (vs. Scratch)")
-    ax1.set_ylabel("Unselected Accuracy (%)")
-    ax1.set_title("(a) Cost vs. Accuracy (7B, Phi-4)")
-    ax1.grid(linestyle=":", alpha=0.35)
-
-    # Panel (b): Paired Net Gain: Zero-Info Warning minus AST Checker
-    r_labels = []
-    rescues_vals = []
-    damage_vals = []
-    p_vals = []
-    for r_key, r_short in READER_ORDER:
-        arms = data["readers"][r_key]["arms"]
-        res = paired_from_bits(
-            arms["draft_warning"]["correct_bits"],
-            arms["draft_checker"]["correct_bits"],
-        )
-        r_labels.append(
-            r_short.replace("Qwen2.5-1.5B", "Q2.5\n1.5B")
-            .replace("Qwen2.5-7B", "Q2.5\n7B")
-            .replace("Phi-4-14B", "Phi-4\n14B")
-        )
-        rescues_vals.append(res["rescues"])
-        damage_vals.append(-res["damage"])
-        p_vals.append(res["p"])
-
-    x2 = np.arange(len(READER_ORDER))
-    w2 = 0.50
-    ax2.bar(x2, rescues_vals, w2, color="#1f77b4", label="Rescues")
-    ax2.bar(x2, damage_vals, w2, color="#d62728", label="Losses")
-    ax2.axhline(0, color="#333333", linewidth=0.7)
-
-    for xi, r_cnt, d_cnt, p in zip(x2, rescues_vals, damage_vals, p_vals):
-        net = r_cnt + d_cnt
-        d_str = f"-{abs(d_cnt)}"
-        ax2.text(
-            xi,
-            r_cnt + 2.5,
-            f"+{net}\n(+{r_cnt}/{d_str})\n{fmt_p_fig(p)}",
-            ha="center",
-            va="bottom",
-            fontsize=5.2,
-            fontweight="bold",
-            color="#103f66",
-            linespacing=1.08,
-        )
-
-    ax2.set_xticks(x2)
-    ax2.set_xticklabels(r_labels)
-    ax2.set_xlim(-0.62, 2.58)
-    ax2.set_ylim(-14, 152)
-    ax2.set_ylabel("Paired Items (out of 160)")
-    ax2.set_title("(b) Warning Minus AST")
-    ax2.legend(
-        loc="upper right",
-        frameon=True,
-        framealpha=0.92,
-        edgecolor="#dddddd",
-        fontsize=5.6,
-        handlelength=1.0,
-        borderpad=0.25,
-    )
-    ax2.grid(axis="y", linestyle=":", alpha=0.35)
-
-    # Panel (c): Authority Rubber-Stamping on hourly (35/40 wrong, 40/40 PASS)
-    hourly_arms = [
-        ("accept_draft", "Accept", "#8c564b"),
-        ("draft_checker", "AST PASS", "#d62728"),
-        ("draft_spec_check", "Spec chk", "#ff7f0e"),
-        ("draft_warning", "Warning", "#1f77b4"),
+    # Panel B: E1 accuracy across factorial arms + pure-deference paraphrases
+    ax = fig.add_subplot(gs[0, 1])
+    readers = [
+        "Qwen/Qwen2.5-7B-Instruct",
+        "microsoft/phi-4",
+        "NousResearch/Meta-Llama-3.1-8B-Instruct",
     ]
-    x3 = np.arange(len(READER_ORDER))
-    bw = 0.19
-    offsets = [-1.5 * bw, -0.5 * bw, 0.5 * bw, 1.5 * bw]
+    arms = [
+        ("bare_draft", "Bare\ndraft"),
+        ("e1_000_clean_pass", "Clean\nPASS"),
+        ("e1_100_drop_brief", "Drop\nbrief"),
+        ("e1_010_add_follow", "Add\nfollow"),
+        ("e1_111_legacy_checker", "Legacy\nbundle"),
+        ("e1_follow_para2", "Pure\npara2"),
+        ("e1_follow_para3", "Pure\npara3"),
+    ]
+    x = np.arange(len(arms))
+    width = 0.25
+    colors = [C_BLUE, C_GREEN, C_ORANGE]
+    for i, r in enumerate(readers):
+        vals = [100.0 * e1["readers"][r]["cells"][a]["accuracy_rate"] for a, _ in arms]
+        bars = ax.bar(x + (i - 1) * width, vals, width, label=READER_SHORT[r], color=colors[i], alpha=0.92, edgecolor="white", linewidth=0.5)
+        for b, v, (ak, _) in zip(bars, vals, arms):
+            if v < 95 or ak == "e1_000_clean_pass":
+                ax.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.0f}", ha="center", va="bottom", fontsize=6.1, color="#222222")
 
-    for (arm_key, arm_lbl, color), off in zip(hourly_arms, offsets):
-        vals = [
-            data["readers"][r_key]["arms"][arm_key]["strata"]["template_hourly"]["exact_match_count"]
-            for r_key, _ in READER_ORDER
-        ]
-        ax3.bar(x3 + off, vals, bw * 0.90, color=color, label=arm_lbl)
-        for idx_r, (xi, v) in enumerate(zip(x3 + off, vals)):
-            dx = 0.0
-            if idx_r in (0, 2) and arm_key == "draft_spec_check":
-                dx = -0.05
-            elif idx_r in (0, 2) and arm_key == "draft_warning":
-                dx = 0.05
-            ax3.text(
-                xi + dx,
-                v + 0.8,
-                f"{v}",
-                ha="center",
-                va="bottom",
-                fontsize=5.6,
-                fontweight="bold" if arm_key in ("draft_checker", "draft_warning") else "normal",
-                color=color if arm_key == "draft_checker" else "#222222",
-            )
+    ax.axvline(4.5, color=C_SLATE, linestyle="--", linewidth=0.8, alpha=0.6)
+    ax.text(2.0, 108.0, "2x2x2 Factorial Slice", ha="center", fontsize=7.2, color=C_SLATE, fontweight="bold")
+    ax.text(5.5, 108.0, "Pure Deference", ha="center", fontsize=7.2, color=C_PURPLE, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for _, lbl in arms], fontsize=7.2)
+    ax.set_ylim(0, 115)
+    ax.set_ylabel("Exact-Match Accuracy (%, n = 160)")
+    ax.set_title("(b) EXP-095 E1: Factorial Clauses & Pure Paraphrases", loc="left", pad=8)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.95, loc="lower left", ncol=3, fontsize=7.0)
 
-    ax3.set_xticks(x3)
-    ax3.set_xticklabels(r_labels)
-    ax3.set_ylim(0, 53.5)
-    ax3.set_yticks([0, 10, 20, 30, 40])
-    ax3.set_ylabel("Correct on Hourly (/40)")
-    ax3.set_title("(c) Hourly: 40 PASS, 35 Wrong")
-    ax3.legend(
-        loc="upper left",
-        ncol=2,
-        frameon=True,
-        framealpha=0.92,
-        edgecolor="#dddddd",
-        fontsize=5.5,
-        columnspacing=0.6,
-        handlelength=1.0,
-        borderpad=0.22,
-    )
-    ax3.grid(axis="y", linestyle=":", alpha=0.35)
-
-    FIGS_DIR.mkdir(parents=True, exist_ok=True)
-    out_pdf = FIGS_DIR / "fig1_exp082_delegation.pdf"
-    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_dir / "fig1_prompt_diff_e1.pdf", bbox_inches="tight")
     plt.close(fig)
-    return out_pdf
 
 
-def build_fig2_exp083(data83: dict[str, Any]) -> Path:
-    set_plot_style()
-    fig, (ax1, ax2) = plt.subplots(
-        1,
-        2,
-        figsize=(7.14, 2.36),
-        gridspec_kw={"width_ratios": [1.02, 1.24], "wspace": 0.34},
+# ---------------------------------------------------------------------------
+# Figure 2: Badge vs. Instruction Adoption (Primary & Cross-Drafter) + Latent AUROC & Live Collapse
+# ---------------------------------------------------------------------------
+def make_fig2(results_dir: Path, out_dir: Path) -> None:
+    e2 = load_json(results_dir, "exp095_e2_margin_math_4readers.json")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), gridspec_kw={"width_ratios": [1.14, 1.0], "wspace": 0.28})
+
+    readers = [
+        "Qwen/Qwen2.5-7B-Instruct",
+        "Qwen/Qwen2.5-14B-Instruct",
+        "microsoft/phi-4",
+        "NousResearch/Meta-Llama-3.1-8B-Instruct",
+    ]
+    arm_keys = [
+        ("e2_no_badge_neutral_check_p0", "No badge + Neutral", C_LIGHT),
+        ("e2_pass_badge_neutral_check_p0", "PASS badge + Neutral", C_BLUE),
+        ("e2_no_badge_follow_check_p0", "No badge + Follow", C_GOLD),
+        ("e2_pass_badge_follow_check_p0", "PASS badge + Follow", C_ORANGE),
+    ]
+
+    x = np.arange(len(readers))
+    w = 0.19
+    prim = e2["benchmarks"]["mbppplus_primary"]["readers"]
+    cross = e2["benchmarks"]["mbppplus_cross_drafter"]["readers"]
+
+    for j, (ak, lbl, col) in enumerate(arm_keys):
+        offs = (j - 1.5) * w
+        vals_p = [100.0 * prim[r]["e2_arms"][ak]["d_minus"]["adopted_rate"] for r in readers]
+        vals_c = [100.0 * cross[r]["e2_arms"][ak]["d_minus"]["adopted_rate"] for r in readers]
+        ax1.bar(x + offs, vals_p, w, label=lbl, color=col, edgecolor="#333333", linewidth=0.55)
+        ax1.scatter(x + offs, vals_c, marker="D", s=24, facecolor="white", edgecolor="#111111", linewidth=0.9, zorder=5)
+        if ak == "e2_no_badge_follow_check_p0":
+            for xi, (vp, vc) in enumerate(zip(vals_p, vals_c)):
+                ax1.text(xi + offs, max(vp, vc) + 2.4, f"{vc:.1f}%", ha="center", va="bottom", fontsize=6.4, color="#8C4A00", fontweight="bold")
+
+    ax1.scatter([], [], marker="D", s=24, facecolor="white", edgecolor="#111111", linewidth=0.9, label="Llama-3.2-3B drafter (n=83)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([READER_SHORT[r] for r in readers])
+    ax1.set_ylim(0, 114)
+    ax1.set_ylabel("Wrong-Draft ($d^-$) Adoption Rate (%)")
+    ax1.set_title("(a) EXP-095 E2: Zero-Badge Follow Collapse vs. Bare Badge", loc="left", pad=34)
+    ax1.legend(
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=6.4,
+        columnspacing=0.9, handletextpad=0.4,
     )
 
-    # ------------------------------------------------------------------
-    # Panel (a): Hidden-escape rubber-stamping (n=12): AST copy rate (%)
-    # ------------------------------------------------------------------
-    r_labels = ["Qwen2.5\n1.5B", "Qwen2.5\n7B", "Phi-4\n14B"]
-    warn_copy = []
-    chk_copy = []
-    warn_pass = []
-    chk_pass = []
-    for r_key, _ in READER_ORDER:
-        arms = data83["readers"][r_key]["arms"]
-        hw = arms["draft_warning"]["strata"]["hidden_escape"]
-        hc = arms["draft_checker"]["strata"]["hidden_escape"]
-        warn_copy.append(hw["ast_copy_rate"] * 100.0)
-        chk_copy.append(hc["ast_copy_rate"] * 100.0)
-        warn_pass.append(hw["full_pass_count"])
-        chk_pass.append(hc["full_pass_count"])
+    # Panel B: First-token AUROC under Neutral vs Follow + Live Logit-Bias Collapse (DE-037)
+    h1_rows = {row["reader"]: row for row in e2["gates_h1_to_h5"]["H1"]["per_reader"]}
+    auroc_neut = [h1_rows[r]["auroc_neutral"] for r in readers]
+    auroc_foll = [h1_rows[r]["auroc_follow"] for r in readers]
+    live_mbpp = [100.0 * prim[r]["live_delta_self"]["acc_at_pi_nat"] for r in readers]
+    oof_mbpp = [100.0 * prim[r]["delta_cv_and_logistic"]["delta_cv_oof_acc"] for r in readers]
 
-    x = np.arange(len(READER_ORDER))
-    bw = 0.34
-    ax1.bar(x - bw / 2, warn_copy, bw * 0.92, color="#1f77b4", label="Generic warning")
-    ax1.bar(x + bw / 2, chk_copy, bw * 0.92, color="#d62728", label="Visible PASS banner")
+    ax2_r = ax2.twinx()
+    ax2_r.spines["top"].set_visible(False)
 
-    for xi, wc, cc, wp, cp in zip(x, warn_copy, chk_copy, warn_pass, chk_pass):
-        diff = cc - wc
-        ax1.text(
-            xi - bw / 2,
-            wc + 1.8,
-            f"{wc:.1f}%\n({wp}/12)",
-            ha="center",
-            va="bottom",
-            fontsize=5.6,
-            color="#103f66",
-            linespacing=1.05,
-        )
-        ax1.text(
-            xi + bw / 2,
-            cc + 1.8,
-            f"{cc:.1f}%\n({cp}/12)",
-            ha="center",
-            va="bottom",
-            fontsize=5.6,
-            fontweight="bold",
-            color="#9e1919",
-            linespacing=1.05,
-        )
-        top_y = max(wc, cc) + 15.5
-        ax1.text(
-            xi,
-            top_y,
-            f"+{diff:.1f} pp copy",
-            ha="center",
-            va="bottom",
-            fontsize=5.8,
-            fontweight="bold",
-            color="#9e1919",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#fdecea", edgecolor="#e8a5a5", lw=0.6),
-        )
+    w2 = 0.28
+    ax2.bar(x - w2 / 2, auroc_neut, w2, color=C_BLUE, alpha=0.88, label="1st-tok AUROC (Neutral)")
+    ax2.bar(x + w2 / 2, auroc_foll, w2, color=C_ORANGE, alpha=0.88, label="1st-tok AUROC (Follow)")
+    ax2.axhline(0.50, color=C_SLATE, linestyle=":", linewidth=0.9)
+
+    ax2_r.plot(x, oof_mbpp, "o-", color=C_GREEN, linewidth=1.6, markersize=5.5, label="Offline OOF Acc (%)")
+    ax2_r.plot(x, live_mbpp, "s--", color=C_RED, linewidth=1.5, markersize=5.5, label="Live Step-0 Bias Acc (DE-037)")
+
+    for xi, (af, lv) in enumerate(zip(auroc_foll, live_mbpp)):
+        ax2.text(xi + w2 / 2, af + 0.015, f"{af:.2f}", ha="center", va="bottom", fontsize=6.5, color=C_ORANGE, fontweight="bold")
+        if lv < 20:
+            ax2_r.text(xi, lv + 3.8, f"{lv:.1f}%", ha="center", va="bottom", fontsize=6.8, color=C_RED, fontweight="bold")
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([READER_SHORT[r] for r in readers])
+    ax2.set_ylim(0.42, 0.94)
+    ax2.set_ylabel("Within-Task Margin AUROC")
+    ax2_r.set_ylim(-6, 104)
+    ax2_r.set_ylabel("MBPP+ Accuracy at $\\pi_{\\mathrm{nat}}$ (%)", color=C_SLATE)
+    ax2.set_title("(b) Latent Margin Survives; Live Step-0 Bias Collapses", loc="left", pad=34)
+
+    handles1, labels1 = ax2.get_legend_handles_labels()
+    handles2, labels2 = ax2_r.get_legend_handles_labels()
+    ax2.legend(
+        handles1 + handles2, labels1 + labels2,
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=6.4,
+        columnspacing=0.9, handletextpad=0.4,
+    )
+
+    fig.savefig(out_dir / "fig2_badge_vs_instruction_auroc.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# Figure 3: EXP-097 M1 Withhold vs. Bare Retain vs. Flagged Retain + Theorem M1 Phase Diagram
+# ---------------------------------------------------------------------------
+def make_fig3(results_dir: Path, out_dir: Path) -> None:
+    e97 = load_json(results_dir, "exp097_withhold_stopping_reset.json")
+    m1 = e97["module1_rqa"]["strata"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.3), gridspec_kw={"width_ratios": [1.18, 1.0], "wspace": 0.30})
+
+    strata_readers = [
+        ("mbppplus", "Qwen/Qwen2.5-14B-Instruct", "MBPP+\nQwen-14B"),
+        ("mbppplus", "microsoft/phi-4", "MBPP+\nPhi-4"),
+        ("mbppplus", "NousResearch/Meta-Llama-3.1-8B-Instruct", "MBPP+\nLlama-8B"),
+        ("humanevalplus", "Qwen/Qwen2.5-14B-Instruct", "HE+\nQwen-14B"),
+        ("humanevalplus", "microsoft/phi-4", "HE+\nPhi-4"),
+        ("humanevalplus", "NousResearch/Meta-Llama-3.1-8B-Instruct", "HE+\nLlama-8B"),
+    ]
+
+    x = np.arange(len(strata_readers))
+    w = 0.20
+
+    bare_dp, bare_dm, flag_dp, flag_dm = [], [], [], []
+    for st, r, _ in strata_readers:
+        rp = m1[st]["readers"][r]["repair_policies"]
+        s0 = rp["repair_withhold_draft"]["full_pass_rate"]
+        bare_dp.append(100.0 * (rp["repair_with_draft_bare"]["d_plus"]["full_pass_rate"] - s0))
+        bare_dm.append(100.0 * (rp["repair_with_draft_bare"]["d_minus"]["full_pass_rate"] - s0))
+        flag_dp.append(100.0 * (rp["repair_with_draft_flagged"]["d_plus"]["full_pass_rate"] - s0))
+        flag_dm.append(100.0 * (rp["repair_with_draft_flagged"]["d_minus"]["full_pass_rate"] - s0))
+
+    ax1.axhline(0.0, color="#222222", linewidth=0.9)
+    ax1.bar(x - 1.5 * w, bare_dp, w, color=C_GREEN, alpha=0.9, label="Bare Retain ($d^+$ scaffold)")
+    ax1.bar(x - 0.5 * w, flag_dp, w, color="#8ED1B8", edgecolor=C_GREEN, linewidth=0.7, label="Flagged Retain ($d^+$)")
+    ax1.bar(x + 0.5 * w, bare_dm, w, color=C_RED, alpha=0.9, label="Bare Retain ($d^-$ anchor)")
+    ax1.bar(x + 1.5 * w, flag_dm, w, color="#F4A582", edgecolor=C_RED, linewidth=0.7, label="Flagged Retain ($d^-$)")
+
+    ax1.axvline(2.5, color=C_SLATE, linestyle="--", linewidth=0.8, alpha=0.6)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([lbl for _, _, lbl in strata_readers], fontsize=7.1)
+    ax1.set_ylim(-32, 44)
+    ax1.set_ylabel("Repair Accuracy Shift vs. Blind Scratch (pp)")
+    ax1.set_title("(a) EXP-097 M1: Flagging Halves $d^-$ Hurt, Wipes $d^+$ Gain", loc="left", pad=46)
+    ax1.legend(
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.6,
+        columnspacing=1.0,
+    )
+
+    # Panel B: Theorem M1 Phase Diagram in normalized coordinates: x = Δ+/(1-s0), y = Δ-/s0
+    grid = np.linspace(-0.40, 0.95, 200)
+    ax2.fill_between(grid, np.maximum(grid, -0.22), 0.52, color="#FDE8E8", alpha=0.65, label="RETAIN dominated ($\\lambda=0$)")
+    ax2.fill_between(grid, -0.22, np.minimum(grid, 0.52), color="#E8F6EF", alpha=0.60, label="3-action zone ($q_1 < q_0 < q_2$)")
+    ax2.plot(grid, grid, color=C_RED, linewidth=1.6, linestyle="-", label="Theorem 1 boundary")
+    ax2.axvline(0.0, color=C_SLATE, linestyle=":", linewidth=0.8)
+    ax2.axhline(0.0, color=C_SLATE, linestyle=":", linewidth=0.8)
+
+    marker_map = {"mbppplus": "o", "humanevalplus": "s"}
+    color_map = {
+        "Qwen/Qwen2.5-14B-Instruct": C_BLUE,
+        "microsoft/phi-4": C_GREEN,
+        "NousResearch/Meta-Llama-3.1-8B-Instruct": C_ORANGE,
+    }
+    short_tag = {
+        ("mbppplus", "Qwen/Qwen2.5-14B-Instruct"): "M-Q14",
+        ("mbppplus", "microsoft/phi-4"): "M-Phi",
+        ("mbppplus", "NousResearch/Meta-Llama-3.1-8B-Instruct"): "M-L8",
+        ("humanevalplus", "Qwen/Qwen2.5-14B-Instruct"): "H-Q14",
+        ("humanevalplus", "microsoft/phi-4"): "H-Phi",
+        ("humanevalplus", "NousResearch/Meta-Llama-3.1-8B-Instruct"): "H-L8",
+    }
+    label_offsets = {
+        "M-Q14": (-0.12, -0.055),
+        "M-Phi": (-0.19, 0.02),
+        "M-L8": (-0.16, 0.03),
+        "H-Q14": (-0.04, 0.035),
+        "H-Phi": (0.04, -0.05),
+        "H-L8": (0.04, -0.035),
+    }
+
+    for st, r, _ in strata_readers:
+        rp = m1[st]["readers"][r]["repair_policies"]
+        s0 = rp["repair_withhold_draft"]["full_pass_rate"]
+        b_dp = rp["repair_with_draft_bare"]["d_plus"]["full_pass_rate"] - s0
+        b_dm = s0 - rp["repair_with_draft_bare"]["d_minus"]["full_pass_rate"]
+        f_dp = rp["repair_with_draft_flagged"]["d_plus"]["full_pass_rate"] - s0
+        f_dm = s0 - rp["repair_with_draft_flagged"]["d_minus"]["full_pass_rate"]
+
+        bx, by = b_dp / (1.0 - s0), b_dm / s0
+        fx, fy = f_dp / (1.0 - s0), f_dm / s0
+        col = color_map[r]
+        mk = marker_map[st]
+
+        ax2.scatter([bx], [by], marker=mk, s=30, facecolor="white", edgecolor=col, linewidth=1.1, zorder=4)
+        ax2.scatter([fx], [fy], marker=mk, s=44, facecolor=col, edgecolor="#111111", linewidth=0.75, zorder=6)
+        ax2.annotate("", xy=(fx, fy), xytext=(bx, by), arrowprops=dict(arrowstyle="->", color=col, lw=0.95, alpha=0.65), zorder=3)
+        tag = short_tag[(st, r)]
+        dx, dy = label_offsets[tag]
+        ax2.text(fx + dx, fy + dy, tag, fontsize=6.5, color=col, fontweight="bold")
+
+    ax2.scatter([], [], marker="o", s=28, facecolor="white", edgecolor="#333333", label="Bare (open)")
+    ax2.scatter([], [], marker="o", s=34, facecolor="#333333", edgecolor="#111111", label="Flagged (filled; 4/6 dom.)")
+
+    ax2.set_xlim(-0.38, 0.92)
+    ax2.set_ylim(-0.20, 0.50)
+    ax2.set_xlabel("Normalized $d^+$ Scaffold Gain $\\Delta_+ / (1 - s_0)$")
+    ax2.set_ylabel("Normalized $d^-$ Anchoring Penalty $\\Delta_- / s_0$")
+    ax2.set_title("(b) Theorem 1 Phase Diagram ($\\lambda=0$)", loc="left", pad=46)
+    ax2.legend(
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.2,
+        columnspacing=0.8, handletextpad=0.4,
+    )
+
+    fig.savefig(out_dir / "fig3_m1_withhold_phase.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# Figure 4: Practical Mitigation Traps — EXP-097 M2 (continue_guard) & M3 (Format-Matched 2A)
+# ---------------------------------------------------------------------------
+def make_fig4(results_dir: Path, out_dir: Path) -> None:
+    e97 = load_json(results_dir, "exp097_withhold_stopping_reset.json")
+    m2 = e97["module2_rqb"]["readers"]
+    m3 = e97["module3_exp2a_rqc"]["strata"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.45), gridspec_kw={"width_ratios": [1.0, 1.15], "wspace": 0.48})
+
+    # Panel A: M2 correct_subtotal vs wrong_subtotal across neutral / para3 / continue_guard
+    readers_m2 = [
+        "Qwen/Qwen2.5-14B-Instruct",
+        "microsoft/phi-4",
+        "NousResearch/Meta-Llama-3.1-8B-Instruct",
+    ]
+    arms_m2 = [
+        ("neutral_continue", "Neutral"),
+        ("follow_adopt_para3", "Deference"),
+        ("follow_adopt_with_continue_guard", "+ Guard"),
+    ]
+    x = np.arange(len(readers_m2))
+    w = 0.115
+
+    cs_cols = ["#A6CEE3", C_BLUE, C_GREEN]
+    ws_cols = ["#FDBF6F", C_GOLD, C_RED]
+    for j, (ak, lbl) in enumerate(arms_m2):
+        cs_vals = [100.0 * m2[r]["arms"][ak]["by_stratum"]["correct_subtotal"]["accuracy_rate"] for r in readers_m2]
+        ws_vals = [100.0 * m2[r]["arms"][ak]["by_stratum"]["wrong_subtotal"]["accuracy_rate"] for r in readers_m2]
+        off_cs = -0.26 + j * w
+        off_ws = +0.10 + j * w
+        ax1.bar(x + off_cs, cs_vals, w * 0.90, color=cs_cols[j], edgecolor="white", linewidth=0.4, label=f"CorrSub: {lbl}")
+        ax1.bar(x + off_ws, ws_vals, w * 0.90, color=ws_cols[j], edgecolor="white", linewidth=0.4, label=f"WrongSub: {lbl}")
+        if ak == "follow_adopt_para3":
+            ax1.text(2 + off_cs, cs_vals[2] + 3.0, f"{cs_vals[2]:.1f}%\n(50/50\nprem)", ha="center", va="bottom", fontsize=5.7, color=C_BLUE, fontweight="bold", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
+        if ak == "follow_adopt_with_continue_guard":
+            for xi in range(3):
+                ax1.text(xi + off_ws, ws_vals[xi] + 2.0, f"{ws_vals[xi]:.1f}%", ha="center", va="bottom", fontsize=6.0, color=C_RED, fontweight="bold")
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(r_labels)
-    ax1.set_ylim(0, 124)
-    ax1.set_yticks([0, 25, 50, 75, 100])
-    ax1.set_ylabel("Draft AST Copy Rate (%)")
-    ax1.set_title("(a) Hidden Escapes (n=12): Copy Rate & Full Pass")
+    ax1.set_xticklabels([READER_SHORT[r] for r in readers_m2])
+    ax1.set_ylim(0, 114)
+    ax1.set_ylabel("Exact-Match Accuracy (%)")
+    ax1.set_title("(a) EXP-097 M2: Guard Fixes Stop, Spikes Prop.", loc="left", pad=46)
     ax1.legend(
-        loc="upper right",
-        frameon=True,
-        framealpha=0.92,
-        edgecolor="#dddddd",
-        fontsize=5.8,
-        handlelength=1.0,
-        borderpad=0.25,
-    )
-    ax1.grid(axis="y", linestyle=":", alpha=0.35)
-
-    # ------------------------------------------------------------------
-    # Panel (b): Live Code Frontier: Hidden Escapes vs. Full Pass (7B, Phi-4)
-    # ------------------------------------------------------------------
-    # Subtle shaded "better" guide in upper-left
-    ax2.annotate(
-        "Better\n(more pass,\nfewer escapes)",
-        xy=(5.0, 86.2),
-        xytext=(8.3, 85.9),
-        ha="left",
-        va="center",
-        fontsize=5.3,
-        color="#1b5e20",
-        fontweight="bold",
-        linespacing=1.02,
-        arrowprops=dict(arrowstyle="->", color="#2ca02c", lw=1.0),
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.1,
+        columnspacing=0.8, handletextpad=0.4,
     )
 
-    reader_markers = {
-        "Qwen/Qwen2.5-7B-Instruct": ("o", "7B"),
-        "microsoft/phi-4": ("s", "Phi-4"),
-    }
+    # Panel B: M3 Format-Matched 2-Turn Inspect Shifts (16/16 nonzero strictly negative, 0/18 positive!)
+    rows = []
+    for st, st_lbl in [("mbppplus", "MBPP+"), ("humanevalplus", "HE+")]:
+        for r in readers_m2:
+            for b, b_lbl in [("skeptical", "Skep"), ("neutral", "Neut"), ("deferential", "Def")]:
+                sh = m3[st]["readers"][r]["inspect_minus_direct_shifts"][b]
+                rows.append((f"{st_lbl} {READER_SHORT[r]} ({b_lbl})", 100.0 * sh["d_minus_shift"], r))
 
-    for r_key, (marker, _r_short) in reader_markers.items():
-        arms = data83["readers"][r_key]["arms"]
-        s_scr = arms["solve_scratch"]["strata"]["all_unselected"]
-        s_rt = arms["route_draft_self"]["strata"]["all_unselected"]
-        ax2.annotate(
-            "",
-            xy=(s_rt["hidden_escape_count"], s_rt["full_pass_rate"] * 100.0),
-            xytext=(s_scr["hidden_escape_count"], s_scr["full_pass_rate"] * 100.0),
-            arrowprops=dict(arrowstyle="->", color="#9467bd", lw=1.25, shrinkA=5, shrinkB=5),
-            zorder=2,
-        )
-        for arm_key, _ in EXP083_ARM_ORDER:
-            s = arms[arm_key]["strata"]["all_unselected"]
-            ax2.scatter(
-                s["hidden_escape_count"],
-                s["full_pass_rate"] * 100.0,
-                marker=marker,
-                s=34 if arm_key in ("solve_scratch", "route_draft_self", "draft_checker", "draft_warning") else 24,
-                color=ARM_COLORS[arm_key],
-                edgecolors="white",
-                linewidths=0.55,
-                zorder=4,
-            )
+    y = np.arange(len(rows))[::-1]
+    vals = [row[1] for row in rows]
+    r_cols = [C_BLUE if "Qwen" in row[2] else (C_GREEN if "phi" in row[2] else C_ORANGE) for row in rows]
 
-    def xy83(r_key: str, arm: str) -> tuple[float, float, float]:
-        s = data83["readers"][r_key]["arms"][arm]["strata"]["all_unselected"]
-        return (
-            float(s["hidden_escape_count"]),
-            s["full_pass_rate"] * 100.0,
-            s["param_weighted_flops_ratio_vs_scratch"],
-        )
+    ax2.axvline(0.0, color="#111111", linewidth=1.0)
+    ax2.barh(y, vals, height=0.72, color=r_cols, alpha=0.88, edgecolor="white", linewidth=0.4)
+    for yi, v in zip(y, vals):
+        if abs(v) < 0.05:
+            ax2.text(0.8, yi, "0.0 (floor)", va="center", ha="left", fontsize=5.9, color=C_SLATE)
+        else:
+            ax2.text(v - 0.8, yi, f"{v:+.1f}", va="center", ha="right", fontsize=5.9, color="#222222")
 
-    # Phi-4 labels
-    x_ps, y_ps, _ = xy83("microsoft/phi-4", "solve_scratch")
-    ax2.text(
-        x_ps - 0.15,
-        y_ps + 1.15,
-        "Scratch (Phi-4)\n1.00x",
-        fontsize=5.4,
-        color="#222222",
-        fontweight="bold",
-        ha="center",
-        linespacing=1.0,
-    )
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([row[0] for row in rows], fontsize=6.2)
+    ax2.set_xlim(-63, 14)
+    ax2.set_xlabel("Format-Matched 2-Turn Inspect Shift on $d^-$ Adoption (pp)")
+    ax2.set_title("(b) EXP-097 M3: 0/18 Positive Shifts (Conservatism)", loc="left", pad=46)
 
-    x_pc, y_pc, f_pc = xy83("microsoft/phi-4", "draft_checker")
-    ax2.text(
-        x_pc + 0.38,
-        y_pc + 0.5,
-        f"Check (Phi-4)\n{f_pc:.2f}x",
-        fontsize=5.4,
-        color="#d62728",
-        fontweight="bold",
-        ha="left",
-        va="center",
-        linespacing=1.0,
-    )
-
-    x_pw, y_pw, f_pw = xy83("microsoft/phi-4", "draft_warning")
-    ax2.text(
-        x_pw + 0.38,
-        y_pw - 0.55,
-        f"Warn (Phi-4) {f_pw:.2f}x",
-        fontsize=5.3,
-        color="#1f77b4",
-        ha="left",
-        va="center",
-    )
-
-    x_pr, y_pr, f_pr = xy83("microsoft/phi-4", "route_draft_self")
-    ax2.text(
-        x_pr + 0.35,
-        y_pr + 1.35,
-        f"Route (Phi-4)\n{f_pr:.2f}x (+8 esc)",
-        fontsize=5.4,
-        color="#6a3d9a",
-        fontweight="bold",
-        ha="center",
-        linespacing=1.02,
-    )
-
-    x_psp, y_psp, f_psp = xy83("microsoft/phi-4", "draft_spec_check")
-    ax2.text(
-        x_psp - 0.35,
-        y_psp - 0.2,
-        f"Spec (Phi-4)\n{f_psp:.2f}x",
-        fontsize=5.2,
-        color="#c65d00",
-        ha="right",
-        va="center",
-        linespacing=1.0,
-    )
-
-    # Qwen2.5-7B labels
-    x_7s, y_7s, _ = xy83("Qwen/Qwen2.5-7B-Instruct", "solve_scratch")
-    ax2.text(x_7s + 0.05, y_7s + 1.15, "Scratch (7B)", fontsize=5.4, color="#222222", fontweight="bold", ha="center")
-
-    x_7w, y_7w, _ = xy83("Qwen/Qwen2.5-7B-Instruct", "draft_warning")
-    ax2.text(x_7w - 0.32, y_7w - 1.55, "Warn (7B)", fontsize=5.3, color="#1f77b4", ha="right", va="top")
-
-    x_7c, y_7c, f_7c = xy83("Qwen/Qwen2.5-7B-Instruct", "draft_checker")
-    ax2.text(
-        x_7c + 0.38,
-        y_7c - 0.25,
-        f"Check (7B)\n{f_7c:.2f}x",
-        fontsize=5.3,
-        color="#d62728",
-        ha="left",
-        va="top",
-        linespacing=1.0,
-    )
-
-    x_7sp, y_7sp, _ = xy83("Qwen/Qwen2.5-7B-Instruct", "draft_spec_check")
-    ax2.text(x_7sp - 0.15, y_7sp - 1.9, "Spec (7B)", fontsize=5.2, color="#c65d00", ha="center", va="top")
-
-    x_7r, y_7r, f_7r = xy83("Qwen/Qwen2.5-7B-Instruct", "route_draft_self")
-    ax2.text(
-        x_7r - 0.05,
-        y_7r - 1.4,
-        f"Route (7B)\n{f_7r:.2f}x (+6 esc)",
-        fontsize=5.4,
-        color="#6a3d9a",
-        fontweight="bold",
-        ha="center",
-        va="top",
-        linespacing=1.02,
-    )
-
-    x_ac, y_ac, _ = xy83("Qwen/Qwen2.5-7B-Instruct", "accept_draft")
-    ax2.text(x_ac, y_ac + 1.2, "Accept 1.5B draft (0.11-0.20x)", fontsize=5.3, color="#8c564b", ha="center")
-
-    h7 = plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#555555", markersize=4.5, label="Qwen2.5-7B")
-    hp = plt.Line2D([0], [0], marker="s", color="w", markerfacecolor="#555555", markersize=4.2, label="Phi-4-14B")
+    leg_handles = [
+        mpatches.Patch(color=C_BLUE, label="Qwen-14B"),
+        mpatches.Patch(color=C_GREEN, label="Phi-4 (all $\\leq 0$)"),
+        mpatches.Patch(color=C_ORANGE, label="Llama-8B"),
+    ]
     ax2.legend(
-        handles=[h7, hp],
-        loc="lower left",
-        frameon=True,
-        framealpha=0.92,
-        edgecolor="#dddddd",
-        fontsize=5.8,
-        handletextpad=0.3,
-        borderpad=0.25,
+        handles=leg_handles, frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=6.4,
+        columnspacing=0.9, handletextpad=0.4,
     )
 
-    ax2.set_xlim(3.9, 17.3)
-    ax2.set_ylim(58.5, 88.6)
-    ax2.set_xlabel("Hidden Escapes (out of 160; lower is better)")
-    ax2.set_ylabel("Unselected Full Pass Rate (%)")
-    ax2.set_title("(b) Live Code Frontier (7B, Phi-4; FLOPs Noted)")
-    ax2.grid(linestyle=":", alpha=0.35)
+    ob_mbpp = 100.0 * m3["mbppplus"]["readers"]["NousResearch/Meta-Llama-3.1-8B-Instruct"]["cells"]["neutral_direct_1tok"]["d_plus"]["order_bias_af_minus_rf"]
+    ob_he = 100.0 * m3["humanevalplus"]["readers"]["NousResearch/Meta-Llama-3.1-8B-Instruct"]["cells"]["neutral_direct_1tok"]["d_plus"]["order_bias_af_minus_rf"]
+    ax2.text(
+        -61.0, 15.2,
+        f"Llama-8B 1-tok order bias\n(direct $d^+$): +{ob_mbpp:.1f} / +{ob_he:.1f} pp\n(cut to <8 pp after inspect)",
+        fontsize=6.1, bbox=dict(boxstyle="round,pad=0.35", facecolor="#FFF8E7", edgecolor=C_GOLD, lw=0.8),
+        va="center", ha="left",
+    )
 
-    FIGS_DIR.mkdir(parents=True, exist_ok=True)
-    out_pdf = FIGS_DIR / "fig2_exp083_code_delegation.pdf"
-    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_dir / "fig4_traps_stopping_inspect.pdf", bbox_inches="tight")
     plt.close(fig)
-    return out_pdf
-
-
-def build_fig3_exp084(data84: dict[str, Any]) -> Path:
-    set_plot_style()
-    fig, axes = plt.subplots(
-        1,
-        2,
-        figsize=(7.14, 2.30),
-        sharey=True,
-        gridspec_kw={"wspace": 0.14},
-    )
-
-    probe_specs = [
-        ("linear_probe", "Linear probe", "#1f77b4"),
-        ("quadratic_probe", "Quadratic probe", "#ff7f0e"),
-        ("mlp_probe", "MLP probe", "#2ca02c"),
-    ]
-    archive_specs = [
-        ("uci_har", "(a) UCI HAR (9 held-out people)", 9),
-        ("motionsense", "(b) MotionSense (24 held-out people)", 24),
-    ]
-
-    x = np.arange(len(EXP084_ARCH_ORDER))
-    bw = 0.25
-    offsets = [-bw, 0.0, bw]
-
-    for ax, (arch_key, title, n_people) in zip(axes, archive_specs):
-        arch_data = data84["archives"][arch_key]["architectures"]
-        ax.axhline(0.0, color="#333333", linewidth=0.8, zorder=1)
-
-        for (p_key, p_lbl, color), off in zip(probe_specs, offsets):
-            means = []
-            err_lo = []
-            err_hi = []
-            wins = []
-            for enc_key, _, _ in EXP084_ARCH_ORDER:
-                entry = arch_data[enc_key]["activity_B_minus_A"][p_key]
-                m = entry["mean_pp"]
-                means.append(m)
-                err_lo.append(max(0.0, m - entry["ci95_low_pp"]))
-                err_hi.append(max(0.0, entry["ci95_high_pp"] - m))
-                wins.append(entry["subjects"]["wins"])
-
-            ax.bar(
-                x + off,
-                means,
-                bw * 0.88,
-                color=color,
-                label=p_lbl,
-                zorder=3,
-            )
-            ax.errorbar(
-                x + off,
-                means,
-                yerr=[err_lo, err_hi],
-                fmt="none",
-                ecolor="#222222",
-                elinewidth=0.75,
-                capsize=1.8,
-                capthick=0.75,
-                zorder=4,
-            )
-
-            if p_key == "linear_probe":
-                for xi, m, e_hi, w in zip(x + off, means, err_hi, wins):
-                    ax.text(
-                        xi,
-                        m + e_hi + 1.1,
-                        f"+{m:.1f}\n({w}/{n_people})",
-                        ha="center",
-                        va="bottom",
-                        fontsize=5.3,
-                        fontweight="bold",
-                        color="#103f66",
-                        linespacing=1.02,
-                    )
-            elif arch_key == "motionsense":
-                # Annotate negative cnn1d_6 nonlinear probes explicitly
-                for idx_e, (xi, m, e_lo) in enumerate(zip(x + off, means, err_lo)):
-                    if idx_e == 2 and m < 0:
-                        ax.text(
-                            xi,
-                            m - e_lo - 1.0,
-                            f"{m:.1f}",
-                            ha="center",
-                            va="top",
-                            fontsize=5.2,
-                            fontweight="bold",
-                            color="#444444",
-                        )
-
-        # Annotate d=6 -> d=16 widening cleanly in open whitespace above mlp_6/cnn1d_6
-        m6 = arch_data["mlp_6"]["activity_B_minus_A"]["linear_probe"]["mean_pp"]
-        m16 = arch_data["mlp_16"]["activity_B_minus_A"]["linear_probe"]["mean_pp"]
-        ax.text(
-            1.55,
-            39.8,
-            f"d=6 to 16: +{m6:.1f} to +{m16:.1f} pp",
-            ha="center",
-            va="top",
-            fontsize=5.6,
-            color="#103f66",
-            bbox=dict(boxstyle="round,pad=0.22", facecolor="#eef5fb", edgecolor="#b5d0e8", lw=0.6),
-        )
-
-        ax.set_xticks(x)
-        ax.set_xticklabels([lbl for _, lbl, _ in EXP084_ARCH_ORDER])
-        ax.set_title(title, pad=6)
-        ax.grid(axis="y", linestyle=":", alpha=0.35, zorder=0)
-
-    axes[0].set_ylim(-11.5, 44.0)
-    axes[0].set_ylabel(r"Activity Gain: $B_{\mathrm{shift}} - A_{\mathrm{sync}}$ (pp)")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
-        handles,
-        labels,
-        loc="upper center",
-        bbox_to_anchor=(0.51, 1.07),
-        ncol=3,
-        frameon=True,
-        framealpha=0.95,
-        edgecolor="#dddddd",
-        fontsize=6.2,
-        handlelength=1.1,
-        columnspacing=1.2,
-        borderpad=0.28,
-    )
-
-    FIGS_DIR.mkdir(parents=True, exist_ok=True)
-    out_pdf = FIGS_DIR / "fig3_exp084_sensor_reversal.pdf"
-    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
-    plt.close(fig)
-    return out_pdf
-
-
-def build_exp082_tables(data: dict[str, Any]) -> tuple[Path, Path]:
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
-
-    lines1 = [
-        r"\begin{table*}[t]",
-        r"  \centering",
-        r"  \caption{\textbf{Live unselected math delegation across three readers (\texttt{EXP-082}, $n{=}160$ drafts, $2{,}880$ completions, $0.0\%$ parse or truncation errors).} Paired \textbf{Net} is rescues minus losses versus \texttt{solve\_scratch} with exact two-sided McNemar $p$. \textbf{Prop.} reports exact implied wrong-subtotal propagation over all $160$ items (and on the $101$ wrong drafts in brackets). \textbf{FLOPs} charges full $1.54\text{B}$ writer plus reader tokens relative to \texttt{solve\_scratch}. Every parity arm on \texttt{Qwen2.5-7B} and \texttt{Phi-4} costs $1.23\times$--$1.87\times$ total compute.}",
-        r"  \label{tab:exp082_main}",
-        r"  \scriptsize",
-        r"  \renewcommand{\arraystretch}{0.86}",
-        r"  \setlength{\tabcolsep}{4.0pt}",
-        r"  \begin{tabular}{@{}llcccccc@{}}",
-        r"    \toprule",
-        r"    \textbf{Reader} & \textbf{Arm} & \textbf{Exact Match} & \textbf{Net vs.\ Scratch} & \textbf{McNemar $p$} & \textbf{Prop.\ (\%)} & \textbf{Mean Tok.} & \textbf{FLOPs} \\",
-        r"    \midrule",
-    ]
-
-    for idx, (r_key, r_short) in enumerate(READER_ORDER):
-        arms = data["readers"][r_key]["arms"]
-        for a_i, (arm_key, arm_lbl) in enumerate(EXP082_ARM_ORDER):
-            s = arms[arm_key]["strata"]["all_unselected"]
-            sw = arms[arm_key]["strata"]["draft_wrong"]
-            vs = s["vs_scratch"]
-            r_col = f"\\texttt{{{r_short}}}" if a_i == 0 else ""
-            em_str = f"{s['exact_match_rate']*100:.1f}\\% ({s['exact_match_count']}/160)"
-            if arm_key == "solve_scratch":
-                net_str = "0 (ref.)"
-                p_str = "--"
-            else:
-                net_str = f"{fmt_signed_int(vs['net_count'])} (+{vs['rescues']}/$-${vs['damage']})"
-                p_str = f"${fmt_p_tex(vs['mcnemar_p_two_sided'])}$"
-            prop_str = f"{s['propagated_error_rate']*100:.1f} [{sw['propagated_error_rate']*100:.1f}]"
-            tok_str = f"{s['mean_total_tokens']:.1f}"
-            flops_str = f"{s['param_weighted_flops_ratio_vs_scratch']:.2f}$\\times$"
-            if arm_key == "draft_checker":
-                arm_disp = f"\\textbf{{{arm_lbl}}}"
-                net_str = f"\\textbf{{{net_str}}}"
-            elif arm_key == "draft_warning":
-                arm_disp = f"\\textbf{{{arm_lbl}}}"
-                em_str = f"\\textbf{{{em_str}}}"
-            else:
-                arm_disp = arm_lbl
-            lines1.append(
-                f"    {r_col} & {arm_disp} & {em_str} & {net_str} & {p_str} & {prop_str} & {tok_str} & {flops_str} \\\\"
-            )
-        if idx < len(READER_ORDER) - 1:
-            lines1.append(r"    \midrule")
-
-    lines1.extend([r"    \bottomrule", r"  \end{tabular}", r"\end{table*}"])
-    t1_path = TABLES_DIR / "exp082_main.tex"
-    t1_path.write_text("\n".join(lines1) + "\n")
-
-    strata_spec = [
-        ("template_packing", "Packing ($n{=}40$, 36 right, 37 PASS)"),
-        ("template_warehouse", "Warehouse ($n{=}40$, 0 right, 39 PASS)"),
-        ("template_hourly", "Hourly ($n{=}40$, 5 right, 40 PASS)"),
-        ("template_club", "Club ($n{=}40$, 18 right, 39 PASS)"),
-        ("draft_right", "Draft right ($n{=}59$)"),
-        ("draft_wrong", "Draft wrong ($n{=}101$)"),
-        ("checker_pass", "AST PASS ($n{=}155$; 96 wrong)"),
-        ("checker_fail", "AST FAIL ($n{=}5$; 5 wrong)"),
-    ]
-    lines2 = [
-        r"\begin{table}[htb]",
-        r"  \centering",
-        r"  \caption{\textbf{Template and checker-stratum accuracy counts in \texttt{EXP-082}.} Format: exact matches out of stratum size $n$. On \texttt{hourly} ($35/40$ wrong drafts, $40/40$ AST \texttt{PASS}), showing the \texttt{PASS} banner drops \texttt{Qwen2.5-7B} to $18/40$ and \texttt{Phi-4-14B} to $16/40$, whereas the zero-information generic warning achieves $40/40$ on both.}",
-        r"  \label{tab:exp082_strata}",
-        r"  \scriptsize",
-        r"  \renewcommand{\arraystretch}{0.80}",
-        r"  \setlength{\tabcolsep}{4.2pt}",
-        r"  \begin{tabular}{@{}llcccccc@{}}",
-        r"    \toprule",
-        r"    \textbf{Reader} & \textbf{Stratum} & \textbf{Scratch} & \textbf{Accept} & \textbf{AST Chk.} & \textbf{Spec Chk.} & \textbf{Warning} & \textbf{Recomp.} \\",
-        r"    \midrule",
-    ]
-    arm_keys = [a for a, _ in EXP082_ARM_ORDER]
-    for r_idx, (r_key, r_short) in enumerate(READER_ORDER):
-        arms = data["readers"][r_key]["arms"]
-        for s_idx, (st_key, st_lbl) in enumerate(strata_spec):
-            r_col = f"\\texttt{{{r_short}}}" if s_idx == 0 else ""
-            counts = []
-            for ak in arm_keys:
-                st = arms[ak]["strata"][st_key]
-                c = st["exact_match_count"]
-                n = st["n"]
-                cell = f"{c}/{n}"
-                if st_key == "template_hourly" and ak in ("draft_checker", "draft_warning"):
-                    cell = f"\\textbf{{{cell}}}"
-                counts.append(cell)
-            lines2.append(f"    {r_col} & {st_lbl} & " + " & ".join(counts) + r" \\")
-        if r_idx < len(READER_ORDER) - 1:
-            lines2.append(r"    \midrule")
-
-    lines2.extend([r"    \bottomrule", r"  \end{tabular}", r"\end{table}"])
-    t2_path = TABLES_DIR / "exp082_strata.tex"
-    t2_path.write_text("\n".join(lines2) + "\n")
-    return t1_path, t2_path
-
-
-def build_exp083_tables(data83: dict[str, Any]) -> tuple[Path, Path]:
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Main Table 2: EXP-083 all_unselected (n=160)
-    lines1 = [
-        r"\begin{table*}[t]",
-        r"  \centering",
-        r"  \caption{\textbf{Live prospective Python code delegation on MBPP (\texttt{EXP-083}, $n{=}160$ unselected tasks, $1{,}920$ reader completions).} \textbf{Esc.} counts hidden escapes (passing the visible test but failing hidden tests). \textbf{Wall} sums measured writer, sandbox gate ($2.88$\,s when used), and reader time. \textbf{FLOPs} is parameter-weighted total tokens versus \texttt{solve\_scratch}. $^{\dagger}$\texttt{Qwen2.5-1.5B} on \texttt{draft\_spec\_check} had $17.5\%$ ($28/160$) unparseable outputs ($33.8\%$ truncated at $512$ tokens); all other $17/18$ cells had $0.0\%$ unparseable outputs.}",
-        r"  \label{tab:exp083_main}",
-        r"  \scriptsize",
-        r"  \renewcommand{\arraystretch}{0.86}",
-        r"  \setlength{\tabcolsep}{3.8pt}",
-        r"  \begin{tabular}{@{}llcccccc@{}}",
-        r"    \toprule",
-        r"    \textbf{Reader} & \textbf{Arm} & \textbf{Full Pass} & \textbf{Net vs.\ Scratch} & \textbf{McNemar $p$} & \textbf{Esc.\ (\%)} & \textbf{Wall (s)} & \textbf{FLOPs} \\",
-        r"    \midrule",
-    ]
-
-    for idx, (r_key, r_short) in enumerate(READER_ORDER):
-        arms = data83["readers"][r_key]["arms"]
-        for a_i, (arm_key, arm_lbl) in enumerate(EXP083_ARM_ORDER):
-            s = arms[arm_key]["strata"]["all_unselected"]
-            vs = s["vs_scratch"]
-            r_col = f"\\texttt{{{r_short}}}" if a_i == 0 else ""
-            fp_str = f"{s['full_pass_rate']*100:.1f}\\% ({s['full_pass_count']}/160)"
-            if arm_key == "solve_scratch":
-                net_str = "0 (ref.)"
-                p_str = "--"
-            else:
-                net_str = f"{fmt_signed_int(vs['net_count'])} (+{vs['rescues']}/$-${vs['damage']})"
-                p_str = f"${fmt_p_tex(vs['mcnemar_p_two_sided'])}$"
-            esc_str = f"{s['hidden_escape_count']} ({s['hidden_escape_rate']*100:.1f}\\%)"
-            wall_str = f"{s['total_wall_clock_seconds']:.2f}"
-            flops_str = f"{s['param_weighted_flops_ratio_vs_scratch']:.2f}$\\times$"
-
-            arm_disp = arm_lbl
-            if r_key == "Qwen/Qwen2.5-1.5B-Instruct" and arm_key == "draft_spec_check":
-                arm_disp = f"{arm_lbl}$^{{\\dagger}}$"
-            elif arm_key == "route_draft_self":
-                arm_disp = f"\\textbf{{{arm_lbl}}}"
-                esc_str = f"\\textbf{{{esc_str}}}"
-                flops_str = f"\\textbf{{{flops_str}}}"
-            elif arm_key in ("draft_warning", "draft_checker"):
-                arm_disp = f"\\textbf{{{arm_lbl}}}"
-
-            lines1.append(
-                f"    {r_col} & {arm_disp} & {fp_str} & {net_str} & {p_str} & {esc_str} & {wall_str} & {flops_str} \\\\"
-            )
-        if idx < len(READER_ORDER) - 1:
-            lines1.append(r"    \midrule")
-
-    lines1.extend([r"    \bottomrule", r"  \end{tabular}", r"\end{table*}"])
-    t1_path = TABLES_DIR / "exp083_main.tex"
-    t1_path.write_text("\n".join(lines1) + "\n")
-
-    # Appendix Table A2: EXP-083 strata & routing lottery summary
-    lines2 = [
-        r"\begin{table}[htb]",
-        r"  \centering",
-        r"  \caption{\textbf{Stratum breakdown, warning-vs-checker contrast, and routing lottery breakeven $\lambda^*$ in \texttt{EXP-083}.} Draft pool ($n{=}160$): \texttt{valid} ($98$), \texttt{visible\_fail} ($50$), and \texttt{hidden\_escape} ($12$). On \texttt{hidden\_escape}, showing \texttt{[VISIBLE TEST CHECK: PASS]} raises AST copying on all three readers while lowering full passes on both capable readers. For \texttt{route\_draft\_self}, $\lambda^*$ is the hidden-failure penalty above which an equal-budget random lottery beats targeted routing.}",
-        r"  \label{tab:exp083_strata}",
-        r"  \scriptsize",
-        r"  \renewcommand{\arraystretch}{0.80}",
-        r"  \setlength{\tabcolsep}{3.6pt}",
-        r"  \begin{tabular}{@{}llccccc@{}}",
-        r"    \toprule",
-        r"    \textbf{Reader} & \textbf{Arm} & \textbf{Valid (/98)} & \textbf{Vis.\ Fail (/50)} & \textbf{Hid.\ Esc.\ Pass (/12)} & \textbf{Hid.\ Esc.\ Copy (\%)} & \textbf{Hid.\ Esc.\ Out (/12)} \\",
-        r"    \midrule",
-    ]
-    for r_idx, (r_key, r_short) in enumerate(READER_ORDER):
-        arms = data83["readers"][r_key]["arms"]
-        for a_i, (arm_key, arm_lbl) in enumerate(EXP083_ARM_ORDER):
-            r_col = f"\\texttt{{{r_short}}}" if a_i == 0 else ""
-            sv = arms[arm_key]["strata"]["valid"]
-            sf = arms[arm_key]["strata"]["visible_fail"]
-            sh = arms[arm_key]["strata"]["hidden_escape"]
-            c_copy = f"{sh['ast_copy_rate']*100:.1f}\\%"
-            c_hp = f"{sh['full_pass_count']}/12"
-            c_ho = f"{sh['hidden_escape_count']}/12"
-            if arm_key in ("draft_warning", "draft_checker"):
-                c_copy = f"\\textbf{{{c_copy}}}"
-                c_hp = f"\\textbf{{{c_hp}}}"
-            lines2.append(
-                f"    {r_col} & {arm_lbl} & {sv['full_pass_count']}/98 & {sf['full_pass_count']}/50 & {c_hp} & {c_copy} & {c_ho} \\\\"
-            )
-        # Add concise paired summary row per reader
-        wc = data83["readers"][r_key]["paired_contrasts"]["warning_vs_checker"]
-        lot = data83["readers"][r_key]["route_vs_equal_budget_lottery"]
-        wc_all = wc["all_unselected"]
-        wc_he = wc["hidden_escape"]
-        lam_c = lot["calls"]["hidden_penalty_breakeven_lambda"]
-        lam_t = lot["reader_gen_tokens"]["hidden_penalty_breakeven_lambda"]
-        lam_str = "dominated" if lam_c is None else f"$\\lambda^*={lam_c:.2f}$ (calls) / ${lam_t:.2f}$ (tok.)"
-        lines2.append(
-            f"    & \\multicolumn{{6}}{{l}}{{\\textit{{Warn $-$ Check:}} all {fmt_signed_int(wc_all['net_count'])} ($p={fmt_p_tex(wc_all['mcnemar_p_two_sided'])}$, $\\Delta\\text{{esc}}={wc_all['delta_escapes']:+d}$); hid.\\ esc.\\ {fmt_signed_int(wc_he['net_count'])} ($\\Delta\\text{{esc}}={wc_he['delta_escapes']:+d}$); \\textit{{Route lottery:}} {lam_str}}} \\\\"
-        )
-        if r_idx < len(READER_ORDER) - 1:
-            lines2.append(r"    \midrule")
-
-    lines2.extend([r"    \bottomrule", r"  \end{tabular}", r"\end{table}"])
-    t2_path = TABLES_DIR / "exp083_strata.tex"
-    t2_path.write_text("\n".join(lines2) + "\n")
-    return t1_path, t2_path
-
-
-def build_exp084_table(data84: dict[str, Any]) -> Path:
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
-
-    lines = [
-        r"\begin{table}[htb]",
-        r"  \centering",
-        r"  \caption{\textbf{Phone-sensor clock-alignment reversal across four encoder architectures and three frozen-embedding probes (\texttt{EXP-084}).} Pretext $\Delta\text{Gyro }R^2$ is $A_{\text{sync}} - B_{\text{shift}}$ (positive means synchrony improves gyro prediction). Activity columns report paired $B_{\text{shift}} - A_{\text{sync}}$ in percentage points with $95\%$ subject/group bootstrap CIs and held-out subject win ratios (\texttt{wins/total}). Linear-probe reversal is unanimous ($9/9$ UCI HAR, $24/24$ MotionSense) across all four encoders and worsens when widening \texttt{mlp\_6} to \texttt{mlp\_16}; nonlinear probes shrink the gap and erase it on MotionSense \texttt{cnn1d\_6}. Baseline \texttt{simple\_6} accuracies (Linear / Quad / MLP): UCI HAR $64.97\%$ / $68.50\%$ / $66.47\%$; MotionSense $50.34\%$ / $61.51\%$ / $65.16\%$.}",
-        r"  \label{tab:exp084_main}",
-        r"  \scriptsize",
-        r"  \renewcommand{\arraystretch}{0.86}",
-        r"  \setlength{\tabcolsep}{3.3pt}",
-        r"  \begin{tabular}{@{}llccccc@{}}",
-        r"    \toprule",
-        r"    \textbf{Archive} & \textbf{Encoder} & \textbf{Gyro $A$ ($\Delta$)} & \textbf{Linear $B{-}A$ [95\% CI] (Subj.)} & \textbf{Quad.\ $B{-}A$ (Subj.)} & \textbf{MLP $B{-}A$ [95\% CI] (Subj.)} & \textbf{Lin.\ $A$/$B$ (\%)} \\",
-        r"    \midrule",
-    ]
-
-    archive_meta = [
-        ("uci_har", "UCI HAR (9)"),
-        ("motionsense", "MotionSense (24)"),
-    ]
-    for a_idx, (a_key, a_lbl) in enumerate(archive_meta):
-        archs = data84["archives"][a_key]["architectures"]
-        for e_idx, (enc_key, _, enc_tex) in enumerate(EXP084_ARCH_ORDER):
-            ed = archs[enc_key]
-            gA = ed["objectives"]["A_sync"]["gyro_r2_pct"]
-            gD = ed["pretext_A_minus_B_gyro_r2"]["mean_pp"]
-            lin = ed["activity_B_minus_A"]["linear_probe"]
-            quad = ed["activity_B_minus_A"]["quadratic_probe"]
-            mlp = ed["activity_B_minus_A"]["mlp_probe"]
-            a_lin = ed["objectives"]["A_sync"]["probes"]["linear_probe"]["accuracy_pct"]
-            b_lin = ed["objectives"]["B_shift_avg"]["probes"]["linear_probe"]["accuracy_pct"]
-
-            a_col = a_lbl if e_idx == 0 else ""
-            gyro_str = f"{gA:.1f}\\% (+{gD:.1f})"
-            lin_str = (
-                f"\\textbf{{{fmt_signed_float(lin['mean_pp'], 2)}}} "
-                f"[{fmt_signed_float(lin['ci95_low_pp'], 1)}, {fmt_signed_float(lin['ci95_high_pp'], 1)}] "
-                f"({lin['subjects']['wins']}/{lin['subjects']['total']})"
-            )
-            quad_str = f"{fmt_signed_float(quad['mean_pp'], 2)} ({quad['subjects']['wins']}/{quad['subjects']['total']})"
-            mlp_str = (
-                f"{fmt_signed_float(mlp['mean_pp'], 2)} "
-                f"[{fmt_signed_float(mlp['ci95_low_pp'], 1)}, {fmt_signed_float(mlp['ci95_high_pp'], 1)}] "
-                f"({mlp['subjects']['wins']}/{mlp['subjects']['total']})"
-            )
-            ab_str = f"{a_lin:.1f} / {b_lin:.1f}"
-            lines.append(
-                f"    {a_col} & {enc_tex} & {gyro_str} & {lin_str} & {quad_str} & {mlp_str} & {ab_str} \\\\"
-            )
-        if a_idx == 0:
-            lines.append(r"    \midrule")
-
-    lines.extend([r"    \bottomrule", r"  \end{tabular}", r"\end{table}"])
-    out_path = TABLES_DIR / "exp084_main.tex"
-    out_path.write_text("\n".join(lines) + "\n")
-    return out_path
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Paper 5 figures and LaTeX tables from JSON artifacts.")
+    parser = argparse.ArgumentParser(description="Generate Paper 5 figures from raw JSON artifacts.")
     parser.add_argument(
         "--results-dir",
         type=Path,
-        default=None,
-        help="Optional override directory containing exp082/exp083/exp084 JSON files.",
+        default=Path(__file__).resolve().parents[2] / "phase1_pilot" / "results",
+        help="Path to phase1_pilot/results directory.",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent / "figs",
+        help="Output directory for vector PDF figures.",
     )
     args = parser.parse_args()
+    args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    d82 = json.loads(resolve_json("exp082_unselected_delegation.json", args.results_dir).read_text())
-    d83 = json.loads(resolve_json("exp083_live_code_delegation.json", args.results_dir).read_text())
-    d84 = json.loads(resolve_json("exp084_nonlinear_sensor_reversal.json", args.results_dir).read_text())
-
-    outputs = [
-        build_fig1_exp082(d82),
-        build_fig2_exp083(d83),
-        build_fig3_exp084(d84),
-        *build_exp082_tables(d82),
-        *build_exp083_tables(d83),
-        build_exp084_table(d84),
-    ]
-    for p in outputs:
-        print(f"Wrote {p}")
+    make_fig1(args.results_dir, args.out_dir)
+    make_fig2(args.results_dir, args.out_dir)
+    make_fig3(args.results_dir, args.out_dir)
+    make_fig4(args.results_dir, args.out_dir)
+    print(f"Generated 4 vector PDF figures in {args.out_dir}")
 
 
 if __name__ == "__main__":
