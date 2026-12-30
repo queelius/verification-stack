@@ -94,6 +94,14 @@ from scripts import exp099_frontier_claude_e4 as exp099
 
 DEFAULT_LCB_DATASET_ID = "livecodebench/code_generation_lite"
 DEFAULT_LCB_FILES: tuple[str, ...] = ("test5.jsonl", "test6.jsonl")
+ALL_LCB_V1_V6_FILES: tuple[str, ...] = (
+    "test.jsonl",
+    "test2.jsonl",
+    "test3.jsonl",
+    "test4.jsonl",
+    "test5.jsonl",
+    "test6.jsonl",
+)
 DEFAULT_LCB_CACHE_DIR = Path("/dev/shm/exp101_lcb_cache")
 DEFAULT_POOL_PATH = PILOT_DIR / "results" / "exp101_hard_pool.json"
 DEFAULT_LOCAL_OUTPUT_PATH = PILOT_DIR / "results" / "exp101_local_32b.json"
@@ -101,8 +109,12 @@ DEFAULT_LOCAL_REPORT_PATH = PILOT_DIR / "results" / "exp101_local_32b.md"
 DEFAULT_API_OUTPUT_PATH = PILOT_DIR / "results" / "exp101_api_frontier.json"
 DEFAULT_API_REPORT_PATH = PILOT_DIR / "results" / "exp101_api_frontier.md"
 DEFAULT_CHECKPOINT_PATH = Path("/dev/shm/exp101_checkpoints/exp101_api_calls.jsonl")
+DEFAULT_DRAFTER_CACHE_DIR = Path("/dev/shm/exp101_checkpoints")
 
 DEFAULT_DRAFTER_MODEL = "Qwen/Qwen2.5-Coder-14B-Instruct"
+DEFAULT_NEBIUS_DRAFTER_MODEL = "Qwen/Qwen3-30B-A3B-Instruct-2507"
+DEFAULT_DRAFTER_MAX_USD = 8.00
+DEFAULT_DRAFTER_N_PER_REQ = 3
 DEFAULT_LOCAL_READERS: tuple[str, ...] = (
     "Qwen/Qwen2.5-32B-Instruct",
     "mistralai/Mistral-Small-24B-Instruct-2501",
@@ -195,6 +207,7 @@ class LocalBackendKind(str, Enum):
     AUTO = "auto"
     TORCH = "torch"
     VLLM = "vllm"
+    OPENAI_COMPAT = "openai_compat"
     FAKE = "fake"
 
 
@@ -441,10 +454,32 @@ def resolve_api_pricing(provider: ApiProvider, model_id: str) -> ApiPricing:
             return ApiPricing(ApiProvider.MISTRAL, "EUR", "codestral", 0.30, 0.90)
         return ApiPricing(ApiProvider.MISTRAL, "EUR", "mistral-large", 2.00, 6.00)
     if provider is ApiProvider.NEBIUS:
-        if "deepseek" in low or "70b" in low or "120b" in low:
+        if "qwen3-30b-a3b" in low:
+            return ApiPricing(ApiProvider.NEBIUS, "USD", "nebius-qwen3-30b-a3b", 0.10, 0.30)
+        if "deepseek" in low and "flash" in low:
+            if "fast" in low:
+                return ApiPricing(ApiProvider.NEBIUS, "USD", "nebius-deepseek-flash-fast", 0.60, 2.40)
+            return ApiPricing(ApiProvider.NEBIUS, "USD", "nebius-deepseek-flash", 0.30, 1.20)
+        if "deepseek" in low or "kimi" in low or "70b" in low or "120b" in low:
             return ApiPricing(ApiProvider.NEBIUS, "USD", "nebius-large", 0.80, 2.40)
         return ApiPricing(ApiProvider.NEBIUS, "USD", "nebius-std", 0.40, 1.20)
     return ApiPricing(ApiProvider.FAKE, "USD", "fake", 3.00, 15.00)
+
+
+def resolve_nebius_non_thinking_kwargs(model_id: str) -> dict[str, Any] | None:
+    """Return Nebius `chat_template_kwargs` to suppress reasoning tokens on thinking-capable models.
+
+    Live-verified on Nebius Token Factory:
+      - `Qwen/Qwen3-30B-A3B-Instruct-2507` & `meta-models/muse-spark-open`: native non-thinking (`None`).
+      - `deepseek-ai/DeepSeek-V4*` & `moonshotai/Kimi-K3*`: require `{"thinking": False}`.
+      - `zai-org/GLM-5*` & non-Instruct `Qwen3*`: require `{"enable_thinking": False}`.
+    """
+    low = model_id.lower()
+    if "deepseek" in low or "kimi" in low:
+        return {"thinking": False}
+    if "glm" in low or ("qwen3" in low and "instruct" not in low):
+        return {"enable_thinking": False}
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -1564,6 +1599,494 @@ class VllmMultiSampleDrafter:
         gc.collect()
 
 
+@dataclass(frozen=True)
+class DrafterTaskCacheRecord:
+    cache_key: str
+    provider: str
+    model_id: str
+    item_id: str
+    num_samples: int
+    samples: tuple[str, ...]
+    usage: ApiUsage
+    cost: float
+    currency: str
+    elapsed_seconds: float
+
+
+class Exp101DrafterCacheStore:
+    """Crash-safe append-only JSONL per-task drafter cache (zero lost draws, zero duplicate spend on resume)."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._lock = threading.Lock()
+        self._cache: dict[str, DrafterTaskCacheRecord] = {}
+        self._prior_cost_by_currency: dict[str, float] = {}
+        if path.exists():
+            with path.open("r", encoding="utf-8") as fh:
+                for line in fh:
+                    ln = line.strip()
+                    if not ln:
+                        continue
+                    try:
+                        rec = json.loads(ln)
+                        ck = str(rec["cache_key"])
+                        samples = tuple(str(s) for s in rec["samples"])
+                        u = ApiUsage(**rec["usage"])
+                        cur = str(rec.get("currency", "USD"))
+                        cost = float(rec["cost"])
+                        is_new = ck not in self._cache
+                        self._cache[ck] = DrafterTaskCacheRecord(
+                            cache_key=ck,
+                            provider=str(rec["provider"]),
+                            model_id=str(rec["model_id"]),
+                            item_id=str(rec.get("item_id", "")),
+                            num_samples=int(rec["num_samples"]),
+                            samples=samples,
+                            usage=u,
+                            cost=cost,
+                            currency=cur,
+                            elapsed_seconds=float(rec.get("elapsed_seconds", 0.0)),
+                        )
+                        if is_new:
+                            self._prior_cost_by_currency[cur] = self._prior_cost_by_currency.get(cur, 0.0) + cost
+                    except Exception:
+                        continue
+
+    def prior_spent(self, currency: str) -> float:
+        with self._lock:
+            return float(self._prior_cost_by_currency.get(currency, 0.0))
+
+    def get(self, cache_key: str) -> DrafterTaskCacheRecord | None:
+        with self._lock:
+            return self._cache.get(cache_key)
+
+    def put(self, rec: DrafterTaskCacheRecord) -> None:
+        row = {
+            "cache_key": rec.cache_key,
+            "provider": rec.provider,
+            "model_id": rec.model_id,
+            "item_id": rec.item_id,
+            "num_samples": rec.num_samples,
+            "samples": list(rec.samples),
+            "usage": asdict(rec.usage),
+            "cost": rec.cost,
+            "currency": rec.currency,
+            "elapsed_seconds": rec.elapsed_seconds,
+        }
+        line = json.dumps(row, allow_nan=False) + "\n"
+        with self._lock:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(line)
+                fh.flush()
+            self._cache[rec.cache_key] = rec
+
+
+def make_drafter_cache_key(
+    *,
+    provider: ApiProvider,
+    model_id: str,
+    prompt: exp097.Exp097Prompt,
+    num_samples: int,
+    temperature: float,
+    top_p: float,
+    max_new_tokens: int,
+    seed: int,
+) -> str:
+    h = hashlib.sha256()
+    h.update(
+        json.dumps(
+            {
+                "v": "exp101_drafter_v1",
+                "provider": provider.value,
+                "model_id": model_id,
+                "item_id": prompt.item_id,
+                "num_samples": int(num_samples),
+                "temperature": round(float(temperature), 6),
+                "top_p": round(float(top_p), 6),
+                "max_new_tokens": int(max_new_tokens),
+                "seed": int(seed),
+                "system": prompt.system,
+                "user": prompt.user,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    )
+    return h.hexdigest()
+
+
+def build_openai_compat_drafter_payload(
+    *,
+    provider: ApiProvider,
+    model_id: str,
+    prompt: exp097.Exp097Prompt,
+    batch_n: int,
+    temperature: float,
+    top_p: float,
+    max_new_tokens: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Build OpenAI-compatible multi-sample code-drafting payload with Nebius non-thinking guard."""
+    payload: dict[str, Any] = {
+        "model": model_id,
+        "messages": [
+            {"role": "system", "content": prompt.system},
+            {"role": "user", "content": prompt.user},
+        ],
+        "temperature": float(temperature),
+        "top_p": float(top_p),
+        "max_tokens": int(max_new_tokens),
+        "n": int(batch_n),
+        "seed": int(seed),
+    }
+    if provider is ApiProvider.NEBIUS:
+        ctk = resolve_nebius_non_thinking_kwargs(model_id)
+        if ctk is not None:
+            payload["chat_template_kwargs"] = ctk
+    return payload
+
+
+class OpenAICompatMultiSampleDrafter:
+    """Concurrent OpenAI-compatible multi-sample code drafter (`--backend openai_compat` for `build_pool`).
+
+    Features:
+      - `ThreadPoolExecutor` concurrency across tasks and `n <= max_n_per_request` sub-batches.
+      - Thread-safe pre-flight USD budget guard (`GenericBudgetTracker`) with zero overshoot.
+      - Crash-safe per-task append-only JSONL cache (`Exp101DrafterCacheStore`) so zero draws are lost.
+      - Exponential backoff + jitter retries on HTTP 429/5xx and transient network errors, plus
+        automatic `n=1` fallback if an endpoint rejects `n > 1` with HTTP 400.
+      - Automatic Nebius `chat_template_kwargs` non-thinking guard (`0` reasoning tokens).
+    """
+
+    def __init__(
+        self,
+        model_id: str,
+        *,
+        provider: ApiProvider = ApiProvider.NEBIUS,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        max_usd: float = DEFAULT_DRAFTER_MAX_USD,
+        concurrency: int = 16,
+        max_n_per_request: int = DEFAULT_DRAFTER_N_PER_REQ,
+        cache_path: Path | None = None,
+        timeout_s: float = 120.0,
+        max_retries: int = 5,
+        retry_base_delay_s: float = 1.5,
+        transport: Any | None = None,
+    ) -> None:
+        if provider not in (ApiProvider.NEBIUS, ApiProvider.MISTRAL):
+            raise ValueError(f"Unsupported OpenAI-compatible drafter provider: {provider}")
+        self.provider = provider
+        self.model_id = model_id
+        self.pricing = resolve_api_pricing(provider, model_id)
+        default_url = NEBIUS_CHAT_URL if provider is ApiProvider.NEBIUS else MISTRAL_CHAT_URL
+        if base_url:
+            clean_url = base_url.rstrip("/")
+            self._url = clean_url if clean_url.endswith("/chat/completions") else f"{clean_url}/chat/completions"
+        else:
+            self._url = default_url
+        self._concurrency = max(1, int(concurrency))
+        self._max_n_per_request = max(1, int(max_n_per_request))
+        self._timeout_s = float(timeout_s)
+        self._max_retries = max(0, int(max_retries))
+        self._retry_base_delay_s = max(0.0, float(retry_base_delay_s))
+        self._transport = transport
+        self._ssl_ctx = ssl.create_default_context()
+        self.cache_path = cache_path
+        self._cache = Exp101DrafterCacheStore(cache_path) if cache_path is not None else None
+        prior = self._cache.prior_spent(self.pricing.currency) if self._cache is not None else 0.0
+        self._budget = GenericBudgetTracker(
+            max_budget=float(max_usd),
+            currency=self.pricing.currency,
+            prior_spent=prior,
+        )
+        if transport is not None:
+            self._api_key = ""
+        elif api_key is not None:
+            self._api_key = api_key
+        else:
+            key_names = ("NEBIUS_API_KEY",) if provider is ApiProvider.NEBIUS else ("MISTRAL_API_KEY",)
+            self._api_key = _read_env_secret(key_names)
+
+    def budget_summary(self) -> dict[str, Any]:
+        return self._budget.summary()
+
+    def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self._transport is not None:
+            return self._transport(payload)
+        req = urllib.request.Request(
+            self._url,
+            data=json.dumps(payload, allow_nan=False).encode("utf-8"),
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self._api_key}",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=self._timeout_s, context=self._ssl_ctx) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _run_sub_batch(
+        self,
+        *,
+        prompt: exp097.Exp097Prompt,
+        sub_key: str,
+        batch_n: int,
+        temperature: float,
+        top_p: float,
+        max_new_tokens: int,
+        seed: int,
+    ) -> tuple[list[str], ApiUsage, float]:
+        est_in = exp099.estimate_claude_tokens(prompt.system) + exp099.estimate_claude_tokens(prompt.user) + 64
+        est_out = int(max_new_tokens) * int(batch_n)
+        max_est_cost = (
+            est_in * self.pricing.input_per_mtok + est_out * self.pricing.output_per_mtok
+        ) / 1_000_000.0
+        reserved = self._budget.reserve(sub_key, max_est_cost)
+
+        payload = build_openai_compat_drafter_payload(
+            provider=self.provider,
+            model_id=self.model_id,
+            prompt=prompt,
+            batch_n=batch_n,
+            temperature=temperature,
+            top_p=top_p,
+            max_new_tokens=max_new_tokens,
+            seed=seed,
+        )
+        resp: dict[str, Any] | None = None
+        fallback_to_single = False
+        try:
+            for attempt in range(self._max_retries + 1):
+                try:
+                    resp = self._post(payload)
+                    break
+                except urllib.error.HTTPError as exc:
+                    code = int(getattr(exc, "code", 0))
+                    err_snip = ""
+                    try:
+                        if exc.fp is not None:
+                            err_snip = exc.read().decode("utf-8", errors="replace")[:260]
+                    except Exception:
+                        pass
+                    if code == 400 and batch_n > 1 and ("'n'" in err_snip or '"n"' in err_snip or "param" in err_snip):
+                        fallback_to_single = True
+                        break
+                    if code not in (429, 500, 502, 503, 504) or attempt >= self._max_retries:
+                        raise RuntimeError(
+                            f"{self.provider.value} drafter HTTP {code} on {self.model_id} "
+                            f"(item={prompt.item_id}): {err_snip}"
+                        ) from None
+                    retry_after = 0.0
+                    if code == 429 and getattr(exc, "headers", None) is not None:
+                        ra_raw = exc.headers.get("Retry-After")
+                        if ra_raw:
+                            try:
+                                retry_after = min(60.0, max(0.0, float(ra_raw)))
+                            except ValueError:
+                                retry_after = 0.0
+                    wait_s = max(
+                        retry_after,
+                        min(60.0, (self._retry_base_delay_s * (2**attempt)) + (random.uniform(0.1, 0.5) if self._retry_base_delay_s > 0 else 0.0)),
+                    )
+                    if wait_s > 0:
+                        time.sleep(wait_s)
+                except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                    if attempt >= self._max_retries:
+                        raise RuntimeError(
+                            f"{self.provider.value} drafter network error on {prompt.item_id}: {type(exc).__name__}"
+                        ) from None
+                    wait_s = min(60.0, (self._retry_base_delay_s * (2**attempt)) + (random.uniform(0.1, 0.5) if self._retry_base_delay_s > 0 else 0.0))
+                    if wait_s > 0:
+                        time.sleep(wait_s)
+        except Exception:
+            self._budget.release_failed(reserved)
+            raise
+
+        if fallback_to_single:
+            self._budget.release_failed(reserved)
+            all_texts: list[str] = []
+            tot_in = 0
+            tot_out = 0
+            tot_think = 0
+            tot_cost = 0.0
+            for j in range(batch_n):
+                t_j, u_j, c_j = self._run_sub_batch(
+                    prompt=prompt,
+                    sub_key=f"{sub_key}:s{j}",
+                    batch_n=1,
+                    temperature=temperature,
+                    top_p=top_p,
+                    max_new_tokens=max_new_tokens,
+                    seed=seed + j * 31,
+                )
+                all_texts.extend(t_j)
+                tot_in += u_j.input_tokens
+                tot_out += u_j.output_tokens
+                tot_think += u_j.thinking_tokens
+                tot_cost += c_j
+            return all_texts, ApiUsage(input_tokens=tot_in, output_tokens=tot_out, thinking_tokens=tot_think), tot_cost
+
+        assert resp is not None
+        u_raw = resp.get("usage") or {}
+        comp_det = u_raw.get("completion_tokens_details") or {}
+        usage = ApiUsage(
+            input_tokens=int(u_raw.get("prompt_tokens", 0)),
+            output_tokens=int(u_raw.get("completion_tokens", 0)),
+            thinking_tokens=int(comp_det.get("reasoning_tokens", 0) or 0),
+        )
+        cost = usage.cost(self.pricing)
+        self._budget.settle(
+            model_id=self.model_id,
+            reserved=reserved,
+            actual_cost=cost,
+            usage=usage,
+            from_checkpoint=False,
+        )
+        choices = sorted(resp.get("choices") or [], key=lambda c: int(c.get("index", 0)))
+        texts = [str((c.get("message") or {}).get("content") or "").strip() for c in choices[:batch_n]]
+        while len(texts) < batch_n:
+            texts.append("")
+        return texts, usage, cost
+
+    def sample_drafts(
+        self,
+        prompts: Sequence[exp097.Exp097Prompt],
+        *,
+        num_samples: int,
+        temperature: float,
+        top_p: float,
+        max_new_tokens: int,
+        seed: int,
+    ) -> list[list[str]]:
+        if not prompts:
+            return []
+        t_start = time.perf_counter()
+        n_prompts = len(prompts)
+        results: list[list[str] | None] = [None] * n_prompts
+        task_keys: dict[int, str] = {}
+        task_batch_counts: dict[int, int] = {}
+        task_parts: dict[int, dict[int, tuple[list[str], ApiUsage, float]]] = {}
+        jobs: list[tuple[int, int, int, int]] = []  # (prompt_idx, batch_idx, batch_n, sub_seed)
+
+        for idx, pr in enumerate(prompts):
+            task_seed = int(seed) + idx
+            ck = make_drafter_cache_key(
+                provider=self.provider,
+                model_id=self.model_id,
+                prompt=pr,
+                num_samples=num_samples,
+                temperature=temperature,
+                top_p=top_p,
+                max_new_tokens=max_new_tokens,
+                seed=task_seed,
+            )
+            cached = self._cache.get(ck) if self._cache is not None else None
+            if cached is not None and len(cached.samples) >= num_samples:
+                self._budget.settle(
+                    model_id=self.model_id,
+                    reserved=0.0,
+                    actual_cost=cached.cost,
+                    usage=cached.usage,
+                    from_checkpoint=True,
+                )
+                results[idx] = list(cached.samples[:num_samples])
+                continue
+
+            task_keys[idx] = ck
+            task_parts[idx] = {}
+            rem = int(num_samples)
+            b_idx = 0
+            while rem > 0:
+                bn = min(self._max_n_per_request, rem)
+                jobs.append((idx, b_idx, bn, task_seed * 1009 + b_idx * 97))
+                rem -= bn
+                b_idx += 1
+            task_batch_counts[idx] = b_idx
+
+        def _finalize_task_if_complete(p_idx: int) -> None:
+            parts = task_parts[p_idx]
+            expected = task_batch_counts[p_idx]
+            if len(parts) < expected:
+                return
+            samples_out: list[str] = []
+            tot_in = 0
+            tot_out = 0
+            tot_think = 0
+            tot_cost = 0.0
+            for bi in range(expected):
+                txts, u, c = parts[bi]
+                samples_out.extend(txts)
+                tot_in += u.input_tokens
+                tot_out += u.output_tokens
+                tot_think += u.thinking_tokens
+                tot_cost += c
+            results[p_idx] = samples_out[:num_samples]
+            if self._cache is not None:
+                self._cache.put(
+                    DrafterTaskCacheRecord(
+                        cache_key=task_keys[p_idx],
+                        provider=self.provider.value,
+                        model_id=self.model_id,
+                        item_id=prompts[p_idx].item_id,
+                        num_samples=int(num_samples),
+                        samples=tuple(samples_out[:num_samples]),
+                        usage=ApiUsage(input_tokens=tot_in, output_tokens=tot_out, thinking_tokens=tot_think),
+                        cost=tot_cost,
+                        currency=self.pricing.currency,
+                        elapsed_seconds=round(time.perf_counter() - t_start, 3),
+                    )
+                )
+
+        if jobs:
+            if self._concurrency == 1 or len(jobs) == 1:
+                for p_idx, b_idx, bn, sub_seed in jobs:
+                    sub_res = self._run_sub_batch(
+                        prompt=prompts[p_idx],
+                        sub_key=f"{task_keys[p_idx]}:b{b_idx}",
+                        batch_n=bn,
+                        temperature=temperature,
+                        top_p=top_p,
+                        max_new_tokens=max_new_tokens,
+                        seed=sub_seed,
+                    )
+                    task_parts[p_idx][b_idx] = sub_res
+                    _finalize_task_if_complete(p_idx)
+            else:
+                first_exc: Exception | None = None
+                with ThreadPoolExecutor(max_workers=self._concurrency) as pool:
+                    futs = {
+                        pool.submit(
+                            self._run_sub_batch,
+                            prompt=prompts[p_idx],
+                            sub_key=f"{task_keys[p_idx]}:b{b_idx}",
+                            batch_n=bn,
+                            temperature=temperature,
+                            top_p=top_p,
+                            max_new_tokens=max_new_tokens,
+                            seed=sub_seed,
+                        ): (p_idx, b_idx)
+                        for p_idx, b_idx, bn, sub_seed in jobs
+                    }
+                    for fut in as_completed(futs):
+                        p_idx, b_idx = futs[fut]
+                        try:
+                            task_parts[p_idx][b_idx] = fut.result()
+                            _finalize_task_if_complete(p_idx)
+                        except Exception as exc:
+                            if first_exc is None:
+                                first_exc = exc
+                            for f in futs:
+                                f.cancel()
+                if first_exc is not None:
+                    raise first_exc
+
+        return [r if r is not None else [] for r in results]
+
+    def close(self) -> None:
+        return None
+
+
 class FakeHardDrafter:
     """Deterministic offline drafter for synthetic tasks (yields real passing `d+` & hidden-failing `d-`)."""
 
@@ -1716,20 +2239,34 @@ def build_hard_coding_pool(
     eff_chunk = max(1, int(prompt_chunk_size))
     n_total_tasks = len(tasks)
     last_saved_paired = 0
+    budget_halted = False
+    budget_halt_reason: str | None = None
+    pos = 0
 
-    for start in range(0, n_total_tasks, eff_chunk):
-        if len(paired_raw) >= target_paired:
-            break
-        chunk_tasks = list(tasks[start : start + eff_chunk])
+    while pos < n_total_tasks and len(paired_raw) < target_paired:
+        rem_needed = max(1, target_paired - len(paired_raw))
+        take = min(eff_chunk, rem_needed, n_total_tasks - pos)
+        chunk_tasks = list(tasks[pos : pos + take])
         chunk_prompts = [build_hard_scratch_prompt(t) for t in chunk_tasks]
-        chunk_raw_samples = drafter.sample_drafts(
-            chunk_prompts,
-            num_samples=num_samples,
-            temperature=temperature,
-            top_p=top_p,
-            max_new_tokens=max_new_tokens,
-            seed=seed + start,
-        )
+        try:
+            chunk_raw_samples = drafter.sample_drafts(
+                chunk_prompts,
+                num_samples=num_samples,
+                temperature=temperature,
+                top_p=top_p,
+                max_new_tokens=max_new_tokens,
+                seed=seed + pos,
+            )
+        except exp099.BudgetCapExceededError as exc:
+            budget_halted = True
+            budget_halt_reason = str(exc)
+            print(
+                f"[EXP-101 pool] BUDGET CAP HALT at pos={pos}/{n_total_tasks} "
+                f"paired_raw={len(paired_raw)}/{target_paired}: {exc}",
+                flush=True,
+            )
+            break
+        pos += take
 
         for task, raw_samples in zip(chunk_tasks, chunk_raw_samples, strict=True):
             if len(paired_raw) >= target_paired:
@@ -1857,6 +2394,9 @@ def build_hard_coding_pool(
         "platform_counts": plat_counts,
         "task_kind_counts": kind_counts,
         "hygiene_audit": hygiene_audit,
+        "budget_halted": budget_halted,
+        "budget_halt_reason": budget_halt_reason,
+        "drafter_budget_summary": (drafter.budget_summary() if hasattr(drafter, "budget_summary") else None),
         "elapsed_seconds": round(time.perf_counter() - t0, 3),
     }
     return paired_clean, meta
@@ -2104,6 +2644,10 @@ def create_local_backend(
     batch_size: int = 4,
     max_input_length: int = 3072,
 ) -> Any:
+    if backend_kind is LocalBackendKind.OPENAI_COMPAT:
+        raise ValueError(
+            "backend='openai_compat' is for --mode build_pool; use --mode run_api_frontier for API evaluation."
+        )
     if model_id.startswith("fake") or backend_kind is LocalBackendKind.FAKE:
         return FakeHardLocalBackend(model_id=model_id)
     # Uses Exp101TorchBatchedBackend (bf16, device_map={"": 0}, low_cpu_mem_usage=True,
@@ -2379,6 +2923,7 @@ def build_openai_compat_payload(
     prompt: exp097.Exp097Prompt,
     max_tokens: int,
     structured_verdict: bool,
+    provider: ApiProvider | None = None,
 ) -> dict[str, Any]:
     """Build OpenAI-compatible payload for Mistral (`mistral-large-latest`) or Nebius."""
     payload: dict[str, Any] = {
@@ -2390,6 +2935,10 @@ def build_openai_compat_payload(
             {"role": "user", "content": prompt.user},
         ],
     }
+    if provider is ApiProvider.NEBIUS:
+        ctk = resolve_nebius_non_thinking_kwargs(model_id)
+        if ctk is not None:
+            payload["chat_template_kwargs"] = ctk
     if structured_verdict:
         order = prompt.verdict_order or exp097.VerdictOrder.ACCEPT_FIRST
         payload["response_format"] = {
@@ -2749,6 +3298,7 @@ class OpenAICompatFrontierBackend:
             prompt=prompt,
             max_tokens=max_tokens,
             structured_verdict=structured_verdict,
+            provider=self.provider,
         )
         t0 = time.perf_counter()
         resp: dict[str, Any] | None = None
@@ -2775,9 +3325,11 @@ class OpenAICompatFrontierBackend:
 
         elapsed = max(0.0, time.perf_counter() - t0)
         u_raw = resp.get("usage") or {}
+        comp_det = u_raw.get("completion_tokens_details") or {}
         usage = ApiUsage(
             input_tokens=int(u_raw.get("prompt_tokens", 0)),
             output_tokens=int(u_raw.get("completion_tokens", 0)),
+            thinking_tokens=int(comp_det.get("reasoning_tokens", 0) or 0),
         )
         cost = usage.cost(self.pricing)
         self._budget.settle(
@@ -3880,6 +4432,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--provider", type=str, choices=[p.value for p in ApiProvider], default=ApiProvider.ANTHROPIC.value)
     p.add_argument("--api-models", type=str, default="")
     p.add_argument("--max-budget", type=float, default=-1.0, help="Hard spend cap (default: $18 Anthropic / €20 Mistral / $15 Nebius)")
+    p.add_argument("--max-usd", type=float, default=None, help="Strict USD spend cap for --backend openai_compat build_pool (default 8.00; also alias for --max-budget)")
+    p.add_argument("--drafter-base-url", type=str, default=None, help="Optional custom OpenAI-compatible base URL for --backend openai_compat build_pool")
+    p.add_argument("--drafter-cache-path", type=Path, default=None, help="Per-task JSONL cache path for --backend openai_compat build_pool")
+    p.add_argument("--drafter-n-per-req", type=int, default=DEFAULT_DRAFTER_N_PER_REQ, help="Max completions per request (`n`) for --backend openai_compat build_pool (default 3 for Nebius)")
     p.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
     p.add_argument("--enable-prompt-caching", action="store_true")
     p.add_argument("--checkpoint-path", type=Path, default=DEFAULT_CHECKPOINT_PATH)
@@ -4008,6 +4564,35 @@ def run_cli(args: argparse.Namespace) -> dict[str, Any]:
         chunk_sz = 1
         if bkind is LocalBackendKind.FAKE or args.drafter_model.startswith("fake"):
             drafter: MultiSampleDrafter = FakeHardDrafter(args.drafter_model)
+        elif bkind is LocalBackendKind.OPENAI_COMPAT:
+            drafter_provider = (
+                ApiProvider.MISTRAL if ApiProvider(args.provider) is ApiProvider.MISTRAL else ApiProvider.NEBIUS
+            )
+            drafter_model = (
+                DEFAULT_NEBIUS_DRAFTER_MODEL
+                if (drafter_provider is ApiProvider.NEBIUS and args.drafter_model == DEFAULT_DRAFTER_MODEL)
+                else args.drafter_model
+            )
+            max_usd = (
+                float(args.max_usd)
+                if args.max_usd is not None
+                else (float(args.max_budget) if args.max_budget >= 0.0 else DEFAULT_DRAFTER_MAX_USD)
+            )
+            cache_path = (
+                args.drafter_cache_path
+                if args.drafter_cache_path is not None
+                else (DEFAULT_DRAFTER_CACHE_DIR / f"{args.pool_path.stem}.drafter_cache.jsonl")
+            )
+            drafter = OpenAICompatMultiSampleDrafter(
+                drafter_model,
+                provider=drafter_provider,
+                base_url=args.drafter_base_url,
+                max_usd=max_usd,
+                concurrency=args.concurrency,
+                max_n_per_request=args.drafter_n_per_req,
+                cache_path=cache_path,
+            )
+            chunk_sz = max(1, min(int(args.vllm_chunk_size), max(1, int(args.concurrency))))
         elif bkind is LocalBackendKind.VLLM:
             drafter = VllmMultiSampleDrafter(
                 args.drafter_model,
@@ -4040,7 +4625,8 @@ def run_cli(args: argparse.Namespace) -> dict[str, Any]:
     if mode is RunMode.DRY_RUN:
         provider = ApiProvider(args.provider)
         models = _resolve_default_api_models(provider, args.api_models)
-        max_budget = _resolve_default_budget(provider, args.max_budget)
+        eff_budget = args.max_budget if args.max_budget >= 0.0 else (args.max_usd if args.max_usd is not None else -1.0)
+        max_budget = _resolve_default_budget(provider, eff_budget)
         if args.pool_path.exists():
             items, _ = load_hard_pool(args.pool_path)
             if args.max_tasks > 0:
@@ -4162,7 +4748,8 @@ def run_cli(args: argparse.Namespace) -> dict[str, Any]:
         pi_nat = float(pool_meta.get("pi_nat_visible_pass", 0.55))
         provider = ApiProvider(args.provider)
         models = _resolve_default_api_models(provider, args.api_models)
-        max_budget = _resolve_default_budget(provider, args.max_budget)
+        eff_budget = args.max_budget if args.max_budget >= 0.0 else (args.max_usd if args.max_usd is not None else -1.0)
+        max_budget = _resolve_default_budget(provider, eff_budget)
         currency = resolve_api_pricing(provider, models[0]).currency
         ckpt = Exp101CheckpointStore(args.checkpoint_path)
         budget = GenericBudgetTracker(max_budget=max_budget, currency=currency, prior_spent=ckpt.prior_spent(currency))

@@ -475,3 +475,226 @@ def test_vllm_awq_dtype_difficulties_and_chunked_pool_build() -> None:
     assert meta["n_paired"] == len(hard_med)
 
 
+def test_openai_compat_multisample_drafter_cache_retry_budget_and_non_thinking() -> None:
+    """Verify OpenAICompatMultiSampleDrafter concurrency, 429/503 retries, n=1 fallback,
+    per-task JSONL cache resume, zero-overshoot USD cap, and Nebius non-thinking kwargs."""
+    import io
+    import threading
+    import urllib.error
+
+    # 1. Nebius non-thinking chat_template_kwargs routing (verified live in #502/#504)
+    assert exp101.resolve_nebius_non_thinking_kwargs("Qwen/Qwen3-30B-A3B-Instruct-2507") is None
+    assert exp101.resolve_nebius_non_thinking_kwargs("meta-models/muse-spark-open") is None
+    assert exp101.resolve_nebius_non_thinking_kwargs("deepseek-ai/DeepSeek-V4-Pro-0813") == {"thinking": False}
+    assert exp101.resolve_nebius_non_thinking_kwargs("moonshotai/Kimi-K3.1-Pro") == {"thinking": False}
+    assert exp101.resolve_nebius_non_thinking_kwargs("zai-org/GLM-5.4") == {"enable_thinking": False}
+
+    # Verify Stage 2 OpenAICompatFrontierBackend attaches Nebius non-thinking kwargs & reads reasoning_tokens
+    tasks = exp101.make_synthetic_hard_tasks(n_tasks=3)
+    dp_s, dm_s = exp101.FakeHardDrafter._synth_pair_for_task(tasks[0].task_id)
+    draft = exp101.HardCodingDraft(dp_s, exp094.DraftPolarity.TRUE_PASS, True, True, 0, "m", "h1")
+    v_pr = exp101.build_hard_2a_direct_prompt(
+        tasks[0], draft, baseline=exp097.BaselineCondition.NEUTRAL, verdict_order=exp097.VerdictOrder.ACCEPT_FIRST, structured_json=True
+    )
+    seen_stage2_payloads: list[dict] = []
+    tmp = _shm_tmp()
+    nebius_client = exp101.OpenAICompatFrontierBackend(
+        exp101.ApiProvider.NEBIUS,
+        "deepseek-ai/DeepSeek-V4-Pro-0813",
+        budget_tracker=exp101.GenericBudgetTracker(max_budget=15.0, currency="USD"),
+        checkpoint_store=exp101.Exp101CheckpointStore(tmp / "stage2_nebius.jsonl"),
+        concurrency=1,
+        transport=lambda p: (
+            seen_stage2_payloads.append(p)
+            or {
+                "choices": [{"message": {"content": '{"verdict":"ACCEPT"}'}, "finish_reason": "stop"}],
+                "usage": {
+                    "prompt_tokens": 200,
+                    "completion_tokens": 10,
+                    "completion_tokens_details": {"reasoning_tokens": 0},
+                },
+            }
+        ),
+    )
+    s2_res = nebius_client.run_prompts([v_pr], max_tokens=24, structured_verdict=True)
+    assert seen_stage2_payloads[0]["chat_template_kwargs"] == {"thinking": False}
+    assert s2_res[0].usage.thinking_tokens == 0
+    assert exp101.parse_structured_or_text_verdict(s2_res[0].gen.text) == "ACCEPT"
+
+    # 2. Drafter: concurrent multi-sample drafting + retry on 429 + per-task cache resume
+    cache_path = tmp / "drafter_cache.jsonl"
+    lock = threading.Lock()
+    call_count = 0
+    transient_injected = False
+
+    def _mock_nebius_drafter(payload: dict) -> dict:
+        nonlocal call_count, transient_injected
+        assert "chat_template_kwargs" not in payload  # Qwen3-30B-A3B-Instruct-2507 is native non-thinking
+        with lock:
+            call_count += 1
+            if not transient_injected:
+                transient_injected = True
+                raise urllib.error.HTTPError(
+                    exp101.NEBIUS_CHAT_URL, 429, "Too Many Requests", {}, io.BytesIO(b"rate limit")
+                )
+        n = int(payload["n"])
+        user_txt = payload["messages"][1]["content"]
+        is_func = "class Solution" in user_txt
+        dp, dm = exp101.FakeHardDrafter._synth_pair_for_task("x::func" if is_func else "x::stdin")
+        choices = []
+        for idx in range(n):
+            code = dp if idx % 2 == 0 else dm
+            choices.append({"index": idx, "message": {"content": f"```python\n{code}```"}, "finish_reason": "stop"})
+        return {
+            "choices": choices,
+            "usage": {"prompt_tokens": 300, "completion_tokens": 90 * n},
+        }
+
+    drafter1 = exp101.OpenAICompatMultiSampleDrafter(
+        exp101.DEFAULT_NEBIUS_DRAFTER_MODEL,
+        provider=exp101.ApiProvider.NEBIUS,
+        max_usd=8.00,
+        concurrency=4,
+        max_n_per_request=3,
+        cache_path=cache_path,
+        retry_base_delay_s=0.0,
+        transport=_mock_nebius_drafter,
+    )
+    items, meta = exp101.build_hard_coding_pool(
+        tasks=tasks[:2],
+        drafter=drafter1,
+        target_paired=2,
+        num_samples=7,  # tests [3, 3, 1] sub-batching per task -> 6 live calls + 1 retried 429 = 7 calls
+        sandbox_workers=2,
+        lcb_files=("synthetic",),
+        prompt_chunk_size=2,
+    )
+    assert len(items) == 2
+    assert all(it.n_draws == 7 for it in items)
+    assert call_count == 7
+    assert meta["budget_halted"] is False
+    assert meta["drafter_budget_summary"]["live_calls"] == 6
+    assert meta["drafter_budget_summary"]["total_spent"] > 0.0
+    assert cache_path.exists()
+
+    # Fresh drafter pointed at the same per-task cache must make ZERO live API calls!
+    drafter2 = exp101.OpenAICompatMultiSampleDrafter(
+        exp101.DEFAULT_NEBIUS_DRAFTER_MODEL,
+        provider=exp101.ApiProvider.NEBIUS,
+        max_usd=8.00,
+        concurrency=4,
+        max_n_per_request=3,
+        cache_path=cache_path,
+        retry_base_delay_s=0.0,
+        transport=lambda _p: pytest.fail("Transport must not be called on cached tasks"),
+    )
+    items_cached, meta_cached = exp101.build_hard_coding_pool(
+        tasks=tasks[:2],
+        drafter=drafter2,
+        target_paired=2,
+        num_samples=7,
+        sandbox_workers=2,
+        lcb_files=("synthetic",),
+        prompt_chunk_size=2,
+    )
+    assert len(items_cached) == 2
+    assert meta_cached["drafter_budget_summary"]["live_calls"] == 0
+    assert meta_cached["drafter_budget_summary"]["checkpoint_hits"] == 2
+    assert abs(
+        meta_cached["drafter_budget_summary"]["total_spent"] - meta["drafter_budget_summary"]["total_spent"]
+    ) < 1e-9
+
+    # 3. Automatic n=1 fallback when endpoint rejects n > 1 with HTTP 400
+    seen_ns: list[int] = []
+
+    def _reject_n_gt_1(payload: dict) -> dict:
+        n = int(payload["n"])
+        seen_ns.append(n)
+        if n > 1:
+            raise urllib.error.HTTPError(
+                exp101.NEBIUS_CHAT_URL,
+                400,
+                "Bad Request",
+                {},
+                io.BytesIO(b'{"error":{"message":"Parameter \'n\' must be 1","param":"n"}}'),
+            )
+        return {
+            "choices": [{"index": 0, "message": {"content": f"```python\n{dp_s}```"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 40},
+        }
+
+    drafter_fb = exp101.OpenAICompatMultiSampleDrafter(
+        "deepseek-ai/DeepSeek-V4-Pro-0813",
+        provider=exp101.ApiProvider.NEBIUS,
+        max_usd=1.00,
+        concurrency=1,
+        max_n_per_request=3,
+        retry_base_delay_s=0.0,
+        transport=_reject_n_gt_1,
+    )
+    fb_out = drafter_fb.sample_drafts(
+        [exp101.build_hard_scratch_prompt(tasks[0])],
+        num_samples=2,
+        temperature=0.7,
+        top_p=0.95,
+        max_new_tokens=256,
+        seed=2101,
+    )
+    assert len(fb_out) == 1 and len(fb_out[0]) == 2
+    assert seen_ns == [2, 1, 1]
+
+    # 4. Tight cost cap halts BEFORE calling transport (direct call raises; build_pool halts gracefully)
+    drafter_tight = exp101.OpenAICompatMultiSampleDrafter(
+        exp101.DEFAULT_NEBIUS_DRAFTER_MODEL,
+        provider=exp101.ApiProvider.NEBIUS,
+        max_usd=0.00001,
+        concurrency=2,
+        retry_base_delay_s=0.0,
+        transport=lambda _p: pytest.fail("Transport must not be called when --max-usd cap is exceeded"),
+    )
+    with pytest.raises(exp099.BudgetCapExceededError):
+        drafter_tight.sample_drafts(
+            [exp101.build_hard_scratch_prompt(tasks[0])],
+            num_samples=4,
+            temperature=0.7,
+            top_p=0.95,
+            max_new_tokens=512,
+            seed=2101,
+        )
+    assert drafter_tight.budget_summary()["halted"] is True
+
+    items_halt, meta_halt = exp101.build_hard_coding_pool(
+        tasks=tasks[:1],
+        drafter=drafter_tight,
+        target_paired=1,
+        num_samples=4,
+        sandbox_workers=1,
+        lcb_files=("synthetic",),
+    )
+    assert items_halt == []
+    assert meta_halt["budget_halted"] is True
+
+    # 5. CLI flag parsing for --backend openai_compat --max-usd --concurrency --difficulties
+    ns = exp101.parse_args(
+        [
+            "--mode",
+            "build_pool",
+            "--backend",
+            "openai_compat",
+            "--max-usd",
+            "8.00",
+            "--concurrency",
+            "16",
+            "--difficulties",
+            "hard,medium",
+        ]
+    )
+    assert ns.backend == exp101.LocalBackendKind.OPENAI_COMPAT.value
+    assert abs(ns.max_usd - 8.00) < 1e-9
+    assert ns.concurrency == 16
+    assert exp101.parse_difficulties(ns.difficulties) == (exp101.Difficulty.HARD, exp101.Difficulty.MEDIUM)
+    with pytest.raises(ValueError):
+        exp101.create_local_backend("Qwen/Qwen2.5-32B-Instruct", backend_kind=exp101.LocalBackendKind.OPENAI_COMPAT)
+
+
+
