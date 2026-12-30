@@ -421,3 +421,57 @@ def test_mistral_tekken_fallback_double_bos_guard_and_ckpt_dedup() -> None:
     store = exp101.Exp101CheckpointStore(ckpt_p)
     assert abs(store.prior_spent("USD") - 0.25) < 1e-12
 
+
+def test_vllm_awq_dtype_difficulties_and_chunked_pool_build() -> None:
+    """Verify AWQ/GPTQ float16 dtype selection, typed `--difficulties` filtering/ordering,
+    and chunked `build_hard_coding_pool` batching + incremental checkpoint saving."""
+    assert exp101.resolve_vllm_dtype("Qwen/Qwen2.5-Coder-32B-Instruct-AWQ") == "float16"
+    assert exp101.resolve_vllm_dtype("Qwen/Qwen2.5-Coder-32B-Instruct-GPTQ-Int4") == "float16"
+    assert exp101.resolve_vllm_dtype("Qwen/Qwen2.5-Coder-14B-Instruct") == "bfloat16"
+
+    assert exp101.parse_difficulties("hard,medium") == (exp101.Difficulty.HARD, exp101.Difficulty.MEDIUM)
+    assert exp101.parse_difficulties("hard, medium, hard") == (exp101.Difficulty.HARD, exp101.Difficulty.MEDIUM)
+    with pytest.raises(ValueError):
+        exp101.parse_difficulties("impossible")
+
+    # Verify CLI defaults stay 100% backward compatible
+    ns = exp101.parse_args([])
+    assert ns.difficulties == "medium,hard,easy"
+    assert abs(ns.vllm_gpu_mem_util - 0.88) < 1e-9
+    assert ns.vllm_chunk_size == 16
+
+    # Verify chunked drafter batching passes chunks of size 4 and writes incremental checkpoint
+    tasks = exp101.make_synthetic_hard_tasks(n_tasks=9)
+    hard_med = [t for t in tasks if t.difficulty in (exp101.Difficulty.HARD, exp101.Difficulty.MEDIUM)]
+    seen_chunk_sizes: list[int] = []
+    inner = exp101.FakeHardDrafter("fake-coder-32b-awq")
+
+    class _ChunkRecordingDrafter:
+        model_id = "fake-coder-32b-awq"
+
+        def sample_drafts(self, prompts, **kwargs):  # type: ignore[no-untyped-def]
+            seen_chunk_sizes.append(len(prompts))
+            return inner.sample_drafts(prompts, **kwargs)
+
+        def close(self) -> None:
+            return None
+
+    tmp = _shm_tmp()
+    inc_p = tmp / "inc.partial.json"
+    items, meta = exp101.build_hard_coding_pool(
+        tasks=hard_med,
+        drafter=_ChunkRecordingDrafter(),
+        target_paired=len(hard_med),
+        num_samples=6,
+        sandbox_workers=2,
+        lcb_files=("synthetic",),
+        prompt_chunk_size=4,
+        incremental_save_path=inc_p,
+    )
+    assert len(items) == len(hard_med)
+    assert seen_chunk_sizes[0] == 4
+    assert sum(seen_chunk_sizes) == len(hard_med)
+    assert inc_p.exists()
+    assert meta["n_paired"] == len(hard_med)
+
+

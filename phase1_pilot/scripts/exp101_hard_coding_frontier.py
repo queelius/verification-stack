@@ -1486,18 +1486,52 @@ class TorchMultiSampleDrafter:
             torch.cuda.empty_cache()
 
 
-class VllmMultiSampleDrafter:
-    """High-throughput vLLM multi-sample drafter for A100 80GB (`--backend vllm`)."""
+def resolve_vllm_dtype(model_id: str) -> str:
+    """AWQ/GPTQ INT4 quantized kernels in vLLM require `float16`; unquantized models use `bfloat16`."""
+    low = model_id.lower()
+    if "awq" in low or "gptq" in low:
+        return "float16"
+    return "bfloat16"
 
-    def __init__(self, model_id: str, *, max_model_len: int = 4096, gpu_memory_utilization: float = 0.88) -> None:
+
+def parse_difficulties(raw: str) -> tuple[Difficulty, ...]:
+    """Parse comma-separated difficulty filter/order (e.g. `hard,medium`) into typed `Difficulty` tuple."""
+    out: list[Difficulty] = []
+    seen: set[Difficulty] = set()
+    for part in raw.split(","):
+        tok = part.strip().lower()
+        if not tok:
+            continue
+        d = Difficulty(tok)
+        if d not in seen:
+            seen.add(d)
+            out.append(d)
+    if not out:
+        raise ValueError("difficulties must specify at least one of: easy, medium, hard")
+    return tuple(out)
+
+
+class VllmMultiSampleDrafter:
+    """High-throughput vLLM multi-sample drafter for A100/MIG (`--backend vllm`)."""
+
+    def __init__(
+        self,
+        model_id: str,
+        *,
+        max_model_len: int = 4096,
+        gpu_memory_utilization: float = 0.88,
+        dtype: str | None = None,
+    ) -> None:
         from vllm import LLM
 
         self.model_id = model_id
+        self.dtype = dtype if dtype is not None else resolve_vllm_dtype(model_id)
+        self.gpu_memory_utilization = float(gpu_memory_utilization)
         self._llm = LLM(
             model=model_id,
-            dtype="bfloat16",
+            dtype=self.dtype,
             max_model_len=max_model_len,
-            gpu_memory_utilization=gpu_memory_utilization,
+            gpu_memory_utilization=self.gpu_memory_utilization,
             enforce_eager=False,
         )
         self._tok = self._llm.get_tokenizer()
@@ -1514,7 +1548,7 @@ class VllmMultiSampleDrafter:
     ) -> list[list[str]]:
         from vllm import SamplingParams
 
-        rendered = [exp097._render_chat_template(self._tok, p) for p in prompts]
+        rendered = [render_exp101_chat_template(self._tok, p, self.model_id) for p in prompts]
         params = SamplingParams(
             n=num_samples,
             temperature=temperature,
@@ -1668,6 +1702,8 @@ def build_hard_coding_pool(
     headroom_timeout_s: float = DEFAULT_SANDBOX_HEADROOM_TIMEOUT_S,
     sandbox_workers: int = 4,
     lcb_files: Sequence[str] = DEFAULT_LCB_FILES,
+    prompt_chunk_size: int = 1,
+    incremental_save_path: Path | None = None,
 ) -> tuple[list[HardCodingPairedItem], dict[str, Any]]:
     """Build a verified non-synthetic paired `(d+, d-)` hard coding pool via real multi-sample drafting."""
     t0 = time.perf_counter()
@@ -1677,82 +1713,113 @@ def build_hard_coding_pool(
     total_vis_pass = 0
     total_full_pass = 0
     total_hidden_esc = 0
+    eff_chunk = max(1, int(prompt_chunk_size))
+    n_total_tasks = len(tasks)
+    last_saved_paired = 0
 
-    for idx, task in enumerate(tasks):
+    for start in range(0, n_total_tasks, eff_chunk):
         if len(paired_raw) >= target_paired:
             break
-        n_scanned += 1
-        pr = build_hard_scratch_prompt(task)
-        raw_samples = drafter.sample_drafts(
-            [pr],
+        chunk_tasks = list(tasks[start : start + eff_chunk])
+        chunk_prompts = [build_hard_scratch_prompt(t) for t in chunk_tasks]
+        chunk_raw_samples = drafter.sample_drafts(
+            chunk_prompts,
             num_samples=num_samples,
             temperature=temperature,
             top_p=top_p,
             max_new_tokens=max_new_tokens,
-            seed=seed + idx,
-        )[0]
-        codes = [extract_python_code(s) for s in raw_samples]
+            seed=seed + start,
+        )
 
-        # Grade all `num_samples` drafts in parallel across isolated sandbox workers
-        def _grade_idx(si: int) -> tuple[int, str, bool, bool]:
-            c = codes[si]
-            pub_ok, full_ok, _, _ = grade_lcb_solution(task, c, per_test_timeout_s=std_timeout_s)
-            return si, c, pub_ok, full_ok
-
-        if sandbox_workers > 1 and len(codes) > 1:
-            with ThreadPoolExecutor(max_workers=sandbox_workers) as pool:
-                graded = list(pool.map(_grade_idx, range(len(codes))))
-        else:
-            graded = [_grade_idx(si) for si in range(len(codes))]
-
-        n_vis = sum(1 for _, _, p, _ in graded if p)
-        n_full = sum(1 for _, _, _, f in graded if f)
-        n_esc = sum(1 for _, _, p, f in graded if p and not f)
-        total_draws += len(graded)
-        total_vis_pass += n_vis
-        total_full_pass += n_full
-        total_hidden_esc += n_esc
-
-        d_plus: HardCodingDraft | None = None
-        d_minus: HardCodingDraft | None = None
-        for si, c, pub_ok, full_ok in graded:
-            if full_ok and d_plus is None:
-                d_plus = HardCodingDraft(
-                    code=c,
-                    polarity=exp094.DraftPolarity.TRUE_PASS,
-                    public_passed=True,
-                    private_passed=True,
-                    sample_index=si,
-                    drafter_model=drafter.model_id,
-                    ast_hash=normalize_ast_hash(c),
-                )
-            elif pub_ok and not full_ok and d_minus is None:
-                d_minus = HardCodingDraft(
-                    code=c,
-                    polarity=exp094.DraftPolarity.HIDDEN_ESCAPE,
-                    public_passed=True,
-                    private_passed=False,
-                    sample_index=si,
-                    drafter_model=drafter.model_id,
-                    ast_hash=normalize_ast_hash(c),
-                )
-            if d_plus is not None and d_minus is not None:
+        for task, raw_samples in zip(chunk_tasks, chunk_raw_samples, strict=True):
+            if len(paired_raw) >= target_paired:
                 break
+            n_scanned += 1
+            codes = [extract_python_code(s) for s in raw_samples]
 
-        if d_plus is not None and d_minus is not None:
-            pi_i = (n_full / n_vis) if n_vis > 0 else 0.5
-            paired_raw.append(
-                HardCodingPairedItem(
-                    task=task,
-                    d_plus=d_plus,
-                    d_minus=d_minus,
-                    natural_pass_rate=pi_i,
-                    n_draws=len(graded),
-                    n_visible_pass=n_vis,
-                    n_full_pass=n_full,
-                    n_hidden_escape=n_esc,
+            # Grade all `num_samples` drafts in parallel across isolated sandbox workers
+            def _grade_idx(si: int, _task: HardCodingTask = task, _codes: list[str] = codes) -> tuple[int, str, bool, bool]:
+                c = _codes[si]
+                pub_ok, full_ok, _, _ = grade_lcb_solution(_task, c, per_test_timeout_s=std_timeout_s)
+                return si, c, pub_ok, full_ok
+
+            if sandbox_workers > 1 and len(codes) > 1:
+                with ThreadPoolExecutor(max_workers=sandbox_workers) as pool:
+                    graded = list(pool.map(_grade_idx, range(len(codes))))
+            else:
+                graded = [_grade_idx(si) for si in range(len(codes))]
+
+            n_vis = sum(1 for _, _, p, _ in graded if p)
+            n_full = sum(1 for _, _, _, f in graded if f)
+            n_esc = sum(1 for _, _, p, f in graded if p and not f)
+            total_draws += len(graded)
+            total_vis_pass += n_vis
+            total_full_pass += n_full
+            total_hidden_esc += n_esc
+
+            d_plus: HardCodingDraft | None = None
+            d_minus: HardCodingDraft | None = None
+            for si, c, pub_ok, full_ok in graded:
+                if full_ok and d_plus is None:
+                    d_plus = HardCodingDraft(
+                        code=c,
+                        polarity=exp094.DraftPolarity.TRUE_PASS,
+                        public_passed=True,
+                        private_passed=True,
+                        sample_index=si,
+                        drafter_model=drafter.model_id,
+                        ast_hash=normalize_ast_hash(c),
+                    )
+                elif pub_ok and not full_ok and d_minus is None:
+                    d_minus = HardCodingDraft(
+                        code=c,
+                        polarity=exp094.DraftPolarity.HIDDEN_ESCAPE,
+                        public_passed=True,
+                        private_passed=False,
+                        sample_index=si,
+                        drafter_model=drafter.model_id,
+                        ast_hash=normalize_ast_hash(c),
+                    )
+                if d_plus is not None and d_minus is not None:
+                    break
+
+            if d_plus is not None and d_minus is not None:
+                pi_i = (n_full / n_vis) if n_vis > 0 else 0.5
+                paired_raw.append(
+                    HardCodingPairedItem(
+                        task=task,
+                        d_plus=d_plus,
+                        d_minus=d_minus,
+                        natural_pass_rate=pi_i,
+                        n_draws=len(graded),
+                        n_visible_pass=n_vis,
+                        n_full_pass=n_full,
+                        n_hidden_escape=n_esc,
+                    )
                 )
+
+        if eff_chunk > 1 or (n_scanned % 16 == 0) or (len(paired_raw) >= target_paired):
+            el = time.perf_counter() - t0
+            print(
+                f"[EXP-101 pool] scanned={n_scanned}/{n_total_tasks} paired_raw={len(paired_raw)}/{target_paired} "
+                f"vis={total_vis_pass} full={total_full_pass} esc={total_hidden_esc} elapsed={el:.1f}s",
+                flush=True,
             )
+        if incremental_save_path is not None and len(paired_raw) > last_saved_paired:
+            last_saved_paired = len(paired_raw)
+            partial_meta = {
+                "dataset_id": DEFAULT_LCB_DATASET_ID,
+                "lcb_files": list(lcb_files),
+                "drafter_model": drafter.model_id,
+                "pool_seed": seed,
+                "num_samples_per_task": num_samples,
+                "target_paired": target_paired,
+                "n_tasks_scanned": n_scanned,
+                "n_paired_raw_partial": len(paired_raw),
+                "partial": True,
+                "elapsed_seconds": round(time.perf_counter() - t0, 3),
+            }
+            save_hard_pool(incremental_save_path, paired_raw, partial_meta)
 
     paired_clean, hygiene_audit = verify_and_filter_hard_pool(
         paired_raw,
@@ -3797,12 +3864,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--mode", type=str, choices=[m.value for m in RunMode], default=RunMode.DRY_RUN.value)
     p.add_argument("--lcb-dir", type=Path, default=DEFAULT_LCB_CACHE_DIR)
     p.add_argument("--lcb-files", type=str, default=",".join(DEFAULT_LCB_FILES))
+    p.add_argument("--difficulties", type=str, default="medium,hard,easy", help="Comma-separated difficulty filter & scan priority (e.g. hard,medium)")
     p.add_argument("--pool-path", type=Path, default=DEFAULT_POOL_PATH)
     p.add_argument("--target-paired", type=int, default=DEFAULT_TARGET_PAIRED)
     p.add_argument("--max-tasks", type=int, default=100, help="Max paired tasks to evaluate in Stage 1b/Stage 2 (default 100)")
     p.add_argument("--drafter-model", type=str, default=DEFAULT_DRAFTER_MODEL)
     p.add_argument("--num-samples", type=int, default=DEFAULT_DRAFTER_SAMPLES)
     p.add_argument("--backend", type=str, choices=[b.value for b in LocalBackendKind], default=LocalBackendKind.AUTO.value)
+    p.add_argument("--vllm-gpu-mem-util", type=float, default=0.88, help="vLLM gpu_memory_utilization (default 0.88)")
+    p.add_argument("--vllm-chunk-size", type=int, default=16, help="Prompts per batched llm.generate() call in vLLM build_pool (default 16)")
     p.add_argument("--local-models", type=str, default=",".join(DEFAULT_LOCAL_READERS))
     p.add_argument("--batch-size", type=int, default=4)
     p.add_argument("--include-evalplus-bridge", action="store_true")
@@ -3932,14 +4002,21 @@ def run_cli(args: argparse.Namespace) -> dict[str, Any]:
         return payload
 
     if mode is RunMode.BUILD_POOL:
-        tasks = load_lcb_tasks(args.lcb_dir, lcb_files, allow_download=True)
+        diffs = parse_difficulties(args.difficulties)
+        tasks = load_lcb_tasks(args.lcb_dir, lcb_files, difficulties=diffs, allow_download=True)
         bkind = LocalBackendKind(args.backend)
+        chunk_sz = 1
         if bkind is LocalBackendKind.FAKE or args.drafter_model.startswith("fake"):
             drafter: MultiSampleDrafter = FakeHardDrafter(args.drafter_model)
         elif bkind is LocalBackendKind.VLLM:
-            drafter = VllmMultiSampleDrafter(args.drafter_model)
+            drafter = VllmMultiSampleDrafter(
+                args.drafter_model,
+                gpu_memory_utilization=args.vllm_gpu_mem_util,
+            )
+            chunk_sz = max(1, int(args.vllm_chunk_size))
         else:
             drafter = TorchMultiSampleDrafter(args.drafter_model, batch_size=args.batch_size)
+        inc_path = args.pool_path.with_suffix(".partial.json")
         try:
             items, meta = build_hard_coding_pool(
                 tasks=tasks,
@@ -3949,11 +4026,15 @@ def run_cli(args: argparse.Namespace) -> dict[str, Any]:
                 seed=args.seed,
                 sandbox_workers=args.sandbox_workers,
                 lcb_files=lcb_files,
+                prompt_chunk_size=chunk_sz,
+                incremental_save_path=inc_path,
             )
         finally:
             drafter.close()
         save_hard_pool(args.pool_path, items, meta)
-        print(json.dumps(meta, indent=2))
+        if inc_path.exists():
+            inc_path.unlink()
+        print(json.dumps(meta, indent=2), flush=True)
         return meta
 
     if mode is RunMode.DRY_RUN:
