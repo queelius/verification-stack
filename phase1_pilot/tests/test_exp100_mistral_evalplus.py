@@ -477,3 +477,56 @@ def test_end_to_end_cli_synthetic_smoke_logprobs_and_json_schema_modes() -> None
             assert row["unparseable_rate_inspect_max"] == 0.0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_nebius_non_thinking_kwargs_and_mistral_untouched() -> None:
+    """Verify Nebius hybrid-thinking suppression kwargs and that Mistral payloads remain untouched."""
+    from scripts.exp100_mistral_evalplus import _resolve_nebius_non_thinking_kwargs
+
+    assert _resolve_nebius_non_thinking_kwargs("deepseek-ai/DeepSeek-V4-Pro-0813") == {
+        "chat_template_kwargs": {"thinking": False}
+    }
+    assert _resolve_nebius_non_thinking_kwargs("moonshotai/Kimi-K3.1-Pro") == {
+        "chat_template_kwargs": {"thinking": False}
+    }
+    assert _resolve_nebius_non_thinking_kwargs("zai-org/GLM-5.4") == {
+        "chat_template_kwargs": {"enable_thinking": False}
+    }
+    assert _resolve_nebius_non_thinking_kwargs("Qwen/Qwen3-30B-A3B-Instruct-2507") == {}
+
+    pr = exp097.Exp097Prompt(
+        arm_id="neutral_direct_1tok",
+        item_id="Mbpp/1",
+        polarity="d_plus",
+        system="sys",
+        user="usr",
+        scaffold_text="",
+        badge_line="",
+        is_neutral=True,
+        verdict_order=exp097.VerdictOrder.ACCEPT_FIRST,
+    )
+    p_neb_ds = build_openai_compat_payload(
+        model_id="deepseek-ai/DeepSeek-V4-Pro-0813",
+        prompt=pr,
+        max_tokens=16,
+        structured_verdict=True,
+        provider=ApiProvider.NEBIUS,
+    )
+    assert p_neb_ds["chat_template_kwargs"] == {"thinking": False}
+    p_neb_qwen = build_openai_compat_payload(
+        model_id="Qwen/Qwen3-30B-A3B-Instruct-2507",
+        prompt=pr,
+        max_tokens=16,
+        structured_verdict=True,
+        provider=ApiProvider.NEBIUS,
+    )
+    assert "chat_template_kwargs" not in p_neb_qwen
+    p_mis = build_openai_compat_payload(
+        model_id="mistral-large-latest",
+        prompt=pr,
+        max_tokens=16,
+        structured_verdict=True,
+        provider=ApiProvider.MISTRAL,
+    )
+    assert "chat_template_kwargs" not in p_mis
+

@@ -572,12 +572,23 @@ def _json_schema_verdict_addendum(order: exp097.VerdictOrder | None) -> str:
     )
 
 
+def _resolve_nebius_non_thinking_kwargs(model_id: str) -> dict[str, Any]:
+    """Return Nebius `chat_template_kwargs` to suppress reasoning tokens on hybrid thinking models."""
+    low = model_id.lower()
+    if "deepseek" in low or "kimi" in low:
+        return {"chat_template_kwargs": {"thinking": False}}
+    if "glm" in low:
+        return {"chat_template_kwargs": {"enable_thinking": False}}
+    return {}
+
+
 def build_openai_compat_payload(
     *,
     model_id: str,
     prompt: exp097.Exp097Prompt,
     max_tokens: int,
     structured_verdict: bool = False,
+    provider: ApiProvider | None = None,
 ) -> dict[str, Any]:
     """Build OpenAI-compatible chat completion payload (`temperature=0`, strict JSON schema on verdicts)."""
     sys_txt = prompt.system
@@ -598,6 +609,8 @@ def build_openai_compat_payload(
     }
     if structured_verdict:
         payload["response_format"] = VERDICT_JSON_SCHEMA
+    if provider is ApiProvider.NEBIUS:
+        payload.update(_resolve_nebius_non_thinking_kwargs(model_id))
     return payload
 
 
@@ -1012,6 +1025,7 @@ class OpenAICompatJsonBackend:
             prompt=prompt,
             max_tokens=max_tokens,
             structured_verdict=structured_verdict,
+            provider=self.provider,
         )
 
         t0 = time.perf_counter()
