@@ -1038,7 +1038,7 @@ class OpenAICompatJsonBackend:
                     break
                 except urllib.error.HTTPError as exc:
                     code = int(getattr(exc, "code", 0))
-                    retryable = code in (429, 500, 502, 503, 504)
+                    retryable = code in (408, 429, 500, 502, 503, 504, 529)
                     if not retryable or attempt >= self._max_retries:
                         # Fail fast on 400/401/402/403/404; NEVER include headers or API keys!
                         raise RuntimeError(
