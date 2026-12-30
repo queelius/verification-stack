@@ -1436,7 +1436,8 @@ class TorchMultiSampleDrafter:
         out_all: list[list[str]] = []
         with torch.inference_mode():
             for pr in prompts:
-                rendered = exp097._render_chat_template(self._tok, pr)
+                rendered = render_exp101_chat_template(self._tok, pr, self.model_id)
+                add_special = _should_add_special_tokens(self._tok, [rendered])
                 samples: list[str] = []
                 rem = num_samples
                 cur_bs = min(self._batch_size, rem)
@@ -1448,6 +1449,7 @@ class TorchMultiSampleDrafter:
                         padding=True,
                         truncation=True,
                         max_length=self._max_input_length,
+                        add_special_tokens=add_special,
                     )
                     enc = enc.to(self._device) if hasattr(enc, "to") else {k: v.to(self._device) for k, v in enc.items()}
                     p_width = int(enc["input_ids"].shape[1])
@@ -1899,6 +1901,135 @@ class FakeHardLocalBackend:
         return None
 
 
+def render_exp101_chat_template(tokenizer: Any, prompt: exp097.Exp097Prompt, model_id: str) -> str:
+    """Render chat prompt with Tekken V7 fallback for Mistral models when `chat_template` is None."""
+    msgs = prompt.messages()
+    if hasattr(tokenizer, "apply_chat_template") and getattr(tokenizer, "chat_template", None):
+        return str(tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True))
+    if "mistral" in model_id.lower():
+        bos = getattr(tokenizer, "bos_token", None) or "<s>"
+        return f"{bos}[SYSTEM_PROMPT]{prompt.system}[/SYSTEM_PROMPT][INST]{prompt.user}[/INST]"
+    return f"{prompt.system}\n\n{prompt.user}\n\nAssistant:"
+
+
+def _should_add_special_tokens(tokenizer: Any, batch_texts: Sequence[str]) -> bool:
+    """Return False when rendered chat texts already start with `bos_token` (prevents double-BOS `<s><s>`)."""
+    bos = getattr(tokenizer, "bos_token", None)
+    if bos and any(t.startswith(bos) for t in batch_texts):
+        return False
+    return True
+
+
+class Exp101TorchBatchedBackend(exp097.TorchBatchedExp097Backend):
+    """EXP-101 subclass of `TorchBatchedExp097Backend` adding Mistral Tekken V7 fallback & double-BOS guard."""
+
+    def _run_greedy_chunk(
+        self,
+        batch_texts: Sequence[str],
+        *,
+        max_new_tokens: int,
+        collect_verdict_diag: bool,
+    ) -> list[exp097.Exp097GenerationOutput]:
+        pad_id = int(self._tok.pad_token_id)
+        eos_ids = self._eos_id_set()
+        add_special = _should_add_special_tokens(self._tok, batch_texts)
+        t0 = time.perf_counter()
+        enc_raw = self._tok(
+            list(batch_texts),
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=self._max_input_length,
+            add_special_tokens=add_special,
+        )
+        enc = enc_raw.to(self._device) if hasattr(enc_raw, "to") else {k: v.to(self._device) for k, v in enc_raw.items()}
+        prompt_width = int(enc["input_ids"].shape[1])
+        p_lens = enc["attention_mask"].sum(dim=1).tolist()
+
+        out = self._model.generate(
+            **enc,
+            max_new_tokens=max_new_tokens,
+            do_sample=False,
+            repetition_penalty=1.0,
+            pad_token_id=pad_id,
+            use_cache=True,
+            return_dict_in_generate=True,
+            output_scores=collect_verdict_diag,
+        )
+        elapsed = max(0.0, time.perf_counter() - t0)
+        raw_step0 = out.scores[0] if (collect_verdict_diag and out.scores) else None
+
+        rows: list[tuple[str, int, int, bool, exp097.VerdictDiagnostics | None]] = []
+        for i in range(out.sequences.shape[0]):
+            gen_ids = out.sequences[i, prompt_width:].tolist()
+            actual: list[int] = []
+            hit_eos = False
+            for tid in gen_ids:
+                if tid in eos_ids:
+                    hit_eos = True
+                    break
+                if tid == pad_id:
+                    break
+                actual.append(tid)
+            decoded = self._tok.decode(actual, skip_special_tokens=True).strip()
+            diag = (
+                exp097.extract_verdict_diagnostics_from_logits(raw_step0[i], self._verdict_token_set)
+                if raw_step0 is not None
+                else None
+            )
+            rows.append((decoded, int(p_lens[i]), len(actual), len(actual) >= max_new_tokens and not hit_eos, diag))
+        per_sec = exp097.exp087._allocate_batch_elapsed(elapsed, [r[2] for r in rows])
+        return [
+            exp097.Exp097GenerationOutput(
+                text=dec,
+                prompt_tokens=pl,
+                gen_tokens=gl,
+                truncated=tr,
+                elapsed_seconds=sec,
+                verdict_diag=diag,
+            )
+            for (dec, pl, gl, tr, diag), sec in zip(rows, per_sec, strict=True)
+        ]
+
+    def generate_greedy(
+        self,
+        prompts: Sequence[exp097.Exp097Prompt],
+        *,
+        max_new_tokens: int,
+        collect_verdict_diag: bool = False,
+    ) -> list[exp097.Exp097GenerationOutput]:
+        import torch
+
+        if not prompts:
+            return []
+        rendered = [render_exp101_chat_template(self._tok, p, self.model_id) for p in prompts]
+        order = sorted(range(len(rendered)), key=lambda i: len(rendered[i]))
+        out_ordered: list[exp097.Exp097GenerationOutput | None] = [None] * len(rendered)
+        cur_bs = self._batch_size
+        pos = 0
+        with torch.inference_mode():
+            while pos < len(order):
+                chunk_idxs = order[pos : pos + cur_bs]
+                chunk_texts = [rendered[i] for i in chunk_idxs]
+                try:
+                    chunk_res = self._run_greedy_chunk(
+                        chunk_texts,
+                        max_new_tokens=max_new_tokens,
+                        collect_verdict_diag=collect_verdict_diag,
+                    )
+                except torch.cuda.OutOfMemoryError:
+                    if cur_bs == 1:
+                        raise
+                    if torch.cuda.is_available():
+                        torch.cuda.empty_cache()
+                    cur_bs = max(1, cur_bs // 2)
+                    continue
+                for orig_i, res in zip(chunk_idxs, chunk_res, strict=True):
+                    out_ordered[orig_i] = res
+                pos += len(chunk_idxs)
+        return [r for r in out_ordered if r is not None]
+
+
 def create_local_backend(
     model_id: str,
     *,
@@ -1908,9 +2039,9 @@ def create_local_backend(
 ) -> Any:
     if model_id.startswith("fake") or backend_kind is LocalBackendKind.FAKE:
         return FakeHardLocalBackend(model_id=model_id)
-    # Reuse EXP-097's battle-tested TorchBatchedExp097Backend (bf16, device_map={"": 0},
-    # low_cpu_mem_usage=True, repetition_penalty=1.0, exact whitespace-free step-0 logprobs!)
-    return exp097.TorchBatchedExp097Backend(
+    # Uses Exp101TorchBatchedBackend (bf16, device_map={"": 0}, low_cpu_mem_usage=True,
+    # repetition_penalty=1.0, Mistral Tekken V7 fallback + double-BOS guard, exact step-0 logprobs!)
+    return Exp101TorchBatchedBackend(
         model_id=model_id,
         batch_size=batch_size,
         max_input_length=max_input_length,
@@ -2060,6 +2191,7 @@ class Exp101CheckpointStore:
                         )
                         cur = str(rec.get("currency", "USD"))
                         cost = float(rec["cost"])
+                        is_new = ck not in self._cache
                         self._cache[ck] = ApiCallResult(
                             call_key=ck,
                             provider=str(rec["provider"]),
@@ -2071,7 +2203,8 @@ class Exp101CheckpointStore:
                             stop_reason=str(rec.get("stop_reason", "")),
                             from_checkpoint=True,
                         )
-                        self._prior_cost_by_currency[cur] = self._prior_cost_by_currency.get(cur, 0.0) + cost
+                        if is_new:
+                            self._prior_cost_by_currency[cur] = self._prior_cost_by_currency.get(cur, 0.0) + cost
                     except Exception:
                         continue
 

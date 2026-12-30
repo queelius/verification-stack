@@ -340,3 +340,84 @@ def test_end_to_end_cli_synthetic_smoke_and_strict_json() -> None:
     assert reloaded["gates"]["H_101_HYGIENE"]["max_thinking_tokens_verdicts"] == 0
     assert "EXP-101 Report" in out_md.read_text(encoding="utf-8")
     assert payload["n_tasks"] == 8
+
+
+def test_mistral_tekken_fallback_double_bos_guard_and_ckpt_dedup() -> None:
+    """Verify Mistral Tekken V7 fallback, `add_special_tokens=False` on `<s>`-prefixed prompts, and ckpt dedup."""
+    import torch
+
+    task = exp101.make_synthetic_hard_tasks(n_tasks=1)[0]
+    pr = exp101.build_hard_scratch_prompt(task)
+
+    class _FakeMistralTok:
+        chat_template = None
+        bos_token = "<s>"
+        pad_token_id = 0
+        eos_token_id = 2
+        padding_side = "left"
+
+        def __init__(self) -> None:
+            self.seen_add_special: list[bool] = []
+
+        def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+            return [10] if "ACCEPT" in text else [20]
+
+        def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
+            return "ACCEPT"
+
+        def __call__(self, texts: list[str], *, add_special_tokens: bool = True, **kwargs: object) -> dict[str, torch.Tensor]:
+            self.seen_add_special.append(bool(add_special_tokens))
+            bs = len(texts)
+            return {
+                "input_ids": torch.tensor([[1, 5, 6]] * bs, dtype=torch.long),
+                "attention_mask": torch.ones((bs, 3), dtype=torch.long),
+            }
+
+    class _FakeTinyModel(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.w = torch.nn.Parameter(torch.zeros(1))
+
+        def generate(self, input_ids: torch.Tensor, **kwargs: object) -> object:
+            class _Out:
+                sequences = torch.cat([input_ids, torch.tensor([[10]] * input_ids.shape[0])], dim=1)
+                scores = (torch.zeros((input_ids.shape[0], 32)),)
+
+            return _Out()
+
+    tok = _FakeMistralTok()
+    rendered = exp101.render_exp101_chat_template(tok, pr, "mistralai/Mistral-Small-24B-Instruct-2501")
+    assert rendered.startswith("<s>[SYSTEM_PROMPT]")
+    assert "[/SYSTEM_PROMPT][INST]" in rendered and rendered.endswith("[/INST]")
+
+    be = exp101.Exp101TorchBatchedBackend(
+        "mistralai/Mistral-Small-24B-Instruct-2501",
+        batch_size=2,
+        model_override=_FakeTinyModel(),
+        tokenizer_override=tok,
+    )
+    be.generate_greedy([pr], max_new_tokens=4, collect_verdict_diag=False)
+    assert tok.seen_add_special == [False]
+
+    # Duplicate lines in JSONL checkpoint must not double-count prior_spent
+    tmp = _shm_tmp()
+    ckpt_p = tmp / "dup.jsonl"
+    rec = {
+        "call_key": "k1",
+        "provider": "anthropic",
+        "model_id": "claude-sonnet-5-5",
+        "currency": "USD",
+        "text": '{"verdict":"ACCEPT"}',
+        "prompt_tokens": 100,
+        "gen_tokens": 14,
+        "truncated": False,
+        "elapsed_seconds": 0.1,
+        "usage": {"input_tokens": 100, "output_tokens": 14, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "thinking_tokens": 0},
+        "cost": 0.25,
+        "stop_reason": "end_turn",
+    }
+    line = json.dumps(rec) + "\n"
+    ckpt_p.write_text(line + line, encoding="utf-8")
+    store = exp101.Exp101CheckpointStore(ckpt_p)
+    assert abs(store.prior_spent("USD") - 0.25) < 1e-12
+
