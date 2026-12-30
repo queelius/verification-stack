@@ -1872,7 +1872,7 @@ class OpenAICompatMultiSampleDrafter:
                     if code == 400 and batch_n > 1 and ("'n'" in err_snip or '"n"' in err_snip or "param" in err_snip):
                         fallback_to_single = True
                         break
-                    if code not in (429, 500, 502, 503, 504) or attempt >= self._max_retries:
+                    if code not in (408, 429, 500, 502, 503, 504, 529) or attempt >= self._max_retries:
                         raise RuntimeError(
                             f"{self.provider.value} drafter HTTP {code} on {self.model_id} "
                             f"(item={prompt.item_id}): {err_snip}"
@@ -3309,7 +3309,7 @@ class OpenAICompatFrontierBackend:
                     break
                 except urllib.error.HTTPError as exc:
                     code = int(getattr(exc, "code", 0))
-                    if code not in (429, 500, 502, 503, 504) or attempt >= self._max_retries:
+                    if code not in (408, 429, 500, 502, 503, 504, 529) or attempt >= self._max_retries:
                         raise RuntimeError(
                             f"{self.provider.value} HTTP {code} on {self.model_id} (arm={prompt.arm_id})"
                         ) from None
