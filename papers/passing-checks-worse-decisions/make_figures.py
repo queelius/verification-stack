@@ -60,12 +60,9 @@ READER_SHORT = {
 def load_json(results_dir: Path, name: str) -> dict[str, Any]:
     path = results_dir / name
     if not path.exists():
-        # Fallback for isolated git worktrees when new results live on main workspace
-        alt = Path("/home/spinoza/github/pareto/big-probs/phase1_pilot/results") / name
-        if alt.exists():
-            path = alt
-        else:
-            raise FileNotFoundError(f"Missing required artifact: {path}")
+        raise FileNotFoundError(
+            f"Missing required artifact: {path} (override with --results-dir)"
+        )
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -75,8 +72,8 @@ def load_json(results_dir: Path, name: str) -> dict[str, Any]:
 def make_fig1(results_dir: Path, out_dir: Path) -> None:
     e1 = load_json(results_dir, "exp095_e1_clause_deconfound.json")
 
-    fig = plt.figure(figsize=(10.6, 4.35))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.28)
+    fig = plt.figure(figsize=(10.6, 3.75))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.26)
 
     # Panel A: Verbatim prompt diff (clean vs legacy bundle + continue_guard)
     ax_p = fig.add_subplot(gs[0, 0])
@@ -92,14 +89,14 @@ def make_fig1(results_dir: Path, out_dir: Path) -> None:
             linewidth=1.0, edgecolor=border_col, facecolor=bg_col,
         )
         ax_p.add_patch(rect)
-        ax_p.text(0.03, y_top - 0.028, title, fontsize=7.4, fontweight="bold", color=border_col, va="top")
+        ax_p.text(0.03, y_top - 0.022, title, fontsize=7.3, fontweight="bold", color=border_col, va="top")
         y = y_top - 0.068
         for txt, col in lines:
-            ax_p.text(0.032, y, txt, fontsize=6.15, family="monospace", color=col, va="top")
-            y -= 0.043
+            ax_p.text(0.032, y, txt, fontsize=6.05, family="monospace", color=col, va="top")
+            y -= 0.044
 
     draw_box(
-        0.97, 0.255,
+        0.985, 0.255,
         "Clean Neutral Scaffold (e1_000_clean_pass)",
         [
             ('System: "Solve concisely in brief steps, then end with', "#222222"),
@@ -111,7 +108,7 @@ def make_fig1(results_dir: Path, out_dir: Path) -> None:
     )
 
     draw_box(
-        0.675, 0.325,
+        0.695, 0.340,
         "Legacy Deferral Bundle (e1_111_legacy_checker; EXP-082/085)",
         [
             ('[F] System: "If the check reports PASS, you may build on', C_RED),
@@ -124,7 +121,7 @@ def make_fig1(results_dir: Path, out_dir: Path) -> None:
     )
 
     draw_box(
-        0.31, 0.295,
+        0.315, 0.290,
         "Pure Deference (para3) + Continue Guard (EXP-097 M2)",
         [
             ('para3:  keeps "showing brief steps" + short badge; adds:', "#222222"),
@@ -181,7 +178,7 @@ def make_fig1(results_dir: Path, out_dir: Path) -> None:
 def make_fig2(results_dir: Path, out_dir: Path) -> None:
     e2 = load_json(results_dir, "exp095_e2_margin_math_4readers.json")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), gridspec_kw={"width_ratios": [1.14, 1.0], "wspace": 0.28})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.40), gridspec_kw={"width_ratios": [1.14, 1.0], "wspace": 0.28})
 
     readers = [
         "Qwen/Qwen2.5-7B-Instruct",
@@ -209,7 +206,12 @@ def make_fig2(results_dir: Path, out_dir: Path) -> None:
         ax1.scatter(x + offs, vals_c, marker="D", s=24, facecolor="white", edgecolor="#111111", linewidth=0.9, zorder=5)
         if ak == "e2_no_badge_follow_check_p0":
             for xi, (vp, vc) in enumerate(zip(vals_p, vals_c)):
-                ax1.text(xi + offs, max(vp, vc) + 2.4, f"{vc:.1f}%", ha="center", va="bottom", fontsize=6.4, color="#8C4A00", fontweight="bold")
+                ax1.text(
+                    xi + offs, max(vp, vc) + 2.8, f"{vc:.1f}%", ha="center", va="bottom",
+                    fontsize=6.3, color="#8C4A00", fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.88),
+                    zorder=6,
+                )
 
     ax1.scatter([], [], marker="D", s=24, facecolor="white", edgecolor="#111111", linewidth=0.9, label="Llama-3.2-3B drafter (n=83)")
     ax1.set_xticks(x)
@@ -278,7 +280,7 @@ def make_fig3(results_dir: Path, out_dir: Path) -> None:
     e97 = load_json(results_dir, "exp097_withhold_stopping_reset.json")
     m1 = e97["module1_rqa"]["strata"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.3), gridspec_kw={"width_ratios": [1.18, 1.0], "wspace": 0.30})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.45), gridspec_kw={"width_ratios": [1.18, 1.0], "wspace": 0.30})
 
     strata_readers = [
         ("mbppplus", "Qwen/Qwen2.5-14B-Instruct", "MBPP+\nQwen-14B"),
@@ -396,7 +398,7 @@ def make_fig4(results_dir: Path, out_dir: Path) -> None:
     m2 = e97["module2_rqb"]["readers"]
     m3 = e97["module3_exp2a_rqc"]["strata"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.45), gridspec_kw={"width_ratios": [1.0, 1.15], "wspace": 0.48})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 3.65), gridspec_kw={"width_ratios": [1.0, 1.15], "wspace": 0.48})
 
     # Panel A: M2 correct_subtotal vs wrong_subtotal across neutral / para3 / continue_guard
     readers_m2 = [
@@ -425,7 +427,12 @@ def make_fig4(results_dir: Path, out_dir: Path) -> None:
             ax1.text(2 + off_cs, cs_vals[2] + 3.0, f"{cs_vals[2]:.1f}%\n(50/50\nprem)", ha="center", va="bottom", fontsize=5.7, color=C_BLUE, fontweight="bold", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
         if ak == "follow_adopt_with_continue_guard":
             for xi in range(3):
-                ax1.text(xi + off_ws, ws_vals[xi] + 2.0, f"{ws_vals[xi]:.1f}%", ha="center", va="bottom", fontsize=6.0, color=C_RED, fontweight="bold")
+                ax1.text(
+                    xi + off_ws + 0.03, ws_vals[xi] + 2.2, f"{ws_vals[xi]:.1f}%", ha="center", va="bottom",
+                    fontsize=5.9, color=C_RED, fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.88),
+                    zorder=6,
+                )
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([READER_SHORT[r] for r in readers_m2])
@@ -494,7 +501,7 @@ def make_fig4(results_dir: Path, out_dir: Path) -> None:
 def make_fig5(results_dir: Path, out_dir: Path) -> None:
     e99 = load_json(results_dir, "exp099_frontier_claude_e4.json")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.25), gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.36})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.45), gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.36})
 
     # Panel A: M1 Bare vs Flagged Retain shifts vs Blind Scratch (4/4 RETAIN-dominated)
     m1 = e99["module1_rqa"]["strata"]
@@ -530,7 +537,7 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
     ax1.set_xticklabels([lbl for _, _, lbl in cells_m1], fontsize=6.9)
     ax1.set_ylim(-24, 11)
     ax1.set_ylabel("Repair Accuracy Shift vs. Blind Scratch (pp)")
-    ax1.set_title("(a) EXP-099 M1: 4/4 Frontier Cells RETAIN-Dominated", loc="left", pad=36)
+    ax1.set_title("(a) EXP-099 M1: Flagged $d^+$ Self-Sabotage ($s_0 = 90$–$100\\%$)", loc="left", pad=36)
     ax1.legend(
         frameon=True, facecolor="white", framealpha=0.95,
         loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.5,
