@@ -4,7 +4,7 @@ Workshop-ready mechanistic interpretability draft in [`queelius/verification-sta
 
 - **Former directory name:** `papers/zenodo/paper1b_prepend_tag_echo/`
 - **Author:** Alexander Richard Towell (`atowell@siue.edu`, `lex@metafunctor.com`, ORCID `0000-0001-6443-9897`)
-- **Primary experiments:** `EXP-024`, `EXP-037`, `EXP-098` (with `EXP-014` provenance, `EXP-057` raw-code scope caveat, and `EXP-022` RL check in Appendix B)
+- **Primary experiments:** `EXP-024`, `EXP-037`, `EXP-055` (`32B` behavioral persistence), `EXP-098` (with `EXP-014` provenance, `EXP-057` raw-code scope caveat, and `EXP-022` RL check in Appendix B)
 - **Revision checklist & gap audit:** [`STATUS_AND_GAPS.md`](STATUS_AND_GAPS.md)
 - **Public dated provenance:** [`research/PREPEND_HISTORY.md`](../../research/PREPEND_HISTORY.md)
 - **Portfolio index:** [`papers/README.md`](../README.md)
