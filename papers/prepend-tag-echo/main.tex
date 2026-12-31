@@ -42,7 +42,7 @@ Repeating the prompt after the thought ($[x, \texttt{<think>} z \texttt{</think>
 A single-step behavioral probe on native \texttt{bfloat16} \texttt{Qwen2.5-32B} confirms that this echo persists at $32\text{B}$ scale, hitting $66.0\%$ under prompt repetition versus $0.0\%$ under thought-first placement ($p{=}2.84{\times}10^{-10}$ on first-token accuracy).
 We test whether tag echo comes from learned \texttt{<think>} markup semantics or from general prefix-copying induction.
 Replacing \texttt{<think>} with arbitrary context-unrelated single tokens $X$ (baseline probability $2.1{\times}10^{-8}$ to $3.0{\times}10^{-7}$) against position- and length-matched non-repeated prefixes produces large probability lifts on \texttt{Llama-3.1-8B-Instruct} ($+59.5\,$pp GSM8K, $+29.4\,$pp Cloze) and \texttt{Qwen2.5-7B-Instruct} ($+28.6\,$pp GSM8K, $+26.7\,$pp Cloze).
-Zero-ablating disjointly localized induction heads across $K \in \{0, 2, 4, 8, 16, 32\}$ suppresses both tag echo and $X$-echo across four models from $1.5\text{B}$ to $8\text{B}$.
+Zero-ablating disjointly localized induction heads suppresses GSM8K tag echo across $K \in \{0, 4, 8, 16, 32\}$ on two base models (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}) and suppresses both GSM8K tag echo and Cloze $X$-echo across $K \in \{0, 2, 4, 8, 16, 32\}$ on \texttt{Qwen2.5-7B-Instruct} and \texttt{Llama-3.1-8B-Instruct} ($n{=}100$ per suite).
 On \texttt{Llama-3.1-8B-Instruct}, ablating $K{=}4$ or $8$ heads cuts tag echo from $69.0\%$ to $17.0\%$ and $7.0\%$, cuts Cloze $X$-echo lift from $+29.4\,$pp to $+4.4\,$pp and $+3.2\,$pp, and doubles repeated-prompt GSM8K accuracy from $22.0\%$ to $44.0\%$ and $43.0\%$.
 Pushing ablation to $K{=}32$ hurts thought-first GSM8K accuracy on \texttt{Llama-3.1-8B-Instruct} ($-14.0\,$pp vs.\ intact, $-11.3\,$pp vs.\ random), \texttt{Qwen2.5-1.5B} ($-19.0\,$pp), and \texttt{SmolLM2-1.7B} ($-6.0\,$pp), though not selectively on \texttt{Qwen2.5-7B-Instruct} ($-2.0\,$pp vs.\ intact, $+5.0\,$pp vs.\ random).
 Placing the thought before the prompt removes the repeated prefix by construction, cutting GSM8K tag echo to $0\%$ across all tested models from $1.5\text{B}$ to $32\text{B}$ without head localization or $K$ tuning.
@@ -63,13 +63,13 @@ A simple repair is to repeat the prompt after the thought so $x$ sits directly b
   [x,\; \texttt{<think>}\, z \,\texttt{</think>}\text{\textbackslash n\textbackslash n},\; x] \;\longrightarrow\; y.
   \label{eq:repeated}
 \end{equation}
-Direct back-to-back prompt repetition ($[x, x]$) improves non-reasoning LLMs because causal attention can re-read the whole query without adding output tokens \citep{leviathan2025promptrep}.
-Inserting a structured scratchpad between the two copies breaks that pattern.
+Direct back-to-back prompt repetition ($[x, x]$) can improve non-reasoning LLMs because causal attention can re-read the whole query without adding output tokens \citep{leviathan2025promptrep}.
+Placing a delimited scratchpad between the two copies introduces a distinct boundary hazard.
 Consider a concrete GSM8K prompt $x$ ending in \texttt{"Answer:"}.
 In Eq.~\eqref{eq:repeated}, the context contains \texttt{"...Answer: <think> ... </think>\textbackslash n\textbackslash n...Answer:"}.
 The model has already seen $x$ followed immediately by \texttt{<think>}.
 When $x$ ends a second time, prefix-copying circuits treat the repeated suffix as a copy cue and predict \texttt{<} again where the answer should start.
-We call this failure \emph{repeated-prefix tag echo}: it marks a sharp boundary where prompt repetition flips from helpful re-reading into a deterministic interface misfire.
+We call this failure \emph{repeated-prefix tag echo}: unlike plain $[x, x]$ repetition (which we do not directly benchmark here), repeating $x$ across an interposed scratchpad turns the second prompt ending into a deterministic copy cue.
 
 Placing the thought before the prompt ($[\texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n},\allowbreak x] \to y$) removes the repeated prefix by construction.
 We do not claim priority on prepended thought placement; \citet{hsieh2026trip} (TRIP) independently study a prepended layout at corpus scale (Section~\ref{sec:related}).
@@ -86,7 +86,7 @@ We isolate why restoring an inline prompt fails across four model families from 
   Replacing \texttt{<think>} with arbitrary context-unrelated single tokens $X$ (such as \texttt{" quartz"} or \texttt{" velvet"}) against exact position- and length-matched non-repeated prefixes $Q$ yields probability lifts of $+28.6\,$pp to $+59.5\,$pp on GSM8K-100 and $+26.7\,$pp to $+29.4\,$pp on Cloze-100 in \texttt{Qwen2.5-7B-Instruct} and \texttt{Llama-3.1-8B-Instruct}.
   Ordinary neutral continuation words $W$ show comparable lifts ($+31.5\,$pp to $+53.9\,$pp), confirming general prefix-copying induction rather than tag-specific semantics.
   \item \textbf{Full-$K$ causal induction-head ablation and asymmetric collateral damage (Section~\ref{sec:ablation}).}
-  Zero-ablating induction heads localized on separate random token repeats cuts both tag echo and $X$-echo across four architectures (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Qwen2.5-7B-Instruct}, and \texttt{Llama-3.1-8B-Instruct}) relative to three-seed layer-matched random heads.
+  Zero-ablating induction heads localized on separate random token repeats suppresses GSM8K tag echo across $K \in \{0, 4, 8, 16, 32\}$ on two base models (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}; \texttt{EXP-037}) and suppresses both GSM8K tag echo and Cloze $X$-echo across $K \in \{0, 2, 4, 8, 16, 32\}$ on \texttt{Qwen2.5-7B-Instruct} and \texttt{Llama-3.1-8B-Instruct} (\texttt{EXP-098}, $n{=}100$ per suite) relative to three-seed layer-matched random heads.
   On \texttt{Llama-3.1-8B-Instruct}, $K{=}4$ or $8$ heads double repeated-prompt GSM8K accuracy ($22.0\% \to 44.0\% / 43.0\%$) with zero thought-first collateral, whereas $K{=}32$ degrades thought-first GSM8K by $-14.0\,$pp ($-11.3\,$pp vs.\ random).
   Because optimal $K$ varies by architecture and over-ablation hurts math in three of four models, structural placement avoids a brittle tuning trade-off.
 \end{enumerate}
@@ -236,7 +236,7 @@ On Cloze-100, the $X$-to-tag ratios are larger ($4.43\times$ on Qwen, $3.92\time
 Citing GSM8K ratios alongside Cloze makes clear that the result is not a small-denominator artifact: arbitrary concrete nouns copy at $65\%$ to $140\%$ of the full \texttt{<think>} echo strength even on long GSM8K prompts.
 
 Neutral continuation words $W$ show equally strong lifts ($+31.5\,$pp to $+53.9\,$pp; Top-1 $+36.0\,$pp to $+81.0\,$pp).
-This pattern aligns with the dual-route view of induction \citep{feucht2025dualroute}: verbatim token-level induction copies arbitrary surface tokens $X$ even when semantically incoherent after a math question, while ordinary continuation words $W$ can additionally engage concept-level copying on prose cloze items ($+42.4\,$pp to $+46.0\,$pp vs.\ $+26.7\,$pp to $+29.4\,$pp for $X$).
+This pattern is consistent with the dual-route hypothesis of induction \citep{feucht2025dualroute}: surface-level copying suffices for arbitrary tokens $X$ after a math question, while the larger lift for ordinary continuation words $W$ on prose cloze items ($+42.4\,$pp to $+46.0\,$pp vs.\ $+26.7\,$pp to $+29.4\,$pp for $X$) is consistent with additional concept-level copying, though our behavioral test does not isolate those internal routes directly.
 
 \begin{table}[t]
   \centering
@@ -315,7 +315,7 @@ Repeated-prompt GSM8K rises from $13.0\%$ ($[7.8, 21.0]\%$) to $22.0\%$ ($K{=}8$
 Two nuances on \texttt{Qwen2.5-7B-Instruct} deserve explicit note.
 First, at $K{=}4$, random-head ablation raises tag echo from $54.0\%$ to $70.3\%$, which inflates the $-28.3\,$pp top-$K$-minus-random contrast compared with the $-12.0\,$pp drop from intact.
 At $K{=}8, 16, 32$, however, top-$K$ ablation beats both intact ($-39.0$, $-39.0$, $-52.0\,$pp) and random ($-26.7$, $-33.7$, $-41.0\,$pp) by wide margins.
-Because pretrained transformers also contain copy-suppression heads that actively damp verbatim copying \citep{mcdougall2024copysuppression}, zeroing heads that counteract copying offers a plausible explanation for both this $K{=}4$ random-control spike on \texttt{Qwen-7B} and the mild echo rebound at $K{=}16/32$ on \texttt{Llama-8B}.
+As an untested hypothesis, zeroing copy-suppression heads that ordinarily damp verbatim copying \citep{mcdougall2024copysuppression} could explain both this $K{=}4$ random-control spike on \texttt{Qwen-7B} and the mild echo rebound at $K{=}16/32$ on \texttt{Llama-8B}; we did not localize copy-suppression heads directly to verify this mechanism.
 Second, on intact \texttt{Qwen2.5-7B-Instruct}, thought-first beats repeated prompt on GSM8K ($27.0\%$ vs.\ $13.0\%$) but trails on Cloze-100 ($67.0\%$ vs.\ $78.0\%$), showing that placement gains depend on task structure as well as echo suppression.
 
 \begin{table}[t]
@@ -410,7 +410,8 @@ Comparing all four ablated models at $K{=}32$ reveals an important asymmetry:
 
 The practical conclusion is sharper than a uniform collapse story.
 Surgical head ablation can suppress echo and recover math accuracy, and at $K{=}4$ to $8$ on \texttt{Llama-3.1-8B-Instruct} it nearly matches thought-first without collateral.
-Yet the safe operating point is model-dependent: $K{=}32$ is needed to cut tag echo below $15\%$ on \texttt{Qwen2.5-7B-Instruct} and \texttt{SmolLM2-1.7B}, whereas the same $K{=}32$ damages GSM8K by $-14.0\,$pp to $-19.0\,$pp on \texttt{Llama-3.1-8B-Instruct} and \texttt{Qwen2.5-1.5B} because arithmetic reasoning relies on induction heads to copy intermediate numbers from the thought.
+Yet the safe operating point is model-dependent: $K{=}32$ is needed to cut tag echo below $15\%$ on \texttt{Qwen2.5-7B-Instruct} and \texttt{SmolLM2-1.7B}, whereas the same $K{=}32$ damages GSM8K by $-14.0\,$pp to $-19.0\,$pp on \texttt{Llama-3.1-8B-Instruct} and \texttt{Qwen2.5-1.5B}.
+One hypothesis is that arithmetic reasoning uses a subset of these heads to retrieve intermediate quantities from the thought, though head ablation establishes causal involvement without identifying every computation performed by each head.
 Moving the thought before the prompt removes the repeated prefix structurally, giving $0\%$ echo with zero circuit localization, zero $K$ tuning, and every induction head intact.
 
 \section{Related Work, Provenance, and Scope}
@@ -419,15 +420,15 @@ Moving the thought before the prompt removes the repeated prefix structurally, g
 \paragraph{Scratchpad Placement, Prompt Repetition, and Induction Circuits.}
 Inline thought interfaces such as Quiet-STaR \citep{zelikman2024quietstar}, RPT \citep{dong2025rpt}, RLPT \citep{li2025rlpt}, and RLP \citep{hatamizadeh2026rlp} insert discrete reasoning between $x$ and $y$, while Coconut \citep{hao2025coconut} and LoopRPT \citep{tang2026looprpt} use continuous or recurrent hidden steps.
 GenRead \citep{yu2023genread} prepends generated background passages before QA prompts, and \citet{hsieh2026trip} (TRIP) independently prepend generated thoughts before intact prefixes and train writer and reader stages on general pretraining text at $4\text{B}$ to $8\text{B}$ scale.
-\citet{leviathan2025promptrep} show that repeating an intact prompt back-to-back ($[x, x]$) improves non-reasoning LLMs by letting causal attention re-read the query without extra output tokens.
-Our repeated-prompt scratchpad layout ($[x, \texttt{<think>} z \texttt{</think>}, x]$) defines a sharp boundary where that trick fails: an interposed delimiter turns the repeated suffix into an induction cue for \texttt{<}.
+\citet{leviathan2025promptrep} show that repeating an intact prompt back-to-back ($[x, x]$) can improve non-reasoning LLMs by letting causal attention re-read the query without extra output tokens.
+Although we do not evaluate a directly matched $[x, x]$ arm, our repeated-prompt scratchpad layout ($[x, \texttt{<think>} z \texttt{</think>}, x]$) exhibits a distinct boundary failure: once a delimited thought sits between the two copies of $x$, the repeated suffix acts as an induction cue for \texttt{<}.
 
 Mechanistically, our localization builds on prefix-matching induction heads \citep{olsson2022induction} and connects to four lines of mechanistic work.
-First, \citet{wang2025toxicity} trace emergent autoregressive repetition loops to overdominant (``toxic'') induction heads and mitigate them via head descaling, while \citet{yao2025repeatcurse} isolate sparse-autoencoder repetition features during free generation.
-By contrast, repeated-prefix tag echo is a single-step deterministic boundary misfire caused by scratchpad layout rather than cyclic generation decay, so structural placement fixes it without inference-time scaling.
-Second, \citet{chen2026mda} use mechanistic data attribution to show that repetitive markup such as XML and LaTeX catalyzes induction-head formation during pretraining; our arbitrary-token $X$-echo control shows that once formed, those circuits copy unrelated concrete nouns at $65\%$ to $140\%$ of the \texttt{<think>} GSM8K lift, while neutral words $W$ engage additional concept-level copying \citep{feucht2025dualroute}.
+First, \citet{yao2025repeatcurse} isolate sparse-autoencoder features associated with the repeat curse during free autoregressive generation.
+By contrast, repeated-prefix tag echo is a single-step deterministic boundary misfire caused by scratchpad layout rather than cyclic generation decay, so structural placement avoids it without inference-time intervention.
+Second, \citet{chen2026mda} use mechanistic data attribution to show that repetitive markup such as XML and LaTeX catalyzes induction-head formation during pretraining; our arbitrary-token $X$-echo control shows that once formed, those circuits copy unrelated concrete nouns at $65\%$ to $140\%$ of the \texttt{<think>} GSM8K lift, while the larger Cloze lift for neutral words $W$ is consistent with a hypothesized role for concept-level copying \citep{feucht2025dualroute} rather than a mechanism we isolate directly.
 Third, \citet{crosbie2025induction} show that ablating $1\%$ to $3\%$ of induction heads severely harms in-context pattern matching in \texttt{Llama-3-8B} and \texttt{InternLM2-20B}, directly paralleling our $K{=}32$ ($3.1\%$ of heads) GSM8K collateral on \texttt{Llama-3.1-8B-Instruct}.
-Fourth, copy-suppression heads \citep{mcdougall2024copysuppression} counteract verbatim copying and provide a natural mechanism for non-monotonic echo jumps when non-induction heads are zeroed.
+Fourth, copy-suppression heads \citep{mcdougall2024copysuppression} counteract verbatim copying and offer a candidate hypothesis, not directly tested here, for the \texttt{Qwen-7B} $K{=}4$ random-ablation spike and the mild \texttt{Llama-8B} $K{=}16/32$ echo rebound.
 
 \paragraph{Provenance Note.}
 Our public repository (\url{https://github.com/queelius/verification-stack}, detailed in \texttt{research/PREPEND\_HISTORY.md}) contains prepended-thought experiments dated 30 November to 2 December 2026.
