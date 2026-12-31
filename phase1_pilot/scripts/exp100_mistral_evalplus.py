@@ -953,7 +953,7 @@ class OpenAICompatJsonBackend:
         checkpoint_store: JsonlCheckpointStore,
         concurrency: int = DEFAULT_CONCURRENCY,
         timeout_s: float = 90.0,
-        max_retries: int = 6,
+        max_retries: int = 12,
         api_key: str | None = None,
         transport: Any | None = None,
     ) -> None:
@@ -972,8 +972,38 @@ class OpenAICompatJsonBackend:
         self._transport = transport
         self._ssl_ctx = ssl.create_default_context()
         self._api_key = "" if transport is not None else (api_key if api_key is not None else _read_provider_api_key(provider))
+        self._rate_lock = threading.Lock()
+        self._next_slot_mono = 0.0
+        self._min_interval_s = 0.0
+
+    def _wait_rate_slot(self) -> None:
+        with self._rate_lock:
+            if self._min_interval_s <= 0.0:
+                return
+            now = time.monotonic()
+            wait = self._next_slot_mono - now
+            slot = max(now, self._next_slot_mono)
+            self._next_slot_mono = slot + self._min_interval_s
+        if wait > 0.0:
+            time.sleep(wait)
+
+    def _observe_rate_headers(self, headers: Any) -> None:
+        if not headers:
+            return
+        raw_rpm = headers.get("x-ratelimit-limit-req-minute")
+        if raw_rpm:
+            try:
+                rpm = float(raw_rpm)
+                if rpm > 0.0:
+                    target = (60.0 / rpm) * 1.05
+                    with self._rate_lock:
+                        if target > self._min_interval_s:
+                            self._min_interval_s = target
+            except ValueError:
+                pass
 
     def _http_post(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self._wait_rate_slot()
         body = json.dumps(payload, allow_nan=False).encode("utf-8")
         req = urllib.request.Request(
             self._endpoint,
@@ -986,6 +1016,7 @@ class OpenAICompatJsonBackend:
             },
         )
         with urllib.request.urlopen(req, timeout=self._timeout_s, context=self._ssl_ctx) as resp:
+            self._observe_rate_headers(resp.headers)
             raw = resp.read().decode("utf-8")
         return json.loads(raw)
 
@@ -1038,6 +1069,8 @@ class OpenAICompatJsonBackend:
                     break
                 except urllib.error.HTTPError as exc:
                     code = int(getattr(exc, "code", 0))
+                    if self._transport is None:
+                        self._observe_rate_headers(exc.headers)
                     retryable = code in (408, 429, 500, 502, 503, 504, 529)
                     if not retryable or attempt >= self._max_retries:
                         # Fail fast on 400/401/402/403/404; NEVER include headers or API keys!
@@ -1049,9 +1082,9 @@ class OpenAICompatJsonBackend:
                         try:
                             delay = min(60.0, max(0.01, float(retry_after)))
                         except ValueError:
-                            delay = min(60.0, (1.5 * (2**attempt)) + random.uniform(0.1, 0.7))
+                            delay = min(60.0, (1.5 * (2 ** min(attempt, 5))) + random.uniform(0.1, 0.7))
                     else:
-                        delay = min(60.0, (1.5 * (2**attempt)) + random.uniform(0.1, 0.7))
+                        delay = min(60.0, (1.5 * (2 ** min(attempt, 5))) + random.uniform(0.1, 0.7))
                     time.sleep(delay)
                     last_err = exc
                 except (urllib.error.URLError, TimeoutError, OSError) as exc:

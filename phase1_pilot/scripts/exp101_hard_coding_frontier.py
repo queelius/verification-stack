@@ -3222,7 +3222,7 @@ class OpenAICompatFrontierBackend:
         checkpoint_store: Exp101CheckpointStore,
         concurrency: int = DEFAULT_CONCURRENCY,
         timeout_s: float = 120.0,
-        max_retries: int = 5,
+        max_retries: int = 12,
         api_key: str | None = None,
         transport: Any | None = None,
     ) -> None:
@@ -3246,10 +3246,40 @@ class OpenAICompatFrontierBackend:
         else:
             key_names = ("MISTRAL_API_KEY",) if provider is ApiProvider.MISTRAL else ("NEBIUS_API_KEY",)
             self._api_key = _read_env_secret(key_names)
+        self._rate_lock = threading.Lock()
+        self._next_slot_mono = 0.0
+        self._min_interval_s = 0.0
+
+    def _wait_rate_slot(self) -> None:
+        with self._rate_lock:
+            if self._min_interval_s <= 0.0:
+                return
+            now = time.monotonic()
+            wait = self._next_slot_mono - now
+            slot = max(now, self._next_slot_mono)
+            self._next_slot_mono = slot + self._min_interval_s
+        if wait > 0.0:
+            time.sleep(wait)
+
+    def _observe_rate_headers(self, headers: Any) -> None:
+        if not headers:
+            return
+        raw_rpm = headers.get("x-ratelimit-limit-req-minute")
+        if raw_rpm:
+            try:
+                rpm = float(raw_rpm)
+                if rpm > 0.0:
+                    target = (60.0 / rpm) * 1.05
+                    with self._rate_lock:
+                        if target > self._min_interval_s:
+                            self._min_interval_s = target
+            except ValueError:
+                pass
 
     def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         if self._transport is not None:
             return self._transport(payload)
+        self._wait_rate_slot()
         req = urllib.request.Request(
             self._url,
             data=json.dumps(payload, allow_nan=False).encode("utf-8"),
@@ -3260,6 +3290,7 @@ class OpenAICompatFrontierBackend:
             },
         )
         with urllib.request.urlopen(req, timeout=self._timeout_s, context=self._ssl_ctx) as resp:
+            self._observe_rate_headers(resp.headers)
             return json.loads(resp.read().decode("utf-8"))
 
     def _call_one(
@@ -3309,11 +3340,21 @@ class OpenAICompatFrontierBackend:
                     break
                 except urllib.error.HTTPError as exc:
                     code = int(getattr(exc, "code", 0))
+                    if self._transport is None:
+                        self._observe_rate_headers(exc.headers)
                     if code not in (408, 429, 500, 502, 503, 504, 529) or attempt >= self._max_retries:
                         raise RuntimeError(
                             f"{self.provider.value} HTTP {code} on {self.model_id} (arm={prompt.arm_id})"
                         ) from None
-                    time.sleep(min(60.0, (1.5 * (2**attempt)) + random.uniform(0.1, 0.5)))
+                    retry_after = exc.headers.get("retry-after") if exc.headers else None
+                    if retry_after is not None:
+                        try:
+                            delay = min(60.0, max(0.01, float(retry_after)))
+                        except ValueError:
+                            delay = min(60.0, (1.5 * (2 ** min(attempt, 5))) + random.uniform(0.1, 0.5))
+                    else:
+                        delay = min(60.0, (1.5 * (2 ** min(attempt, 5))) + random.uniform(0.1, 0.5))
+                    time.sleep(delay)
                 except (urllib.error.URLError, TimeoutError, OSError) as exc:
                     if attempt >= self._max_retries:
                         raise RuntimeError(f"{self.provider.value} network error: {type(exc).__name__}") from None
