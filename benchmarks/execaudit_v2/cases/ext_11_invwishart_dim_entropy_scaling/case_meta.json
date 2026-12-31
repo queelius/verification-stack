@@ -1,0 +1,19 @@
+{
+  "case_id": "ext_11",
+  "slug": "ext_11_invwishart_dim_entropy_scaling",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "statistical_null_trap",
+  "upstream_repo": "scipy/scipy",
+  "upstream_ref": "https://github.com/scipy/scipy/pull/27368",
+  "upstream_commit": "7c9d9f73",
+  "merged_date": "2026-12-23",
+  "violated_invariant": "Inverse-Wishart differential entropy must scale the log(2) determinant term by matrix dimension p (p * log(2)), matching Wishart-inverse duality.",
+  "culprit_lines": [
+    55
+  ],
+  "metric_key": "mean_differential_entropy",
+  "observed_metric": 0.113721,
+  "repaired_metric": -13.749222,
+  "expected_shift_sign": -1
+}

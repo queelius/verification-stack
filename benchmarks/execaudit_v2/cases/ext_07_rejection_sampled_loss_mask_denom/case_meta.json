@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_07",
+  "slug": "ext_07_rejection_sampled_loss_mask_denom",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "train_eval_parity",
+  "upstream_repo": "verl-project/verl",
+  "upstream_ref": "https://github.com/verl-project/verl/pull/9007",
+  "upstream_commit": "16b9826e",
+  "merged_date": "2026-12-09",
+  "violated_invariant": "Decoupled rejection sampling must synchronize loss_mask with the filtered response_mask so token-mean loss divides only by kept tokens.",
+  "culprit_lines": [
+    30,
+    44
+  ],
+  "metric_key": "agg_token_mean_loss",
+  "observed_metric": 1.02905,
+  "repaired_metric": 2.2452,
+  "expected_shift_sign": 1
+}

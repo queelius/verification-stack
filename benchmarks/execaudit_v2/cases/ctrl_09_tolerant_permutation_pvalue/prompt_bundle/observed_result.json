@@ -1,0 +1,7 @@
+{
+  "n_subjects": 35,
+  "n_shuffles": 200,
+  "observed_neg_mse": -2.15887429,
+  "max_null_abs_diff": 4.441e-16,
+  "permutation_p_value": 1.0
+}

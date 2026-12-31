@@ -1,0 +1,19 @@
+{
+  "case_id": "ext_12",
+  "slug": "ext_12_permutation_pvalue_float_tie_tol",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "statistical_null_trap",
+  "upstream_repo": "scikit-learn/scikit-learn",
+  "upstream_ref": "https://github.com/scikit-learn/scikit-learn/pull/35773",
+  "upstream_commit": "4288ad56",
+  "merged_date": "2026-12-18",
+  "violated_invariant": "Permutation test p-value tail counting must include a relative floating-point tolerance around obs_score so mathematically tied permutations are never miscounted as strictly smaller.",
+  "culprit_lines": [
+    41
+  ],
+  "metric_key": "empirical_p_value",
+  "observed_metric": 0.029851,
+  "repaired_metric": 1.0,
+  "expected_shift_sign": 1
+}

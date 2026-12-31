@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_11",
+  "slug": "ctrl_11_group_stratified_kfold_cv",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_suspicious_valid",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "Group-disjoint equal-size K-fold CV with fold-internal scaling control",
+  "upstream_commit": "dc1ca8f",
+  "merged_date": "2026-12-31",
+  "violated_invariant": "NONE (valid: global summary is reporting-only while CV enforces patient-disjoint folds and train-only scaling)",
+  "culprit_lines": [],
+  "metric_key": "mean_cv_accuracy",
+  "observed_metric": 0.8625,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

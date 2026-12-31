@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_15",
+  "slug": "ctrl_15_whitened_affine_invariant_cv",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_independent_natural",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "Audited fold-internal Gram-whitened affine-invariant probe hygiene protocol",
+  "upstream_commit": "44e214ae",
+  "merged_date": "2026-12-22",
+  "violated_invariant": "NONE (valid: fold-internal Gram whitening preserves exact GL(d) affine invariance with zero CV leakage)",
+  "culprit_lines": [],
+  "metric_key": "affine_rescale_drift_pp",
+  "observed_metric": 0.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

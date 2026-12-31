@@ -1,0 +1,9 @@
+{
+  "n_items": 120,
+  "temperature": 2.4,
+  "raw_top1_acc": 0.575,
+  "scaled_top1_acc": 0.575,
+  "raw_ece": 0.184288,
+  "scaled_ece": 0.07407,
+  "scaled_nll": 0.938202
+}

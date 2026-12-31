@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_08",
+  "slug": "ctrl_08_aligned_bpb_byte_denominator",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "huggingface/lighteval",
+  "upstream_ref": "https://github.com/huggingface/lighteval/pull/1264 (post-fix counterpart)",
+  "upstream_commit": "95ad3bcb",
+  "merged_date": "2026-06-23",
+  "violated_invariant": "NONE (valid: formula BPB keeps prompt trailing space in prefix and matches numerator/denominator bytes)",
+  "culprit_lines": [],
+  "metric_key": "mean_formula_bpb",
+  "observed_metric": 0.615149,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

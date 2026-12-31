@@ -1,0 +1,8 @@
+{
+  "prompt_len": 184,
+  "cached_prefix_len": 64,
+  "chunk_size": 40,
+  "n_scored_positions": 6,
+  "cached_prompt_nll": 0.395,
+  "cached_prompt_ppl": 1.484384
+}

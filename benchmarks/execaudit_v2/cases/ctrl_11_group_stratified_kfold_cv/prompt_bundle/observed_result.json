@@ -1,0 +1,13 @@
+{
+  "n_samples": 160,
+  "n_unique_patients": 40,
+  "cohort_mean_x": 49.6522,
+  "cohort_std_x": 13.1876,
+  "fold_sizes": [
+    40,
+    40,
+    40,
+    40
+  ],
+  "mean_cv_accuracy": 0.8625
+}

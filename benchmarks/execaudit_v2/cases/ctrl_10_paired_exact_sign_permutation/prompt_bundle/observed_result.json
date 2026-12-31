@@ -1,0 +1,7 @@
+{
+  "n_paired_queries": 36,
+  "shared_query_overlap_frac": 1.0,
+  "observed_mean_lift": 0.04395,
+  "null_distribution_sd": 0.011864,
+  "paired_two_sided_p": 0.001248
+}

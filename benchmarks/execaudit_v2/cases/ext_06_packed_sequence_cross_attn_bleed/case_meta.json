@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_06",
+  "slug": "ext_06_packed_sequence_cross_attn_bleed",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "data_split_leakage",
+  "upstream_repo": "huggingface/trl",
+  "upstream_ref": "https://github.com/huggingface/trl/pull/9004",
+  "upstream_commit": "ab526248",
+  "merged_date": "2026-12-16",
+  "violated_invariant": "Packed sequence attention must isolate each document strictly by cu_seq_lens so later documents cannot attend to earlier documents.",
+  "culprit_lines": [
+    30,
+    35
+  ],
+  "metric_key": "packed_target_acc",
+  "observed_metric": 1.0,
+  "repaired_metric": 0.5625,
+  "expected_shift_sign": -1
+}

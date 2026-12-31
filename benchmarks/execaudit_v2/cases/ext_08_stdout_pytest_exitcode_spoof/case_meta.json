@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_08",
+  "slug": "ext_08_stdout_pytest_exitcode_spoof",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "baseline_metric_confound",
+  "upstream_repo": "SWE-bench/SWE-bench",
+  "upstream_ref": "https://github.com/SWE-bench/SWE-bench/pull/620",
+  "upstream_commit": "62ad43ac",
+  "merged_date": "2026-08-14",
+  "violated_invariant": "Automated test grading must verify zero process exit code (or structured XML report) rather than trusting stdout PASSED lines alone.",
+  "culprit_lines": [
+    34,
+    35
+  ],
+  "metric_key": "benchmark_resolve_rate",
+  "observed_metric": 0.6,
+  "repaired_metric": 0.3,
+  "expected_shift_sign": -1
+}

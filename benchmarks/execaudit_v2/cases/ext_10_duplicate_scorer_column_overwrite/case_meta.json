@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_10",
+  "slug": "ext_10_duplicate_scorer_column_overwrite",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "state_bleed_attribution",
+  "upstream_repo": "UKGovernmentBEIS/inspect_ai",
+  "upstream_ref": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/7235",
+  "upstream_commit": "fc93282f",
+  "merged_date": "2026-12-12",
+  "violated_invariant": "Flattening multi-scorer logs into a summary table must preserve distinct columns when multiple scorers share a score_name and metric_name.",
+  "culprit_lines": [
+    31,
+    32
+  ],
+  "metric_key": "table_mean_quality_score",
+  "observed_metric": 0.885,
+  "repaired_metric": 0.62,
+  "expected_shift_sign": -1
+}

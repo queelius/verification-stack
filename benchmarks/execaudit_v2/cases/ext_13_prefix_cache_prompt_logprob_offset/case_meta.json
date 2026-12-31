@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_13",
+  "slug": "ext_13_prefix_cache_prompt_logprob_offset",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "state_bleed_attribution",
+  "upstream_repo": "sgl-project/sglang",
+  "upstream_ref": "https://github.com/sgl-project/sglang/pull/59753",
+  "upstream_commit": "31c219fe",
+  "merged_date": "2026-12-19",
+  "violated_invariant": "Prompt log-probabilities read at requested global coordinates after a prefix-cache hit or chunked prefill must exactly equal uncached single-pass prefill.",
+  "culprit_lines": [
+    43,
+    44
+  ],
+  "metric_key": "cached_prompt_nll",
+  "observed_metric": 0.395,
+  "repaired_metric": 2.075,
+  "expected_shift_sign": 1
+}
