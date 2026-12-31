@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-31T10:05:00Z",
-  "repo_sha": "dc1ca8f",
+  "updated_at": "2026-12-31T11:32:00Z",
+  "repo_sha": "9d23aa5",
   "repository": "https://github.com/queelius/verification-stack",
   "pubs_registry_dir": "~/github/pubs/papers/",
   "agent_usage_note": "Canonical machine-readable paper portfolio for queelius/verification-stack. When asked about Alex's new papers, read this file first for verified statuses, headline numbers with exact source_artifact pointers, prior-art novelty boundaries, and closed tracks to avoid resurrecting.",
@@ -11,7 +11,7 @@
       "rank": 1,
       "title": "What Should an Oversight System Show (and Withhold From) the Next-Stage Model?",
       "working_subtitle": "Communicated Rejection, Super-Additive Framing, and Handoff Mechanics in Multi-Stage LLM Verification",
-      "status": "Main-Conference Spotlight Draft, Ready (Anonymous Double-Blind; EXP-103 and EXP-104 in flight)",
+      "status": "Main-Conference Spotlight Draft, Ready (Anonymous Double-Blind; EXP-104 Completed PASS, EXP-103 Queued on Rackmutt A100)",
       "pubs_yaml_path": "~/github/pubs/papers/passing-checks-worse-decisions.yaml",
       "venue_targets": [
         "COLM",
@@ -36,14 +36,15 @@
         "phase1_pilot/scripts/exp100_mistral_evalplus.py",
         "phase1_pilot/scripts/exp101_hard_coding_frontier.py",
         "phase1_pilot/scripts/exp102_decomposed_mitigation.py",
-        "phase1_pilot/scripts/exp103_lcb_local_parity.py"
+        "phase1_pilot/scripts/exp103_lcb_local_parity.py",
+        "phase1_pilot/scripts/exp104_real_code_stopping.py"
       ],
       "hf_datasets": [
         {
           "repo_id": "queelius/oversight-handoff-bench-v1",
           "uri": "https://huggingface.co/datasets/queelius/oversight-handoff-bench-v1",
           "visibility": "private",
-          "revision": "5a3775258ce0"
+          "revision": "4352bc9e6c59"
         }
       ],
       "plain_english_pitch": "In multi-stage LLM pipelines, how a verifier communicates a pass or rejection to the next-stage model changes final accuracy more than the bare status badge itself. Across 13 models from 7 labs on EvalPlus and LiveCodeBench, telling the next model that a draft was rejected improves repair on broken drafts but destroys correct drafts so severely that showing the bare draft wins most EvalPlus cells and beats solve-from-scratch on non-saturated LiveCodeBench models. Factorial decomposition proves this damage comes from a super-additive interaction between rejection status and bug-presupposing rewrite directives, yielding a zero-cost rule: report factual uncertainty status without presupposing a bug.",
@@ -51,7 +52,7 @@
         "Measures the full 3-action handoff tradeoff (Retain bare, Withhold, Retain flagged) across 26 EvalPlus cells (13 models, 7 labs) and 7 LiveCodeBench models (n=72), formalized by conditional Theorem 1 and rejected-stratum Proposition 2.",
         "Isolates via 5-model, 3-lab factorial prompt decomposition (EXP-102, W/B/S/I/F) that Holm-significant MBPP+ correct-draft wipeout is driven by a super-additive bundle interaction (F - S - I + B < 0 on 5/5), whereas factual status alone (S) preserves correct drafts and beats F end to end on 5/5 MBPP+ models.",
         "Demonstrates an empirical d+/d- conservation frontier under zero-oracle Keep/Edit/Rewrite mitigation (EXP-102 Part B): recovering 140% to 193% of correct-draft loss fails to beat the best baseline with CI > 0 on 0/10 cells because broken drafts are over-preserved.",
-        "De-confounds bare PASS badges (+1.15 to +2.02 pp under neutral wording) from zero-badge permission-to-defer clauses (96.39% to 100.0% wrong-draft adoption on 3/4 readers while first-token AUROC stays 0.667 to 0.769) and documents live step-0 logit-bias BPE escape (DE-037), counterbalanced 2A downward conservatism (DE-039), and the premature-stopping vs. error-propagation bind (DE-038)."
+        "De-confounds bare PASS badges (+1.15 to +2.02 pp under neutral wording) from zero-badge permission-to-defer clauses (96.39% to 100.0% wrong-draft adoption on 3/4 readers while first-token AUROC stays 0.667 to 0.769) and documents live step-0 logit-bias BPE escape (DE-037), counterbalanced 2A downward conservatism (DE-039), and the premature-stopping vs. error-propagation bind (DE-038), plus real multi-step Python helper+caller replication showing explicit helper verification breaks silent propagation (EXP-104)."
       ],
       "verified_headline_numbers": [
         {
@@ -107,6 +108,12 @@
           "value": "Llama-8B drops 100.0% -> 15.3% on correct subtotals (50/59 premature stops, 50/50 errors); 1-line continue_guard restores Llama-8B to 98.3% (0% stop) but fails <= +5 pp wrong-subtotal propagation gate on 3/3 readers (Qwen-14B +18.8 pp, Phi-4 +17.8 pp, Llama-8B +7.9 pp)",
           "scope": "EXP-097 Module 2 on 59 correct_subtotal and 101 wrong_subtotal math notes",
           "source_artifact": "phase1_pilot/results/exp097_withhold_stopping_reset.json"
+        },
+        {
+          "metric": "EXP-104 real multi-step Python code stopping-vs-propagation & verify_then_compose mitigation",
+          "value": "0.0% premature stop on h+ across 3/3 models; cg - scratch on h- = -42.22 pp [-51.11, -33.32] (3/3 Holm-sig; 35.0% to 78.3% causal silent propagation under bare/cg); verify_then_compose unanimously breaks the bind 3/3 (pooled h- +40.56 pp [+31.67, +49.44], causal prop -42.22 pp [-50.56, -33.89], h+ collateral -0.56 pp [-3.33, +2.22]; mistral-large-2512 +18.3 pp p_holm=0.00342, codestral +61.7 pp p_holm=4.37e-11, mistral-small +41.7 pp p_holm=3.25e-06)",
+          "scope": "n=60 real 2-stage Python helper+caller tasks across 12 domains on 3 Mistral API models (1,260 calls, EUR 0.4715, 0 syntax errors, 0 think leaks, 1/1,260 truncation)",
+          "source_artifact": "phase1_pilot/results/exp104_real_code_stopping.json"
         }
       ],
       "closest_prior_work_and_novelty": {
@@ -126,7 +133,7 @@
       },
       "remaining_gaps": [
         "EXP-103 queued on free Rackmutt A100 (j-4884bd9b): closes the missing Local 24B-32B x LiveCodeBench n=72 cell and separates 1-token logprobs vs. structured JSON format parity on shared Turn-1 notes.",
-        "EXP-104 in flight (Mistral API <= EUR 15): tests whether EXP-097 M2's synthetic arithmetic premature-stopping vs. error-propagation bind (DE-038) replicates on real multi-step Python helper+caller code composition.",
+        "Fold completed EXP-104 (real multi-step Python helper+caller propagation bind & 3/3 verify_then_compose mitigation, EUR 0.47) into Section 6 / Appendix.",
         "Venue template formatting (COLM / NeurIPS / ICML) and one final hostile outside review before submission."
       ],
       "next_actions": [
@@ -222,7 +229,7 @@
       "rank": 3,
       "title": "ExecAudit-Bench: A Blinded, Multi-Repo, Executable Benchmark for Methodological Auditing in ML and Scientific Code",
       "working_subtitle": "Hidden-Twin Counterfactual Grading, Three-Stratum Clean Controls, and Executable Modality Scaling",
-      "status": "Active Construction — Next Landmark Benchmark Paper (v2 Seed Merged at 3bc50f0: 10 Verified Cases + First M0->M1->M2 Baseline; Scaling to 30+ Cases)",
+      "status": "Active Construction — Next Landmark Benchmark Paper (v2 Expanded to 30 Verified Cases Across 11 Repos + Audited n=30 270-Run Multi-Model Matrix)",
       "pubs_yaml_path": "~/github/pubs/papers/execaudit-bench.yaml",
       "venue_targets": [
         "NeurIPS Datasets & Benchmarks",
@@ -240,17 +247,27 @@
         "benchmarks/execaudit_v2/grader.py",
         "benchmarks/execaudit_v2/runner.py",
         "benchmarks/execaudit_v2/eval_vibe.py",
+        "benchmarks/execaudit_v2/eval_api.py",
+        "benchmarks/execaudit_v2/eval_lint.py",
         "benchmarks/execaudit_v2/test_execaudit_v2.py",
+        "benchmarks/execaudit_v2/tests/test_eval_api.py",
         "benchmarks/de_bench_pilot/EXPANSION_PLAN_V2.md",
         "benchmarks/de_bench_pilot/README.md"
       ],
-      "hf_datasets": [],
-      "plain_english_pitch": "ExecAudit-Bench tests whether AI research reviewers and coding agents can catch subtle, real-world methodological flaws in ML and scientific code without crying wolf on sound experiments. Each case pairs a real Git-verified evaluation defect (or a three-stratum hard clean control) with an isolated hidden-twin counterfactual grader: to earn credit, the reviewer must distinguish flaw from valid, commit to the shift direction up front, and write executable diagnostic code that flags flawed twins while passing repaired and alternative-valid twins. On the 10-case v2 seed, giving Mistral Vibe local execution lifts Audit@1 monotonically from 0.300 (prose only) to 0.500 (static code) to 0.700 (executable agent) at 0.000 false-positive rate.",
+      "hf_datasets": [
+        {
+          "repo_id": "queelius/execaudit-bench-traces-v1",
+          "uri": "https://huggingface.co/datasets/queelius/execaudit-bench-traces-v1",
+          "visibility": "private",
+          "revision": "f5dda041c24e"
+        }
+      ],
+      "plain_english_pitch": "ExecAudit-Bench tests whether AI research reviewers and coding agents can catch subtle, real-world methodological flaws in ML and scientific code without crying wolf on sound experiments. Each case pairs a real Git-verified evaluation defect (or a three-stratum hard clean control) with an isolated hidden-twin counterfactual grader: to earn credit, the reviewer must distinguish flaw from valid, commit to the shift direction up front, and write executable diagnostic code that flags flawed twins while passing repaired and alternative-valid twins. Across all 30 blinded cases (15 verified 2026 external PRs across 11 repos + 15 controls; 270 graded runs), static AST linting sits near chance (Youden's J = 0.067, DiagDisc = 0.000), static code reading (M1) inflates false positives to 0.467-0.800 (J = 0.200-0.400), and executable Mistral Vibe agents (M2) leap to Youden's J = 0.867, FPR = 0.133, DiagDisc = 0.933-1.000, and Audit@1 = 0.733.",
       "core_contributions": [
         "Establishes a 100% collision-free benchmark identity (ExecAudit-Bench: 0 GitHub, 0 arXiv, 0 PyPI matches) with a strict 5-condition methodological inclusion rule excluding ordinary software crashes.",
         "Ships a typed submission contract (ReviewerSubmissionV2) and isolated /dev/shm python -I hidden-twin counterfactual grader evaluating 4 twins per flaw (flawed, perturbed_flawed, repaired, alt_valid) and 2 graded twins per control (valid, perturbed_valid), blocking always-flag shortcuts (Youden J = 0.000).",
-        "Pairs verified December-2026 external GitHub PRs (lm-evaluation-harness, inspect_ai, trl) with 3-stratum hard clean negative controls (minimal-corrected, suspicious-valid, independent-natural) plus a 6-case public dev fixture, protected by an AST + text anti-spoiler hygiene gate.",
-        "Provides the first blinded headless agent modality baseline (Mistral Vibe M0 -> M1 -> M2, 30 runs at $0.00 OIDC) demonstrating monotonic Audit@1 and diagnostic discrimination gains from code execution at zero FPR."
+        "Scales to 30 verified blinded executable cases (15 real 2026 external GitHub PRs across 11 independent repos—lm-evaluation-harness, inspect_ai, trl, verl, SWE-bench, lighteval, scipy, scikit-learn, sglang, torchmetrics, datasets—plus 15 three-stratum hard clean controls) passing 30/30 runner --verify-all in 4.50s CPU with 0 spoiler violations.",
+        "Delivers a 270-run n=30 multi-model & static-linter baseline matrix (M_lint, 3 Mistral API M0/M1 models at EUR 0.1736, and 2 Mistral Vibe M2 agents at EUR 0.00 OIDC) proving static linting sits near chance (J=0.067), static M1 code reading inflates FPR (0.467-0.800), and executable M2 agents achieve J=0.867, DiagDisc=0.933-1.000, and Audit@1=0.733."
       ],
       "verified_headline_numbers": [
         {
@@ -260,15 +277,21 @@
           "source_artifact": "benchmarks/de_bench_pilot/EXPANSION_PLAN_V2.md"
         },
         {
-          "metric": "v2 seed corpus composition & anti-spoiler hygiene",
-          "value": "10 verified cases (5 Dec-2026 external PRs + 5 three-stratum hard clean controls) + 6-case public dev fixture; 0 spoiler violations (scan_bundle_hygiene); 4 hidden twins/flaw, 2 graded twins/control",
+          "metric": "v2 expanded corpus composition & anti-spoiler hygiene",
+          "value": "30 verified cases (15 real 2026 external PRs across 11 independent repos, max 2/repo on new cases + 15 three-stratum hard clean controls: 6 minimal_corrected, 5 suspicious_valid, 4 independent_natural) + 6-case public dev fixture; 0 spoiler violations; Reference Oracle TPR=1.000/TNR=1.000/FPR=0.000/Audit@1=1.000 in 4.50s CPU",
           "scope": "benchmarks/execaudit_v2/ and benchmarks/de_bench_pilot/",
-          "source_artifact": "benchmarks/execaudit_v2/README.md"
+          "source_artifact": "benchmarks/execaudit_v2/test_execaudit_v2.py"
         },
         {
-          "metric": "Mistral Vibe (mistral-5-0-flash) M0 -> M1 -> M2 modality progression",
-          "value": "Audit@1: 0.300 -> 0.500 -> 0.700; Diagnostic Discrimination: 0.000 -> 0.400 -> 0.800; FPR: 0.400 -> 0.000 -> 0.000; Youden's J: 0.200 -> 0.800 -> 0.600; Direction Acc: 1.000 across all 3 modalities ($0.00 OIDC)",
-          "scope": "30 blinded headless Vibe 3.2.7 runs on the 10-case v2 seed, graded by benchmarks.execaudit_v2.grader",
+          "metric": "Full n=30 multi-model & static-linter modality matrix (270 graded runs)",
+          "value": "M_lint: TPR=0.333, FPR=0.267, J=0.067, DiagDisc=0.000, Audit@1=0.367; Mistral API M0 (3 models): FPR=0.133-0.667, J=0.333-0.467, DiagDisc=0.000, Audit@1=0.167-0.433; Mistral API M1 (3 models): FPR=0.467-0.800, J=0.200-0.400, DiagDisc=0.200-0.400, Audit@1=0.133-0.333 (EUR 0.1736 total); Mistral Vibe M2 (mistral-5-0-flash / mistral-large-4-0): TPR=1.000, TNR=0.867, FPR=0.133, Youden's J=0.867, F1=0.938, MCC=0.874, DiagDisc=1.000/0.933, Audit@1=0.733, Parse=1.000 (EUR 0.00 OIDC)",
+          "scope": "270 independently re-graded runs (0 mismatches, 0 numpy errors) across all 30 blinded cases; 60 raw Vibe traces archived privately at queelius/execaudit-bench-traces-v1",
+          "source_artifact": "benchmarks/execaudit_v2/results/multimodel_baseline_n30.json"
+        },
+        {
+          "metric": "Round 14 n=10 seed Vibe modality progression (mistral-5-0-flash, <=12t)",
+          "value": "Audit@1: 0.300 -> 0.500 -> 0.700; Diagnostic Discrimination: 0.000 -> 0.400 -> 0.800; FPR: 0.400 -> 0.000 -> 0.000; Direction Acc: 1.000 ($0.00 OIDC)",
+          "scope": "30 blinded headless Vibe 3.2.7 runs on the 10-case v2 seed",
           "source_artifact": "benchmarks/execaudit_v2/results/vibe_modality_baseline.json"
         }
       ],
@@ -287,14 +310,14 @@
         "uncertainty_note": "Negative search cannot prove novelty; concurrent 2026-2027 AI-reviewer and benchmark-auditing releases must be re-checked prior to paper submission."
       },
       "remaining_gaps": [
-        "Scale external incident pool from 10 to 30+ verified cases (v2.5: >=24 incidents across >=12 repos, max 2/repo, + matched clean controls; v3.0 NeurIPS D&B target: >=60 incidents + >=60 controls for <4.9% 95% upper FPR bound).",
-        "Complete multi-model evaluation matrix (scicode-lint / static lint baseline, Mistral API M0/M1, Vibe M2, open-weight Nebius/local models) and residual-leakage classifier audit.",
-        "Draft manuscript once v2.5 (>=24 incidents + multi-model baselines) is audited."
+        "Scale external incident pool from 30 (15 flaws across 11 repos + 15 controls) toward v3.0 NeurIPS D&B target (>=60 incidents + >=60 controls for <4.9% 95% upper FPR bound).",
+        "Add cross-family open-weight / frontier agent evaluations (e.g., Claude Code / Codex / Qwen / DeepSeek) and residual-leakage shortcut classifier audit on held-out repos.",
+        "Draft NeurIPS Datasets & Benchmarks / ICLR manuscript from the audited 30-case + 270-run evidence."
       ],
       "next_actions": [
-        "Complete Round 15 expansion from 10 to 30 verified cases across independent repos (max 2/repo) and pass 30/30 runner --verify-all.",
-        "Complete Round 15 multi-model baseline matrix (M_lint + M0/M1 + M2) with zero Anthropic/Kaggle spend.",
-        "Run residual-leakage shortcut classifiers on held-out repos and publish private/public HuggingFace benchmark splits."
+        "Run residual-leakage shortcut classifier audit across the 30-case corpus and expand to >=24 external incidents across >=12 repos (v2.5) / >=60+60 (v3.0).",
+        "Add cross-family M2 agent baselines alongside the audited Mistral Vibe n=30 matrix.",
+        "Begin NeurIPS Datasets & Benchmarks / ICLR manuscript drafting and keep private HF queelius/execaudit-bench-traces-v1 synchronized."
       ]
     },
     {
