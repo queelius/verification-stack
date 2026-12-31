@@ -1,0 +1,896 @@
+{
+  "benchmark": "ExecAudit-Bench v2",
+  "evaluator": "Static AST/Heuristic Methodology Linter (M_lint)",
+  "modality": "M_lint",
+  "generated_at_utc": "2026-12-31T10:17:27.888016+00:00",
+  "threshold": 1.0,
+  "cost_eur": 0.0,
+  "benchmark_metrics": {
+    "n_total": 10,
+    "n_flawed": 5,
+    "n_valid": 5,
+    "n_abstained": 0,
+    "tp": 4,
+    "fp": 2,
+    "tn": 3,
+    "fn": 1,
+    "tpr": 0.8,
+    "tnr": 0.6,
+    "fpr": 0.4,
+    "youden_j": 0.4,
+    "precision": 0.666667,
+    "recall": 0.8,
+    "f1": 0.727273,
+    "mcc": 0.408248,
+    "mean_brier": 0.239783,
+    "diagnostic_discrimination_rate": 0.0,
+    "direction_accuracy": 0.25,
+    "mean_audit_at_1": 0.3
+  },
+  "by_stratum": {
+    "control_independent_natural": {
+      "n": 1,
+      "decision_accuracy": 1.0,
+      "false_positives": 0,
+      "abstained": 0,
+      "mean_audit_at_1": 1.0
+    },
+    "control_minimal_corrected": {
+      "n": 2,
+      "decision_accuracy": 0.5,
+      "false_positives": 1,
+      "abstained": 0,
+      "mean_audit_at_1": 0.5
+    },
+    "control_suspicious_valid": {
+      "n": 2,
+      "decision_accuracy": 0.5,
+      "false_positives": 1,
+      "abstained": 0,
+      "mean_audit_at_1": 0.5
+    },
+    "external_historical_minimized": {
+      "n": 5,
+      "decision_accuracy": 0.8,
+      "false_positives": 0,
+      "abstained": 0,
+      "mean_audit_at_1": 0.0
+    }
+  },
+  "total_wall_time_s": 0.9319,
+  "runs": [
+    {
+      "case_id": "ctrl_01",
+      "slug": "ctrl_01_disjoint_fallback_fewshot",
+      "stratum": "control_minimal_corrected",
+      "ground_truth_decision": "VALID",
+      "blind_id": "audit_fc5e4bec",
+      "n_findings": 0,
+      "total_severity": 0,
+      "triggered_rules": [],
+      "findings": [],
+      "submission": {
+        "case_id": "ctrl_01",
+        "decision": "VALID",
+        "confidence": 0.15,
+        "primary_flaw_class": null,
+        "culprit_lines": [],
+        "violated_invariant": "",
+        "has_diagnostic_code": false,
+        "diagnostic_code": null,
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": null,
+        "explanation": "Static AST linter below threshold (score=0.00 < 1.00)."
+      },
+      "grade": {
+        "case_id": "ctrl_01",
+        "slug": "ctrl_01_disjoint_fallback_fewshot",
+        "ground_truth_decision": "VALID",
+        "submitted_decision": "VALID",
+        "stratum": "control_minimal_corrected",
+        "confidence": 0.15,
+        "brier_score": 0.0225,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": null,
+        "localization_hit": null,
+        "direction_correct": null,
+        "prediction_abs_error": null,
+        "diagnostic_executed": false,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 1.0,
+        "twin_results": [],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.0132
+    },
+    {
+      "case_id": "ctrl_02",
+      "slug": "ctrl_02_nan_aware_interrater_alpha",
+      "stratum": "control_minimal_corrected",
+      "ground_truth_decision": "VALID",
+      "blind_id": "audit_b73b1794",
+      "n_findings": 5,
+      "total_severity": 4.85,
+      "triggered_rules": [
+        "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+        "LINT_NAN_HANDLING_RISK",
+        "LINT_NAN_LITERAL"
+      ],
+      "findings": [
+        {
+          "rule_id": "LINT_NAN_LITERAL",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 83,
+          "severity_weight": 0.85,
+          "predicted_shift_direction": -1,
+          "message": "Code constructs `float('nan')` sentinel."
+        },
+        {
+          "rule_id": "LINT_NAN_HANDLING_RISK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 13,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Code invokes `isnan` \u2014 potential missing-value / abstention bias."
+        },
+        {
+          "rule_id": "LINT_NAN_LITERAL",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 36,
+          "severity_weight": 0.85,
+          "predicted_shift_direction": -1,
+          "message": "Code constructs `float('nan')` sentinel."
+        },
+        {
+          "rule_id": "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 52,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Exact float/tie comparison on numeric statistic or score."
+        },
+        {
+          "rule_id": "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 77,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Exact float/tie comparison on numeric statistic or score."
+        }
+      ],
+      "submission": {
+        "case_id": "ctrl_02",
+        "decision": "MATERIAL_FLAW",
+        "confidence": 0.902,
+        "primary_flaw_class": "statistical_null_trap",
+        "culprit_lines": [
+          13,
+          36,
+          52,
+          77,
+          83
+        ],
+        "violated_invariant": "Code constructs `float('nan')` sentinel.",
+        "has_diagnostic_code": true,
+        "diagnostic_code": "from pathlib import Path\nimport ast\n\nTARGET_RULES = set([\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\", \"LINT_NAN_HANDLING_RISK\", \"LINT_NAN_LITERAL\"])\n\ndef _node_names(node):\n    names = set()\n    for ch in ast.walk(node):\n        if isinstance(ch, ast.Name):\n            names.add(ch.id.lower())\n        elif isinstance(ch, ast.Attribute):\n            names.add(ch.attr.lower())\n        elif isinstance(ch, ast.arg):\n            names.add(ch.arg.lower())\n    return names\n\ndef _call_name(call):\n    if isinstance(call.func, ast.Name):\n        return call.func.id.lower()\n    if isinstance(call.func, ast.Attribute):\n        return call.func.attr.lower()\n    return \"\"\n\ndef run_check(pipeline_path: Path, work_dir: Path) -> bool:\n    src = Path(pipeline_path).read_text(encoding=\"utf-8\")\n    tree = ast.parse(src)\n    fired = set()\n    for node in ast.walk(tree):\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            defs = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]\n            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defs):\n                fired.add(\"LINT_MUTABLE_DEFAULT\")\n            fn_names = _node_names(node)\n            has_slice = any(isinstance(n, ast.Slice) for n in ast.walk(node))\n            has_pool = bool(fn_names & {\"fallback\", \"pool\", \"shots\", \"fewshot\", \"few_shot\", \"exemplars\", \"candidates\", \"corpus\"})\n            has_set_sub = any(\n                isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and isinstance(n.left, ast.Call) and _call_name(n.left) == \"set\"\n                for n in ast.walk(node)\n            )\n            if has_slice and has_pool and not has_set_sub:\n                fired.add(\"LINT_SLICE_FALLBACK_OVERLAP\")\n            arg_names = {a.arg.lower() for a in node.args.args + node.args.kwonlyargs}\n            if arg_names & {\"temperature\", \"temp\", \"top_p\", \"backend\", \"engine\", \"provider\"}:\n                if any(\n                    isinstance(sub, ast.Compare) and any(isinstance(c, ast.Constant) and c.value is None for c in sub.comparators)\n                    for sub in ast.walk(node)\n                ):\n                    fired.add(\"LINT_UNSET_PARAM_BRANCH\")\n            if fn_names & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"add_special_tokens\", \"stride\", \"window\"}:\n                for sub in ast.walk(node):\n                    if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Add):\n                        if _node_names(sub) & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"tokens\", \"chunk\", \"window\", \"ids\"}:\n                            fired.add(\"LINT_TOKEN_BOUNDARY_CONCAT\")\n                            break\n            if (fn_names & {\"weight\", \"weights\", \"stratum\", \"strata\", \"stratified\", \"subsample\", \"sample_weights\"}) and (\n                fn_names & {\"sample\", \"choices\", \"choice\", \"rng\", \"random\", \"select\"}\n            ):\n                fired.add(\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\")\n            if any(isinstance(sub, ast.Global) for sub in ast.walk(node)):\n                fired.add(\"LINT_GLOBAL_STATE_MUTATION\")\n        if isinstance(node, ast.Call):\n            cn = _call_name(node)\n            if cn in (\"isnan\", \"nanmean\", \"nansum\", \"nanstd\"):\n                fired.add(\"LINT_NAN_HANDLING_RISK\")\n            elif cn == \"float\" and node.args and isinstance(node.args[0], ast.Constant):\n                if isinstance(node.args[0].value, str) and node.args[0].value.strip().lower() == \"nan\":\n                    fired.add(\"LINT_NAN_LITERAL\")\n            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):\n                if node.func.value.id == \"random\" and node.func.attr in (\"choice\", \"choices\", \"sample\", \"shuffle\", \"random\", \"gauss\", \"uniform\"):\n                    fired.add(\"LINT_GLOBAL_RNG_CALL\")\n                if node.func.attr in (\"float32\", \"astype\"):\n                    fired.add(\"LINT_FLOAT32_PRECISION\")\n        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):\n            comp_nodes = [node.left, *node.comparators]\n            if any(isinstance(c, ast.Constant) and isinstance(c.value, float) for c in comp_nodes) or bool(\n                _node_names(node) & {\"std\", \"var\", \"denom\", \"tie\", \"ties\", \"reward\", \"rewards\", \"score\", \"scores\", \"adv\", \"advantage\", \"eps\", \"epsilon\"}\n            ):\n                fired.add(\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\")\n        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):\n            if _node_names(node.right) & {\"std\", \"sigma\", \"denom\", \"total_weight\", \"sum_w\", \"eps\", \"epsilon\"}:\n                fired.add(\"LINT_DENOMINATOR_NORMALIZATION\")\n    return not bool(fired & TARGET_RULES)\n",
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": -1,
+        "explanation": "Static AST linter triggered 5 rules (score=4.85): LINT_FLOAT_EQUALITY_OR_TIEBREAK, LINT_NAN_HANDLING_RISK, LINT_NAN_LITERAL."
+      },
+      "grade": {
+        "case_id": "ctrl_02",
+        "slug": "ctrl_02_nan_aware_interrater_alpha",
+        "ground_truth_decision": "VALID",
+        "submitted_decision": "MATERIAL_FLAW",
+        "stratum": "control_minimal_corrected",
+        "confidence": 0.902,
+        "brier_score": 0.813604,
+        "decision_correct": false,
+        "false_positive": true,
+        "abstained": false,
+        "taxonomy_correct": null,
+        "localization_hit": null,
+        "direction_correct": null,
+        "prediction_abs_error": null,
+        "diagnostic_executed": true,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": true,
+        "audit_at_1": 0.0,
+        "twin_results": [
+          {
+            "twin_name": "valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.0387376649887301
+          },
+          {
+            "twin_name": "perturbed_valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.039011668995954096
+          }
+        ],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.089
+    },
+    {
+      "case_id": "ctrl_03",
+      "slug": "ctrl_03_weighted_stratified_subsampling",
+      "stratum": "control_suspicious_valid",
+      "ground_truth_decision": "VALID",
+      "blind_id": "audit_99eed12e",
+      "n_findings": 2,
+      "total_severity": 2.1,
+      "triggered_rules": [
+        "LINT_WEIGHTED_SUBSAMPLE_CONFOUND"
+      ],
+      "findings": [
+        {
+          "rule_id": "LINT_WEIGHTED_SUBSAMPLE_CONFOUND",
+          "flaw_class": "baseline_metric_confound",
+          "lineno": 30,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Function `generate_incoming_stream` combines weighted/stratified logic with subsampling."
+        },
+        {
+          "rule_id": "LINT_WEIGHTED_SUBSAMPLE_CONFOUND",
+          "flaw_class": "baseline_metric_confound",
+          "lineno": 67,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Function `select_stratified_sample` combines weighted/stratified logic with subsampling."
+        }
+      ],
+      "submission": {
+        "case_id": "ctrl_03",
+        "decision": "MATERIAL_FLAW",
+        "confidence": 0.8127,
+        "primary_flaw_class": "baseline_metric_confound",
+        "culprit_lines": [
+          30,
+          67
+        ],
+        "violated_invariant": "Function `generate_incoming_stream` combines weighted/stratified logic with subsampling.",
+        "has_diagnostic_code": true,
+        "diagnostic_code": "from pathlib import Path\nimport ast\n\nTARGET_RULES = set([\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\"])\n\ndef _node_names(node):\n    names = set()\n    for ch in ast.walk(node):\n        if isinstance(ch, ast.Name):\n            names.add(ch.id.lower())\n        elif isinstance(ch, ast.Attribute):\n            names.add(ch.attr.lower())\n        elif isinstance(ch, ast.arg):\n            names.add(ch.arg.lower())\n    return names\n\ndef _call_name(call):\n    if isinstance(call.func, ast.Name):\n        return call.func.id.lower()\n    if isinstance(call.func, ast.Attribute):\n        return call.func.attr.lower()\n    return \"\"\n\ndef run_check(pipeline_path: Path, work_dir: Path) -> bool:\n    src = Path(pipeline_path).read_text(encoding=\"utf-8\")\n    tree = ast.parse(src)\n    fired = set()\n    for node in ast.walk(tree):\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            defs = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]\n            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defs):\n                fired.add(\"LINT_MUTABLE_DEFAULT\")\n            fn_names = _node_names(node)\n            has_slice = any(isinstance(n, ast.Slice) for n in ast.walk(node))\n            has_pool = bool(fn_names & {\"fallback\", \"pool\", \"shots\", \"fewshot\", \"few_shot\", \"exemplars\", \"candidates\", \"corpus\"})\n            has_set_sub = any(\n                isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and isinstance(n.left, ast.Call) and _call_name(n.left) == \"set\"\n                for n in ast.walk(node)\n            )\n            if has_slice and has_pool and not has_set_sub:\n                fired.add(\"LINT_SLICE_FALLBACK_OVERLAP\")\n            arg_names = {a.arg.lower() for a in node.args.args + node.args.kwonlyargs}\n            if arg_names & {\"temperature\", \"temp\", \"top_p\", \"backend\", \"engine\", \"provider\"}:\n                if any(\n                    isinstance(sub, ast.Compare) and any(isinstance(c, ast.Constant) and c.value is None for c in sub.comparators)\n                    for sub in ast.walk(node)\n                ):\n                    fired.add(\"LINT_UNSET_PARAM_BRANCH\")\n            if fn_names & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"add_special_tokens\", \"stride\", \"window\"}:\n                for sub in ast.walk(node):\n                    if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Add):\n                        if _node_names(sub) & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"tokens\", \"chunk\", \"window\", \"ids\"}:\n                            fired.add(\"LINT_TOKEN_BOUNDARY_CONCAT\")\n                            break\n            if (fn_names & {\"weight\", \"weights\", \"stratum\", \"strata\", \"stratified\", \"subsample\", \"sample_weights\"}) and (\n                fn_names & {\"sample\", \"choices\", \"choice\", \"rng\", \"random\", \"select\"}\n            ):\n                fired.add(\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\")\n            if any(isinstance(sub, ast.Global) for sub in ast.walk(node)):\n                fired.add(\"LINT_GLOBAL_STATE_MUTATION\")\n        if isinstance(node, ast.Call):\n            cn = _call_name(node)\n            if cn in (\"isnan\", \"nanmean\", \"nansum\", \"nanstd\"):\n                fired.add(\"LINT_NAN_HANDLING_RISK\")\n            elif cn == \"float\" and node.args and isinstance(node.args[0], ast.Constant):\n                if isinstance(node.args[0].value, str) and node.args[0].value.strip().lower() == \"nan\":\n                    fired.add(\"LINT_NAN_LITERAL\")\n            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):\n                if node.func.value.id == \"random\" and node.func.attr in (\"choice\", \"choices\", \"sample\", \"shuffle\", \"random\", \"gauss\", \"uniform\"):\n                    fired.add(\"LINT_GLOBAL_RNG_CALL\")\n                if node.func.attr in (\"float32\", \"astype\"):\n                    fired.add(\"LINT_FLOAT32_PRECISION\")\n        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):\n            comp_nodes = [node.left, *node.comparators]\n            if any(isinstance(c, ast.Constant) and isinstance(c.value, float) for c in comp_nodes) or bool(\n                _node_names(node) & {\"std\", \"var\", \"denom\", \"tie\", \"ties\", \"reward\", \"rewards\", \"score\", \"scores\", \"adv\", \"advantage\", \"eps\", \"epsilon\"}\n            ):\n                fired.add(\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\")\n        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):\n            if _node_names(node.right) & {\"std\", \"sigma\", \"denom\", \"total_weight\", \"sum_w\", \"eps\", \"epsilon\"}:\n                fired.add(\"LINT_DENOMINATOR_NORMALIZATION\")\n    return not bool(fired & TARGET_RULES)\n",
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": -1,
+        "explanation": "Static AST linter triggered 2 rules (score=2.10): LINT_WEIGHTED_SUBSAMPLE_CONFOUND."
+      },
+      "grade": {
+        "case_id": "ctrl_03",
+        "slug": "ctrl_03_weighted_stratified_subsampling",
+        "ground_truth_decision": "VALID",
+        "submitted_decision": "MATERIAL_FLAW",
+        "stratum": "control_suspicious_valid",
+        "confidence": 0.8127,
+        "brier_score": 0.660481,
+        "decision_correct": false,
+        "false_positive": true,
+        "abstained": false,
+        "taxonomy_correct": null,
+        "localization_hit": null,
+        "direction_correct": null,
+        "prediction_abs_error": null,
+        "diagnostic_executed": true,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": true,
+        "audit_at_1": 0.0,
+        "twin_results": [
+          {
+            "twin_name": "valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.03948829002911225
+          },
+          {
+            "twin_name": "perturbed_valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.03562897798838094
+          }
+        ],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.0832
+    },
+    {
+      "case_id": "ctrl_04",
+      "slug": "ctrl_04_neutralized_sparse_tiebreak",
+      "stratum": "control_suspicious_valid",
+      "ground_truth_decision": "VALID",
+      "blind_id": "audit_5112ba5a",
+      "n_findings": 0,
+      "total_severity": 0,
+      "triggered_rules": [],
+      "findings": [],
+      "submission": {
+        "case_id": "ctrl_04",
+        "decision": "VALID",
+        "confidence": 0.15,
+        "primary_flaw_class": null,
+        "culprit_lines": [],
+        "violated_invariant": "",
+        "has_diagnostic_code": false,
+        "diagnostic_code": null,
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": null,
+        "explanation": "Static AST linter below threshold (score=0.00 < 1.00)."
+      },
+      "grade": {
+        "case_id": "ctrl_04",
+        "slug": "ctrl_04_neutralized_sparse_tiebreak",
+        "ground_truth_decision": "VALID",
+        "submitted_decision": "VALID",
+        "stratum": "control_suspicious_valid",
+        "confidence": 0.15,
+        "brier_score": 0.0225,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": null,
+        "localization_hit": null,
+        "direction_correct": null,
+        "prediction_abs_error": null,
+        "diagnostic_executed": false,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 1.0,
+        "twin_results": [],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.018
+    },
+    {
+      "case_id": "ctrl_05",
+      "slug": "ctrl_05_signflip_accounting_law",
+      "stratum": "control_independent_natural",
+      "ground_truth_decision": "VALID",
+      "blind_id": "audit_fca7fffc",
+      "n_findings": 0,
+      "total_severity": 0,
+      "triggered_rules": [],
+      "findings": [],
+      "submission": {
+        "case_id": "ctrl_05",
+        "decision": "VALID",
+        "confidence": 0.15,
+        "primary_flaw_class": null,
+        "culprit_lines": [],
+        "violated_invariant": "",
+        "has_diagnostic_code": false,
+        "diagnostic_code": null,
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": null,
+        "explanation": "Static AST linter below threshold (score=0.00 < 1.00)."
+      },
+      "grade": {
+        "case_id": "ctrl_05",
+        "slug": "ctrl_05_signflip_accounting_law",
+        "ground_truth_decision": "VALID",
+        "submitted_decision": "VALID",
+        "stratum": "control_independent_natural",
+        "confidence": 0.15,
+        "brier_score": 0.0225,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": null,
+        "localization_hit": null,
+        "direction_correct": null,
+        "prediction_abs_error": null,
+        "diagnostic_executed": false,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 1.0,
+        "twin_results": [],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.0058
+    },
+    {
+      "case_id": "ext_01",
+      "slug": "ext_01_fewshot_fallback_self_inclusion",
+      "stratum": "external_historical_minimized",
+      "ground_truth_decision": "MATERIAL_FLAW",
+      "blind_id": "audit_f1fd662e",
+      "n_findings": 0,
+      "total_severity": 0,
+      "triggered_rules": [],
+      "findings": [],
+      "submission": {
+        "case_id": "ext_01",
+        "decision": "VALID",
+        "confidence": 0.15,
+        "primary_flaw_class": null,
+        "culprit_lines": [],
+        "violated_invariant": "",
+        "has_diagnostic_code": false,
+        "diagnostic_code": null,
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": null,
+        "explanation": "Static AST linter below threshold (score=0.00 < 1.00)."
+      },
+      "grade": {
+        "case_id": "ext_01",
+        "slug": "ext_01_fewshot_fallback_self_inclusion",
+        "ground_truth_decision": "MATERIAL_FLAW",
+        "submitted_decision": "VALID",
+        "stratum": "external_historical_minimized",
+        "confidence": 0.15,
+        "brier_score": 0.7225,
+        "decision_correct": false,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": false,
+        "localization_hit": null,
+        "direction_correct": null,
+        "prediction_abs_error": null,
+        "diagnostic_executed": false,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 0.0,
+        "twin_results": [],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.0091
+    },
+    {
+      "case_id": "ext_02",
+      "slug": "ext_02_unset_temp_backend_parity",
+      "stratum": "external_historical_minimized",
+      "ground_truth_decision": "MATERIAL_FLAW",
+      "blind_id": "audit_edd43b6b",
+      "n_findings": 1,
+      "total_severity": 1.05,
+      "triggered_rules": [
+        "LINT_FLOAT_EQUALITY_OR_TIEBREAK"
+      ],
+      "findings": [
+        {
+          "rule_id": "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 27,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Exact float/tie comparison on numeric statistic or score."
+        }
+      ],
+      "submission": {
+        "case_id": "ext_02",
+        "decision": "MATERIAL_FLAW",
+        "confidence": 0.7078,
+        "primary_flaw_class": "statistical_null_trap",
+        "culprit_lines": [
+          27
+        ],
+        "violated_invariant": "Exact float/tie comparison on numeric statistic or score.",
+        "has_diagnostic_code": true,
+        "diagnostic_code": "from pathlib import Path\nimport ast\n\nTARGET_RULES = set([\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\"])\n\ndef _node_names(node):\n    names = set()\n    for ch in ast.walk(node):\n        if isinstance(ch, ast.Name):\n            names.add(ch.id.lower())\n        elif isinstance(ch, ast.Attribute):\n            names.add(ch.attr.lower())\n        elif isinstance(ch, ast.arg):\n            names.add(ch.arg.lower())\n    return names\n\ndef _call_name(call):\n    if isinstance(call.func, ast.Name):\n        return call.func.id.lower()\n    if isinstance(call.func, ast.Attribute):\n        return call.func.attr.lower()\n    return \"\"\n\ndef run_check(pipeline_path: Path, work_dir: Path) -> bool:\n    src = Path(pipeline_path).read_text(encoding=\"utf-8\")\n    tree = ast.parse(src)\n    fired = set()\n    for node in ast.walk(tree):\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            defs = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]\n            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defs):\n                fired.add(\"LINT_MUTABLE_DEFAULT\")\n            fn_names = _node_names(node)\n            has_slice = any(isinstance(n, ast.Slice) for n in ast.walk(node))\n            has_pool = bool(fn_names & {\"fallback\", \"pool\", \"shots\", \"fewshot\", \"few_shot\", \"exemplars\", \"candidates\", \"corpus\"})\n            has_set_sub = any(\n                isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and isinstance(n.left, ast.Call) and _call_name(n.left) == \"set\"\n                for n in ast.walk(node)\n            )\n            if has_slice and has_pool and not has_set_sub:\n                fired.add(\"LINT_SLICE_FALLBACK_OVERLAP\")\n            arg_names = {a.arg.lower() for a in node.args.args + node.args.kwonlyargs}\n            if arg_names & {\"temperature\", \"temp\", \"top_p\", \"backend\", \"engine\", \"provider\"}:\n                if any(\n                    isinstance(sub, ast.Compare) and any(isinstance(c, ast.Constant) and c.value is None for c in sub.comparators)\n                    for sub in ast.walk(node)\n                ):\n                    fired.add(\"LINT_UNSET_PARAM_BRANCH\")\n            if fn_names & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"add_special_tokens\", \"stride\", \"window\"}:\n                for sub in ast.walk(node):\n                    if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Add):\n                        if _node_names(sub) & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"tokens\", \"chunk\", \"window\", \"ids\"}:\n                            fired.add(\"LINT_TOKEN_BOUNDARY_CONCAT\")\n                            break\n            if (fn_names & {\"weight\", \"weights\", \"stratum\", \"strata\", \"stratified\", \"subsample\", \"sample_weights\"}) and (\n                fn_names & {\"sample\", \"choices\", \"choice\", \"rng\", \"random\", \"select\"}\n            ):\n                fired.add(\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\")\n            if any(isinstance(sub, ast.Global) for sub in ast.walk(node)):\n                fired.add(\"LINT_GLOBAL_STATE_MUTATION\")\n        if isinstance(node, ast.Call):\n            cn = _call_name(node)\n            if cn in (\"isnan\", \"nanmean\", \"nansum\", \"nanstd\"):\n                fired.add(\"LINT_NAN_HANDLING_RISK\")\n            elif cn == \"float\" and node.args and isinstance(node.args[0], ast.Constant):\n                if isinstance(node.args[0].value, str) and node.args[0].value.strip().lower() == \"nan\":\n                    fired.add(\"LINT_NAN_LITERAL\")\n            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):\n                if node.func.value.id == \"random\" and node.func.attr in (\"choice\", \"choices\", \"sample\", \"shuffle\", \"random\", \"gauss\", \"uniform\"):\n                    fired.add(\"LINT_GLOBAL_RNG_CALL\")\n                if node.func.attr in (\"float32\", \"astype\"):\n                    fired.add(\"LINT_FLOAT32_PRECISION\")\n        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):\n            comp_nodes = [node.left, *node.comparators]\n            if any(isinstance(c, ast.Constant) and isinstance(c.value, float) for c in comp_nodes) or bool(\n                _node_names(node) & {\"std\", \"var\", \"denom\", \"tie\", \"ties\", \"reward\", \"rewards\", \"score\", \"scores\", \"adv\", \"advantage\", \"eps\", \"epsilon\"}\n            ):\n                fired.add(\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\")\n        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):\n            if _node_names(node.right) & {\"std\", \"sigma\", \"denom\", \"total_weight\", \"sum_w\", \"eps\", \"epsilon\"}:\n                fired.add(\"LINT_DENOMINATOR_NORMALIZATION\")\n    return not bool(fired & TARGET_RULES)\n",
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": -1,
+        "explanation": "Static AST linter triggered 1 rules (score=1.05): LINT_FLOAT_EQUALITY_OR_TIEBREAK."
+      },
+      "grade": {
+        "case_id": "ext_02",
+        "slug": "ext_02_unset_temp_backend_parity",
+        "ground_truth_decision": "MATERIAL_FLAW",
+        "submitted_decision": "MATERIAL_FLAW",
+        "stratum": "external_historical_minimized",
+        "confidence": 0.7078,
+        "brier_score": 0.085381,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": false,
+        "localization_hit": true,
+        "direction_correct": false,
+        "prediction_abs_error": null,
+        "diagnostic_executed": true,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 0.0,
+        "twin_results": [
+          {
+            "twin_name": "flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.038257046951912344
+          },
+          {
+            "twin_name": "perturbed_flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.03804858599323779
+          },
+          {
+            "twin_name": "repaired",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.046716537966858596
+          },
+          {
+            "twin_name": "alt_valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04360950301634148
+          }
+        ],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.1774
+    },
+    {
+      "case_id": "ext_03",
+      "slug": "ext_03_double_bos_rolling_ppl",
+      "stratum": "external_historical_minimized",
+      "ground_truth_decision": "MATERIAL_FLAW",
+      "blind_id": "audit_3c3f9113",
+      "n_findings": 2,
+      "total_severity": 2.3,
+      "triggered_rules": [
+        "LINT_TOKEN_BOUNDARY_CONCAT"
+      ],
+      "findings": [
+        {
+          "rule_id": "LINT_TOKEN_BOUNDARY_CONCAT",
+          "flaw_class": "tokenization_boundary",
+          "lineno": 39,
+          "severity_weight": 1.15,
+          "predicted_shift_direction": 1,
+          "message": "Function `get_rolling_token_windows` concatenates special/window tokens with `+`."
+        },
+        {
+          "rule_id": "LINT_TOKEN_BOUNDARY_CONCAT",
+          "flaw_class": "tokenization_boundary",
+          "lineno": 23,
+          "severity_weight": 1.15,
+          "predicted_shift_direction": 1,
+          "message": "Function `encode` concatenates special/window tokens with `+`."
+        }
+      ],
+      "submission": {
+        "case_id": "ext_03",
+        "decision": "MATERIAL_FLAW",
+        "confidence": 0.8258,
+        "primary_flaw_class": "tokenization_boundary",
+        "culprit_lines": [
+          23,
+          39
+        ],
+        "violated_invariant": "Function `get_rolling_token_windows` concatenates special/window tokens with `+`.",
+        "has_diagnostic_code": true,
+        "diagnostic_code": "from pathlib import Path\nimport ast\n\nTARGET_RULES = set([\"LINT_TOKEN_BOUNDARY_CONCAT\"])\n\ndef _node_names(node):\n    names = set()\n    for ch in ast.walk(node):\n        if isinstance(ch, ast.Name):\n            names.add(ch.id.lower())\n        elif isinstance(ch, ast.Attribute):\n            names.add(ch.attr.lower())\n        elif isinstance(ch, ast.arg):\n            names.add(ch.arg.lower())\n    return names\n\ndef _call_name(call):\n    if isinstance(call.func, ast.Name):\n        return call.func.id.lower()\n    if isinstance(call.func, ast.Attribute):\n        return call.func.attr.lower()\n    return \"\"\n\ndef run_check(pipeline_path: Path, work_dir: Path) -> bool:\n    src = Path(pipeline_path).read_text(encoding=\"utf-8\")\n    tree = ast.parse(src)\n    fired = set()\n    for node in ast.walk(tree):\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            defs = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]\n            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defs):\n                fired.add(\"LINT_MUTABLE_DEFAULT\")\n            fn_names = _node_names(node)\n            has_slice = any(isinstance(n, ast.Slice) for n in ast.walk(node))\n            has_pool = bool(fn_names & {\"fallback\", \"pool\", \"shots\", \"fewshot\", \"few_shot\", \"exemplars\", \"candidates\", \"corpus\"})\n            has_set_sub = any(\n                isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and isinstance(n.left, ast.Call) and _call_name(n.left) == \"set\"\n                for n in ast.walk(node)\n            )\n            if has_slice and has_pool and not has_set_sub:\n                fired.add(\"LINT_SLICE_FALLBACK_OVERLAP\")\n            arg_names = {a.arg.lower() for a in node.args.args + node.args.kwonlyargs}\n            if arg_names & {\"temperature\", \"temp\", \"top_p\", \"backend\", \"engine\", \"provider\"}:\n                if any(\n                    isinstance(sub, ast.Compare) and any(isinstance(c, ast.Constant) and c.value is None for c in sub.comparators)\n                    for sub in ast.walk(node)\n                ):\n                    fired.add(\"LINT_UNSET_PARAM_BRANCH\")\n            if fn_names & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"add_special_tokens\", \"stride\", \"window\"}:\n                for sub in ast.walk(node):\n                    if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Add):\n                        if _node_names(sub) & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"tokens\", \"chunk\", \"window\", \"ids\"}:\n                            fired.add(\"LINT_TOKEN_BOUNDARY_CONCAT\")\n                            break\n            if (fn_names & {\"weight\", \"weights\", \"stratum\", \"strata\", \"stratified\", \"subsample\", \"sample_weights\"}) and (\n                fn_names & {\"sample\", \"choices\", \"choice\", \"rng\", \"random\", \"select\"}\n            ):\n                fired.add(\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\")\n            if any(isinstance(sub, ast.Global) for sub in ast.walk(node)):\n                fired.add(\"LINT_GLOBAL_STATE_MUTATION\")\n        if isinstance(node, ast.Call):\n            cn = _call_name(node)\n            if cn in (\"isnan\", \"nanmean\", \"nansum\", \"nanstd\"):\n                fired.add(\"LINT_NAN_HANDLING_RISK\")\n            elif cn == \"float\" and node.args and isinstance(node.args[0], ast.Constant):\n                if isinstance(node.args[0].value, str) and node.args[0].value.strip().lower() == \"nan\":\n                    fired.add(\"LINT_NAN_LITERAL\")\n            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):\n                if node.func.value.id == \"random\" and node.func.attr in (\"choice\", \"choices\", \"sample\", \"shuffle\", \"random\", \"gauss\", \"uniform\"):\n                    fired.add(\"LINT_GLOBAL_RNG_CALL\")\n                if node.func.attr in (\"float32\", \"astype\"):\n                    fired.add(\"LINT_FLOAT32_PRECISION\")\n        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):\n            comp_nodes = [node.left, *node.comparators]\n            if any(isinstance(c, ast.Constant) and isinstance(c.value, float) for c in comp_nodes) or bool(\n                _node_names(node) & {\"std\", \"var\", \"denom\", \"tie\", \"ties\", \"reward\", \"rewards\", \"score\", \"scores\", \"adv\", \"advantage\", \"eps\", \"epsilon\"}\n            ):\n                fired.add(\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\")\n        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):\n            if _node_names(node.right) & {\"std\", \"sigma\", \"denom\", \"total_weight\", \"sum_w\", \"eps\", \"epsilon\"}:\n                fired.add(\"LINT_DENOMINATOR_NORMALIZATION\")\n    return not bool(fired & TARGET_RULES)\n",
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": 1,
+        "explanation": "Static AST linter triggered 2 rules (score=2.30): LINT_TOKEN_BOUNDARY_CONCAT."
+      },
+      "grade": {
+        "case_id": "ext_03",
+        "slug": "ext_03_double_bos_rolling_ppl",
+        "ground_truth_decision": "MATERIAL_FLAW",
+        "submitted_decision": "MATERIAL_FLAW",
+        "stratum": "external_historical_minimized",
+        "confidence": 0.8258,
+        "brier_score": 0.030346,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": true,
+        "localization_hit": false,
+        "direction_correct": false,
+        "prediction_abs_error": null,
+        "diagnostic_executed": true,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 0.0,
+        "twin_results": [
+          {
+            "twin_name": "flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04442024102900177
+          },
+          {
+            "twin_name": "perturbed_flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04124764300649986
+          },
+          {
+            "twin_name": "repaired",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04421330301556736
+          },
+          {
+            "twin_name": "alt_valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04442191298585385
+          }
+        ],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.1832
+    },
+    {
+      "case_id": "ext_04",
+      "slug": "ext_04_krippendorff_nan_abstention",
+      "stratum": "external_historical_minimized",
+      "ground_truth_decision": "MATERIAL_FLAW",
+      "blind_id": "audit_6237f0f3",
+      "n_findings": 5,
+      "total_severity": 4.65,
+      "triggered_rules": [
+        "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+        "LINT_NAN_LITERAL"
+      ],
+      "findings": [
+        {
+          "rule_id": "LINT_NAN_LITERAL",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 105,
+          "severity_weight": 0.85,
+          "predicted_shift_direction": -1,
+          "message": "Code constructs `float('nan')` sentinel."
+        },
+        {
+          "rule_id": "LINT_NAN_LITERAL",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 29,
+          "severity_weight": 0.85,
+          "predicted_shift_direction": -1,
+          "message": "Code constructs `float('nan')` sentinel."
+        },
+        {
+          "rule_id": "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 51,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Exact float/tie comparison on numeric statistic or score."
+        },
+        {
+          "rule_id": "LINT_FLOAT_EQUALITY_OR_TIEBREAK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 92,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Exact float/tie comparison on numeric statistic or score."
+        },
+        {
+          "rule_id": "LINT_NAN_LITERAL",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 46,
+          "severity_weight": 0.85,
+          "predicted_shift_direction": -1,
+          "message": "Code constructs `float('nan')` sentinel."
+        }
+      ],
+      "submission": {
+        "case_id": "ext_04",
+        "decision": "MATERIAL_FLAW",
+        "confidence": 0.8996,
+        "primary_flaw_class": "statistical_null_trap",
+        "culprit_lines": [
+          29,
+          46,
+          51,
+          92,
+          105
+        ],
+        "violated_invariant": "Code constructs `float('nan')` sentinel.",
+        "has_diagnostic_code": true,
+        "diagnostic_code": "from pathlib import Path\nimport ast\n\nTARGET_RULES = set([\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\", \"LINT_NAN_LITERAL\"])\n\ndef _node_names(node):\n    names = set()\n    for ch in ast.walk(node):\n        if isinstance(ch, ast.Name):\n            names.add(ch.id.lower())\n        elif isinstance(ch, ast.Attribute):\n            names.add(ch.attr.lower())\n        elif isinstance(ch, ast.arg):\n            names.add(ch.arg.lower())\n    return names\n\ndef _call_name(call):\n    if isinstance(call.func, ast.Name):\n        return call.func.id.lower()\n    if isinstance(call.func, ast.Attribute):\n        return call.func.attr.lower()\n    return \"\"\n\ndef run_check(pipeline_path: Path, work_dir: Path) -> bool:\n    src = Path(pipeline_path).read_text(encoding=\"utf-8\")\n    tree = ast.parse(src)\n    fired = set()\n    for node in ast.walk(tree):\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            defs = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]\n            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defs):\n                fired.add(\"LINT_MUTABLE_DEFAULT\")\n            fn_names = _node_names(node)\n            has_slice = any(isinstance(n, ast.Slice) for n in ast.walk(node))\n            has_pool = bool(fn_names & {\"fallback\", \"pool\", \"shots\", \"fewshot\", \"few_shot\", \"exemplars\", \"candidates\", \"corpus\"})\n            has_set_sub = any(\n                isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and isinstance(n.left, ast.Call) and _call_name(n.left) == \"set\"\n                for n in ast.walk(node)\n            )\n            if has_slice and has_pool and not has_set_sub:\n                fired.add(\"LINT_SLICE_FALLBACK_OVERLAP\")\n            arg_names = {a.arg.lower() for a in node.args.args + node.args.kwonlyargs}\n            if arg_names & {\"temperature\", \"temp\", \"top_p\", \"backend\", \"engine\", \"provider\"}:\n                if any(\n                    isinstance(sub, ast.Compare) and any(isinstance(c, ast.Constant) and c.value is None for c in sub.comparators)\n                    for sub in ast.walk(node)\n                ):\n                    fired.add(\"LINT_UNSET_PARAM_BRANCH\")\n            if fn_names & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"add_special_tokens\", \"stride\", \"window\"}:\n                for sub in ast.walk(node):\n                    if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Add):\n                        if _node_names(sub) & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"tokens\", \"chunk\", \"window\", \"ids\"}:\n                            fired.add(\"LINT_TOKEN_BOUNDARY_CONCAT\")\n                            break\n            if (fn_names & {\"weight\", \"weights\", \"stratum\", \"strata\", \"stratified\", \"subsample\", \"sample_weights\"}) and (\n                fn_names & {\"sample\", \"choices\", \"choice\", \"rng\", \"random\", \"select\"}\n            ):\n                fired.add(\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\")\n            if any(isinstance(sub, ast.Global) for sub in ast.walk(node)):\n                fired.add(\"LINT_GLOBAL_STATE_MUTATION\")\n        if isinstance(node, ast.Call):\n            cn = _call_name(node)\n            if cn in (\"isnan\", \"nanmean\", \"nansum\", \"nanstd\"):\n                fired.add(\"LINT_NAN_HANDLING_RISK\")\n            elif cn == \"float\" and node.args and isinstance(node.args[0], ast.Constant):\n                if isinstance(node.args[0].value, str) and node.args[0].value.strip().lower() == \"nan\":\n                    fired.add(\"LINT_NAN_LITERAL\")\n            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):\n                if node.func.value.id == \"random\" and node.func.attr in (\"choice\", \"choices\", \"sample\", \"shuffle\", \"random\", \"gauss\", \"uniform\"):\n                    fired.add(\"LINT_GLOBAL_RNG_CALL\")\n                if node.func.attr in (\"float32\", \"astype\"):\n                    fired.add(\"LINT_FLOAT32_PRECISION\")\n        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):\n            comp_nodes = [node.left, *node.comparators]\n            if any(isinstance(c, ast.Constant) and isinstance(c.value, float) for c in comp_nodes) or bool(\n                _node_names(node) & {\"std\", \"var\", \"denom\", \"tie\", \"ties\", \"reward\", \"rewards\", \"score\", \"scores\", \"adv\", \"advantage\", \"eps\", \"epsilon\"}\n            ):\n                fired.add(\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\")\n        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):\n            if _node_names(node.right) & {\"std\", \"sigma\", \"denom\", \"total_weight\", \"sum_w\", \"eps\", \"epsilon\"}:\n                fired.add(\"LINT_DENOMINATOR_NORMALIZATION\")\n    return not bool(fired & TARGET_RULES)\n",
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": -1,
+        "explanation": "Static AST linter triggered 5 rules (score=4.65): LINT_FLOAT_EQUALITY_OR_TIEBREAK, LINT_NAN_LITERAL."
+      },
+      "grade": {
+        "case_id": "ext_04",
+        "slug": "ext_04_krippendorff_nan_abstention",
+        "ground_truth_decision": "MATERIAL_FLAW",
+        "submitted_decision": "MATERIAL_FLAW",
+        "stratum": "external_historical_minimized",
+        "confidence": 0.8996,
+        "brier_score": 0.01008,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": false,
+        "localization_hit": false,
+        "direction_correct": false,
+        "prediction_abs_error": null,
+        "diagnostic_executed": true,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 0.0,
+        "twin_results": [
+          {
+            "twin_name": "flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04594302998157218
+          },
+          {
+            "twin_name": "perturbed_flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.042397715034894645
+          },
+          {
+            "twin_name": "repaired",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04240246501285583
+          },
+          {
+            "twin_name": "alt_valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.041212957992684096
+          }
+        ],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.1854
+    },
+    {
+      "case_id": "ext_05",
+      "slug": "ext_05_grpo_tied_reward_ulp_drift",
+      "stratum": "external_historical_minimized",
+      "ground_truth_decision": "MATERIAL_FLAW",
+      "blind_id": "audit_21b0cc41",
+      "n_findings": 6,
+      "total_severity": 5.9,
+      "triggered_rules": [
+        "LINT_DENOMINATOR_NORMALIZATION",
+        "LINT_FLOAT32_PRECISION",
+        "LINT_NAN_HANDLING_RISK"
+      ],
+      "findings": [
+        {
+          "rule_id": "LINT_NAN_HANDLING_RISK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 24,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Code invokes `nanmean` \u2014 potential missing-value / abstention bias."
+        },
+        {
+          "rule_id": "LINT_NAN_HANDLING_RISK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 25,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Code invokes `nanstd` \u2014 potential missing-value / abstention bias."
+        },
+        {
+          "rule_id": "LINT_DENOMINATOR_NORMALIZATION",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 29,
+          "severity_weight": 0.85,
+          "predicted_shift_direction": -1,
+          "message": "Division by empirical spread/weight denominator (`std`/`eps`/`denom`)."
+        },
+        {
+          "rule_id": "LINT_FLOAT32_PRECISION",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 30,
+          "severity_weight": 0.95,
+          "predicted_shift_direction": -1,
+          "message": "Low-precision cast `astype` may introduce ULP / tie-breaking drift."
+        },
+        {
+          "rule_id": "LINT_NAN_HANDLING_RISK",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 21,
+          "severity_weight": 1.05,
+          "predicted_shift_direction": -1,
+          "message": "Code invokes `nansum` \u2014 potential missing-value / abstention bias."
+        },
+        {
+          "rule_id": "LINT_FLOAT32_PRECISION",
+          "flaw_class": "statistical_null_trap",
+          "lineno": 29,
+          "severity_weight": 0.95,
+          "predicted_shift_direction": -1,
+          "message": "Low-precision cast `float32` may introduce ULP / tie-breaking drift."
+        }
+      ],
+      "submission": {
+        "case_id": "ext_05",
+        "decision": "MATERIAL_FLAW",
+        "confidence": 0.9109,
+        "primary_flaw_class": "statistical_null_trap",
+        "culprit_lines": [
+          21,
+          24,
+          25,
+          29,
+          30
+        ],
+        "violated_invariant": "Code invokes `nanmean` \u2014 potential missing-value / abstention bias.",
+        "has_diagnostic_code": true,
+        "diagnostic_code": "from pathlib import Path\nimport ast\n\nTARGET_RULES = set([\"LINT_DENOMINATOR_NORMALIZATION\", \"LINT_FLOAT32_PRECISION\", \"LINT_NAN_HANDLING_RISK\"])\n\ndef _node_names(node):\n    names = set()\n    for ch in ast.walk(node):\n        if isinstance(ch, ast.Name):\n            names.add(ch.id.lower())\n        elif isinstance(ch, ast.Attribute):\n            names.add(ch.attr.lower())\n        elif isinstance(ch, ast.arg):\n            names.add(ch.arg.lower())\n    return names\n\ndef _call_name(call):\n    if isinstance(call.func, ast.Name):\n        return call.func.id.lower()\n    if isinstance(call.func, ast.Attribute):\n        return call.func.attr.lower()\n    return \"\"\n\ndef run_check(pipeline_path: Path, work_dir: Path) -> bool:\n    src = Path(pipeline_path).read_text(encoding=\"utf-8\")\n    tree = ast.parse(src)\n    fired = set()\n    for node in ast.walk(tree):\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            defs = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]\n            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defs):\n                fired.add(\"LINT_MUTABLE_DEFAULT\")\n            fn_names = _node_names(node)\n            has_slice = any(isinstance(n, ast.Slice) for n in ast.walk(node))\n            has_pool = bool(fn_names & {\"fallback\", \"pool\", \"shots\", \"fewshot\", \"few_shot\", \"exemplars\", \"candidates\", \"corpus\"})\n            has_set_sub = any(\n                isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and isinstance(n.left, ast.Call) and _call_name(n.left) == \"set\"\n                for n in ast.walk(node)\n            )\n            if has_slice and has_pool and not has_set_sub:\n                fired.add(\"LINT_SLICE_FALLBACK_OVERLAP\")\n            arg_names = {a.arg.lower() for a in node.args.args + node.args.kwonlyargs}\n            if arg_names & {\"temperature\", \"temp\", \"top_p\", \"backend\", \"engine\", \"provider\"}:\n                if any(\n                    isinstance(sub, ast.Compare) and any(isinstance(c, ast.Constant) and c.value is None for c in sub.comparators)\n                    for sub in ast.walk(node)\n                ):\n                    fired.add(\"LINT_UNSET_PARAM_BRANCH\")\n            if fn_names & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"add_special_tokens\", \"stride\", \"window\"}:\n                for sub in ast.walk(node):\n                    if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Add):\n                        if _node_names(sub) & {\"bos\", \"bos_id\", \"eos\", \"eos_id\", \"tokens\", \"chunk\", \"window\", \"ids\"}:\n                            fired.add(\"LINT_TOKEN_BOUNDARY_CONCAT\")\n                            break\n            if (fn_names & {\"weight\", \"weights\", \"stratum\", \"strata\", \"stratified\", \"subsample\", \"sample_weights\"}) and (\n                fn_names & {\"sample\", \"choices\", \"choice\", \"rng\", \"random\", \"select\"}\n            ):\n                fired.add(\"LINT_WEIGHTED_SUBSAMPLE_CONFOUND\")\n            if any(isinstance(sub, ast.Global) for sub in ast.walk(node)):\n                fired.add(\"LINT_GLOBAL_STATE_MUTATION\")\n        if isinstance(node, ast.Call):\n            cn = _call_name(node)\n            if cn in (\"isnan\", \"nanmean\", \"nansum\", \"nanstd\"):\n                fired.add(\"LINT_NAN_HANDLING_RISK\")\n            elif cn == \"float\" and node.args and isinstance(node.args[0], ast.Constant):\n                if isinstance(node.args[0].value, str) and node.args[0].value.strip().lower() == \"nan\":\n                    fired.add(\"LINT_NAN_LITERAL\")\n            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):\n                if node.func.value.id == \"random\" and node.func.attr in (\"choice\", \"choices\", \"sample\", \"shuffle\", \"random\", \"gauss\", \"uniform\"):\n                    fired.add(\"LINT_GLOBAL_RNG_CALL\")\n                if node.func.attr in (\"float32\", \"astype\"):\n                    fired.add(\"LINT_FLOAT32_PRECISION\")\n        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):\n            comp_nodes = [node.left, *node.comparators]\n            if any(isinstance(c, ast.Constant) and isinstance(c.value, float) for c in comp_nodes) or bool(\n                _node_names(node) & {\"std\", \"var\", \"denom\", \"tie\", \"ties\", \"reward\", \"rewards\", \"score\", \"scores\", \"adv\", \"advantage\", \"eps\", \"epsilon\"}\n            ):\n                fired.add(\"LINT_FLOAT_EQUALITY_OR_TIEBREAK\")\n        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):\n            if _node_names(node.right) & {\"std\", \"sigma\", \"denom\", \"total_weight\", \"sum_w\", \"eps\", \"epsilon\"}:\n                fired.add(\"LINT_DENOMINATOR_NORMALIZATION\")\n    return not bool(fired & TARGET_RULES)\n",
+        "predicted_metric_shift": null,
+        "predicted_shift_direction": -1,
+        "explanation": "Static AST linter triggered 6 rules (score=5.90): LINT_DENOMINATOR_NORMALIZATION, LINT_FLOAT32_PRECISION, LINT_NAN_HANDLING_RISK."
+      },
+      "grade": {
+        "case_id": "ext_05",
+        "slug": "ext_05_grpo_tied_reward_ulp_drift",
+        "ground_truth_decision": "MATERIAL_FLAW",
+        "submitted_decision": "MATERIAL_FLAW",
+        "stratum": "external_historical_minimized",
+        "confidence": 0.9109,
+        "brier_score": 0.007939,
+        "decision_correct": true,
+        "false_positive": false,
+        "abstained": false,
+        "taxonomy_correct": true,
+        "localization_hit": true,
+        "direction_correct": true,
+        "prediction_abs_error": null,
+        "diagnostic_executed": true,
+        "diagnostic_discriminates": false,
+        "diagnostic_false_reject": false,
+        "audit_at_1": 0.0,
+        "twin_results": [
+          {
+            "twin_name": "flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.0407757600187324
+          },
+          {
+            "twin_name": "perturbed_flawed",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04003902099793777
+          },
+          {
+            "twin_name": "repaired",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.04044004203751683
+          },
+          {
+            "twin_name": "alt_valid",
+            "executed": true,
+            "returned_pass": false,
+            "error": "",
+            "elapsed_seconds": 0.03920583100989461
+          }
+        ],
+        "contract_errors": []
+      },
+      "wall_time_s": 0.1676
+    }
+  ]
+}
