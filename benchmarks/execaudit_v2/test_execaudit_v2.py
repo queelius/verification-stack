@@ -48,23 +48,32 @@ def shm_dir() -> Path:
         shutil.rmtree(base, ignore_errors=True)
 
 
-def test_ten_v2_cases_zero_spoilers_and_exact_twin_verification_under_15s() -> None:
+def test_thirty_v2_cases_zero_spoilers_and_exact_twin_verification_under_25s() -> None:
     case_dirs = discover_v2_cases(CASES_DIR)
-    assert len(case_dirs) == 10
+    assert len(case_dirs) == 30
 
     strata_seen: set[CaseStratum] = set()
     flawed_count = 0
     valid_count = 0
+    ext_repos: set[str] = set()
+    new_ext_repo_counts: dict[str, int] = {}
     for cdir in case_dirs:
         meta = CaseMetaV2.from_json(cdir / "case_meta.json")
         strata_seen.add(meta.stratum)
         if meta.ground_truth_decision == AuditDecision.MATERIAL_FLAW:
             flawed_count += 1
+            ext_repos.add(meta.upstream_repo)
+            idx = int(meta.case_id.split("_")[1])
+            if idx >= 6:
+                new_ext_repo_counts[meta.upstream_repo] = new_ext_repo_counts.get(meta.upstream_repo, 0) + 1
         elif meta.ground_truth_decision == AuditDecision.VALID:
             valid_count += 1
 
-    assert flawed_count == 5
-    assert valid_count == 5
+    assert flawed_count == 15
+    assert valid_count == 15
+    assert len(ext_repos) >= 10, f"Expected >=10 external repos, got {len(ext_repos)}"
+    assert "EleutherAI/lm-evaluation-harness" not in new_ext_repo_counts
+    assert all(cnt <= 2 for cnt in new_ext_repo_counts.values()), f"Repo cap exceeded: {new_ext_repo_counts}"
     assert strata_seen == {
         CaseStratum.EXTERNAL_HISTORICAL_MINIMIZED,
         CaseStratum.CONTROL_MINIMAL_CORRECTED,
@@ -75,7 +84,7 @@ def test_ten_v2_cases_zero_spoilers_and_exact_twin_verification_under_15s() -> N
     t0 = time.perf_counter()
     results = verify_all_v2_cases(CASES_DIR)
     elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, f"v2 verification took {elapsed:.2f}s (must be <15s)"
+    assert elapsed < 25.0, f"v2 verification took {elapsed:.2f}s (must be <25s)"
 
     for res in results:
         assert res.spoiler_violations == [], f"Spoilers in {res.slug}: {res.spoiler_violations}"
@@ -90,9 +99,9 @@ def test_reference_oracle_scores_perfect_youden_j_and_zero_fpr(shm_dir: Path) ->
     grades = [grade_submission(by_id[s.case_id], s, shm_root=shm_dir) for s in ref_subs]
     summary = compute_benchmark_metrics(grades)
 
-    assert summary.n_total == 10
-    assert summary.n_flawed == 5
-    assert summary.n_valid == 5
+    assert summary.n_total == 30
+    assert summary.n_flawed == 15
+    assert summary.n_valid == 15
     assert summary.tpr == 1.0
     assert summary.tnr == 1.0
     assert summary.fpr == 0.0
@@ -175,7 +184,7 @@ def test_runner_cli_verify_all_writes_valid_json(shm_dir: Path) -> None:
     rc = runner_main(["--verify-all", "--output", str(out_json)])
     assert rc == 0
     payload = json.loads(out_json.read_text(encoding="utf-8"))
-    assert payload["n_cases"] == 10
+    assert payload["n_cases"] == 30
     assert payload["all_passed"] is True
     assert payload["oracle_summary"]["youden_j"] == 1.0
     assert payload["oracle_summary"]["fpr"] == 0.0

@@ -1,0 +1,6 @@
+{
+  "n_episodes": 24,
+  "horizon": 16,
+  "kept_step_fraction": 0.507812,
+  "filtered_mean_objective": 1.728762
+}

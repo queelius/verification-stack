@@ -1,0 +1,8 @@
+{
+  "n_samples": 35,
+  "n_folds": 5,
+  "n_permutations": 200,
+  "observed_score": -2.15887429,
+  "max_perm_abs_diff": 4.441e-16,
+  "empirical_p_value": 0.029851
+}

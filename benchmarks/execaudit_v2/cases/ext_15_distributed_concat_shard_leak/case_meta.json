@@ -1,0 +1,19 @@
+{
+  "case_id": "ext_15",
+  "slug": "ext_15_distributed_concat_shard_leak",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "data_split_leakage",
+  "upstream_repo": "huggingface/datasets",
+  "upstream_ref": "https://github.com/huggingface/datasets/pull/8800",
+  "upstream_commit": "60c225fe",
+  "merged_date": "2026-10-21",
+  "violated_invariant": "Concatenating rank-partitioned iterable streams must preserve disjoint per-rank sharding so each sample is processed by exactly one worker rank.",
+  "culprit_lines": [
+    42
+  ],
+  "metric_key": "sum_rank_eval_samples",
+  "observed_metric": 480.0,
+  "repaired_metric": 120.0,
+  "expected_shift_sign": -1
+}

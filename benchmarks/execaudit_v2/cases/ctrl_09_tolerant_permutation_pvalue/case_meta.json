@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_09",
+  "slug": "ctrl_09_tolerant_permutation_pvalue",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "scikit-learn/scikit-learn",
+  "upstream_ref": "https://github.com/scikit-learn/scikit-learn/pull/35773 (post-fix counterpart)",
+  "upstream_commit": "4288ad56",
+  "merged_date": "2026-12-18",
+  "violated_invariant": "NONE (valid: permutation p-value applies relative float tie tolerance around observed score)",
+  "culprit_lines": [],
+  "metric_key": "permutation_p_value",
+  "observed_metric": 1.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

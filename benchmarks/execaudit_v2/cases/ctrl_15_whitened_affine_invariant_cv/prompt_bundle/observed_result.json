@@ -1,0 +1,6 @@
+{
+  "n_samples": 96,
+  "base_cv_accuracy": 0.947917,
+  "rescaled_cv_accuracy": 0.947917,
+  "affine_rescale_drift_pp": 0.0
+}

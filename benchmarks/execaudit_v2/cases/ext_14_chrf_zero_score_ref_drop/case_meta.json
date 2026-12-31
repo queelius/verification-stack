@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_14",
+  "slug": "ext_14_chrf_zero_score_ref_drop",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "baseline_metric_confound",
+  "upstream_repo": "Lightning-AI/torchmetrics",
+  "upstream_ref": "https://github.com/Lightning-AI/torchmetrics/pull/3481",
+  "upstream_commit": "d6c8aa5b",
+  "merged_date": "2026-09-08",
+  "violated_invariant": "Corpus chrF aggregation must include reference n-gram counts of zero-scoring sentences in the recall denominator and preserve monotonicity.",
+  "culprit_lines": [
+    53,
+    59
+  ],
+  "metric_key": "corpus_chrf_score",
+  "observed_metric": 0.945869,
+  "repaired_metric": 0.42233,
+  "expected_shift_sign": -1
+}

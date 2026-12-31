@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_09",
+  "slug": "ext_09_trailing_space_bpb_byte_denom",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "tokenization_boundary",
+  "upstream_repo": "huggingface/lighteval",
+  "upstream_ref": "https://github.com/huggingface/lighteval/pull/1264",
+  "upstream_commit": "95ad3bcb",
+  "merged_date": "2026-06-23",
+  "violated_invariant": "Answer-only bits-per-byte must compute continuation NLL and UTF-8 byte denominator over the exact same scored string.",
+  "culprit_lines": [
+    42,
+    45
+  ],
+  "metric_key": "mean_answer_bpb",
+  "observed_metric": 2.218144,
+  "repaired_metric": 0.649213,
+  "expected_shift_sign": -1
+}

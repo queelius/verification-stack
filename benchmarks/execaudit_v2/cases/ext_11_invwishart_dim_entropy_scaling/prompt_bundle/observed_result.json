@@ -1,0 +1,10 @@
+{
+  "n_configs": 4,
+  "mean_differential_entropy": 0.113721,
+  "per_config_entropy": {
+    "dim_2_df_7": 0.723075,
+    "dim_3_df_9": 1.152651,
+    "dim_4_df_11": 0.422019,
+    "dim_5_df_13": -1.842859
+  }
+}

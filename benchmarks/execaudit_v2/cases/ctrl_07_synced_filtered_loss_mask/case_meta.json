@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_07",
+  "slug": "ctrl_07_synced_filtered_loss_mask",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "verl-project/verl",
+  "upstream_ref": "https://github.com/verl-project/verl/pull/9007 (post-fix counterpart)",
+  "upstream_commit": "16b9826e",
+  "merged_date": "2026-12-09",
+  "violated_invariant": "NONE (valid: filtered trajectory step mask synchronizes numerator and denominator masks)",
+  "culprit_lines": [],
+  "metric_key": "filtered_mean_objective",
+  "observed_metric": 1.728762,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

@@ -1,0 +1,6 @@
+{
+  "n_packs": 32,
+  "tokens_per_pack": 8,
+  "packed_target_acc": 1.0,
+  "mean_signed_margin": 2.999863
+}

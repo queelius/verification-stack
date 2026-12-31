@@ -1,0 +1,6 @@
+{
+  "n_seqs": 24,
+  "seq_len": 16,
+  "kept_token_frac": 0.458333,
+  "agg_token_mean_loss": 1.02905
+}

@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_06",
+  "slug": "ctrl_06_block_diagonal_packed_attention",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "huggingface/trl",
+  "upstream_ref": "https://github.com/huggingface/trl/pull/9004 (post-fix counterpart)",
+  "upstream_commit": "ab526248",
+  "merged_date": "2026-12-16",
+  "violated_invariant": "NONE (valid: concatenated clinical note attention enforces exact segment_offsets isolation)",
+  "culprit_lines": [],
+  "metric_key": "second_note_accuracy",
+  "observed_metric": 1.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

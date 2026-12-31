@@ -1,0 +1,8 @@
+{
+  "n_tasks": 500,
+  "k_candidates": 12,
+  "gaussian_null_ter": 0.990307,
+  "asymmetric_bulk_rho": 0.504922,
+  "asymmetric_survivor_premium_sd": 0.519371,
+  "asymmetric_ter": 0.633474
+}

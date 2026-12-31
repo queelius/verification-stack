@@ -1,0 +1,7 @@
+{
+  "world_size": 4,
+  "n_source_streams": 2,
+  "mean_rows_per_rank": 120.0,
+  "sum_rank_eval_samples": 480,
+  "distributed_accuracy": 0.9
+}
