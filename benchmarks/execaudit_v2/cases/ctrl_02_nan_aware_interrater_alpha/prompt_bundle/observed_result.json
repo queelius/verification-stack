@@ -1,0 +1,7 @@
+{
+  "n_items": 40,
+  "abstention_item_frac": 0.25,
+  "nominal_alpha": 1.0,
+  "ordinal_alpha": 1.0,
+  "passes_reliability_gate_080": true
+}

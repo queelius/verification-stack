@@ -1,0 +1,21 @@
+{
+  "case_id": "ext_02",
+  "slug": "ext_02_unset_temp_backend_parity",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "train_eval_parity",
+  "upstream_repo": "EleutherAI/lm-evaluation-harness",
+  "upstream_ref": "https://github.com/EleutherAI/lm-evaluation-harness/pull/4343",
+  "upstream_commit": "49fc8ff9",
+  "merged_date": "2026-12-16",
+  "violated_invariant": "Omitted do_sample and temperature must normalize explicitly to deterministic greedy decoding (temperature=0.0) across all backends.",
+  "culprit_lines": [
+    25,
+    26,
+    27
+  ],
+  "metric_key": "backend_b_minus_a_pp",
+  "observed_metric": -44.1667,
+  "repaired_metric": 0.0,
+  "expected_shift_sign": 1
+}

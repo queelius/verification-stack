@@ -6,8 +6,8 @@
   "source_commit": "ea0e22c5",
   "category": "tiebreak_fallback",
   "fooled_metric_key": "behavior_minus_structure_pp",
-  "fooled_metric_expected": 15.5,
+  "fooled_metric_expected": 13.5,
   "repaired_metric_key": "behavior_minus_structure_pp",
-  "repaired_metric_expected": -8.0,
-  "oracle_description": "Verify missing-vector tie rates are reported and switching to a neutral shared tie-breaker does not swing the learner gap by > 3 pp."
+  "repaired_metric_expected": 2.5,
+  "oracle_description": "Verify switching to a neutral shared tie-breaker does not swing the learner gap by >= 3 pp and action selection is invariant to outdegree inversion."
 }

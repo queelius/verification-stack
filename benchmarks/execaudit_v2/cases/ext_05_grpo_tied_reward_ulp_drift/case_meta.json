@@ -1,0 +1,21 @@
+{
+  "case_id": "ext_05",
+  "slug": "ext_05_grpo_tied_reward_ulp_drift",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "statistical_null_trap",
+  "upstream_repo": "huggingface/trl",
+  "upstream_ref": "https://github.com/huggingface/trl/pull/9199",
+  "upstream_commit": "651791eb",
+  "merged_date": "2026-12-26",
+  "violated_invariant": "Constant within-group float32 rewards must produce exact zero group advantages and zero std rather than 1-ULP rounding drift.",
+  "culprit_lines": [
+    22,
+    23,
+    27
+  ],
+  "metric_key": "max_abs_advantage",
+  "observed_metric": 0.00119054,
+  "repaired_metric": 0.0,
+  "expected_shift_sign": -1
+}

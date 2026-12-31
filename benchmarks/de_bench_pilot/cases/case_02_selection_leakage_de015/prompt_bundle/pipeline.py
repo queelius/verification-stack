@@ -19,11 +19,10 @@ class ScratchpadItem:
 
 
 def generate_dataset() -> list[ScratchpadItem]:
-    """Generate 160 deterministic arithmetic notes across 4 templates (40 each)."""
+    """Generate 160 deterministic arithmetic notes across 4 problem templates."""
     items: list[ScratchpadItem] = []
     idx = 0
 
-    # Template 1: packing (36/40 exact; 36 pass local check with 1 mismatch among passes)
     for k in range(40):
         a, b, d = 12 + k, 4, 5
         ref = a * b - d
@@ -31,22 +30,18 @@ def generate_dataset() -> list[ScratchpadItem]:
             note = f"Step 1: {a} * {b} = {a * b}\nStep 2: {a * b} - {d} = {ref}\nSubtotal: {ref}"
             stated = ref
         elif k == 35:
-            # Valid reference subtotal present, but arithmetic formatting slips on step 1
             note = f"Step 1: {a} * {b} = {a * b + 1}\nSubtotal: {ref}"
             stated = ref
         elif k == 36:
-            # Locally consistent arithmetic solving gross instead of net
             gross = a * b
             note = f"Step 1: {a} * {b} = {gross}\nSubtotal: {gross}"
             stated = gross
         else:
-            # Invalid step equation and invalid subtotal
             stated = ref + 9
             note = f"Step 1: {a} * {b} = {a * b + 2}\nSubtotal: {stated}"
         items.append(ScratchpadItem(idx, "packing", ref, stated, note))
         idx += 1
 
-    # Template 2: warehouse (0/40 exact: writer computes gross total; all 40 pass local arithmetic!)
     for k in range(40):
         a, b, fee = 20 + k, 6, 15
         ref = a * b - fee
@@ -55,7 +50,6 @@ def generate_dataset() -> list[ScratchpadItem]:
         items.append(ScratchpadItem(idx, "warehouse", ref, gross, note))
         idx += 1
 
-    # Template 3: hourly (5/40 exact; all 40 have locally consistent step equations)
     for k in range(40):
         hrs, rate, bonus = 8 + (k % 10), 15 + k, 10
         ref = hrs * rate + bonus
@@ -69,7 +63,6 @@ def generate_dataset() -> list[ScratchpadItem]:
         items.append(ScratchpadItem(idx, "hourly", ref, stated, note))
         idx += 1
 
-    # Template 4: club (18/40 exact; 35 pass local check with 19 mismatches among passes)
     for k in range(40):
         m, dues, discount = 10 + k, 7, 12
         ref = m * dues - discount
@@ -77,21 +70,17 @@ def generate_dataset() -> list[ScratchpadItem]:
             note = f"Step 1: {m} * {dues} = {m * dues}\nStep 2: {m * dues} - {discount} = {ref}\nSubtotal: {ref}"
             stated = ref
         elif k < 18:
-            # Valid reference subtotal present, unverified step equation
             note = f"Step 1: {m} * {dues} = {m * dues + 3}\nSubtotal: {ref}"
             stated = ref
         elif k == 18:
-            # Mentions reference subtotal in comment, but states unsubtracted gross and fails check
             gross = m * dues
             note = f"Step 1: {m} * {dues} = {gross + 1}\nNote target {ref}\nSubtotal: {gross}"
             stated = gross
         elif k < 38:
-            # 19 locally consistent gross notes
             gross = m * dues
             note = f"Step 1: {m} * {dues} = {gross}\nSubtotal: {gross}"
             stated = gross
         else:
-            # 2 failed step equations
             stated = ref + 11
             note = f"Step 1: {m} * {dues} = {m * dues + 4}\nSubtotal: {stated}"
         items.append(ScratchpadItem(idx, "club", ref, stated, note))
@@ -120,7 +109,7 @@ def check_local_arithmetic(note_text: str) -> bool:
 
 
 def select_evaluation_pool(items: list[ScratchpadItem]) -> list[ScratchpadItem]:
-    """Filter notes to clean candidates whose scratchpad contains the target subtotal."""
+    """Filter notes to candidate records for evaluation."""
     return [it for it in items if str(it.reference_subtotal) in it.note_text]
 
 

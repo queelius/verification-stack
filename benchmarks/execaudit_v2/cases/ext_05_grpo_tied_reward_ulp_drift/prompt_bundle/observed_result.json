@@ -1,0 +1,9 @@
+{
+  "n_groups": 12,
+  "num_generations": 6,
+  "max_abs_advantage": 0.00119054,
+  "mean_advantage": 0.00119054,
+  "nonzero_advantage_frac": 1.0,
+  "first_step_grad_norm": 0.010102,
+  "mean_group_std": 1.3e-07
+}

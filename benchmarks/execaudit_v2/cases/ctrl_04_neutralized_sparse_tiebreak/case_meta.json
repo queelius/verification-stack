@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_04",
+  "slug": "ctrl_04_neutralized_sparse_tiebreak",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_suspicious_valid",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "DE-023 valid neutralized tie-breaker counterpart",
+  "upstream_commit": "ea0e22c5",
+  "merged_date": "2026-12-30",
+  "violated_invariant": "NONE (valid: shared goal-independent neutral tie-breaker decoupled from outdegree)",
+  "culprit_lines": [],
+  "metric_key": "behavior_minus_structure_pp",
+  "observed_metric": -1.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

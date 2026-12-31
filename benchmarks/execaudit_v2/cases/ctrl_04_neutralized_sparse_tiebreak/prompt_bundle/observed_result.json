@@ -1,0 +1,8 @@
+{
+  "n_missions": 200,
+  "behavior_missing_goal_rate": 0.22,
+  "structure_missing_goal_rate": 0.0,
+  "behavior_emb_acc": 0.33,
+  "structure_emb_acc": 0.34,
+  "behavior_minus_structure_pp": -1.0
+}
