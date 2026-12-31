@@ -2,7 +2,7 @@
   "benchmark": "ExecAudit-Bench v2",
   "evaluator": "Static AST/Heuristic Methodology Linter (M_lint)",
   "modality": "M_lint",
-  "generated_at_utc": "2026-12-31T10:17:27.888016+00:00",
+  "generated_at_utc": "2026-12-31T10:22:05.317785+00:00",
   "threshold": 1.0,
   "cost_eur": 0.0,
   "benchmark_metrics": {
@@ -57,7 +57,7 @@
       "mean_audit_at_1": 0.0
     }
   },
-  "total_wall_time_s": 0.9319,
+  "total_wall_time_s": 1.0337,
   "runs": [
     {
       "case_id": "ctrl_01",
@@ -104,7 +104,7 @@
         "twin_results": [],
         "contract_errors": []
       },
-      "wall_time_s": 0.0132
+      "wall_time_s": 0.0165
     },
     {
       "case_id": "ctrl_02",
@@ -205,19 +205,19 @@
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.0387376649887301
+            "elapsed_seconds": 0.047284786007367074
           },
           {
             "twin_name": "perturbed_valid",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.039011668995954096
+            "elapsed_seconds": 0.04582258401205763
           }
         ],
         "contract_errors": []
       },
-      "wall_time_s": 0.089
+      "wall_time_s": 0.1045
     },
     {
       "case_id": "ctrl_03",
@@ -289,19 +289,19 @@
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.03948829002911225
+            "elapsed_seconds": 0.044848949008155614
           },
           {
             "twin_name": "perturbed_valid",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.03562897798838094
+            "elapsed_seconds": 0.0439845270011574
           }
         ],
         "contract_errors": []
       },
-      "wall_time_s": 0.0832
+      "wall_time_s": 0.102
     },
     {
       "case_id": "ctrl_04",
@@ -348,7 +348,7 @@
         "twin_results": [],
         "contract_errors": []
       },
-      "wall_time_s": 0.018
+      "wall_time_s": 0.0219
     },
     {
       "case_id": "ctrl_05",
@@ -395,7 +395,7 @@
         "twin_results": [],
         "contract_errors": []
       },
-      "wall_time_s": 0.0058
+      "wall_time_s": 0.0067
     },
     {
       "case_id": "ext_01",
@@ -442,7 +442,7 @@
         "twin_results": [],
         "contract_errors": []
       },
-      "wall_time_s": 0.0091
+      "wall_time_s": 0.0106
     },
     {
       "case_id": "ext_02",
@@ -505,33 +505,33 @@
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.038257046951912344
+            "elapsed_seconds": 0.044727451051585376
           },
           {
             "twin_name": "perturbed_flawed",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.03804858599323779
+            "elapsed_seconds": 0.045661291980650276
           },
           {
             "twin_name": "repaired",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.046716537966858596
+            "elapsed_seconds": 0.04582249402301386
           },
           {
             "twin_name": "alt_valid",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04360950301634148
+            "elapsed_seconds": 0.04457023600116372
           }
         ],
         "contract_errors": []
       },
-      "wall_time_s": 0.1774
+      "wall_time_s": 0.1919
     },
     {
       "case_id": "ext_03",
@@ -603,33 +603,33 @@
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04442024102900177
+            "elapsed_seconds": 0.044405166001524776
           },
           {
             "twin_name": "perturbed_flawed",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04124764300649986
+            "elapsed_seconds": 0.04396691400324926
           },
           {
             "twin_name": "repaired",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04421330301556736
+            "elapsed_seconds": 0.04581153398612514
           },
           {
             "twin_name": "alt_valid",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04442191298585385
+            "elapsed_seconds": 0.046611775003839284
           }
         ],
         "contract_errors": []
       },
-      "wall_time_s": 0.1832
+      "wall_time_s": 0.1957
     },
     {
       "case_id": "ext_04",
@@ -729,33 +729,33 @@
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04594302998157218
+            "elapsed_seconds": 0.045101392024662346
           },
           {
             "twin_name": "perturbed_flawed",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.042397715034894645
+            "elapsed_seconds": 0.04767120099859312
           },
           {
             "twin_name": "repaired",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04240246501285583
+            "elapsed_seconds": 0.04630549903959036
           },
           {
             "twin_name": "alt_valid",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.041212957992684096
+            "elapsed_seconds": 0.04620304796844721
           }
         ],
         "contract_errors": []
       },
-      "wall_time_s": 0.1854
+      "wall_time_s": 0.1969
     },
     {
       "case_id": "ext_05",
@@ -864,33 +864,33 @@
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.0407757600187324
+            "elapsed_seconds": 0.04091430897824466
           },
           {
             "twin_name": "perturbed_flawed",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04003902099793777
+            "elapsed_seconds": 0.04717650299426168
           },
           {
             "twin_name": "repaired",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.04044004203751683
+            "elapsed_seconds": 0.04695366497617215
           },
           {
             "twin_name": "alt_valid",
             "executed": true,
             "returned_pass": false,
             "error": "",
-            "elapsed_seconds": 0.03920583100989461
+            "elapsed_seconds": 0.0441231660079211
           }
         ],
         "contract_errors": []
       },
-      "wall_time_s": 0.1676
+      "wall_time_s": 0.187
     }
   ]
 }

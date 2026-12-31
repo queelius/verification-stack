@@ -22,8 +22,10 @@ from benchmarks.execaudit_v2.eval_api import (
     HeaderAdaptivePacer,
     JsonlCheckpointStore,
     MistralApiClient,
+    SandboxEnvironmentError,
     UnauthorizedProviderError,
     build_multimodel_baseline_report,
+    ensure_grader_sandbox_ready,
     evaluate_mistral_api_matrix,
     resolve_mistral_model_spec,
     validate_authorized_provider,
@@ -304,3 +306,10 @@ def test_end_to_end_mocked_api_checkpoint_resume_and_multimodel_assembly(shm_dir
     assert mm["spend_policy"]["kaggle_spend_usd"] == 0.0
     assert "| `M_lint` |" in mm_md.read_text(encoding="utf-8")
     assert "AuditDecision." not in mm_md.read_text(encoding="utf-8")
+
+
+def test_sandbox_preflight_requires_numpy_in_isolated_interpreter() -> None:
+    ensure_grader_sandbox_ready()
+    with pytest.raises(SandboxEnvironmentError, match="numpy"):
+        ensure_grader_sandbox_ready("/bin/false")
+

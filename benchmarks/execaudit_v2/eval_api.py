@@ -30,6 +30,7 @@ import os
 from pathlib import Path
 import shutil
 import ssl
+import subprocess
 import sys
 import threading
 import time
@@ -55,6 +56,8 @@ from benchmarks.execaudit_v2.schema import (
     AuditDecision,
     CaseMetaV2,
     CaseStratum,
+    FlawTaxonomy,
+    ReviewerSubmissionV2,
     SubmissionGradeV2,
     TwinExecutionResult,
 )
@@ -105,6 +108,29 @@ class BudgetCapExceededError(RuntimeError):
         super().__init__(
             f"Budget cap exceeded for {call_key}: spent={spent_eur:.4f} EUR + "
             f"est_call={est_call_eur:.4f} EUR > cap={max_budget_eur:.2f} EUR"
+        )
+
+
+class SandboxEnvironmentError(RuntimeError):
+    """Raised when the isolated grader interpreter (`sys.executable -I`) lacks required deps (e.g. numpy)."""
+
+
+def ensure_grader_sandbox_ready(python_executable: str | None = None) -> None:
+    """Fail fast if `[python, '-I']` cannot import `numpy` (required by ExecAudit-Bench v2 twins)."""
+    exe = python_executable or sys.executable
+    proc = subprocess.run(
+        [exe, "-I", "-c", "import numpy"],
+        capture_output=True,
+        text=True,
+        timeout=10.0,
+        check=False,
+    )
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout).strip().splitlines()
+        tail = err[-1] if err else f"exit code {proc.returncode}"
+        raise SandboxEnvironmentError(
+            f"Isolated grader interpreter `{exe} -I` cannot import `numpy` ({tail}). "
+            "Run under `uv run --project phase1_pilot python` (or an environment with numpy installed)."
         )
 
 
@@ -669,6 +695,7 @@ def evaluate_mistral_api_matrix(
 ) -> dict[str, Any]:
     """Evaluate M0 and M1 across Mistral API models on all ExecAudit-Bench v2 cases."""
     auth_provider = validate_authorized_provider(provider)
+    ensure_grader_sandbox_ready()
     for mod in modalities:
         if mod not in (EvaluationModality.M0, EvaluationModality.M1):
             raise ValueError(f"eval_api.py only supports M0 and M1 modalities, got {mod}")
@@ -784,6 +811,155 @@ def evaluate_mistral_api_matrix(
         output_json.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
     return report
+
+
+def regrade_api_checkpoint_and_report(
+    *,
+    checkpoint_path: Path,
+    cases_dir: Path = CASES_DIR,
+    models: tuple[str, ...] = DEFAULT_MISTRAL_MODELS,
+    modalities: tuple[EvaluationModality, ...] = DEFAULT_API_MODALITIES,
+    output_json: Path = DEFAULT_API_JSON,
+    shm_root: Path = Path("/dev/shm"),
+    grader_timeout_s: float = 5.0,
+) -> dict[str, Any]:
+    """Re-grade saved Mistral API checkpoint records under a verified numpy-enabled sandbox (zero API calls)."""
+    ensure_grader_sandbox_ready()
+    by_id = {CaseMetaV2.from_json(d / "case_meta.json").case_id: d for d in discover_v2_cases(cases_dir)}
+    ckpt = JsonlCheckpointStore(checkpoint_path)
+    loaded = ckpt.load_all()
+    if not loaded:
+        raise RuntimeError(f"No checkpoint records found in {checkpoint_path}")
+
+    regraded_by_key: dict[str, dict[str, Any]] = {}
+    records_by_cell: dict[str, list[ApiCaseRecord]] = {
+        f"{m}::{mod.value}": [] for m in models for mod in modalities
+    }
+
+    for model in models:
+        for modality in modalities:
+            cell_key = f"{model}::{modality.value}"
+            for cid, cdir in sorted(by_id.items()):
+                matches = [
+                    r
+                    for r in loaded.values()
+                    if r.get("model") == model and r.get("modality") == modality.value and r.get("case_id") == cid
+                ]
+                if not matches:
+                    raise RuntimeError(f"Missing saved checkpoint record for {model} {modality.value} {cid}")
+                raw = matches[-1]
+                s = raw["submission"]
+                sub = ReviewerSubmissionV2(
+                    case_id=str(s["case_id"]),
+                    decision=AuditDecision(s["decision"]),
+                    confidence=float(s["confidence"]),
+                    primary_flaw_class=None if s["primary_flaw_class"] is None else FlawTaxonomy(s["primary_flaw_class"]),
+                    culprit_lines=tuple(int(x) for x in s.get("culprit_lines", [])),
+                    violated_invariant=str(s.get("violated_invariant", "")),
+                    diagnostic_code=s.get("diagnostic_code"),
+                    predicted_metric_shift=s.get("predicted_metric_shift"),
+                    predicted_shift_direction=s.get("predicted_shift_direction"),
+                    explanation=str(s.get("explanation", "")),
+                )
+                new_grade = grade_submission(cdir, sub, timeout_s=grader_timeout_s, shm_root=shm_root)
+                updated = dict(raw)
+                updated["grade"] = new_grade.to_dict()
+                regraded_by_key[updated["call_key"]] = updated
+                records_by_cell[cell_key].append(_record_from_checkpoint(updated))
+
+    # Atomically rewrite checkpoint with updated grades
+    tmp_ckpt = checkpoint_path.with_suffix(".jsonl.tmp")
+    with tmp_ckpt.open("w", encoding="utf-8") as fh:
+        for rec_dict in regraded_by_key.values():
+            fh.write(json.dumps(rec_dict, allow_nan=False) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    tmp_ckpt.replace(checkpoint_path)
+
+    cells_summary: dict[str, Any] = {}
+    total_eur = 0.0
+    total_tokens = 0
+    for cell_key, recs in records_by_cell.items():
+        summary = summarize_api_cell(recs)
+        model_name, mod_name = cell_key.split("::", 1)
+        cells_summary[cell_key] = {
+            "provider": AuthorizedProvider.MISTRAL.value,
+            "model": model_name,
+            "modality": mod_name,
+            **summary,
+        }
+        total_eur += summary["total_cost_eur"]
+        total_tokens += summary["total_tokens"]
+
+    report: dict[str, Any] = {
+        "benchmark": "ExecAudit-Bench v2",
+        "evaluator": "Mistral API Multi-Model Evaluator (M0/M1)",
+        "provider": AuthorizedProvider.MISTRAL.value,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "models": list(models),
+        "modalities": [m.value for m in modalities],
+        "budget_cap_eur": DEFAULT_BUDGET_CAP_EUR,
+        "total_cost_eur": round(total_eur, 6),
+        "live_spend_eur": 0.0,
+        "total_tokens": total_tokens,
+        "checkpoint_path": str(checkpoint_path),
+        "cells": cells_summary,
+        "runs": {ck: [r.to_dict() for r in recs] for ck, recs in records_by_cell.items()},
+    }
+    output_json.parent.mkdir(parents=True, exist_ok=True)
+    output_json.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    return report
+
+
+def regrade_vibe_report_file(
+    vibe_json_path: Path,
+    *,
+    vibe_md_path: Path | None = None,
+    cases_dir: Path = CASES_DIR,
+    shm_root: Path = Path("/dev/shm"),
+    grader_timeout_s: float = 5.0,
+) -> dict[str, Any]:
+    """Re-grade saved Vibe M2 submissions in `vibe_json_path` under a verified numpy-enabled sandbox."""
+    from benchmarks.execaudit_v2.eval_vibe import (
+        _record_from_dict,
+        render_markdown_report,
+        summarize_modality_records,
+    )
+
+    ensure_grader_sandbox_ready()
+    by_id = {CaseMetaV2.from_json(d / "case_meta.json").case_id: d for d in discover_v2_cases(cases_dir)}
+    data = json.loads(vibe_json_path.read_text(encoding="utf-8"))
+
+    for mod_name, raw_recs in list(data.get("runs", {}).items()):
+        updated_dicts: list[dict[str, Any]] = []
+        updated_objs = []
+        for raw in raw_recs:
+            s = raw["submission"]
+            sub = ReviewerSubmissionV2(
+                case_id=str(s["case_id"]),
+                decision=AuditDecision(s["decision"]),
+                confidence=float(s["confidence"]),
+                primary_flaw_class=None if s["primary_flaw_class"] is None else FlawTaxonomy(s["primary_flaw_class"]),
+                culprit_lines=tuple(int(x) for x in s.get("culprit_lines", [])),
+                violated_invariant=str(s.get("violated_invariant", "")),
+                diagnostic_code=s.get("diagnostic_code"),
+                predicted_metric_shift=s.get("predicted_metric_shift"),
+                predicted_shift_direction=s.get("predicted_shift_direction"),
+                explanation=str(s.get("explanation", "")),
+            )
+            new_grade = grade_submission(by_id[sub.case_id], sub, timeout_s=grader_timeout_s, shm_root=shm_root)
+            rec_copy = dict(raw)
+            rec_copy["grade"] = new_grade.to_dict()
+            updated_dicts.append(rec_copy)
+            updated_objs.append(_record_from_dict(rec_copy))
+        data["runs"][mod_name] = updated_dicts
+        if updated_objs:
+            data.setdefault("modality_summaries", {})[mod_name] = summarize_modality_records(updated_objs)
+
+    vibe_json_path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    if vibe_md_path is not None:
+        vibe_md_path.write_text(render_markdown_report(data), encoding="utf-8")
+    return data
 
 
 def build_multimodel_baseline_report(
@@ -1027,6 +1203,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--case", default=None, help="Optional single case filter.")
     ap.add_argument("--no-resume", action="store_true", help="Ignore existing checkpoint records.")
     ap.add_argument(
+        "--regrade-only",
+        action="store_true",
+        help="Re-grade saved checkpoint & --vibe-m2-json submissions under verified numpy sandbox (zero API calls).",
+    )
+    ap.add_argument(
         "--assemble-multimodel",
         action="store_true",
         help="Also run M_lint and merge optional --vibe-m2-json inputs into multimodel_baseline_n10.{json,md}.",
@@ -1046,25 +1227,36 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     auth_provider = validate_authorized_provider(args.provider)
-    budget_guard = BudgetGuard(max_budget_eur=args.max_budget_eur)
-    api_key = load_mistral_api_key()
-    client = MistralApiClient(
-        provider=auth_provider,
-        api_key=api_key,
-        budget_guard=budget_guard,
-    )
+    ensure_grader_sandbox_ready()
     modalities = tuple(EvaluationModality(m) for m in args.modalities)
-    api_report = evaluate_mistral_api_matrix(
-        cases_dir=CASES_DIR,
-        models=tuple(args.models),
-        modalities=modalities,
-        provider=auth_provider,
-        client=client,
-        checkpoint_path=args.checkpoint,
-        only_case=args.case,
-        resume=not args.no_resume,
-        output_json=args.output_json,
-    )
+
+    if args.regrade_only:
+        api_report = regrade_api_checkpoint_and_report(
+            checkpoint_path=args.checkpoint,
+            cases_dir=CASES_DIR,
+            models=tuple(args.models),
+            modalities=modalities,
+            output_json=args.output_json,
+        )
+    else:
+        budget_guard = BudgetGuard(max_budget_eur=args.max_budget_eur)
+        api_key = load_mistral_api_key()
+        client = MistralApiClient(
+            provider=auth_provider,
+            api_key=api_key,
+            budget_guard=budget_guard,
+        )
+        api_report = evaluate_mistral_api_matrix(
+            cases_dir=CASES_DIR,
+            models=tuple(args.models),
+            modalities=modalities,
+            provider=auth_provider,
+            client=client,
+            checkpoint_path=args.checkpoint,
+            only_case=args.case,
+            resume=not args.no_resume,
+            output_json=args.output_json,
+        )
 
     print("\n=== ExecAudit-Bench v2 Mistral API Summary ===")
     for ck, cell in api_report["cells"].items():
@@ -1082,7 +1274,13 @@ def main(argv: list[str] | None = None) -> int:
             if "=" not in entry:
                 raise ValueError(f"--vibe-m2-json entry must be LABEL=PATH, got {entry!r}")
             label, pstr = entry.split("=", 1)
-            vibe_m2_reports.append((label.strip(), json.loads(Path(pstr).read_text(encoding="utf-8"))))
+            vpath = Path(pstr)
+            if args.regrade_only:
+                vmd = vpath.with_suffix(".md")
+                vrep = regrade_vibe_report_file(vpath, vibe_md_path=vmd if vmd.exists() else None, cases_dir=CASES_DIR)
+            else:
+                vrep = json.loads(vpath.read_text(encoding="utf-8"))
+            vibe_m2_reports.append((label.strip(), vrep))
         prior_vibe = (
             json.loads(args.prior_vibe_json.read_text(encoding="utf-8"))
             if args.prior_vibe_json and args.prior_vibe_json.is_file()

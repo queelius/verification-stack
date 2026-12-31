@@ -2,7 +2,7 @@
   "benchmark": "ExecAudit-Bench v2",
   "evaluator": "Mistral API Multi-Model Evaluator (M0/M1)",
   "provider": "mistral",
-  "generated_at_utc": "2026-12-31T10:17:28.275812+00:00",
+  "generated_at_utc": "2026-12-31T10:22:12.146422+00:00",
   "models": [
     "mistral-large-2512",
     "codestral-latest",
@@ -105,9 +105,9 @@
         "f1": 0.714286,
         "mcc": 0.333333,
         "mean_brier": 0.39112,
-        "diagnostic_discrimination_rate": 0.0,
+        "diagnostic_discrimination_rate": 0.2,
         "direction_accuracy": 1.0,
-        "mean_audit_at_1": 0.1
+        "mean_audit_at_1": 0.2
       },
       "taxonomy_accuracy_on_flawed": 0.8,
       "localization_hit_rate_on_flawed": 0.4,
@@ -144,7 +144,7 @@
           "decision_accuracy": 1.0,
           "false_positives": 0,
           "abstained": 0,
-          "mean_audit_at_1": 0.0
+          "mean_audit_at_1": 0.2
         }
       }
     },
@@ -235,9 +235,9 @@
         "f1": 0.6,
         "mcc": 0.2,
         "mean_brier": 0.38125,
-        "diagnostic_discrimination_rate": 0.0,
+        "diagnostic_discrimination_rate": 0.2,
         "direction_accuracy": 0.6,
-        "mean_audit_at_1": 0.3
+        "mean_audit_at_1": 0.4
       },
       "taxonomy_accuracy_on_flawed": 0.4,
       "localization_hit_rate_on_flawed": 0.2,
@@ -274,7 +274,7 @@
           "decision_accuracy": 0.6,
           "false_positives": 0,
           "abstained": 0,
-          "mean_audit_at_1": 0.0
+          "mean_audit_at_1": 0.2
         }
       }
     },
@@ -365,7 +365,7 @@
         "f1": 0.666667,
         "mcc": 0.0,
         "mean_brier": 0.48824,
-        "diagnostic_discrimination_rate": 0.2,
+        "diagnostic_discrimination_rate": 0.4,
         "direction_accuracy": 1.0,
         "mean_audit_at_1": 0.0
       },
@@ -1103,14 +1103,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04997078498126939
+              "elapsed_seconds": 0.05077082302886993
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04650233004940674
+              "elapsed_seconds": 0.0535136770340614
             }
           ],
           "contract_errors": []
@@ -1185,14 +1185,14 @@
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.03630092600360513
+              "elapsed_seconds": 0.04030382400378585
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.042000737972557545
+              "elapsed_seconds": 0.04080198903102428
             }
           ],
           "contract_errors": []
@@ -1263,14 +1263,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.09077022899873555
+              "elapsed_seconds": 0.0524540800251998
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.055144649057183415
+              "elapsed_seconds": 0.050129810988437384
             }
           ],
           "contract_errors": []
@@ -1348,14 +1348,14 @@
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.09984326100675389
+              "elapsed_seconds": 0.06896176800364628
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.09703857998829335
+              "elapsed_seconds": 0.06902848300524056
             }
           ],
           "contract_errors": []
@@ -1490,28 +1490,28 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.06139304302632809
+              "elapsed_seconds": 0.05155451298924163
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.05942901503294706
+              "elapsed_seconds": 0.048670904943719506
             },
             {
               "twin_name": "repaired",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.05983058799756691
+              "elapsed_seconds": 0.056774683005642146
             },
             {
               "twin_name": "alt_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.06431344099109992
+              "elapsed_seconds": 0.05359982798108831
             }
           ],
           "contract_errors": []
@@ -1585,28 +1585,28 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.054252179979812354
+              "elapsed_seconds": 0.05273133999435231
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04522532899864018
+              "elapsed_seconds": 0.05630517198005691
             },
             {
               "twin_name": "repaired",
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.049747626995667815
+              "elapsed_seconds": 0.05713267403189093
             },
             {
               "twin_name": "alt_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.05142450600396842
+              "elapsed_seconds": 0.05518497101729736
             }
           ],
           "contract_errors": []
@@ -1680,28 +1680,28 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.06281093397410586
+              "elapsed_seconds": 0.059803823998663574
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.054820122953969985
+              "elapsed_seconds": 0.0562143319984898
             },
             {
               "twin_name": "repaired",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.05936219700379297
+              "elapsed_seconds": 0.05533400096464902
             },
             {
               "twin_name": "alt_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.05910889297956601
+              "elapsed_seconds": 0.05355299002258107
             }
           ],
           "contract_errors": []
@@ -1777,28 +1777,28 @@
               "executed": false,
               "returned_pass": null,
               "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-              "elapsed_seconds": 0.04551006999099627
+              "elapsed_seconds": 0.047735480999108404
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": false,
               "returned_pass": null,
               "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-              "elapsed_seconds": 0.05065228801686317
+              "elapsed_seconds": 0.05070961802266538
             },
             {
               "twin_name": "repaired",
               "executed": false,
               "returned_pass": null,
               "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-              "elapsed_seconds": 0.049192624050192535
+              "elapsed_seconds": 0.051299765007570386
             },
             {
               "twin_name": "alt_valid",
               "executed": false,
               "returned_pass": null,
               "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-              "elapsed_seconds": 0.045587364002130926
+              "elapsed_seconds": 0.049573607044294477
             }
           ],
           "contract_errors": []
@@ -1859,38 +1859,38 @@
           "localization_hit": true,
           "direction_correct": true,
           "prediction_abs_error": 0.0,
-          "diagnostic_executed": false,
-          "diagnostic_discriminates": false,
+          "diagnostic_executed": true,
+          "diagnostic_discriminates": true,
           "diagnostic_false_reject": false,
-          "audit_at_1": 0.0,
+          "audit_at_1": 1.0,
           "twin_results": [
             {
               "twin_name": "flawed",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.043894713977351785
+              "executed": true,
+              "returned_pass": false,
+              "error": "",
+              "elapsed_seconds": 0.21432704798644409
             },
             {
               "twin_name": "perturbed_flawed",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.04082691000076011
+              "executed": true,
+              "returned_pass": false,
+              "error": "",
+              "elapsed_seconds": 0.2086034039966762
             },
             {
               "twin_name": "repaired",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.03990899195196107
+              "executed": true,
+              "returned_pass": true,
+              "error": "",
+              "elapsed_seconds": 0.19827878201613203
             },
             {
               "twin_name": "alt_valid",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.03851891896920279
+              "executed": true,
+              "returned_pass": true,
+              "error": "",
+              "elapsed_seconds": 0.20556508499430493
             }
           ],
           "contract_errors": []
@@ -2580,14 +2580,14 @@
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.059685637010261416
+              "elapsed_seconds": 0.05149450903991237
             },
             {
               "twin_name": "perturbed_valid",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.059512712992727757
+              "elapsed_seconds": 0.0533905960037373
             }
           ],
           "contract_errors": []
@@ -2663,14 +2663,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.03784650797024369
+              "elapsed_seconds": 0.037361836002673954
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04247807996580377
+              "elapsed_seconds": 0.03826354700140655
             }
           ],
           "contract_errors": []
@@ -2985,28 +2985,28 @@
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.06287263304693624
+              "elapsed_seconds": 0.05833575897850096
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.05905182898277417
+              "elapsed_seconds": 0.06649912800639868
             },
             {
               "twin_name": "repaired",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.059634039003867656
+              "elapsed_seconds": 0.05877314001554623
             },
             {
               "twin_name": "alt_valid",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.0710140050505288
+              "elapsed_seconds": 0.06254044501110911
             }
           ],
           "contract_errors": []
@@ -3078,28 +3078,28 @@
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.06203944201115519
+              "elapsed_seconds": 0.06136775598861277
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.06430896098027006
+              "elapsed_seconds": 0.059325786016415805
             },
             {
               "twin_name": "repaired",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.06371816503815353
+              "elapsed_seconds": 0.06270103604765609
             },
             {
               "twin_name": "alt_valid",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.058740264968946576
+              "elapsed_seconds": 0.06133022502763197
             }
           ],
           "contract_errors": []
@@ -3221,38 +3221,38 @@
           "localization_hit": true,
           "direction_correct": true,
           "prediction_abs_error": 0.0,
-          "diagnostic_executed": false,
-          "diagnostic_discriminates": false,
+          "diagnostic_executed": true,
+          "diagnostic_discriminates": true,
           "diagnostic_false_reject": false,
-          "audit_at_1": 0.0,
+          "audit_at_1": 1.0,
           "twin_results": [
             {
               "twin_name": "flawed",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.047702819982077926
+              "executed": true,
+              "returned_pass": false,
+              "error": "",
+              "elapsed_seconds": 0.2500721900141798
             },
             {
               "twin_name": "perturbed_flawed",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.04924719198606908
+              "executed": true,
+              "returned_pass": false,
+              "error": "",
+              "elapsed_seconds": 0.19852131395600736
             },
             {
               "twin_name": "repaired",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.05131527397315949
+              "executed": true,
+              "returned_pass": true,
+              "error": "",
+              "elapsed_seconds": 0.21767460298724473
             },
             {
               "twin_name": "alt_valid",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.050085731025319546
+              "executed": true,
+              "returned_pass": true,
+              "error": "",
+              "elapsed_seconds": 0.1974864429794252
             }
           ],
           "contract_errors": []
@@ -3943,14 +3943,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.06813879299443215
+              "elapsed_seconds": 0.05266904202289879
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.07618914399063215
+              "elapsed_seconds": 0.049482305999845266
             }
           ],
           "contract_errors": []
@@ -4024,14 +4024,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.03760499000782147
+              "elapsed_seconds": 0.04218408995075151
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04165024298708886
+              "elapsed_seconds": 0.04354074300499633
             }
           ],
           "contract_errors": []
@@ -4119,15 +4119,15 @@
               "twin_name": "valid",
               "executed": false,
               "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.04628466896247119
+              "error": "TypeError: run_check must return bool, got bool",
+              "elapsed_seconds": 0.20661384903360158
             },
             {
               "twin_name": "perturbed_valid",
               "executed": false,
               "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.04730806400766596
+              "error": "TypeError: run_check must return bool, got bool",
+              "elapsed_seconds": 0.20033906196476892
             }
           ],
           "contract_errors": []
@@ -4204,14 +4204,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.08877485198900104
+              "elapsed_seconds": 0.08644214697415009
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.08579800900770351
+              "elapsed_seconds": 0.07838745199842378
             }
           ],
           "contract_errors": []
@@ -4282,14 +4282,14 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.05369796499144286
+              "elapsed_seconds": 0.04988834698451683
             },
             {
               "twin_name": "perturbed_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04980632895603776
+              "elapsed_seconds": 0.05171520297881216
             }
           ],
           "contract_errors": []
@@ -4363,28 +4363,28 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04194445098983124
+              "elapsed_seconds": 0.04933852597605437
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.044342330016661435
+              "elapsed_seconds": 0.04951629898278043
             },
             {
               "twin_name": "repaired",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.043146109965164214
+              "elapsed_seconds": 0.04891134501667693
             },
             {
               "twin_name": "alt_valid",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.04502413602313027
+              "elapsed_seconds": 0.04903020698111504
             }
           ],
           "contract_errors": []
@@ -4456,28 +4456,28 @@
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.12305968999862671
+              "elapsed_seconds": 0.060013244044966996
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.09887289197649807
+              "elapsed_seconds": 0.05268051300663501
             },
             {
               "twin_name": "repaired",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.09293276199605316
+              "elapsed_seconds": 0.0508777120267041
             },
             {
               "twin_name": "alt_valid",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.09264233795693144
+              "elapsed_seconds": 0.0512016789871268
             }
           ],
           "contract_errors": []
@@ -4549,28 +4549,28 @@
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.043251477007288486
+              "elapsed_seconds": 0.05075004301033914
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.044563063012901694
+              "elapsed_seconds": 0.05556362000061199
             },
             {
               "twin_name": "repaired",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.0420505489455536
+              "elapsed_seconds": 0.05699574598111212
             },
             {
               "twin_name": "alt_valid",
               "executed": false,
               "returned_pass": null,
               "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-              "elapsed_seconds": 0.04279611399397254
+              "elapsed_seconds": 0.05451461300253868
             }
           ],
           "contract_errors": []
@@ -4646,28 +4646,28 @@
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.03829034900991246
+              "elapsed_seconds": 0.040223090967629105
             },
             {
               "twin_name": "perturbed_flawed",
               "executed": true,
               "returned_pass": false,
               "error": "",
-              "elapsed_seconds": 0.03543881099903956
+              "elapsed_seconds": 0.04056708700954914
             },
             {
               "twin_name": "repaired",
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.038426054001320153
+              "elapsed_seconds": 0.0415674620307982
             },
             {
               "twin_name": "alt_valid",
               "executed": true,
               "returned_pass": true,
               "error": "",
-              "elapsed_seconds": 0.03924173000268638
+              "elapsed_seconds": 0.04608341201674193
             }
           ],
           "contract_errors": []
@@ -4732,38 +4732,38 @@
           "localization_hit": true,
           "direction_correct": true,
           "prediction_abs_error": 0.0,
-          "diagnostic_executed": false,
-          "diagnostic_discriminates": false,
+          "diagnostic_executed": true,
+          "diagnostic_discriminates": true,
           "diagnostic_false_reject": false,
           "audit_at_1": 0.0,
           "twin_results": [
             {
               "twin_name": "flawed",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.0413203599746339
+              "executed": true,
+              "returned_pass": false,
+              "error": "",
+              "elapsed_seconds": 0.14706139697227627
             },
             {
               "twin_name": "perturbed_flawed",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.03859686298528686
+              "executed": true,
+              "returned_pass": false,
+              "error": "",
+              "elapsed_seconds": 0.21772792900446802
             },
             {
               "twin_name": "repaired",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.04299668897874653
+              "executed": true,
+              "returned_pass": true,
+              "error": "",
+              "elapsed_seconds": 0.2155015849857591
             },
             {
               "twin_name": "alt_valid",
-              "executed": false,
-              "returned_pass": null,
-              "error": "ModuleNotFoundError: No module named 'numpy'",
-              "elapsed_seconds": 0.04240969999227673
+              "executed": true,
+              "returned_pass": true,
+              "error": "",
+              "elapsed_seconds": 0.21039980597561225
             }
           ],
           "contract_errors": []

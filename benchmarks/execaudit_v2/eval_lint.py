@@ -33,6 +33,7 @@ import json
 import math
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import time
 from typing import Any
@@ -488,6 +489,19 @@ def evaluate_static_linter(
     case_dirs = discover_v2_cases(cases_dir)
     if not case_dirs:
         raise ValueError(f"No ExecAudit-Bench v2 cases found in {cases_dir}")
+
+    probe = subprocess.run(
+        [sys.executable, "-I", "-c", "import numpy"],
+        capture_output=True,
+        text=True,
+        timeout=10.0,
+        check=False,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"Isolated grader interpreter `{sys.executable} -I` lacks `numpy`; "
+            "run under `uv run --project phase1_pilot python`."
+        )
 
     records: list[LintCaseRecord] = []
     grades = []

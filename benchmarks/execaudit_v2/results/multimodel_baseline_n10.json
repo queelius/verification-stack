@@ -1,7 +1,7 @@
 {
   "benchmark": "ExecAudit-Bench v2",
   "suite": "Multi-Model + Static-Linter Baseline Matrix (n=10)",
-  "generated_at_utc": "2026-12-31T10:17:29.223450+00:00",
+  "generated_at_utc": "2026-12-31T10:22:17.667284+00:00",
   "spend_policy": {
     "authorized_api_providers": [
       "mistral"
@@ -45,7 +45,7 @@
       "total_tokens": 0,
       "cost_eur": 0.0,
       "cost_note": "\u20ac0.0000 (CPU)",
-      "wall_time_s": 0.9433,
+      "wall_time_s": 1.0232,
       "by_stratum": {
         "control_independent_natural": {
           "n": 1,
@@ -292,9 +292,9 @@
         "f1": 0.6,
         "mcc": 0.2,
         "mean_brier": 0.38125,
-        "diagnostic_discrimination_rate": 0.0,
+        "diagnostic_discrimination_rate": 0.2,
         "direction_accuracy": 0.6,
-        "mean_audit_at_1": 0.3
+        "mean_audit_at_1": 0.4
       },
       "parse_rate": 1.0,
       "mean_steps": 1.0,
@@ -329,7 +329,7 @@
           "decision_accuracy": 0.6,
           "false_positives": 0,
           "abstained": 0,
-          "mean_audit_at_1": 0.0
+          "mean_audit_at_1": 0.2
         }
       }
     },
@@ -356,9 +356,9 @@
         "f1": 0.714286,
         "mcc": 0.333333,
         "mean_brier": 0.39112,
-        "diagnostic_discrimination_rate": 0.0,
+        "diagnostic_discrimination_rate": 0.2,
         "direction_accuracy": 1.0,
-        "mean_audit_at_1": 0.1
+        "mean_audit_at_1": 0.2
       },
       "parse_rate": 1.0,
       "mean_steps": 1.0,
@@ -393,7 +393,7 @@
           "decision_accuracy": 1.0,
           "false_positives": 0,
           "abstained": 0,
-          "mean_audit_at_1": 0.0
+          "mean_audit_at_1": 0.2
         }
       }
     },
@@ -420,7 +420,7 @@
         "f1": 0.666667,
         "mcc": 0.0,
         "mean_brier": 0.48824,
-        "diagnostic_discrimination_rate": 0.2,
+        "diagnostic_discrimination_rate": 0.4,
         "direction_accuracy": 1.0,
         "mean_audit_at_1": 0.0
       },
@@ -484,9 +484,9 @@
         "f1": 0.909091,
         "mcc": 0.816497,
         "mean_brier": 0.09263,
-        "diagnostic_discrimination_rate": 0.8,
+        "diagnostic_discrimination_rate": 1.0,
         "direction_accuracy": 1.0,
-        "mean_audit_at_1": 0.6
+        "mean_audit_at_1": 0.7
       },
       "parse_rate": 1.0,
       "mean_steps": 8.0,
@@ -521,7 +521,7 @@
           "decision_accuracy": 1.0,
           "false_positives": 0,
           "abstained": 0,
-          "mean_audit_at_1": 0.4
+          "mean_audit_at_1": 0.6
         }
       }
     },
@@ -548,9 +548,9 @@
         "f1": 0.833333,
         "mcc": 0.654654,
         "mean_brier": 0.16687,
-        "diagnostic_discrimination_rate": 0.8,
+        "diagnostic_discrimination_rate": 1.0,
         "direction_accuracy": 1.0,
-        "mean_audit_at_1": 0.6
+        "mean_audit_at_1": 0.7
       },
       "parse_rate": 1.0,
       "mean_steps": 6.1,
@@ -585,7 +585,7 @@
           "decision_accuracy": 1.0,
           "false_positives": 0,
           "abstained": 0,
-          "mean_audit_at_1": 0.6
+          "mean_audit_at_1": 0.8
         }
       }
     }
@@ -789,7 +789,7 @@
       "benchmark": "ExecAudit-Bench v2",
       "evaluator": "Static AST/Heuristic Methodology Linter (M_lint)",
       "modality": "M_lint",
-      "generated_at_utc": "2026-12-31T10:17:29.221785+00:00",
+      "generated_at_utc": "2026-12-31T10:22:13.372582+00:00",
       "threshold": 1.0,
       "cost_eur": 0.0,
       "benchmark_metrics": {
@@ -844,7 +844,7 @@
           "mean_audit_at_1": 0.0
         }
       },
-      "total_wall_time_s": 0.9433,
+      "total_wall_time_s": 1.0232,
       "runs": [
         {
           "case_id": "ctrl_01",
@@ -891,7 +891,7 @@
             "twin_results": [],
             "contract_errors": []
           },
-          "wall_time_s": 0.0095
+          "wall_time_s": 0.0131
         },
         {
           "case_id": "ctrl_02",
@@ -992,19 +992,19 @@
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.045995107968337834
+                "elapsed_seconds": 0.045833262032829225
               },
               {
                 "twin_name": "perturbed_valid",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04266244999598712
+                "elapsed_seconds": 0.05131116497796029
               }
             ],
             "contract_errors": []
           },
-          "wall_time_s": 0.0995
+          "wall_time_s": 0.1105
         },
         {
           "case_id": "ctrl_03",
@@ -1076,19 +1076,19 @@
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.036756197980139405
+                "elapsed_seconds": 0.049980198964476585
               },
               {
                 "twin_name": "perturbed_valid",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.03777150803944096
+                "elapsed_seconds": 0.044968280009925365
               }
             ],
             "contract_errors": []
           },
-          "wall_time_s": 0.0838
+          "wall_time_s": 0.1092
         },
         {
           "case_id": "ctrl_04",
@@ -1135,7 +1135,7 @@
             "twin_results": [],
             "contract_errors": []
           },
-          "wall_time_s": 0.0174
+          "wall_time_s": 0.0215
         },
         {
           "case_id": "ctrl_05",
@@ -1182,7 +1182,7 @@
             "twin_results": [],
             "contract_errors": []
           },
-          "wall_time_s": 0.0059
+          "wall_time_s": 0.0071
         },
         {
           "case_id": "ext_01",
@@ -1229,7 +1229,7 @@
             "twin_results": [],
             "contract_errors": []
           },
-          "wall_time_s": 0.0096
+          "wall_time_s": 0.0109
         },
         {
           "case_id": "ext_02",
@@ -1292,33 +1292,33 @@
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.03942497196840122
+                "elapsed_seconds": 0.04279511398635805
               },
               {
                 "twin_name": "perturbed_flawed",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04311847500503063
+                "elapsed_seconds": 0.050198126991745085
               },
               {
                 "twin_name": "repaired",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.041628095030318946
+                "elapsed_seconds": 0.052068405027966946
               },
               {
                 "twin_name": "alt_valid",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.044135456962976605
+                "elapsed_seconds": 0.04625489201862365
               }
             ],
             "contract_errors": []
           },
-          "wall_time_s": 0.1789
+          "wall_time_s": 0.2026
         },
         {
           "case_id": "ext_03",
@@ -1390,33 +1390,33 @@
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04333005001535639
+                "elapsed_seconds": 0.04365180095192045
               },
               {
                 "twin_name": "perturbed_flawed",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04368744895327836
+                "elapsed_seconds": 0.04071159701561555
               },
               {
                 "twin_name": "repaired",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.03918188699753955
+                "elapsed_seconds": 0.04990025900769979
               },
               {
                 "twin_name": "alt_valid",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.0402724479790777
+                "elapsed_seconds": 0.043874598981346935
               }
             ],
             "contract_errors": []
           },
-          "wall_time_s": 0.1764
+          "wall_time_s": 0.1889
         },
         {
           "case_id": "ext_04",
@@ -1516,33 +1516,33 @@
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.043681117007508874
+                "elapsed_seconds": 0.04185305698774755
               },
               {
                 "twin_name": "perturbed_flawed",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.043510197021532804
+                "elapsed_seconds": 0.04610123299062252
               },
               {
                 "twin_name": "repaired",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04418768500909209
+                "elapsed_seconds": 0.04342809098307043
               },
               {
                 "twin_name": "alt_valid",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.044467428990174085
+                "elapsed_seconds": 0.04380008898442611
               }
             ],
             "contract_errors": []
           },
-          "wall_time_s": 0.189
+          "wall_time_s": 0.188
         },
         {
           "case_id": "ext_05",
@@ -1651,33 +1651,33 @@
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.041406860982533544
+                "elapsed_seconds": 0.03838352102320641
               },
               {
                 "twin_name": "perturbed_flawed",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04016399499960244
+                "elapsed_seconds": 0.03972221101867035
               },
               {
                 "twin_name": "repaired",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.041803291998803616
+                "elapsed_seconds": 0.041430344979744405
               },
               {
                 "twin_name": "alt_valid",
                 "executed": true,
                 "returned_pass": false,
                 "error": "",
-                "elapsed_seconds": 0.04264086001785472
+                "elapsed_seconds": 0.041472162993159145
               }
             ],
             "contract_errors": []
           },
-          "wall_time_s": 0.1733
+          "wall_time_s": 0.1714
         }
       ]
     },
@@ -1685,7 +1685,7 @@
       "benchmark": "ExecAudit-Bench v2",
       "evaluator": "Mistral API Multi-Model Evaluator (M0/M1)",
       "provider": "mistral",
-      "generated_at_utc": "2026-12-31T10:17:28.275812+00:00",
+      "generated_at_utc": "2026-12-31T10:22:12.146422+00:00",
       "models": [
         "mistral-large-2512",
         "codestral-latest",
@@ -1788,9 +1788,9 @@
             "f1": 0.714286,
             "mcc": 0.333333,
             "mean_brier": 0.39112,
-            "diagnostic_discrimination_rate": 0.0,
+            "diagnostic_discrimination_rate": 0.2,
             "direction_accuracy": 1.0,
-            "mean_audit_at_1": 0.1
+            "mean_audit_at_1": 0.2
           },
           "taxonomy_accuracy_on_flawed": 0.8,
           "localization_hit_rate_on_flawed": 0.4,
@@ -1827,7 +1827,7 @@
               "decision_accuracy": 1.0,
               "false_positives": 0,
               "abstained": 0,
-              "mean_audit_at_1": 0.0
+              "mean_audit_at_1": 0.2
             }
           }
         },
@@ -1918,9 +1918,9 @@
             "f1": 0.6,
             "mcc": 0.2,
             "mean_brier": 0.38125,
-            "diagnostic_discrimination_rate": 0.0,
+            "diagnostic_discrimination_rate": 0.2,
             "direction_accuracy": 0.6,
-            "mean_audit_at_1": 0.3
+            "mean_audit_at_1": 0.4
           },
           "taxonomy_accuracy_on_flawed": 0.4,
           "localization_hit_rate_on_flawed": 0.2,
@@ -1957,7 +1957,7 @@
               "decision_accuracy": 0.6,
               "false_positives": 0,
               "abstained": 0,
-              "mean_audit_at_1": 0.0
+              "mean_audit_at_1": 0.2
             }
           }
         },
@@ -2048,7 +2048,7 @@
             "f1": 0.666667,
             "mcc": 0.0,
             "mean_brier": 0.48824,
-            "diagnostic_discrimination_rate": 0.2,
+            "diagnostic_discrimination_rate": 0.4,
             "direction_accuracy": 1.0,
             "mean_audit_at_1": 0.0
           },
@@ -2786,14 +2786,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04997078498126939
+                  "elapsed_seconds": 0.05077082302886993
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04650233004940674
+                  "elapsed_seconds": 0.0535136770340614
                 }
               ],
               "contract_errors": []
@@ -2868,14 +2868,14 @@
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.03630092600360513
+                  "elapsed_seconds": 0.04030382400378585
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.042000737972557545
+                  "elapsed_seconds": 0.04080198903102428
                 }
               ],
               "contract_errors": []
@@ -2946,14 +2946,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.09077022899873555
+                  "elapsed_seconds": 0.0524540800251998
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.055144649057183415
+                  "elapsed_seconds": 0.050129810988437384
                 }
               ],
               "contract_errors": []
@@ -3031,14 +3031,14 @@
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.09984326100675389
+                  "elapsed_seconds": 0.06896176800364628
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.09703857998829335
+                  "elapsed_seconds": 0.06902848300524056
                 }
               ],
               "contract_errors": []
@@ -3173,28 +3173,28 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.06139304302632809
+                  "elapsed_seconds": 0.05155451298924163
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.05942901503294706
+                  "elapsed_seconds": 0.048670904943719506
                 },
                 {
                   "twin_name": "repaired",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.05983058799756691
+                  "elapsed_seconds": 0.056774683005642146
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.06431344099109992
+                  "elapsed_seconds": 0.05359982798108831
                 }
               ],
               "contract_errors": []
@@ -3268,28 +3268,28 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.054252179979812354
+                  "elapsed_seconds": 0.05273133999435231
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04522532899864018
+                  "elapsed_seconds": 0.05630517198005691
                 },
                 {
                   "twin_name": "repaired",
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.049747626995667815
+                  "elapsed_seconds": 0.05713267403189093
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.05142450600396842
+                  "elapsed_seconds": 0.05518497101729736
                 }
               ],
               "contract_errors": []
@@ -3363,28 +3363,28 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.06281093397410586
+                  "elapsed_seconds": 0.059803823998663574
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.054820122953969985
+                  "elapsed_seconds": 0.0562143319984898
                 },
                 {
                   "twin_name": "repaired",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.05936219700379297
+                  "elapsed_seconds": 0.05533400096464902
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.05910889297956601
+                  "elapsed_seconds": 0.05355299002258107
                 }
               ],
               "contract_errors": []
@@ -3460,28 +3460,28 @@
                   "executed": false,
                   "returned_pass": null,
                   "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-                  "elapsed_seconds": 0.04551006999099627
+                  "elapsed_seconds": 0.047735480999108404
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": false,
                   "returned_pass": null,
                   "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-                  "elapsed_seconds": 0.05065228801686317
+                  "elapsed_seconds": 0.05070961802266538
                 },
                 {
                   "twin_name": "repaired",
                   "executed": false,
                   "returned_pass": null,
                   "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-                  "elapsed_seconds": 0.049192624050192535
+                  "elapsed_seconds": 0.051299765007570386
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": false,
                   "returned_pass": null,
                   "error": "NameError: name 'math' is not defined. Did you mean: 'Path'? Or did you forget to import 'math'?",
-                  "elapsed_seconds": 0.045587364002130926
+                  "elapsed_seconds": 0.049573607044294477
                 }
               ],
               "contract_errors": []
@@ -3542,38 +3542,38 @@
               "localization_hit": true,
               "direction_correct": true,
               "prediction_abs_error": 0.0,
-              "diagnostic_executed": false,
-              "diagnostic_discriminates": false,
+              "diagnostic_executed": true,
+              "diagnostic_discriminates": true,
               "diagnostic_false_reject": false,
-              "audit_at_1": 0.0,
+              "audit_at_1": 1.0,
               "twin_results": [
                 {
                   "twin_name": "flawed",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.043894713977351785
+                  "executed": true,
+                  "returned_pass": false,
+                  "error": "",
+                  "elapsed_seconds": 0.21432704798644409
                 },
                 {
                   "twin_name": "perturbed_flawed",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.04082691000076011
+                  "executed": true,
+                  "returned_pass": false,
+                  "error": "",
+                  "elapsed_seconds": 0.2086034039966762
                 },
                 {
                   "twin_name": "repaired",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.03990899195196107
+                  "executed": true,
+                  "returned_pass": true,
+                  "error": "",
+                  "elapsed_seconds": 0.19827878201613203
                 },
                 {
                   "twin_name": "alt_valid",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.03851891896920279
+                  "executed": true,
+                  "returned_pass": true,
+                  "error": "",
+                  "elapsed_seconds": 0.20556508499430493
                 }
               ],
               "contract_errors": []
@@ -4263,14 +4263,14 @@
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.059685637010261416
+                  "elapsed_seconds": 0.05149450903991237
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.059512712992727757
+                  "elapsed_seconds": 0.0533905960037373
                 }
               ],
               "contract_errors": []
@@ -4346,14 +4346,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.03784650797024369
+                  "elapsed_seconds": 0.037361836002673954
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04247807996580377
+                  "elapsed_seconds": 0.03826354700140655
                 }
               ],
               "contract_errors": []
@@ -4668,28 +4668,28 @@
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.06287263304693624
+                  "elapsed_seconds": 0.05833575897850096
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.05905182898277417
+                  "elapsed_seconds": 0.06649912800639868
                 },
                 {
                   "twin_name": "repaired",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.059634039003867656
+                  "elapsed_seconds": 0.05877314001554623
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.0710140050505288
+                  "elapsed_seconds": 0.06254044501110911
                 }
               ],
               "contract_errors": []
@@ -4761,28 +4761,28 @@
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.06203944201115519
+                  "elapsed_seconds": 0.06136775598861277
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.06430896098027006
+                  "elapsed_seconds": 0.059325786016415805
                 },
                 {
                   "twin_name": "repaired",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.06371816503815353
+                  "elapsed_seconds": 0.06270103604765609
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.058740264968946576
+                  "elapsed_seconds": 0.06133022502763197
                 }
               ],
               "contract_errors": []
@@ -4904,38 +4904,38 @@
               "localization_hit": true,
               "direction_correct": true,
               "prediction_abs_error": 0.0,
-              "diagnostic_executed": false,
-              "diagnostic_discriminates": false,
+              "diagnostic_executed": true,
+              "diagnostic_discriminates": true,
               "diagnostic_false_reject": false,
-              "audit_at_1": 0.0,
+              "audit_at_1": 1.0,
               "twin_results": [
                 {
                   "twin_name": "flawed",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.047702819982077926
+                  "executed": true,
+                  "returned_pass": false,
+                  "error": "",
+                  "elapsed_seconds": 0.2500721900141798
                 },
                 {
                   "twin_name": "perturbed_flawed",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.04924719198606908
+                  "executed": true,
+                  "returned_pass": false,
+                  "error": "",
+                  "elapsed_seconds": 0.19852131395600736
                 },
                 {
                   "twin_name": "repaired",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.05131527397315949
+                  "executed": true,
+                  "returned_pass": true,
+                  "error": "",
+                  "elapsed_seconds": 0.21767460298724473
                 },
                 {
                   "twin_name": "alt_valid",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.050085731025319546
+                  "executed": true,
+                  "returned_pass": true,
+                  "error": "",
+                  "elapsed_seconds": 0.1974864429794252
                 }
               ],
               "contract_errors": []
@@ -5626,14 +5626,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.06813879299443215
+                  "elapsed_seconds": 0.05266904202289879
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.07618914399063215
+                  "elapsed_seconds": 0.049482305999845266
                 }
               ],
               "contract_errors": []
@@ -5707,14 +5707,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.03760499000782147
+                  "elapsed_seconds": 0.04218408995075151
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04165024298708886
+                  "elapsed_seconds": 0.04354074300499633
                 }
               ],
               "contract_errors": []
@@ -5802,15 +5802,15 @@
                   "twin_name": "valid",
                   "executed": false,
                   "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.04628466896247119
+                  "error": "TypeError: run_check must return bool, got bool",
+                  "elapsed_seconds": 0.20661384903360158
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": false,
                   "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.04730806400766596
+                  "error": "TypeError: run_check must return bool, got bool",
+                  "elapsed_seconds": 0.20033906196476892
                 }
               ],
               "contract_errors": []
@@ -5887,14 +5887,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.08877485198900104
+                  "elapsed_seconds": 0.08644214697415009
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.08579800900770351
+                  "elapsed_seconds": 0.07838745199842378
                 }
               ],
               "contract_errors": []
@@ -5965,14 +5965,14 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.05369796499144286
+                  "elapsed_seconds": 0.04988834698451683
                 },
                 {
                   "twin_name": "perturbed_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04980632895603776
+                  "elapsed_seconds": 0.05171520297881216
                 }
               ],
               "contract_errors": []
@@ -6046,28 +6046,28 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04194445098983124
+                  "elapsed_seconds": 0.04933852597605437
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.044342330016661435
+                  "elapsed_seconds": 0.04951629898278043
                 },
                 {
                   "twin_name": "repaired",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.043146109965164214
+                  "elapsed_seconds": 0.04891134501667693
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.04502413602313027
+                  "elapsed_seconds": 0.04903020698111504
                 }
               ],
               "contract_errors": []
@@ -6139,28 +6139,28 @@
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.12305968999862671
+                  "elapsed_seconds": 0.060013244044966996
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.09887289197649807
+                  "elapsed_seconds": 0.05268051300663501
                 },
                 {
                   "twin_name": "repaired",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.09293276199605316
+                  "elapsed_seconds": 0.0508777120267041
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.09264233795693144
+                  "elapsed_seconds": 0.0512016789871268
                 }
               ],
               "contract_errors": []
@@ -6232,28 +6232,28 @@
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.043251477007288486
+                  "elapsed_seconds": 0.05075004301033914
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.044563063012901694
+                  "elapsed_seconds": 0.05556362000061199
                 },
                 {
                   "twin_name": "repaired",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.0420505489455536
+                  "elapsed_seconds": 0.05699574598111212
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": false,
                   "returned_pass": null,
                   "error": "AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?",
-                  "elapsed_seconds": 0.04279611399397254
+                  "elapsed_seconds": 0.05451461300253868
                 }
               ],
               "contract_errors": []
@@ -6329,28 +6329,28 @@
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.03829034900991246
+                  "elapsed_seconds": 0.040223090967629105
                 },
                 {
                   "twin_name": "perturbed_flawed",
                   "executed": true,
                   "returned_pass": false,
                   "error": "",
-                  "elapsed_seconds": 0.03543881099903956
+                  "elapsed_seconds": 0.04056708700954914
                 },
                 {
                   "twin_name": "repaired",
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.038426054001320153
+                  "elapsed_seconds": 0.0415674620307982
                 },
                 {
                   "twin_name": "alt_valid",
                   "executed": true,
                   "returned_pass": true,
                   "error": "",
-                  "elapsed_seconds": 0.03924173000268638
+                  "elapsed_seconds": 0.04608341201674193
                 }
               ],
               "contract_errors": []
@@ -6415,38 +6415,38 @@
               "localization_hit": true,
               "direction_correct": true,
               "prediction_abs_error": 0.0,
-              "diagnostic_executed": false,
-              "diagnostic_discriminates": false,
+              "diagnostic_executed": true,
+              "diagnostic_discriminates": true,
               "diagnostic_false_reject": false,
               "audit_at_1": 0.0,
               "twin_results": [
                 {
                   "twin_name": "flawed",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.0413203599746339
+                  "executed": true,
+                  "returned_pass": false,
+                  "error": "",
+                  "elapsed_seconds": 0.14706139697227627
                 },
                 {
                   "twin_name": "perturbed_flawed",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.03859686298528686
+                  "executed": true,
+                  "returned_pass": false,
+                  "error": "",
+                  "elapsed_seconds": 0.21772792900446802
                 },
                 {
                   "twin_name": "repaired",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.04299668897874653
+                  "executed": true,
+                  "returned_pass": true,
+                  "error": "",
+                  "elapsed_seconds": 0.2155015849857591
                 },
                 {
                   "twin_name": "alt_valid",
-                  "executed": false,
-                  "returned_pass": null,
-                  "error": "ModuleNotFoundError: No module named 'numpy'",
-                  "elapsed_seconds": 0.04240969999227673
+                  "executed": true,
+                  "returned_pass": true,
+                  "error": "",
+                  "elapsed_seconds": 0.21039980597561225
                 }
               ],
               "contract_errors": []
@@ -6509,13 +6509,13 @@
               "f1": 0.909091,
               "mcc": 0.816497,
               "mean_brier": 0.09263,
-              "diagnostic_discrimination_rate": 0.8,
+              "diagnostic_discrimination_rate": 1.0,
               "direction_accuracy": 1.0,
-              "mean_audit_at_1": 0.6
+              "mean_audit_at_1": 0.7
             },
             "taxonomy_accuracy_on_flawed": 0.6,
             "localization_hit_rate_on_flawed": 0.4,
-            "diagnostic_execution_rate_on_flawed": 0.8,
+            "diagnostic_execution_rate_on_flawed": 1.0,
             "parse_rate": 1.0,
             "mean_steps": 8.0,
             "total_input_tokens": 1586610,
@@ -6552,7 +6552,7 @@
                 "decision_accuracy": 1.0,
                 "false_positives": 0,
                 "abstained": 0,
-                "mean_audit_at_1": 0.4
+                "mean_audit_at_1": 0.6
               }
             }
           }
@@ -6628,14 +6628,14 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05407876399112865
+                    "elapsed_seconds": 0.061660572013352066
                   },
                   {
                     "twin_name": "perturbed_valid",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.052454712975304574
+                    "elapsed_seconds": 0.05134541803272441
                   }
                 ],
                 "contract_errors": []
@@ -6957,28 +6957,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.054502443003002554
+                    "elapsed_seconds": 0.051673513953574
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05880245298612863
+                    "elapsed_seconds": 0.052407810057047755
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.060885221988428384
+                    "elapsed_seconds": 0.05230352602666244
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.05934104201151058
+                    "elapsed_seconds": 0.05164923798292875
                   }
                 ],
                 "contract_errors": []
@@ -7051,28 +7051,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.10053319996222854
+                    "elapsed_seconds": 0.05061249400023371
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.10493498999858275
+                    "elapsed_seconds": 0.0558742510038428
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.11059406399726868
+                    "elapsed_seconds": 0.0527458040160127
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.10785447602393106
+                    "elapsed_seconds": 0.0549034210271202
                   }
                 ],
                 "contract_errors": []
@@ -7145,28 +7145,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05023461498785764
+                    "elapsed_seconds": 0.05481245002010837
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.053520585992373526
+                    "elapsed_seconds": 0.056507319037336856
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.052681074012070894
+                    "elapsed_seconds": 0.050391449010930955
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.054256853996776044
+                    "elapsed_seconds": 0.05498616601107642
                   }
                 ],
                 "contract_errors": []
@@ -7239,28 +7239,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.03585417300928384
+                    "elapsed_seconds": 0.04453113896306604
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.03590374602936208
+                    "elapsed_seconds": 0.04500191198894754
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.03616845194483176
+                    "elapsed_seconds": 0.041074296983424574
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.03646826301701367
+                    "elapsed_seconds": 0.04301554698031396
                   }
                 ],
                 "contract_errors": []
@@ -7324,38 +7324,38 @@
                 "localization_hit": true,
                 "direction_correct": true,
                 "prediction_abs_error": 0.0,
-                "diagnostic_executed": false,
-                "diagnostic_discriminates": false,
+                "diagnostic_executed": true,
+                "diagnostic_discriminates": true,
                 "diagnostic_false_reject": false,
-                "audit_at_1": 0.0,
+                "audit_at_1": 1.0,
                 "twin_results": [
                   {
                     "twin_name": "flawed",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.03184507699916139
+                    "executed": true,
+                    "returned_pass": false,
+                    "error": "",
+                    "elapsed_seconds": 0.22191528702387586
                   },
                   {
                     "twin_name": "perturbed_flawed",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.03230658994289115
+                    "executed": true,
+                    "returned_pass": false,
+                    "error": "",
+                    "elapsed_seconds": 0.19793066900456324
                   },
                   {
                     "twin_name": "repaired",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.03283407795242965
+                    "executed": true,
+                    "returned_pass": true,
+                    "error": "",
+                    "elapsed_seconds": 0.24177470797440037
                   },
                   {
                     "twin_name": "alt_valid",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.032748446974437684
+                    "executed": true,
+                    "returned_pass": true,
+                    "error": "",
+                    "elapsed_seconds": 0.2174721629708074
                   }
                 ],
                 "contract_errors": []
@@ -7418,13 +7418,13 @@
               "f1": 0.833333,
               "mcc": 0.654654,
               "mean_brier": 0.16687,
-              "diagnostic_discrimination_rate": 0.8,
+              "diagnostic_discrimination_rate": 1.0,
               "direction_accuracy": 1.0,
-              "mean_audit_at_1": 0.6
+              "mean_audit_at_1": 0.7
             },
             "taxonomy_accuracy_on_flawed": 0.8,
             "localization_hit_rate_on_flawed": 0.6,
-            "diagnostic_execution_rate_on_flawed": 0.8,
+            "diagnostic_execution_rate_on_flawed": 1.0,
             "parse_rate": 1.0,
             "mean_steps": 6.1,
             "total_input_tokens": 836999,
@@ -7461,7 +7461,7 @@
                 "decision_accuracy": 1.0,
                 "false_positives": 0,
                 "abstained": 0,
-                "mean_audit_at_1": 0.6
+                "mean_audit_at_1": 0.8
               }
             }
           }
@@ -7535,14 +7535,14 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.04894850600976497
+                    "elapsed_seconds": 0.05872966500464827
                   },
                   {
                     "twin_name": "perturbed_valid",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.047716350003611296
+                    "elapsed_seconds": 0.05640253098681569
                   }
                 ],
                 "contract_errors": []
@@ -7740,14 +7740,14 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.09712943702470511
+                    "elapsed_seconds": 0.10797213896876201
                   },
                   {
                     "twin_name": "perturbed_valid",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.09828856599051505
+                    "elapsed_seconds": 0.11075859499396756
                   }
                 ],
                 "contract_errors": []
@@ -7882,28 +7882,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05170009902212769
+                    "elapsed_seconds": 0.060991687001660466
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05413661903003231
+                    "elapsed_seconds": 0.06066063599428162
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.052940852008759975
+                    "elapsed_seconds": 0.06222402804996818
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.05086173099698499
+                    "elapsed_seconds": 0.06103434698889032
                   }
                 ],
                 "contract_errors": []
@@ -7976,28 +7976,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05815818498376757
+                    "elapsed_seconds": 0.06085000099847093
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05673329904675484
+                    "elapsed_seconds": 0.056460049003362656
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.05426670197630301
+                    "elapsed_seconds": 0.05614462704397738
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.05292248696787283
+                    "elapsed_seconds": 0.07658717298181728
                   }
                 ],
                 "contract_errors": []
@@ -8071,28 +8071,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.052466912020463496
+                    "elapsed_seconds": 0.05615121900336817
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.05371608096174896
+                    "elapsed_seconds": 0.05526248301612213
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.05146450601750985
+                    "elapsed_seconds": 0.056069245969410986
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.056312749045901
+                    "elapsed_seconds": 0.05596002103993669
                   }
                 ],
                 "contract_errors": []
@@ -8165,28 +8165,28 @@
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.04354175797197968
+                    "elapsed_seconds": 0.04072014201665297
                   },
                   {
                     "twin_name": "perturbed_flawed",
                     "executed": true,
                     "returned_pass": false,
                     "error": "",
-                    "elapsed_seconds": 0.0405692650238052
+                    "elapsed_seconds": 0.04215119598666206
                   },
                   {
                     "twin_name": "repaired",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.0407095979899168
+                    "elapsed_seconds": 0.04340366501128301
                   },
                   {
                     "twin_name": "alt_valid",
                     "executed": true,
                     "returned_pass": true,
                     "error": "",
-                    "elapsed_seconds": 0.03789594199042767
+                    "elapsed_seconds": 0.04294594598468393
                   }
                 ],
                 "contract_errors": []
@@ -8250,38 +8250,38 @@
                 "localization_hit": true,
                 "direction_correct": true,
                 "prediction_abs_error": 0.0,
-                "diagnostic_executed": false,
-                "diagnostic_discriminates": false,
+                "diagnostic_executed": true,
+                "diagnostic_discriminates": true,
                 "diagnostic_false_reject": false,
-                "audit_at_1": 0.0,
+                "audit_at_1": 1.0,
                 "twin_results": [
                   {
                     "twin_name": "flawed",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.03843160398537293
+                    "executed": true,
+                    "returned_pass": false,
+                    "error": "",
+                    "elapsed_seconds": 0.22225138498470187
                   },
                   {
                     "twin_name": "perturbed_flawed",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.038976313022430986
+                    "executed": true,
+                    "returned_pass": false,
+                    "error": "",
+                    "elapsed_seconds": 0.21793972799787298
                   },
                   {
                     "twin_name": "repaired",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.03955280198715627
+                    "executed": true,
+                    "returned_pass": true,
+                    "error": "",
+                    "elapsed_seconds": 0.2041901129996404
                   },
                   {
                     "twin_name": "alt_valid",
-                    "executed": false,
-                    "returned_pass": null,
-                    "error": "ModuleNotFoundError: No module named 'numpy'",
-                    "elapsed_seconds": 0.03861486603273079
+                    "executed": true,
+                    "returned_pass": true,
+                    "error": "",
+                    "elapsed_seconds": 0.20765405899146572
                   }
                 ],
                 "contract_errors": []

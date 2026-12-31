@@ -1,7 +1,7 @@
 # ExecAudit-Bench v2 — Static AST/Heuristic Methodology Linter (`M_lint`)
 
-- **Generated (UTC):** `2026-12-31T10:17:27.888016+00:00`
-- **Threshold:** `1.0` | **Cost:** `€0.00` | **Wall Time:** `0.93s`
+- **Generated (UTC):** `2026-12-31T10:22:05.317785+00:00`
+- **Threshold:** `1.0` | **Cost:** `€0.00` | **Wall Time:** `1.03s`
 
 ## Aggregate Metrics
 
