@@ -342,3 +342,23 @@ def test_exp102_synthetic_smoke_and_strict_json() -> None:
         assert "EXP-102 Report" in out_md.read_text(encoding="utf-8")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_exp102_load_pools_ignores_boolean_pi_nat_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression test: pool_meta['pi_nat_from_exp097_full_pool']=True must not shadow pi_nat_sample_weighted."""
+    fake_raw = {
+        "mbppplus": {
+            "items": [],
+            "n_full_pool": 116,
+            "split_info": {"verdict_orders": []},
+            "pool_meta": {
+                "pi_nat_from_exp097_full_pool": True,
+                "pi_nat_sample_weighted": 0.8229,
+            },
+            "hygiene_audit": {},
+        }
+    }
+    monkeypatch.setattr(exp102.exp100, "_pin_exp097_qwen15b_pool_dir", lambda p: p)
+    monkeypatch.setattr(exp102.exp099, "load_paired_strata_pools", lambda **kw: fake_raw)
+    pools = exp102.load_evalplus_strata_pools(pool_dir=Path("/dev/shm"), max_mbpp=0, max_he=0, seed=42)
+    assert math.isclose(pools["mbppplus"]["pi_nat"], 0.8229, abs_tol=1e-9)

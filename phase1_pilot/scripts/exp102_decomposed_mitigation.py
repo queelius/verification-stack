@@ -1888,7 +1888,12 @@ def load_evalplus_strata_pools(
     for st, info in raw_pools.items():
         items = list(info["items"])
         pmeta = info.get("pool_meta", {})
-        pi_nat = float(pmeta.get("pi_nat_from_exp097_full_pool", pmeta.get("pi_nat_sample_weighted", 0.75)))
+        raw_pi_nat = pmeta.get("pi_nat_sample_weighted", info.get("pi_nat", 0.75))
+        if isinstance(raw_pi_nat, bool):
+            raise ValueError(f"Invalid boolean pi_nat for stratum={st}: {raw_pi_nat!r}")
+        pi_nat = float(raw_pi_nat)
+        if not (0.0 < pi_nat < 1.0):
+            raise ValueError(f"Expected 0 < pi_nat < 1 for stratum={st}, got {pi_nat}")
         out[st] = {
             "stratum": st,
             "items": items,
