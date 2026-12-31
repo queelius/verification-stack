@@ -1,27 +1,27 @@
 # Verification Stack · Publication & Mining Dossier
 
-*Updated 30 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `b3d6ed9`.*
+*Updated 31 December 2026 UTC by Shannon (Antigravity) for Alexander Richard Towell. Base commit: `3bc50f0`.*
 
 **Drift check (run before quoting any figure below):**
 
 ```bash
-git diff b3d6ed9..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
+git diff 3bc50f0..HEAD -- research/evidence.jsonl research/experiments.jsonl research/SYNTHESIS_PROXY_DECISION.md
 python3 phase1_pilot/scripts/mine_research.py audit
 ```
 
-If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `b3d6ed9` + Round 12 ledger (`97` completed studies, `4` planned/preregistered, `3` aborted = `104` records; `229` structured claims, `219` active; `149.44` GPU-hours + `23.20` CPU-hours logged in CPU-only rows + `1.1842` hybrid Round 6–7 CPU-hours; plus `14.52 GPU-h` audited in `10` null-`compute_hours` `EXP-028..037` JSONs + `5.17h` `EXP-095` shared writer pre-warm; Round 12 spend: `$0.00` free SIUC A100 `EXP-100-HF` [`2.11 GPU-h`, `9,550` calls] + `$4.4066` Nebius `EXP-100-Nebius` [`13,179` calls] + `$27.8545` `EXP-101` LCB [`$2.2811` pool + `$4.0153` L1 pilot + `$17.4755` Anthropic 2A + `$4.0826` Nebius 2B, `6,624` Stage 2 calls]).
+If `git diff` is non-empty, inspect new ledger entries first and treat this dossier as anchored at `3bc50f0` + Round 14 ledger (`98` completed studies, `5` planned/preregistered, `3` aborted = `106` records; `236` structured claims, `226` active; `149.44` GPU-hours + `23.39` CPU-hours logged in CPU-only rows + `1.1842` hybrid Round 6–7 CPU-hours; plus `14.52 GPU-h` audited in `10` null-`compute_hours` `EXP-028..037` JSONs + `5.17h` `EXP-095` shared writer pre-warm; Round 14 spend: `€2.3279` `EXP-100-Mistral` + `€6.9176` conserv. [`~€2.69` actual] `EXP-101-Mistral` + `$2.3349` Nebius `EXP-102` + `€1.4707` Mistral `EXP-102` + `$0.00` OIDC `ExecAudit-Bench v2` Vibe baseline + `$0.00` queued `EXP-103` `j-4884bd9b`, ZERO Anthropic/Kaggle spend).
 
 ---
 
 ## Executive Map
 
-This dossier packages the repository's verified discoveries into our **Post-Round 12 `26 -> 2+1` portfolio** (**Lead #1 Paper 5** being finalized with **`EXP-100`** [`b3d6ed9`/`fec4b1a`] + **`EXP-101`** [`09bc7e4`]; **Lead #2 `prepend-tag-echo`** **frozen Workshop/arXiv-ready at `807ecc7`**; **Lead #3 Wikispeedia** frozen ready to write as-is; plus standalone **`DE-Bench-6`** seed at `0dc648f`) alongside three cleanly closed negative/boundary tracks (Wildcard #1 `EXP-096`, Track 2, Track 3), a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
+This dossier packages the repository's verified discoveries into our **Post-Round 14 portfolio** (**Lead #1 Paper 5** Codex Rank-0 merged at **`460f2e3`** & integrating Round 14 **`EXP-100/101-Mistral` + `EXP-102`** [`f31d3d4`], with **`EXP-103`** queued at `j-4884bd9b` and private HF **`queelius/oversight-handoff-bench-v1`** published at **`5a3775258ce0`**; **Lead #2 `prepend-tag-echo`** **frozen at `976c642`**; **`ExecAudit-Bench v2`** **merged at `3bc50f0`**; **Lead #3 Wikispeedia** frozen ready to write as-is) alongside three cleanly closed negative/boundary tracks (Wildcard #1 `EXP-096`, Track 2, Track 3), a claim-to-artifact mining playbook, and explicit hazard warnings so Alex or any future agent can resume without citing stale or superseded claims.
 
-| Track | Working Title | Status at Round 12 (`EXP-100` + `EXP-101` Audited; Lead #2 Frozen `807ecc7`; Paper 5 Finalizing) | Primary Claims & Experiments |
+| Track | Working Title | Status at Round 14 (`EXP-100/101-Mistral` + `EXP-102` Audited; `EXP-103` Queued `j-4884bd9b`; Lead #2 Frozen `976c642`; Paper 5 Rank-0 Merged `460f2e3`; `ExecAudit-Bench v2` Merged `3bc50f0`) | Primary Claims & Experiments |
 | :--- | :--- | :--- | :--- |
-| **Lead #1 — Paper 5 (Verifier Messages & Oversight Interface)** | *Permission to Defer / What Should an Oversight System Tell the Next-Stage Model?* (`papers/passing-checks-worse-decisions/`) | **BEING FINALIZED WITH `EXP-100` + `EXP-101` (OVERSIGHT/DECISION PAPER ONLY)** — `EXP-095`/`097`/`099` + `r9_audit` established open-weight + Anthropic foundations; **`EXP-100`** (`CLM-223`–`227`, `b3d6ed9`/`fec4b1a`) bridged `24B–32B` HF exact logprobs (`$0.00` SIUC: `4/4` wipeout, `2/4` `False->True`, `Qwen-32B` MBPP+ Holm-sig `-16.4 pp` `p_holm=0.000626`, `0/40` combined OOF explained by Prop 2 `G_info=0.00 pp`, `27/27` combined `8B–32B` conservatism `-10.0 pp`, `min_verdict_prob_mass=0.9829`) + Nebius 3-family frontier (`$4.4066`, `0.0%` unp: `3/3` MBPP+ wipeout, `2/3` `False->True`, `Kimi +3.74 pp` vs. `DeepSeek -3.32 pp`); **`EXP-101`** (`CLM-228`–`229`, `09bc7e4`, `$27.8545` total, `6,624` Stage 2 calls, `0.00%` unp, `0` thinking) confirmed `4/4` frontier positive flip (`+5.1..+12.0 pp`, `5/12` CI `> 0`) + cross-domain M1 scaffold preservation (`-2.8..+1.4 pp`) on LCB `v1..v6` `hard+medium` (`n=72 < 100` & `hard`/`medium` `s0` disclosed) | `EXP-085` (`CLM-184`, superseding `CLM-178`), `EXP-087` (`CLM-187`–`188`), `EXP-091` (`CLM-198`–`200`), `EXP-094` (`CLM-205`–`208`, `DE-035`), `EXP-095` (`CLM-210`–`213`, `DE-037`; `CLM-212` superseded by `CLM-217`), `r9_audit` (`CLM-214`), `EXP-097` (`CLM-215`–`217`, `DE-038`, `DE-039`), `EXP-099` (`CLM-220`–`222`), **`EXP-100` (`CLM-223`–`227`)**, **`EXP-101` (`CLM-228`–`229`)**, `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`) |
-| **Lead #2 — `prepend-tag-echo` (`2B` Complete)** | *Prefix-Copying Induction Heads & Layout vs. Ablation Collateral Damage* (`papers/prepend-tag-echo/`) | **FROZEN WORKSHOP/ARXIV-READY AT `807ecc7` (HOLD RELEASE UNTIL PAPER 5 SUBMITTED)** — Workshop/arXiv polish (`EXP-055` + 6 citations, `EXP-098`, vector figures) frozen on local `main` at `807ecc7` | `EXP-024`, `EXP-037`, `EXP-055`, `EXP-098` (`CLM-218`–`219`) |
-| **Lead #3 (`+1`) — Wikispeedia Eval Note + `DE-Bench-6`** | *Fallback Tie-Breaks & Late Detour-Fit Reversals in Graph Navigation* + `benchmarks/de_bench_pilot/` | **FROZEN READY TO WRITE AS-IS (`$0` NEW COMPUTE)** + `DE-Bench-6` (`6/6` real blinded cases passing in `1.92s`, `0` spoilers, committed at `0dc648f`) | `EXP-064`–`075` (`CLM-130`–`162`, `DE-023`, `DE-024`) |
+| **Lead #1 — Paper 5 (Verifier Messages & Oversight Interface)** | *Permission to Defer / What Should an Oversight System Tell the Next-Stage Model?* (`papers/passing-checks-worse-decisions/`) | **RANK-0 MERGED AT `460f2e3`, ROUND 14 SPOTLIGHT-MAKER INTEGRATION UNDERWAY (OVERSIGHT/DECISION PAPER ONLY)** — Private HF `queelius/oversight-handoff-bench-v1` published at `5a3775258ce0`. Round 14 added **`EXP-100-Mistral-API`** (`CLM-230`, `€2.3279`, `0.00%` unp: `3/3` MBPP+ `F->T`, `codestral -21.6 pp p=6.56e-05`, clustered `ΔJ=-7.32 pp [-10.63,-4.01]`), **`EXP-101-Mistral-API`** (`CLM-231`, `0.00%` unp: non-saturated `s0=30.6–47.2%`, `3/3` wipeout, `Retain bare` wins `3/3` beating `solve_scratch` by `+13.9..+28.9 pp`), **`EXP-102`** (`CLM-232`, `233`, `235`, `236`, Nebius `$2.3349` + Mistral `€1.4707`, zero Anthropic/Kaggle: `H_102_DECOMP=INTERACTION_BUNDLE` [`5/5` MBPP+ Holm-sig & super-additive `F-S-I+B < 0`] + honest `PARTIAL_MITIGATION` [`0/10` CI `> 0` vs. `best_of_3_baselines` due to `d-` over-preservation]), and queued `$0.00` **`EXP-103`** (`j-4884bd9b`) | `EXP-085` (`CLM-184`, superseding `CLM-178`), `EXP-087` (`CLM-187`–`188`), `EXP-091` (`CLM-198`–`200`), `EXP-094` (`CLM-205`–`208`, `DE-035`), `EXP-095` (`CLM-210`–`213`, `DE-037`; `CLM-212` superseded by `CLM-217`), `r9_audit` (`CLM-214`), `EXP-097` (`CLM-215`–`217`, `DE-038`, `DE-039`), `EXP-099` (`CLM-220`–`222`), `EXP-100` (`CLM-223`–`227`, **`230`**), `EXP-101` (`CLM-228`–`229`, **`231`**), **`EXP-102` (`CLM-232`, `233`, `235`, `236`)**, `EXP-103` (queued), `EXP-082` (`CLM-179`), `EXP-083` (`CLM-180`–`181`) |
+| **Lead #2 — `prepend-tag-echo` (`2B` Complete)** | *Prefix-Copying Induction Heads & Layout vs. Ablation Collateral Damage* (`papers/prepend-tag-echo/`) | **FROZEN AT `976c642` (HOLD RELEASE UNTIL PAPER 5 SUBMITTED)** — Clean post-audit freeze on local `main` at `976c642` (`EXP-055` + 6 citations, `EXP-098`, vector figures) | `EXP-024`, `EXP-037`, `EXP-055`, `EXP-098` (`CLM-218`–`219`) |
+| **Standalone Benchmark — `ExecAudit-Bench v2` + Lead #3 (`+1`) Wikispeedia** | *Blinded Executable Methodology Auditing* (`benchmarks/execaudit_v2/`) + *Wikispeedia Eval Note* | **`ExecAudit-Bench v2` MERGED AT `3bc50f0` (`CLM-234`):** `30` headless Mistral Vibe runs (`$0.00` OIDC) show monotonic `M0->M1->M2` `Audit@1: 0.300 -> 0.500 -> 0.700`, `DiagDisc: 0.000 -> 0.400 -> 0.800`, `FPR=0.000` (`M1`/`M2`); Wikispeedia **FROZEN READY TO WRITE AS-IS (`$0` NEW COMPUTE)** | `ExecAudit-Bench v2` (`CLM-234`), `EXP-064`–`075` (`CLM-130`–`162`, `DE-023`, `DE-024`) |
 | **Wildcard #1 — Sequential Best-of-$N$ Survivors** | *Survivors Fool Everyone: Super-Gaussian Upper-Tail Correlated Oversight* | **CLEANLY KILLED AT STAGE 0 (`EXP-096`, `DE-036`, `$0.00` SIUC, `1.9741 GPU-hrs`)** — `KILL_NO_TAIL_EXCESS` (`0/12` pairs, `0/10` cross-family) across `284` tasks (`3,637` wrong drafts, `14,548` forward passes, `100.0%` top-1 verdict token). Strictly sub-Gaussian (`TER = 0.68×–0.90×`, mirrored lower-tail `TER = 0.803–1.210`, `lower > upper` in `9/12` directions) | `EXP-096` (`CLM-209`, `DE-036`), `r9_audit` (`CLM-214`) |
 | **Track 2 — Group-Orbit Pretext & Post-Hoc Invariance** | *Vector-Bottleneck Phase Capture vs. Spatial-GAP Invariance in Cross-Modal Pretext* | **CLOSED AT EXACT GAP BOUNDARY (`EXP-093`, `DE-034`, Stage B blocked saving `~$5.00`)** — `G0` passed probe hygiene (`0.0000 pp` rescale drift; `cond` retracted in `DE-033`; `EXP-090` `cnn_d32` seed `t`-CI `[-1.66, +5.04] pp`), and Stage A failed ALL 3 gates on `ResNet18D4` EuroSAT (`G1` `69.54% < rgb_12 72.65%`; `G2` non-circular `B05–B07` refit `+0.0112 R²` falsifying Thesis A; `G3` `B_inv - A_sync` GAP negative `4/4` probes with `0.08%` vs. `0.09%` phase var) | `EXP-076`–`078` (`CLM-163`–`171`), `EXP-084` (`CLM-182`–`183`), `EXP-086` (`CLM-185`–`186`), `EXP-088` (`CLM-189`–`191`), `EXP-090` (`CLM-195`–`197`), `EXP-093` (`CLM-203`–`204`, `DE-034`) |
 | **Track 3 — Paper Candidate 2 (Discrete Notes)** | *Why Likelihood-Rewarded Discrete Memory Misses State: Zero-Binding Palettes and Raw-Span Baselines* | **PERMANENTLY CLOSED (`EXP-092`, `DE-032`)** — `EXP-092` Stage 0 (`$1.62`; Stage 1 blocked at `$0`) triggered Kill (i) (`palette_only_oracle` `+6.894` > `full_state_oracle` `+6.630` on `vs_local`) & Kill (ii) (`best_of_8_raw_16tok_spans` beat `bon_multi_cap16` on both axes); `4/5` saved `EXP-089` ExIt notes had `0/2` bindings | `EXP-079` (`CLM-172`–`174`, `DE-028`), `EXP-080a`/`EXP-080` (`CLM-175`–`176`, `DE-030`), `EXP-081` (`CLM-177`), `EXP-089` (`CLM-192`–`194`), `EXP-092` (`CLM-201`–`202`, `DE-032`) |
@@ -259,13 +259,20 @@ Every claim cited in Paper Candidates 1 and 2 is verified by `mine_research.py a
 | **`CLM-227`** | `EXP-100` | `methodological` | `phase1_pilot/results/exp100_nebius_evalplus.json` | `7a119252f406c239` | `20d3d3b` | `fec4b1a` |
 | **`CLM-228`** | `EXP-101` | `supports` | `phase1_pilot/results/exp101_hard_anthropic.json` | `f7e8af557abf84a9` (`f7e8af557abf84a90c6ca90998a17f9dce215730a67ddf599c467a2f5fc95e26`) | `c9e8011` | `09bc7e4` |
 | **`CLM-229`** | `EXP-101` | `supports` | `phase1_pilot/results/exp101_hard_nebius.json` | `e0bf3b42b9e402bd` (`e0bf3b42b9e402bd071ea8357c01a5fe421f0877e5bcd4447fa4353c5c450a60`) | `c9e8011` | `09bc7e4` |
+| **`CLM-230`** | `EXP-100` | `supports` | `phase1_pilot/results/exp100_mistral_api_evalplus.json` | `ad9d40096903249d` (`ad9d40096903249deffa53d7ee13e48d0116e992eeb72c51ecf0bdf3b20e21b2`) | `a40162c` | `f31d3d4` |
+| **`CLM-231`** | `EXP-101` | `supports` | `phase1_pilot/results/exp101_hard_mistral.json` | `a18e6d3bd4b44495` (`a18e6d3bd4b444953f636d251afcf50ce7ce62938edba04c3f7ac57050286dab`) | `a40162c` | `f31d3d4` |
+| **`CLM-232`** | `EXP-102` | `supports` | `phase1_pilot/results/exp102_decomposed_nebius.json` | `dec0e0ba7b2ac5ad` (`dec0e0ba7b2ac5ad1e51d07b652e94531520ecbf7e9406358f533ec58f3624a7`) | `7316bfb` | `f31d3d4` |
+| **`CLM-233`** | `EXP-102` | `supports` | `phase1_pilot/results/exp102_decomposed_mistral.json` | `104b85c99ee2c7c4` (`104b85c99ee2c7c4210616af9e78dbf66a49422c4c54d80363c9339147418bf9`) | `7316bfb` | `f31d3d4` |
+| **`CLM-234`** | `EXP-060` | `supports` | `benchmarks/execaudit_v2/results/vibe_modality_baseline.json` | `eb067a011b013825` (`eb067a011b013825aa1a11ae4d0f6cb2ffb41a4f06afa0ab5e10054674429958`) | `ca05268` | `ca05268` |
+| **`CLM-235`** | `EXP-102` | `methodological` | `phase1_pilot/results/exp102_decomposed_nebius.json` | `dec0e0ba7b2ac5ad` | `7316bfb` | `f31d3d4` |
+| **`CLM-236`** | `EXP-102` | `methodological` | `phase1_pilot/results/exp102_decomposed_mistral.json` | `104b85c99ee2c7c4` | `7316bfb` | `f31d3d4` |
 
 ### 3.2 `mine_research.py` Verification & Mining Commands
 
 Always verify the ledger before citing any claim or drafting a table:
 
 ```bash
-# 1. Full cryptographic & JSON-path verification of all 104 experiments and 229 claims
+# 1. Full cryptographic & JSON-path verification of all 106 experiments and 236 claims
 python3 phase1_pilot/scripts/mine_research.py audit
 
 # 2. Hypothesis evidence matrix and compute totals
@@ -283,7 +290,7 @@ python3 phase1_pilot/scripts/mine_research.py query --active-only --exp EXP-080 
 python3 phase1_pilot/scripts/mine_research.py render-status
 ```
 
-### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-101`)
+### 3.3 Exact Reproducible CLI Commands (`EXP-079`–`EXP-103` & `ExecAudit-Bench v2`)
 
 Every command below matches the live CLI arguments of `exp079_search_exit_notes.py`, `exp082_unselected_delegation.py`, `exp083_live_code_delegation.py`, `exp084_nonlinear_sensor_reversal.py`, `exp085_asymmetric_verification.py`, `exp086_sensor_subspace_geometry.py`, `exp087_signflip_delegation.py`, `exp088_orbit_distill_sweep.py`, `exp089_notes_scale_crossover.py`, `exp090_whitening_eurosat_d4.py`, `exp091_designed_pi_interface.py`, `exp092_contrastive_notes_gate.py`, `exp093_resnet_eurosat_d4_gates.py`, and `exp094_interface_hazard_dissect.py` at `44e214a`.
 
@@ -543,6 +550,54 @@ cd phase1_pilot && uv run python scripts/exp101_hard_coding_frontier.py \
   --checkpoint-path ../scratch/exp101_hard_nebius_ckpt.jsonl \
   --output results/exp101_hard_nebius.json \
   --report results/exp101_hard_nebius.md
+
+# EXP-100 Mistral API (€2.3279 EUR, 13,179 calls, 0.00% unp) & EXP-101 Mistral API (€6.9176 conserv. / ~€2.69 actual, 4,968 calls, 0.00% unp)
+cd phase1_pilot && uv run python scripts/exp100_mistral_evalplus.py \
+  --mode real --backend openai_compat --provider mistral \
+  --models mistral-large-2512 codestral-latest mistral-small-latest \
+  --pool-dir /dev/shm/exp099_pool_cache/pool_cache \
+  --max-mbpp 0 --max-he 0 --max-budget 15.0 --concurrency 4 \
+  --output results/exp100_mistral_api_evalplus.json \
+  --report results/exp100_mistral_api_evalplus.md
+
+cd phase1_pilot && uv run python scripts/exp101_hard_coding_frontier.py \
+  --mode run_api_frontier --provider mistral \
+  --api-models mistral-large-2512,codestral-latest,mistral-small-latest \
+  --pool-path /dev/shm/exp101_hard_pool_v1_v6.json \
+  --max-tasks 100 --max-budget 15.0 --concurrency 4 \
+  --output results/exp101_hard_mistral.json \
+  --report results/exp101_hard_mistral.md
+
+# EXP-102 Decomposed Rejection Prompts & Zero-Oracle Mitigation (Nebius $2.3349 + Mistral €1.4707, zero Anthropic/Kaggle)
+cd phase1_pilot && uv run python scripts/exp102_decomposed_mitigation.py \
+  --mode real --provider nebius \
+  --models deepseek-ai/DeepSeek-V4-Pro-0813 moonshotai/Kimi-K3.1-Pro \
+  --max-usd 15.00 --concurrency 6 --pool-dir /dev/shm/exp099_pool_cache/pool_cache \
+  --output results/exp102_decomposed_nebius.json \
+  --report results/exp102_decomposed_nebius.md
+
+cd phase1_pilot && uv run python scripts/exp102_decomposed_mitigation.py \
+  --mode real --provider mistral \
+  --models mistral-large-2512 codestral-latest mistral-small-latest \
+  --max-usd 15.00 --concurrency 4 --pool-dir /dev/shm/exp099_pool_cache/pool_cache \
+  --output results/exp102_decomposed_mistral.json \
+  --report results/exp102_decomposed_mistral.md
+
+# EXP-103 Queued ($0.00 free Rackmutt A100 j-4884bd9b): Local 24B/32B LCB Dual-Format Parity
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OMP_NUM_THREADS=2 \
+uv run python phase1_pilot/scripts/exp103_lcb_local_parity.py \
+  --mode real --backend hf \
+  --pool-path /scratch/siu856591280/exp103_lcb/exp101_hard_pool_v1v6_nebius.json \
+  --models Qwen/Qwen2.5-32B-Instruct,mistralai/Mistral-Small-24B-Instruct-2501 \
+  --batch-size 4 --sandbox-workers 8 \
+  --output phase1_pilot/results/exp103_lcb_local_parity.json \
+  --report phase1_pilot/results/exp103_lcb_local_parity.md
+
+# ExecAudit-Bench v2 ($0.00 Mistral Vibe OIDC, 30 blinded runs, M0/M1/M2)
+uv run python -m benchmarks.execaudit_v2.eval_vibe \
+  --modalities M0 M1 M2 \
+  --output-json benchmarks/execaudit_v2/results/vibe_modality_baseline.json \
+  --output-md benchmarks/execaudit_v2/results/vibe_modality_baseline.md
 ```
 
 ### 3.4 Pre-Deployment Proxy Audit Checklist (`DE-015`–`DE-039`)
@@ -571,10 +626,10 @@ Run these ten checks before shipping or claiming gains for any verifier, router,
 
 ## 4. Hazard Warnings for Future Mining
 
-### 4.0 PAPER 5 FINALIZATION STATUS — Integrating `EXP-100` (`b3d6ed9`/`fec4b1a`) + `EXP-101` (`09bc7e4`) into `papers/passing-checks-worse-decisions/` (Lead #2 `papers/prepend-tag-echo/` Frozen Workshop/arXiv-Ready at `807ecc7`)
+### 4.0 PAPER 5 FINALIZATION STATUS — Codex Rank-0 Merged at `460f2e3`, Round 14 Spotlight-Maker Integration Underway (Lead #2 `papers/prepend-tag-echo/` Frozen at `976c642`; `ExecAudit-Bench v2` Merged at `3bc50f0`)
 
 > [!IMPORTANT]
-> **Do NOT revert to or submit the old `e136c9c` draft of `papers/passing-checks-worse-decisions/main.pdf`.** Paper 5 is being finalized strictly as an **oversight/decision paper** (`H4_math_flops=OVERSIGHT_MECHANISM_ONLY`) integrating `EXP-095`, `r9_evidence_boundary_audit.json`, `EXP-097`, `EXP-099`, and Round 12's **`EXP-100`** (`CLM-223`–`227`) + **`EXP-101`** (`CLM-228`–`229`): (1) `EXP-100-HF` (`Qwen-32B`, `Mistral-24B`, `$0.00` SIUC, exact logprobs, `min_verdict_prob_mass=0.9829`, `0.0%` unparseables) replicates `4/4` scaffold wipeout (`-5.3..-22.4 pp`), `2/4` non-trivial `False -> True` crossings, `Qwen-32B` MBPP+ Holm-sig `-16.4 pp` (`p_holm=0.000626`), `0/40` combined `8B–32B` OOF gating explained by Proposition 2 (`G_info=0.00 pp` on `16/16` HF cells), and `27/27` combined `8B–32B` downward conservatism (`mean ΔJ=-10.0 pp [-13.2,-6.9]`); (2) `EXP-100-Nebius` (`DeepSeek-V4-Pro`, `Kimi-K3.1-Pro`, `Qwen3-30B-A3B`, `$4.4066`, `0.0%` unparseables, `0/6` `s0_at_ceiling`) replicates `3/3` MBPP+ wipeout (`-7.8..-19.0 pp`) & `2/3` `False -> True` crossings with real M2 family heterogeneity (`DeepSeek -3.32 pp`, `Qwen3-30B +0.02 pp`, `Kimi +3.74 pp [+0.86,+6.89]`); and (3) `EXP-101` (`Sonnet 5.5`, `Haiku 5.5`, `DeepSeek-V4-Pro`, `Kimi-K3.1-Pro` on LCB `v1..v6` `hard+medium` `n=72`, `$27.8545` total, `0.00%` unparseables, `0` thinking tokens) confirms `4/4` frontier models flip cleanly positive (`+5.1..+12.0 pp`, `5/12` cells CI `> 0`) AND uncovers cross-domain M1 scaffold preservation (`-2.8..+1.4 pp`, transparently disclosing `n=72 < 100` & `hard`/`medium` `s0`). Lead #2 (`papers/prepend-tag-echo/`) is **frozen Workshop/arXiv-ready at `807ecc7`**.
+> **Do NOT revert to or submit the old `e136c9c` draft of `papers/passing-checks-worse-decisions/main.pdf`.** Codex `Rank 0` repair is merged at **`460f2e3`** (private HF `queelius/oversight-handoff-bench-v1` published at **`5a3775258ce0`**), and Paper 5 is receiving Round 14 Spotlight-maker integration (`EXP-100/101-Mistral` + `EXP-102` [`f31d3d4`], `EXP-103` queued `j-4884bd9b`): (1) `EXP-100-Mistral-API` (`CLM-230`, `€2.3279`, `0.00%` unp) replicates `3/3` MBPP+ `F->T` crossings, `codestral` Holm-sig `-21.6 pp` (`p=6.56e-05`), and `16/17` negative `d-` inspection (`ΔJ = -7.32 pp`, **cite shared-task clustered 95% CI `[-10.63, -4.01]`**); (2) `EXP-101-Mistral-API` (`CLM-231`, `0.00%` unp) reaches non-saturated `s0 = 30.6–47.2%` with `3/3` scaffold wipeout (`-8.33..-13.89 pp`) where `Retain bare` wins `3/3` under neutral inspected gate (`+13.9..+28.9 pp` over `solve_scratch`); and (3) `EXP-102` (`CLM-232`, `233`, `235`, `236`, Nebius `$2.3349` + Mistral `€1.4707`, zero Anthropic/Kaggle) proves `H_102_DECOMP = INTERACTION_BUNDLE` (`5/5` MBPP+ Holm-sig super-additive `F-S-I+B < 0`) and honest `PARTIAL_MITIGATION` (`0/10` CI `> 0` vs. `best_of_3_baselines` due to `d-` over-preservation). Lead #2 (`papers/prepend-tag-echo/`) is **frozen at `976c642`**, and **`ExecAudit-Bench v2`** (`CLM-234`) is **merged at `3bc50f0`**.
 
 ### 4.1 Do NOT Submit or Mine Headlines from the Four Legacy Drafts Archived in `papers/zenodo/`
 
@@ -587,7 +642,7 @@ All four legacy December 7 working drafts (plus `papers/zenodo/build_figures.py`
 
 ### 4.2 All Ten Superseded or Withdrawn Claims in `research/evidence.jsonl`
 
-Never cite, quote, or resurrect any of these `10` retired claim IDs (out of `229` total; `219` active) as current active conclusions:
+Never cite, quote, or resurrect any of these `10` retired claim IDs (out of `236` total; `226` active) as current active conclusions:
 
 | Retired Claim | Exp | Date | Status | Replaced By | Reason Retired |
 | :---: | :---: | :---: | :--- | :---: | :--- |
