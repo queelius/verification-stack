@@ -314,7 +314,7 @@ def make_fig3(results_dir: Path, out_dir: Path) -> None:
     ax1.set_xticklabels([lbl for _, _, lbl in strata_readers], fontsize=7.1)
     ax1.set_ylim(-32, 44)
     ax1.set_ylabel("Repair Accuracy Shift vs. Blind Scratch (pp)")
-    ax1.set_title("(a) EXP-097 M1: Flagging Halves $d^-$ Hurt, Wipes $d^+$ Gain", loc="left", pad=46)
+    ax1.set_title("(a) EXP-097 M1: Flagging Halves $d^-$ Loss, Cuts $d^+$ Gain", loc="left", pad=46)
     ax1.legend(
         frameon=True, facecolor="white", framealpha=0.95,
         loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.6,
@@ -373,13 +373,13 @@ def make_fig3(results_dir: Path, out_dir: Path) -> None:
         ax2.text(fx + dx, fy + dy, tag, fontsize=6.5, color=col, fontweight="bold")
 
     ax2.scatter([], [], marker="o", s=28, facecolor="white", edgecolor="#333333", label="Bare (open)")
-    ax2.scatter([], [], marker="o", s=34, facecolor="#333333", edgecolor="#111111", label="Flagged (filled; 4/6 dom.)")
+    ax2.scatter([], [], marker="o", s=34, facecolor="#333333", edgecolor="#111111", label="Flagged (4/6 F$\\to$T)")
 
     ax2.set_xlim(-0.38, 0.92)
     ax2.set_ylim(-0.20, 0.50)
     ax2.set_xlabel("Normalized $d^+$ Scaffold Gain $\\Delta_+ / (1 - s_0)$")
     ax2.set_ylabel("Normalized $d^-$ Anchoring Penalty $\\Delta_- / s_0$")
-    ax2.set_title("(b) Theorem 1 Phase Diagram ($\\lambda=0$)", loc="left", pad=46)
+    ax2.set_title("(b) Theorem 1 Marginal Phase Diagram ($\\lambda=0$)", loc="left", pad=46)
     ax2.legend(
         frameon=True, facecolor="white", framealpha=0.95,
         loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.2,
@@ -424,7 +424,7 @@ def make_fig4(results_dir: Path, out_dir: Path) -> None:
         ax1.bar(x + off_cs, cs_vals, w * 0.90, color=cs_cols[j], edgecolor="white", linewidth=0.4, label=f"CorrSub: {lbl}")
         ax1.bar(x + off_ws, ws_vals, w * 0.90, color=ws_cols[j], edgecolor="white", linewidth=0.4, label=f"WrongSub: {lbl}")
         if ak == "follow_adopt_para3":
-            ax1.text(2 + off_cs, cs_vals[2] + 3.0, f"{cs_vals[2]:.1f}%\n(50/50\nprem)", ha="center", va="bottom", fontsize=5.7, color=C_BLUE, fontweight="bold", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
+            ax1.text(2 + off_cs, cs_vals[2] + 3.0, f"{cs_vals[2]:.1f}%\n(50/59 stop;\n50/50 err)", ha="center", va="bottom", fontsize=5.5, color=C_BLUE, fontweight="bold", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
         if ak == "follow_adopt_with_continue_guard":
             for xi in range(3):
                 ax1.text(
@@ -497,8 +497,8 @@ def make_fig4(results_dir: Path, out_dir: Path) -> None:
 
 # ---------------------------------------------------------------------------
 # Figure 5: 10-Model, 2-Suite Synthesis (EXP-097/099/100/101)
-# Panel A: Flagged d+ Scaffold Shift & Theorem 1 Phase Crossings (EvalPlus vs. LiveCodeBench)
-# Panel B: Format-Matched 2A Inspection Flip (EvalPlus vs. LiveCodeBench, 0% Unparseable)
+# Panel A: 3-Action End-to-End Policy Comparison (Retain Bare vs. Withhold vs. Flagged) + LCB Scratch Replay
+# Panel B: Format-Matched 2A Inspection (EvalPlus vs. LiveCodeBench JSON Verdicts)
 # ---------------------------------------------------------------------------
 def make_fig5(results_dir: Path, out_dir: Path) -> None:
     e97 = load_json(results_dir, "exp097_withhold_stopping_reset.json")
@@ -508,47 +508,66 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
     e101_a = load_json(results_dir, "exp101_hard_anthropic.json")
     e101_n = load_json(results_dir, "exp101_hard_nebius.json")
 
-    def is_retain_dom(dp: float, dm: float, s0: float) -> bool:
-        if dp <= 0.0 and dm >= 0.0:
-            return True
-        if dp > 0.0 and dm > 0.0 and (dm / dp) >= (s0 / (1.0 - s0)):
-            return True
-        return False
+    def bits_arr(s: str) -> np.ndarray:
+        return np.array([int(c) for c in s], dtype=float)
 
-    # Collect M1 EvalPlus (10 models x 2 benchmarks)
+    def e2e_acc(ad_p: np.ndarray, ad_m: np.ndarray, rp: np.ndarray, rm: np.ndarray, pi_nat: float) -> tuple[float, np.ndarray]:
+        per_t = pi_nat * (ad_p + (1.0 - ad_p) * rp) + (1.0 - pi_nat) * ((1.0 - ad_m) * rm)
+        return float(np.mean(per_t)), per_t
+
     m1_sources = [
-        ("Llama-8B", "NousResearch/Meta-Llama-3.1-8B-Instruct", e97["module1_rqa"]["strata"], "readers"),
-        ("Qwen2.5-14B", "Qwen/Qwen2.5-14B-Instruct", e97["module1_rqa"]["strata"], "readers"),
-        ("Phi-4", "microsoft/phi-4", e97["module1_rqa"]["strata"], "readers"),
-        ("Mistral-24B", "mistralai/Mistral-Small-24B-Instruct-2501", e100_hf["module1_rqa"]["strata"], "models"),
-        ("Qwen2.5-32B", "Qwen/Qwen2.5-32B-Instruct", e100_hf["module1_rqa"]["strata"], "models"),
-        ("Qwen3-30B-A3B", "Qwen/Qwen3-30B-A3B-Instruct-2507", e100_nb["module1_rqa"]["strata"], "models"),
-        ("Haiku 5.5", "claude-haiku-5-5", e99["module1_rqa"]["strata"], "models"),
-        ("DeepSeek-V4", "deepseek-ai/DeepSeek-V4-Pro-0813", e100_nb["module1_rqa"]["strata"], "models"),
-        ("Kimi-K3.1", "moonshotai/Kimi-K3.1-Pro", e100_nb["module1_rqa"]["strata"], "models"),
-        ("Sonnet 5.5", "claude-sonnet-5-5", e99["module1_rqa"]["strata"], "models"),
+        ("Llama-8B", "NousResearch/Meta-Llama-3.1-8B-Instruct", e97["module1_rqa"]["strata"], "readers", True),
+        ("Qwen2.5-14B", "Qwen/Qwen2.5-14B-Instruct", e97["module1_rqa"]["strata"], "readers", True),
+        ("Phi-4", "microsoft/phi-4", e97["module1_rqa"]["strata"], "readers", True),
+        ("Mistral-24B", "mistralai/Mistral-Small-24B-Instruct-2501", e100_hf["module1_rqa"]["strata"], "models", True),
+        ("Qwen2.5-32B", "Qwen/Qwen2.5-32B-Instruct", e100_hf["module1_rqa"]["strata"], "models", True),
+        ("Qwen3-30B-A3B", "Qwen/Qwen3-30B-A3B-Instruct-2507", e100_nb["module1_rqa"]["strata"], "models", True),
+        ("Haiku 5.5", "claude-haiku-5-5", e99["module1_rqa"]["strata"], "models", False),
+        ("DeepSeek-V4", "deepseek-ai/DeepSeek-V4-Pro-0813", e100_nb["module1_rqa"]["strata"], "models", True),
+        ("Kimi-K3.1", "moonshotai/Kimi-K3.1-Pro", e100_nb["module1_rqa"]["strata"], "models", True),
+        ("Sonnet 5.5", "claude-sonnet-5-5", e99["module1_rqa"]["strata"], "models", False),
     ]
 
     ep_rows = []
-    for short, key, strata, container in m1_sources:
-        info = {"label": short}
+    winners = {"Bare": 0, "Withhold": 0, "Flagged": 0, "Tie": 0}
+    common_mb_fb = []
+    for short, key, strata, container, is_full in m1_sources:
+        info: dict[str, Any] = {"label": short}
         for st in ("mbppplus", "humanevalplus"):
-            rp = strata[st][container][key]["repair_policies"]
-            s0 = rp["repair_withhold_draft"]["full_pass_rate"]
-            bdp = rp["repair_with_draft_bare"]["d_plus"]["full_pass_rate"]
-            bdm = rp["repair_with_draft_bare"]["d_minus"]["full_pass_rate"]
-            fdp = rp["repair_with_draft_flagged"]["d_plus"]["full_pass_rate"]
-            fdm = rp["repair_with_draft_flagged"]["d_minus"]["full_pass_rate"]
-            dom_b = is_retain_dom(bdp - s0, s0 - bdm, s0)
-            dom_f = is_retain_dom(fdp - s0, s0 - fdm, s0)
+            md = strata[st][container][key]
+            pi_nat = float(md["pi_nat_used"])
+            ad_p = bits_arr(md["step1_symmetric_verdict"]["d_plus"]["adopted_bits"])
+            ad_m = bits_arr(md["step1_symmetric_verdict"]["d_minus"]["adopted_bits"])
+            rp = md["repair_policies"]
+            scr = bits_arr(rp["repair_withhold_draft"]["full_pass_bits"])
+            bp = bits_arr(rp["repair_with_draft_bare"]["d_plus"]["full_pass_bits"])
+            bm = bits_arr(rp["repair_with_draft_bare"]["d_minus"]["full_pass_bits"])
+            fp = bits_arr(rp["repair_with_draft_flagged"]["d_plus"]["full_pass_bits"])
+            fm = bits_arr(rp["repair_with_draft_flagged"]["d_minus"]["full_pass_bits"])
+
+            acc_w, _ = e2e_acc(ad_p, ad_m, scr, scr, pi_nat)
+            acc_b, pt_b = e2e_acc(ad_p, ad_m, bp, bm, pi_nat)
+            acc_f, pt_f = e2e_acc(ad_p, ad_m, fp, fm, pi_nat)
+            if is_full and st == "mbppplus":
+                common_mb_fb.append(pt_f - pt_b)
+
+            mx = max(acc_w, acc_b, acc_f)
+            best = [nm for nm, v in [("Bare", acc_b), ("Withhold", acc_w), ("Flagged", acc_f)] if abs(v - mx) < 1e-12]
+            if len(best) > 1:
+                winners["Tie"] += 1
+            else:
+                winners[best[0]] += 1
+
             info[st] = {
-                "drop": 100.0 * (fdp - bdp),
-                "dom_b": dom_b,
-                "dom_f": dom_f,
-                "cross": (not dom_b) and dom_f,
-                "s0": s0,
+                "b_minus_w": 100.0 * (acc_b - acc_w),
+                "f_minus_w": 100.0 * (acc_f - acc_w),
+                "f_minus_b": 100.0 * (acc_f - acc_b),
             }
         ep_rows.append(info)
+
+    mb_fb_task = np.mean(np.stack(common_mb_fb, axis=0), axis=0)
+    mb_fb_mu = 100.0 * float(np.mean(mb_fb_task))
+    mb_fb_se = 100.0 * float(np.std(mb_fb_task, ddof=1) / np.sqrt(len(mb_fb_task)))
 
     lcb_models = [
         ("Haiku 5.5", "claude-haiku-5-5", e101_a),
@@ -556,22 +575,29 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
         ("Kimi-K3.1", "moonshotai/Kimi-K3.1-Pro", e101_n),
         ("Sonnet 5.5", "claude-sonnet-5-5", e101_a),
     ]
-    lcb_m1 = {}
+    lcb_replay = {}
+    lcb_dj = {}
     for short, mid, d in lcb_models:
+        pi_nat = float(d["pi_nat"])
         m1 = d["models"][mid]["module1_rqa"]
-        bdp = m1["repair_with_draft_bare_d_plus"]["full_pass_rate"]
-        fdp = m1["repair_with_draft_flagged_d_plus"]["full_pass_rate"]
-        dom_b = bool(m1["theorem_m1_bare"]["retain_dominated_everywhere_lambda0"])
-        dom_f = bool(m1["theorem_m1_flagged"]["retain_dominated_everywhere_lambda0"])
-        lcb_m1[short] = {
-            "drop": 100.0 * (fdp - bdp),
-            "dom_b": dom_b,
-            "dom_f": dom_f,
-        }
+        m3 = d["models"][mid]["module3_2a"]["cells"]
+        scr = bits_arr(m1["solve_scratch"]["full_pass_bits"])
+        bp = bits_arr(m1["repair_with_draft_bare_d_plus"]["full_pass_bits"])
+        bm = bits_arr(m1["repair_with_draft_bare_d_minus"]["full_pass_bits"])
+        fp = bits_arr(m1["repair_with_draft_flagged_d_plus"]["full_pass_bits"])
+        fm = bits_arr(m1["repair_with_draft_flagged_d_minus"]["full_pass_bits"])
+        s0 = float(np.mean(scr))
+        ins_p = bits_arr(m3["neutral"]["inspect_d_plus"]["adopted_bits"])
+        ins_m = bits_arr(m3["neutral"]["inspect_d_minus"]["adopted_bits"])
+        best_ins = max(
+            e2e_acc(ins_p, ins_m, scr, scr, pi_nat)[0],
+            e2e_acc(ins_p, ins_m, bp, bm, pi_nat)[0],
+            e2e_acc(ins_p, ins_m, fp, fm, pi_nat)[0],
+        )
+        lcb_replay[short] = 100.0 * (best_ins - s0)
+        lcb_dj[short] = float(np.mean([100.0 * m3[b]["delta_youden_j"] for b in ("skeptical", "neutral", "deferential")]))
 
-    # Collect M2/M3 2A mean Delta Youden J (EvalPlus + LiveCodeBench)
     def evalplus_mean_dj(short: str, key: str) -> tuple[float, float | None]:
-        """Return (strict_bp_mean_dj, raw_mean_dj_if_diff)."""
         if key in e97["module3_exp2a_rqc"]["strata"]["mbppplus"]["readers"]:
             vals = []
             for st in ("mbppplus", "humanevalplus"):
@@ -585,7 +611,6 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
         if key in e100_nb["gates"]["module2_2a"]["H_M2_PHASE_SPLIT"]["per_model"]:
             pm = e100_nb["gates"]["module2_2a"]["H_M2_PHASE_SPLIT"]["per_model"][key]
             return 100.0 * float(pm["mean_delta_youden_j"]), None
-        # EXP-099 Claude 5.5: compute both raw and strict both-parseable
         raw_vals, bp_vals = [], []
         for st in ("mbppplus", "humanevalplus"):
             md = e99["module2_2a"]["strata"][st]["models"][key]
@@ -606,89 +631,72 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
                 bp_vals.append(100.0 * ((dp_i - dm_i) - (dp_d - dm_d)))
         return float(np.mean(bp_vals)), float(np.mean(raw_vals))
 
-    lcb_dj = {}
-    for short, mid, d in lcb_models:
-        cells = d["models"][mid]["module3_2a"]["cells"]
-        lcb_dj[short] = float(np.mean([100.0 * cells[b]["delta_youden_j"] for b in ("skeptical", "neutral", "deferential")]))
-
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(11.0, 3.85),
+        1, 2, figsize=(11.2, 4.05),
         gridspec_kw={"width_ratios": [1.08, 1.04], "wspace": 0.36},
     )
 
     y = np.arange(len(ep_rows))[::-1]
-    h = 0.36
 
-    # ---------------- Panel A: Flagged - Bare d+ Shift & Theorem 1 Phase Crossings ----------------
+    # ---------------- Panel A: 3-Action E2E Gain Over Withholding (MBPP+) + LCB Inspected vs Scratch ----------------
     ax1.axvline(0.0, color="#111111", linewidth=0.95)
     ax1.axhline(4.5, color=C_SLATE, linestyle="--", linewidth=0.75, alpha=0.6)
 
     for yi, row in zip(y, ep_rows):
         mb = row["mbppplus"]
-        he = row["humanevalplus"]
         short = row["label"]
-        has_lcb = short in lcb_m1
+        has_lcb = short in lcb_replay
 
-        bar_y = yi + 0.16 if has_lcb else yi
-        bar_h = 0.30 if has_lcb else 0.44
-        mb_col = C_RED if mb["dom_f"] else C_BLUE
-        ax1.barh(bar_y, mb["drop"], height=bar_h, color=mb_col, alpha=0.86, edgecolor="#222222", linewidth=0.45)
-
-        # HE+ marker on same band
-        he_fc = C_RED if he["dom_f"] else "white"
-        he_ec = "#111111" if he["dom_f"] else C_BLUE
-        ax1.scatter([he["drop"]], [bar_y], marker="D", s=26, facecolor=he_fc, edgecolor=he_ec, linewidth=0.9, zorder=6)
-
-        # Annotate non-trivial F->T crossings cleanly
-        tag_parts = []
-        if mb["cross"]:
-            tag_parts.append("M")
-        if he["cross"]:
-            tag_parts.append("H")
-        if tag_parts:
-            x_left = min(mb["drop"], he["drop"])
-            ax1.text(
-                x_left - 0.65, bar_y, f"F\u2192T({','.join(tag_parts)})",
-                va="center", ha="right", fontsize=5.6, color=C_RED, fontweight="bold",
-            )
-
-        # LiveCodeBench bar for the 4 frontier models
         if has_lcb:
-            lcb = lcb_m1[short]
-            lcb_y = yi - 0.18
-            lcb_col = C_GREEN if not lcb["dom_f"] else C_GOLD
-            ax1.barh(lcb_y, lcb["drop"], height=0.28, color=lcb_col, alpha=0.92, edgecolor="#111111", linewidth=0.5)
-            tr = f"{'T' if lcb['dom_b'] else 'F'}\u2192{'T' if lcb['dom_f'] else 'F'}"
-            x_txt = max(lcb["drop"], 0.0) + 0.55
-            ax1.text(x_txt, lcb_y, f"{lcb['drop']:+.1f} ({tr})", va="center", ha="left", fontsize=5.5, color="#145A32", fontweight="bold")
+            y_b, y_f, y_l, bh = yi + 0.24, yi + 0.00, yi - 0.24, 0.22
+        else:
+            y_b, y_f, bh = yi + 0.16, yi - 0.16, 0.28
 
-    n_ep_dom = sum(int(r[st]["dom_f"]) for r in ep_rows for st in ("mbppplus", "humanevalplus"))
-    n_ep_total = 2 * len(ep_rows)
+        ax1.barh(y_b, mb["b_minus_w"], height=bh, color=C_BLUE, alpha=0.90, edgecolor="#222222", linewidth=0.45)
+        ax1.barh(y_f, mb["f_minus_w"], height=bh, color=C_ORANGE, alpha=0.88, edgecolor="#222222", linewidth=0.45)
+        if has_lcb:
+            lcb_gap = lcb_replay[short]
+            ax1.barh(y_l, lcb_gap, height=bh, color=C_RED, alpha=0.85, edgecolor="#111111", linewidth=0.45)
+            ax1.text(lcb_gap - 0.35, y_l, f"{lcb_gap:+.1f}", va="center", ha="right", fontsize=5.4, color=C_RED, fontweight="bold")
+
+        # Concise labels on MBPP+ bars where clearly visible
+        if abs(mb["b_minus_w"]) >= 0.4:
+            ha_b = "left" if mb["b_minus_w"] >= 0 else "right"
+            dx_b = 0.28 if mb["b_minus_w"] >= 0 else -0.28
+            ax1.text(mb["b_minus_w"] + dx_b, y_b, f"{mb['b_minus_w']:+.1f}", va="center", ha=ha_b, fontsize=5.4, color=C_BLUE, fontweight="bold")
+        if abs(mb["f_minus_w"]) >= 0.4 and not (has_lcb and abs(mb["f_minus_w"] - lcb_replay[short]) < 1.2):
+            ha_f = "left" if mb["f_minus_w"] >= 0 else "right"
+            dx_f = 0.28 if mb["f_minus_w"] >= 0 else -0.28
+            ax1.text(mb["f_minus_w"] + dx_f, y_f, f"{mb['f_minus_w']:+.1f}", va="center", ha=ha_f, fontsize=5.3, color="#8C3B00")
+
     ax1.set_yticks(y)
     ax1.set_yticklabels([r["label"] for r in ep_rows], fontsize=6.9)
-    ax1.set_xlim(-31.5, 10.5)
-    ax1.set_xlabel("Flagged $-$ Bare $d^+$ Repair Shift (pp)")
-    ax1.set_title(f"(a) Thm. 1 Phase Crossings: EvalPlus ({n_ep_dom}/{n_ep_total} Dom.) vs. LCB", loc="left", pad=38)
+    ax1.set_xlim(-11.5, 11.8)
+    ax1.set_xlabel("End-to-End Accuracy Difference (pp, $\\pi_{\\mathrm{nat}}$-weighted)")
+    ax1.set_title("(a) 3-Action E2E Replay: Bare vs. Flagged vs. Withhold (+ LCB)", loc="left", pad=46)
 
     leg_a = [
-        mpatches.Patch(facecolor=C_RED, edgecolor="#222222", alpha=0.86, label="MBPP+ (Flag RetDom=T)"),
-        mpatches.Patch(facecolor=C_BLUE, edgecolor="#222222", alpha=0.86, label="MBPP+ (Flag RetDom=F)"),
-        plt.Line2D([0], [0], marker="D", color="none", markerfacecolor=C_RED, markeredgecolor="#111111", markersize=4.8, label="HE+ (T / open=F)"),
-        mpatches.Patch(facecolor=C_GREEN, edgecolor="#111111", alpha=0.92, label=f"LCB n={e101_a['pool_meta']['n_paired']} (F / gold=T)"),
+        mpatches.Patch(facecolor=C_BLUE, edgecolor="#222222", alpha=0.90, label="MBPP+: Retain bare $-$ Withhold"),
+        mpatches.Patch(facecolor=C_ORANGE, edgecolor="#222222", alpha=0.88, label="MBPP+: Retain flagged $-$ Withhold"),
+        mpatches.Patch(facecolor=C_RED, edgecolor="#111111", alpha=0.85, label="LCB (n=72): Best inspected $-$ Scratch (0/4 > 0)"),
     ]
     ax1.legend(
         handles=leg_a, frameon=True, facecolor="white", framealpha=0.95,
-        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=5.8,
-        columnspacing=0.8, handletextpad=0.4,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=1, fontsize=5.8,
+        handletextpad=0.5,
     )
-    ax1.text(1.0, 9.1, "Open 8B\u201332B\n(exact logprobs)", fontsize=5.8, color=C_SLATE, style="italic", va="top", ha="left")
-    ax1.text(-30.7, 0.25, "MoE & Frontier\n(0% unp. Neb/LCB)", fontsize=5.8, color=C_SLATE, style="italic", va="bottom", ha="left")
+    ax1.text(
+        11.4, -0.35,
+        f"EvalPlus 20-cell E2E winners:\nBare {winners['Bare']}/20 | Withhold {winners['Withhold']}/20\nFlagged {winners['Flagged']}/20 | Tie {winners['Tie']}/20\n8-reader MBPP+ Flag$-$Bare:\n{mb_fb_mu:+.2f} pp [{mb_fb_mu-1.96*mb_fb_se:+.2f}, {mb_fb_mu+1.96*mb_fb_se:+.2f}]",
+        fontsize=5.3, va="bottom", ha="right",
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F4F8FB", edgecolor=C_BLUE, lw=0.75),
+    )
 
-    # ---------------- Panel B: Format-Matched 2A EvalPlus vs. LiveCodeBench Flip ----------------
+    # ---------------- Panel B: Format-Matched 2A EvalPlus vs. LiveCodeBench (JSON Verdicts) ----------------
     ax2.axvline(0.0, color="#111111", linewidth=0.95)
     ax2.axhline(4.5, color=C_SLATE, linestyle="--", linewidth=0.75, alpha=0.6)
 
-    for yi, (short, key, _, _) in zip(y, m1_sources):
+    for yi, (short, key, _, _, _) in zip(y, m1_sources):
         bp_dj, raw_dj = evalplus_mean_dj(short, key)
         has_lcb = short in lcb_dj
         ep_y = yi + 0.16 if has_lcb else yi
@@ -699,7 +707,6 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
         if raw_dj is not None:
             ax2.scatter([raw_dj], [ep_y], marker="o", s=24, facecolor="white", edgecolor="#111111", linewidth=0.9, zorder=6)
 
-        # Value label for EvalPlus
         if bp_dj < -0.05:
             ax2.text(bp_dj - 0.45, ep_y, f"{bp_dj:+.1f}", va="center", ha="right", fontsize=5.8, color="#222222")
         else:
@@ -724,8 +731,8 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
     ax2.set_yticks(y)
     ax2.set_yticklabels([r["label"] for r in ep_rows], fontsize=6.9)
     ax2.set_xlim(-17.8, 22.8)
-    ax2.set_xlabel("Format-Matched 2-Turn Inspect Mean $\\Delta$ Youden's $J$ (pp)")
-    ax2.set_title("(b) 2A Inspection Flip: EvalPlus vs. LiveCodeBench (0% Unp.)", loc="left", pad=38)
+    ax2.set_xlabel("2-Turn Inspect Mean $\\Delta$ Youden's $J$ (pp)")
+    ax2.set_title("(b) 2A Inspection: EvalPlus vs. LCB JSON Verdicts (0% Unp.)", loc="left", pad=46)
 
     n_lcb_pos = sum(1 for v in lcb_dj.values() if v > 0.0)
     n_97_neg = sum(
@@ -743,6 +750,21 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
     hf_ps = e100_hf["gates"]["module2_2a"]["H_M2_PHASE_SPLIT"]
     n_lp_neg = n_97_neg + int(hf_ps["n_strictly_negative_d_minus_cells"])
     n_lp_nz = n_97_nz + int(hf_ps["n_nonzero_d_minus_cells"])
+    # Also count positive Delta J cells among the 30 local 8B-32B cells
+    n_lp_pos_dj = 0
+    for st in ("mbppplus", "humanevalplus"):
+        for rdata in e97["module3_exp2a_rqc"]["strata"][st]["readers"].values():
+            for b in ("skeptical", "neutral", "deferential"):
+                sh = rdata["inspect_minus_direct_shifts"][b]
+                if (sh["d_plus_shift"] - sh["d_minus_shift"]) > 1e-12:
+                    n_lp_pos_dj += 1
+        for md in e100_hf["module2_2a"]["strata"][st]["models"].values():
+            for b in ("skeptical", "neutral", "deferential"):
+                dc = md["cells"][f"{b}_direct_1tok"]
+                ic = md["cells"][f"{b}_inspect_then_1tok"]
+                dj = (ic["d_plus"]["adopted_rate"] - ic["d_minus"]["adopted_rate"]) - (dc["d_plus"]["adopted_rate"] - dc["d_minus"]["adopted_rate"])
+                if dj > 1e-12:
+                    n_lp_pos_dj += 1
     min_mass_lp = min(
         min(
             cv[pol]["mean_verdict_prob_mass"]
@@ -765,7 +787,7 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
     leg_b = [
         mpatches.Patch(facecolor=C_ORANGE, edgecolor="#222222", alpha=0.88, label="EvalPlus $\\Delta J < 0$ (conserv.)"),
         mpatches.Patch(facecolor=C_BLUE, edgecolor="#222222", alpha=0.88, label="EvalPlus $\\Delta J \\geq 0$ (BP)"),
-        mpatches.Patch(facecolor=C_GREEN, edgecolor="#111111", alpha=0.92, label=f"LiveCodeBench n={e101_a['pool_meta']['n_paired']} ({n_lcb_pos}/{len(lcb_dj)} > 0)"),
+        mpatches.Patch(facecolor=C_GREEN, edgecolor="#111111", alpha=0.92, label=f"LCB n={e101_a['pool_meta']['n_paired']} JSON ({n_lcb_pos}/{len(lcb_dj)} > 0)"),
         plt.Line2D([0], [0], marker="o", color="none", markerfacecolor="white", markeredgecolor="#111111", markersize=4.5, label="EXP-099 Raw $\\Delta J$"),
     ]
     ax2.legend(
@@ -775,8 +797,8 @@ def make_fig5(results_dir: Path, out_dir: Path) -> None:
     )
     ax2.text(
         22.2, 8.9,
-        f"8B\u201332B exact logprobs:\n{n_lp_neg}/{n_lp_nz} nonzero $d^-$ < 0\n(min mass {min_mass_lp:.4f})",
-        fontsize=5.6, va="top", ha="right",
+        f"8B\u201332B exact 1-tok:\n{n_lp_neg}/{n_lp_nz} nonzero $d^-$ < 0\n{n_lp_pos_dj}/30 cells $\\Delta J > 0$\n(min mass {min_mass_lp:.4f})",
+        fontsize=5.5, va="top", ha="right",
         bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFF8E7", edgecolor=C_GOLD, lw=0.75),
     )
 
