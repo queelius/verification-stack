@@ -7,6 +7,7 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{hyperref}
@@ -15,9 +16,9 @@
 \usepackage{multirow}
 \usepackage{caption}
 
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 \setlength{\emergencystretch}{2.0em}
 
 \hypersetup{
@@ -53,44 +54,42 @@
 
 \begin{abstract}
 Multi-stage language model pipelines pass a candidate draft, a verifier status, and an action instruction to a downstream model.
-Across arithmetic and two Python coding suites (EvalPlus and LiveCodeBench $n=72$) spanning ten models from seven families (plus \texttt{Qwen2.5-7B-Instruct} in badge and margin studies) and three drafters, the handoff interface governs final accuracy more strongly than the status badge itself.
+Across arithmetic and two Python suites (EvalPlus and LiveCodeBench $n=72$) spanning thirteen models from seven labs (eight model lines, plus \texttt{Qwen2.5-7B-Instruct} in badge and margin studies) and three drafters, the handoff interface governs final accuracy more strongly than the status badge itself.
 Our central finding is a repair tradeoff caused by communicating rejection.
-Across eight readers on the full EvalPlus pools, adding a packaged rejection flag relative to showing the same draft bare improves wrong-draft ($\dminus$) repair by $+12.28$\,pp ($[+8.67, +15.90]$) on MBPP+ and $+11.50$\,pp ($[+7.67, +15.33]$) on HumanEval+, yet damages correct-draft ($\dplus$) repair by $-15.41$\,pp ($[-19.37, -11.45]$) on MBPP+ and $-7.33$\,pp ($[-9.75, -4.91]$) on HumanEval+.
-Under our Step-1 gate and natural prevalence $\pinat$, this asymmetry yields a net accuracy loss of $-4.56$\,pp ($[-6.71, -2.42]$) on MBPP+ ($-0.23$\,pp on HumanEval+).
-Across all $20$ EvalPlus cells, retaining the unflagged draft (\act{Retain bare}) wins $11/20$ cells, blind withholding (\act{Withhold}) wins $4/20$, flagged retention (\act{Retain flagged}) wins $3/20$, and bare/withhold tie on $2/20$.
-We formalize this boundary in a conditional three-action decision model (Theorem~\ref{thm:m1}) and a rejected-stratum sharpness bound (Proposition~\ref{prop:oof}), showing empirically why marginal rates diverge from rejected-subset outcomes.
-On LiveCodeBench ($n=72$, structured JSON verdicts), two-turn inspection raises discrimination for all $4/4$ frontier models ($+5.1$ to $+12.0$\,pp $\Delta J$), yet all $4/4$ still trail blind \texttt{solve\_scratch} under best counterfactual inspected-gate replay.
-Finally, bare \texttt{PASS} badges shift neutral accuracy slightly ($+1.15$ to $+2.02$\,pp), whereas zero-badge deference collapses $3/4$ readers to $96.4\%$ to $100.0\%$ wrong-draft adoption while preserving first-token margin AUROC ($0.667$ to $0.769$), and a continuation guard for premature stopping spikes wrong-subtotal error propagation across $3/3$ readers.
+Across eleven full-pool EvalPlus readers, adding a packaged rejection flag relative to showing the draft bare improves wrong-draft ($\dminus$) repair by $+9.80$\,pp ($[+6.62, +12.97]$) on MBPP+ and $+10.55$\,pp ($[+7.21, +13.88]$) on HumanEval+, yet damages correct-draft ($\dplus$) repair by $-14.58$\,pp ($[-18.11, -11.04]$) on MBPP+ and $-6.06$\,pp ($[-8.10, -4.02]$) on HumanEval+, yielding a net MBPP+ loss of $-4.59$\,pp ($[-6.56, -2.62]$).
+Across all $26$ EvalPlus cells under our Step-1 gate and $\pinat$, \act{Retain bare} wins $12/26$, \act{Withhold} wins $8/26$, \act{Retain flagged} wins $3/26$, and policies tie on $3/26$.
+We formalize this boundary in a conditional three-action model (Theorem~\ref{thm:m1}) and a rejected-stratum sharpness bound (Proposition~\ref{prop:oof}).
+On LiveCodeBench ($n=72$, JSON verdicts), four high-scratch frontier models ($s_0 = 80.6\%$ to $88.9\%$) trail blind \texttt{solve\_scratch} under replay, whereas three non-saturated Mistral API models ($s_0 = 30.6\%$ to $47.2\%$) suffer $3/3$ flagged $\dplus$ wipeout yet beat \texttt{solve\_scratch} by $+13.9$ to $+28.9$\,pp under inspected \act{Retain bare}.
+Factorial prompt decomposition across five frontier models from three labs (EXP-102) proves that $5/5$ Holm-significant MBPP+ $\dplus$ drops stem from a super-additive bundle interaction ($F - S - I + B < 0$ on $5/5$, $-1.7$ to $-13.8$\,pp), whereas factual status alone ($S$) loses $-0.34$\,pp on $\dplus$ ($-0.20$\,pp across all six Mistral cells), yielding a zero-cost rule: decouple uncertainty status from bug-presupposing rewrite directives.
+By contrast, zero-oracle \act{Keep}/\act{Edit}/\act{Rewrite} recovers $140\%$ to $193\%$ of flagged $\dplus$ loss only by over-preserving wrong drafts ($0/10$ cells beat the best baseline with CI $> 0$).
+Finally, bare \texttt{PASS} badges shift neutral accuracy slightly ($+1.15$ to $+2.02$\,pp), zero-badge deference collapses $3/4$ readers to $96.4\%$ to $100.0\%$ wrong-draft adoption while preserving first-token AUROC ($0.667$ to $0.769$), and a continuation guard for premature stopping spikes wrong-subtotal propagation across $3/3$ readers.
 We make no compute-savings claims; we characterize oversight handoff mechanisms.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-When a smaller model drafts a candidate solution and a fast automated check passes or flags it, a downstream model must decide whether to accept the draft, revise it, or solve the task from scratch.
-Most verification and routing work treats this handoff as a scalar problem over verifier accuracy \citep{mozannar2020consistent,chen2023frugalgpt,aggarwal2024automix,dekoninck2024unified,lu2025verification}, whereas deployed prompts bundle the draft text, a status banner, a formatting contract, and an action instruction.
+When a smaller model drafts a candidate solution and a fast check passes or flags it, a downstream model must decide whether to accept the draft, revise it, or solve the task from scratch.
+Most verification and routing work treats this handoff as a scalar problem over verifier accuracy \citep{mozannar2020consistent,chen2023frugalgpt,aggarwal2024automix,dekoninck2024unified,lu2025verification}, whereas deployed prompts bundle the draft, a status banner, a format contract, and an action instruction.
 We ask a concrete systems question: \emph{what should an oversight system show to, and withhold from, the next-stage model?}
-We evaluate each element on arithmetic word problems with equation checks and two Python coding suites where drafts pass visible unit tests while potentially failing hidden tests \citep{liao2026codemonitor}: EvalPlus \citep{austin2021mbpp,liu2023evalplus} and LiveCodeBench \citep{jain2025livecodebench}.
+We evaluate each element on arithmetic word problems with equation checks and two Python suites where drafts pass visible unit tests while potentially failing hidden tests \citep{liao2026codemonitor}: EvalPlus \citep{austin2021mbpp,liu2023evalplus} and LiveCodeBench \citep{jain2025livecodebench}.
 Matched natural-stream math evaluation uses $1.240\times$ to $1.448\times$ scratch compute, so we make no speedup claims and focus strictly on oversight decision mechanisms.
 
-Recent counterfactual work demonstrates that code models directly inherit specific bugs from faulty drafts during program repair \citep{verma2026inherit}, and decomposes second-pass revision from re-solving \citep{ning2026revision}.
-Our distinctive contribution is characterizing the interaction between \emph{draft correctness, communicated rejection status, downstream repair, and the end-to-end decision policy}.
-Across ten models from seven families in our two-suite benchmark (exact IDs in Table~\ref{tab:setup}), plus \texttt{Qwen2.5-7B} in badge and margin studies and three drafters, we establish three pillars:
-
+Recent counterfactual work shows that code models inherit bugs from faulty drafts during repair \citep{verma2026inherit} and separates revision from re-solving \citep{ning2026revision}.
+We characterize how \emph{draft correctness, communicated rejection status, prompt framing, downstream repair, and the end-to-end decision policy} interact across thirteen models from seven labs (Table~\ref{tab:setup}), plus \texttt{Qwen2.5-7B} in badge and margin studies and three drafters:
 \begin{enumerate}
-  \item \textbf{Communicated rejection vs.\ bare retention and withholding (Sections~\ref{sec:withhold} and~\ref{sec:multilab}).}
-  On EvalPlus, flagging hurts correct-draft ($\dplus$) repair in $20/20$ cells while helping wrong-draft ($\dminus$) repair in $16/20$ cells, causing a net $-4.56$\,pp ($[-6.71, -2.42]$) MBPP+ end-to-end loss across eight full-pool readers.
-  Replaying all three policies shows \act{Retain bare} wins $11/20$ cells, \act{Withhold} $4/20$, \act{Retain flagged} $3/20$, and bare/withhold tie $2/20$.
-  Under marginal Theorem~\ref{thm:m1}, $7/20$ cells are already \act{Retain}-dominated before flagging and $9/20$ newly cross under flagging ($16/20$ total), while conditioning Proposition~\ref{prop:oof} on the \emph{rejected stratum} explains why marginal rates miss conditional shifts (e.g., \texttt{Phi-4} MBPP+ $+27.78$\,pp on rejected $\dplus$; \texttt{Qwen-14B} HE+ $0.83$\,pp in-sample oracle headroom).
-  Because the flagged arm bundles five prompt edits, we scope this as a prompt-package effect.
-
+  \item \textbf{Rejection repair vs.\ bare retention and withholding ($26$ EvalPlus cells, $7$ LiveCodeBench models; Sections~\ref{sec:withhold} and~\ref{sec:multilab}).}
+  Flagging hurts $\dplus$ repair in $25/26$ EvalPlus cells while helping $\dminus$ in $21/26$, causing a $-4.59$\,pp MBPP+ net loss across eleven full-pool readers; \act{Retain bare} wins $12/26$, \act{Withhold} $8/26$, \act{Retain flagged} $3/26$, and ties $3/26$.
+  Theorem~\ref{thm:m1} and rejected-stratum Proposition~\ref{prop:oof} separate marginal from conditional shifts.
+  On LiveCodeBench ($n=72$), high-$s_0$ frontier models ($80.6\%$ to $88.9\%$) trail \texttt{solve\_scratch} $4/4$, whereas non-saturated Mistral API models ($30.6\%$ to $47.2\%$) suffer $3/3$ flagged $\dplus$ wipeout yet beat \texttt{solve\_scratch} by $+13.9$ to $+28.9$\,pp under inspected \act{Retain bare}.
+  \item \textbf{Super-additive bundle destruction vs.\ zero-oracle selective preservation (Section~\ref{sec:exp102}).}
+  Across five frontier models from three labs (EXP-102, $0.00\%$ unparseables), $5/5$ Holm-significant MBPP+ $\dplus$ drops come from a super-additive interaction ($F - S - I + B < 0$ on $5/5$, pure $-13.79$\,pp on 675B \texttt{mistral-large-2512}).
+  Factual uncertainty status alone ($S$) preserves $\dplus$ ($-0.34$\,pp MBPP+; $-0.20$\,pp across six Mistral cells) and beats $F$ end to end on $5/5$ MBPP+ models, whereas zero-oracle \act{Keep}/\act{Edit}/\act{Rewrite} recovers $140\%$ to $193\%$ of flagged $\dplus$ loss only by over-preserving $\dminus$ ($0/10$ CI $> 0$ vs.\ best baseline).
   \item \textbf{Badge vs.\ deference, latent margins, and inspection interfaces (Sections~\ref{sec:badge_inspect} and~\ref{sec:multilab}).}
-  Bare \texttt{PASS} badges shift neutral accuracy slightly ($+1.15$ to $+2.02$\,pp; EXP-085 Holm $p=1.0$), whereas zero-badge deference collapses $3/4$ readers to $96.4\%$ to $100.0\%$ wrong-draft adoption across both drafters while keeping internal margin AUROC $0.667$ to $0.769$ \citep{villuri2026firsttoken}.
-  Under exact 1-token parity and $50/50$ counterbalancing \citep{shi2025judging}, local $8$B to $32$B readers shift $\dminus$ down in $27/27$ nonzero cells (EXP-100 HF task-clustered $\Delta J = -10.00$\,pp $[-13.73, -6.27]$; $6/30$ cells keep small positive $\Delta J$).
-  On LiveCodeBench ($n=72$, structured JSON verdicts), all $4/4$ frontier models show positive $\Delta J$, yet all $4/4$ still trail blind \texttt{solve\_scratch} under best counterfactual inspected-gate replay.
-
+  Bare \texttt{PASS} badges shift neutral accuracy slightly ($+1.15$ to $+2.02$\,pp), whereas zero-badge deference collapses $3/4$ readers to $96.4\%$ to $100.0\%$ wrong-draft adoption while preserving first-token AUROC ($0.667$ to $0.769$) \citep{villuri2026firsttoken}.
+  Counterbalanced two-turn inspection \citep{shi2025judging} shows downward conservatism on EvalPlus across local $8$B to $32$B exact-logprobs readers ($27/27$ nonzero $\dminus < 0$) and Mistral API ($16/17$ nonzero $\dminus < 0$, clustered $\Delta J = -7.32$\,pp $[-10.63, -4.01]$), while $6/7$ models gain positive $\Delta J$ on LiveCodeBench JSON verdicts.
   \item \textbf{Premature stopping vs.\ error propagation (Section~\ref{sec:stopping}).}
-  Deference causes \texttt{Llama-8B} to stop prematurely on $50/59$ correct math subtotals ($50/50$ errors are stops; $100.0\% \to 15.3\%$), yet a one-line continuation guard trades that fix for $-28.7$ and $-29.7$\,pp wrong-subtotal accuracy drops on stronger models (\texttt{Qwen-14B} $+18.8$\,pp, \texttt{Phi-4} $+17.8$\,pp propagation), failing our gate on $3/3$ readers.
+  Deference triggers $50/59$ premature stops on correct math subtotals for \texttt{Llama-8B} ($50/50$ errors), yet a continuation guard trades that fix for $-28.7$ and $-29.7$\,pp wrong-subtotal drops on \texttt{Qwen-14B} and \texttt{Phi-4}, failing our gate on $3/3$ readers.
 \end{enumerate}
 
 \section{Experimental Setup, Pools, and Statistical Protocol}
@@ -101,8 +100,8 @@ Table~\ref{tab:setup} summarizes the core prospective studies; auxiliary diagnos
 \begin{table}[t]
   \centering
   \footnotesize
-  \renewcommand{\arraystretch}{0.92}
-  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{0.90}
+  \setlength{\tabcolsep}{3.0pt}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}llllrrl@{}}
     \toprule
@@ -113,46 +112,44 @@ Table~\ref{tab:setup} summarizes the core prospective studies; auxiliary diagnos
     EXP-095 E1 & Math (4 templates) & Qwen2.5-1.5B & Q7B, Phi-4, L8B & 160 & 38.1\% & $2 \times 2 \times 2$ + pure paraphrases \\
     EXP-095 E2 & MBPP+ (prim / cross) & Q1.5B-I / L3.2-3B & Q7B, Q14B, Phi-4, L8B & 117 / 83 & 81.3 / 79.5\% & 2 flaky labels audited (App.~\ref{app:hygiene}) \\
     EXP-095 E2 & HE+ / MATH-500 & Qwen2.5-1.5B-I & Q7B, Q14B, Phi-4, L8B & 76 / 200 & 67.5 / 48.5\% & Natural stream: $1.24$ to $1.45\times$ FLOPs \\
-    EXP-097 M1 & MBPP+ / HE+ repair & Qwen2.5-1.5B-I & Q14B, Phi-4, L8B & 116 / 75 & 82.3 / 68.9\% & Re-verified; 0 contradictions \\
-    EXP-097 M2 & Math subtotal scope & Qwen2.5-1.5B & Q14B, Phi-4, L8B & 160 & 38.1\% & 59 correct / 101 wrong subtotals \\
-    EXP-097 M3 & MBPP+ / HE+ 1-tok & Qwen2.5-1.5B-I & Q14B, Phi-4, L8B & 116 / 75 & 82.3 / 68.9\% & Exact 1-tok, 50/50 order, mass $\ge 0.993$ \\
+    EXP-097 M1--3 & MBPP+ / HE+ / Math & Q1.5B-I / Q1.5B & Q14B, Phi-4, L8B & 116 / 75 / 160 & 82.3 / 68.9 / 38.1\% & Re-verified; 1-tok mass $\ge 0.993$ \\
     EXP-099 E4 & MBPP+ / HE+ Claude & Qwen2.5-1.5B-I & Sonnet 5.5, Haiku 5.5 & 40 / 24 & 82.3 / 68.9\% & 0 thinking tok; 1-word API; \$5.75 \\
     EXP-100 HF & MBPP+ / HE+ 24--32B & Qwen2.5-1.5B-I & Mistral-24B, Qwen-32B & 116 / 75 & 82.3 / 68.9\% & Exact 1-tok logprobs; mass $\ge 0.983$ \\
     EXP-100 Neb. & MBPP+ / HE+ 3-fam & Qwen2.5-1.5B-I & DS-V4, Kimi-K3.1, Q3-30B & 116 / 75 & 82.3 / 68.9\% & 1-word API; 0\% unp.; 0 \texttt{<think>} \\
-    EXP-101 LCB & LiveCodeBench h+m & Qwen3-30B-A3B & Sonnet, Haiku, DS-V4, Kimi & 72 & 56.7\% & Structured JSON verdicts; 0\% unp. \\
+    EXP-100 M-API & MBPP+ / HE+ Mistral & Qwen2.5-1.5B-I & M-Large-3, Codestral, M-Small & 116 / 75 & 82.3 / 68.9\% & 1-word API; 0\% unp.; 13,179 calls \\
+    EXP-101 LCB & LCB h+m (7 models) & Qwen3-30B-A3B & 4 frontier + 3 Mistral API & 72 & 56.7\% & JSON verdicts; 0\% unp.; 0 think \\
+    EXP-102 Decomp. & MBPP+ / HE+ (5 models) & Qwen2.5-1.5B-I & DS-V4, Kimi + 3 Mistral API & 116 / 75 & 82.3 / 68.9\% & $W/B/S/I/F/M_{\mathrm{inc}}/M_{\mathrm{probe}}$; 0\% unp. \\
     \bottomrule
   \end{tabular}}
   \caption{\textbf{Core prospective experiments in the main paper.}
-  Q7B/14B/32B = \texttt{Qwen2.5-\{7,14,32\}B-Instruct}, Phi-4 = \texttt{microsoft/phi-4}, L8B = \texttt{Meta-Llama-3.1-8B-Instruct}, Mistral-24B = \texttt{Mistral-Small-24B-Instruct-2501}, Q3-30B = \texttt{Qwen3-30B-A3B-Instruct-2507}, DS-V4 = \texttt{DeepSeek-V4-Pro-0813}, Kimi = \texttt{Kimi-K3.1-Pro}.
+  Q7B/14B/32B = \texttt{Qwen2.5-\{7,14,32\}B-Instruct}, Phi-4 = \texttt{microsoft/phi-4}, L8B = \texttt{Meta-Llama-3.1-8B-Instruct}, Mistral-24B = \texttt{Mistral-Small-24B-Instruct-2501}, Q3-30B = \texttt{Qwen3-30B-A3B-Instruct-2507}, DS-V4 = \texttt{DeepSeek-V4-Pro-0813}, Kimi = \texttt{Kimi-K3.1-Pro}, M-Large-3 = \texttt{mistral-large-2512} (675B), Codestral = \texttt{codestral-latest}, M-Small = \texttt{mistral-small-latest}.
   MBPP+, HumanEval+ (HE+), and LiveCodeBench (LCB) are never pooled; hosted EXP-101 uses structured JSON verdicts rather than exact 1-token log-probabilities.}
   \label{tab:setup}
 \end{table}
 
 \paragraph{Tasks, verifiers, and statistical protocol.}
-Arithmetic delegation (EXP-085, 095~E1, 097~M2) uses $160$ two-stage word problems across four templates (\texttt{packing}, \texttt{warehouse}, \texttt{hourly}, \texttt{club}; $40$ each) with \texttt{Qwen2.5-1.5B} drafts ($59$ correct, $101$ wrong subtotals) and an AST checker ($155/160$ \texttt{PASS}, $96$ false passes; $5/160$ \texttt{FAIL}, $0$ false alarms).
-EvalPlus synthesis samples $M=64$ drafts per task at $T=0.7$ from \texttt{Qwen2.5-1.5B-Instruct} (plus \texttt{Llama-3.2-3B-Instruct} in EXP-095~E2), using visible tests as verifier and hidden EvalPlus tests \citep{liu2023evalplus} in an isolated \texttt{python3 -I} sandbox as truth; each paired task supplies one correct ($\dplus$) and one hidden-escape ($\dminus$) visible passer, weighted by $\pinat$.
-LiveCodeBench (EXP-101) scans all $732$ \texttt{hard+medium} tasks in \texttt{code\_generation\_lite} (\texttt{v1..v6}; \citet{jain2025livecodebench}) with $M=16$ \texttt{Qwen3-30B-A3B} drafts ($11{,}712$ draws), leaving $72$ clean pairs ($23$ \texttt{hard}, $49$ \texttt{medium}, $\pinat=56.74\%$) after excluding $22$ timeout flakes ($19$ AtCoder).
-Following our EXP-095~E2 timeout audit (Appendix~\ref{app:hygiene}), EXP-097 and EXP-100 re-verified every EvalPlus candidate at $4.5$\,s headroom ($n=116/75$, $0$ contradictions); EXP-099 dropped one timeout task per pool before subsampling ($n=40/24$).
-EXP-094 MBPP+ obtained $109 < 120$ preregistered pairs and is exploratory; HumanEval+ ($68$ pairs) is a separate replication, and we never pool benchmarks.
-Local HF verdict runs enforce exact 1-token log-probabilities, whereas hosted EXP-101 uses structured JSON verdicts (zero parse failures verify format compliance, not 1-token parity).
-Each study declares one primary Holm-Bonferroni family, uses exact McNemar tests with Agresti-Min $95\%$ CIs (Clopper-Pearson bounds on $109/109$ and $68/68$ ceilings: $96.7\%, 94.7\%$), and clusters multi-reader and multi-clause intervals by task or item.
+Arithmetic delegation (EXP-085, 095~E1, 097~M2) uses $160$ two-stage word problems across four templates ($40$ each) with \texttt{Qwen2.5-1.5B} drafts ($59$ correct, $101$ wrong subtotals) and an AST checker ($155/160$ \texttt{PASS}, $96$ false passes; $5/160$ \texttt{FAIL}, $0$ false alarms).
+EvalPlus draws $M=64$ drafts per task ($T=0.7$) from \texttt{Qwen2.5-1.5B-Instruct} (plus \texttt{Llama-3.2-3B-Instruct} in EXP-095~E2), using visible tests as verifier and hidden EvalPlus tests \citep{liu2023evalplus} in an isolated \texttt{python3 -I} sandbox as truth; each paired task supplies one $\dplus$ and one $\dminus$ visible passer, weighted by $\pinat$.
+LiveCodeBench (EXP-101) scans $732$ \texttt{hard+medium} tasks (\texttt{v1..v6}; \citet{jain2025livecodebench}) with $M=16$ \texttt{Qwen3-30B-A3B} drafts ($11{,}712$ draws), leaving $72$ clean pairs ($23$ \texttt{hard}, $49$ \texttt{medium}, $\pinat=56.74\%$) after excluding $22$ timeout flakes ($19$ AtCoder).
+Following our timeout audit (Appendix~\ref{app:hygiene}), EXP-097, 100, and 102 re-verified every EvalPlus candidate at $4.5$\,s headroom ($n=116/75$, $0$ contradictions); EXP-099 dropped one timeout task per pool before subsampling ($n=40/24$).
+EXP-094 MBPP+ ($n=109 < 120$) is exploratory, HumanEval+ ($68$ pairs) is a separate replication, and benchmarks are never pooled.
+Local HF verdict runs enforce exact 1-token log-probabilities, whereas hosted EXP-101 uses structured JSON verdicts.
+Each study declares one primary Holm-Bonferroni family, uses exact McNemar tests with Agresti-Min $95\%$ CIs (Clopper-Pearson bounds on $109/109$ and $68/68$: $96.7\%, 94.7\%$), and clusters multi-reader and multi-clause intervals by task or item.
 
 \section{Pillar 1: Retaining vs.\ Withholding Rejected Drafts}
 \label{sec:withhold}
 
-Once a first-stage gate rejects a draft, pipelines face a second handoff choice: \emph{show the rejected draft bare, show it with an explicit rejection flag, or withhold it and solve blind from scratch?}
-We formalize this decision as a conditional analytical model (Theorem~\ref{thm:m1}) and a rejected-stratum sharpness bound (Proposition~\ref{prop:oof}), deferring full proofs to Appendix~\ref{app:proofs}, then test all three policies prospectively in EXP-097 Module~1 and across all ten models in Section~\ref{sec:multilab}.
+Once a first-stage gate rejects a draft, pipelines face a second handoff choice: \emph{show the draft bare, show it with a rejection flag, or withhold it and solve blind?}
+We formalize this decision as a conditional model (Theorem~\ref{thm:m1}) and a rejected-stratum sharpness bound (Proposition~\ref{prop:oof}; proofs in Appendix~\ref{app:proofs}), then test all three policies in EXP-097 Module~1 and across all thirteen models in Section~\ref{sec:multilab}.
 
 \subsection{Conditional Three-Action Decision Model and Rejected-Stratum Bound}
 
-Theorem~\ref{thm:m1} analyzes the Bayes-optimal action partition under an explicit \emph{conditional homogeneity assumption}: within a stratum, scratch accuracy $s_0$ and retained-draft repair accuracies $(s_+^{\mathrm{vis}}, s_-^{\mathrm{vis}})$ do not vary with verifier score $m$ (or, for the fixed-rejection specialization, are constant conditional on Step-1 rejection $R$).
-Section~\ref{sec:withhold_emp} tests this assumption empirically and shows when conditioning on $R$ flips the empirical sign.
+Theorem~\ref{thm:m1} assumes \emph{conditional homogeneity}: within a stratum, scratch accuracy $s_0$ and retained-draft repair accuracies $(s_+^{\mathrm{vis}}, s_-^{\mathrm{vis}})$ do not vary with verifier score $m$ (or are constant conditional on Step-1 rejection $R$). Section~\ref{sec:withhold_emp} tests this assumption empirically.
 
 \begin{theorem}[Cost-Adjusted Conditional Three-Action Oversight Partition]
 \label{thm:m1}
-Fix a stratum with draft correctness $Y \in \{0,1\}$, verifier score $m$, posterior $q = q(m) = P(Y=1 \mid m) \in [0,1]$, hidden-escape penalty $\lambda \ge 0$, and accuracy-equivalent costs $c_{\mathrm{acc}} \le c_{\mathrm{wth}} \le c_{\mathrm{ret}}$ for \act{Accept}, \act{Withhold}, and a fixed retention policy \act{Retain} (bare or flagged).
-Define net rewrite cost $c_r := c_{\mathrm{wth}} - c_{\mathrm{acc}} \ge 0$ (with $c_r < s_0 + \lambda$) and context overhead $\delta_c := c_{\mathrm{ret}} - c_{\mathrm{wth}} \ge 0$.
-Under conditional homogeneity given $m$, let blind scratch accuracy be $s_0 \in (0,1]$, correct-draft repair be $s_+^{\mathrm{vis}} = s_0 + \Delta_+ \in [0,1]$, and wrong-draft repair be $s_-^{\mathrm{vis}} = s_0 - \Delta_- \in [0,1]$, with $\Delta := \Delta_+ + \Delta_- < 1 + \lambda$, $\tilde{\Delta}_+ := \Delta_+ - \delta_c$, and $\tilde{\Delta}_- := \Delta_- + \delta_c$.
+Fix a stratum with draft correctness $Y \in \{0,1\}$, score $m$, posterior $q = q(m) = P(Y=1 \mid m) \in [0,1]$, hidden-escape penalty $\lambda \ge 0$, and accuracy-equivalent costs $c_{\mathrm{acc}} \le c_{\mathrm{wth}} \le c_{\mathrm{ret}}$ for \act{Accept}, \act{Withhold}, and a fixed \act{Retain} policy (bare or flagged).
+Let $c_r := c_{\mathrm{wth}} - c_{\mathrm{acc}} \ge 0$ ($c_r < s_0 + \lambda$), $\delta_c := c_{\mathrm{ret}} - c_{\mathrm{wth}} \ge 0$, $s_0 \in (0,1]$, $s_+^{\mathrm{vis}} = s_0 + \Delta_+ \in [0,1]$, $s_-^{\mathrm{vis}} = s_0 - \Delta_- \in [0,1]$, $\Delta := \Delta_+ + \Delta_- < 1 + \lambda$, $\tilde{\Delta}_+ := \Delta_+ - \delta_c$, and $\tilde{\Delta}_- := \Delta_- + \delta_c$.
 Comparing expected utilities given $m$,
 \begin{equation}
   U_{\mathrm{wth}}(q) = s_0 - c_{\mathrm{wth}}, \qquad
@@ -160,34 +157,27 @@ Comparing expected utilities given $m$,
   U_{\mathrm{acc}}(q) = q - \lambda(1-q) - c_{\mathrm{acc}},
   \label{eq:m1_utils}
 \end{equation}
-yields an exact partition for the joint three-action decision with $q_0 := \frac{s_0 + \lambda - c_r}{1 + \lambda} \in (0,1]$ and, when $1 - s_0 + c_r > 0$, critical ratio $\rho_{\mathrm{crit}}(\lambda, c_r) := \frac{s_0 + \lambda - c_r}{1 - s_0 + c_r}$:
+yields an exact partition with $q_0 := \frac{s_0 + \lambda - c_r}{1 + \lambda} \in (0,1]$ and, when $1 - s_0 + c_r > 0$, $\rho_{\mathrm{crit}}(\lambda, c_r) := \frac{s_0 + \lambda - c_r}{1 - s_0 + c_r}$:
 \begin{enumerate}
-  \item \textbf{Two-action (\act{Retain}-dominated) phase:}
-  Whenever (a) $\tilde{\Delta}_+ \le 0 \le \tilde{\Delta}_-$ (automatically satisfied at the ceiling $s_0 = 1$ whenever $\Delta_- \ge 0$, with exact tie to \act{Withhold} if $\tilde{\Delta}_+ = \tilde{\Delta}_- = 0$), or (b) $\tilde{\Delta}_+ > 0$, $\tilde{\Delta}_- > 0$, $1 - s_0 + c_r > 0$, and $\tilde{\Delta}_- / \tilde{\Delta}_+ \ge \rho_{\mathrm{crit}}(\lambda, c_r)$, \act{Retain} is dominated for all $q \in [0,1]$ by \act{Withhold} on $[0, q_0)$ and \act{Accept} on $[q_0, 1]$.
-  \item \textbf{Standard three-action phase:}
-  Whenever $\tilde{\Delta}_+ > 0$, $\tilde{\Delta}_- > 0$, $1 - s_0 + c_r > 0$, and $\tilde{\Delta}_- / \tilde{\Delta}_+ < \rho_{\mathrm{crit}}(\lambda, c_r)$, the unique Bayes-optimal policy partitions $[0,1]$ at $0 < q_1 < q_0 < q_2 \le 1$, where $q_1 = \tilde{\Delta}_-/\Delta$ and $q_2 = (s_0 - \tilde{\Delta}_- + \lambda - c_r)/(1 + \lambda - \Delta)$, selecting \act{Withhold} on $[0, q_1)$, \act{Retain} on $(q_1, q_2)$, and \act{Accept} on $(q_2, 1]$.
-  \item \textbf{Boundary and reverse-crossing regimes:}
-  If $\tilde{\Delta}_- \le 0 \le \tilde{\Delta}_+$ (with strict inequality in at least one), \act{Retain} dominates \act{Withhold} on $[0,1]$ up to $q_2$.
-  In the reverse-crossing case $\tilde{\Delta}_+ < 0$ and $\tilde{\Delta}_- < 0$, $U_{\mathrm{ret}}(q) - U_{\mathrm{wth}}(q)$ decreases strictly in $q$, so \act{Retain} beats \act{Withhold} on $[0, q_1)$ and loses on $(q_1, 1]$ at $q_1 = \tilde{\Delta}_-/\Delta \in (0,1)$.
-  \item \textbf{Fixed-rejection specialization (separated from the joint gate):}
-  Conditioned on any fixed Step-1 rejection event $R$ with homogeneous rejected-stratum rates $(s_{0\mid R}^+, s_{0\mid R}^-, r_{+\mid R}, r_{-\mid R})$, setting $\Delta_{+\mid R} := r_{+\mid R} - s_{0\mid R}^+$, $\Delta_{-\mid R} := s_{0\mid R}^- - r_{-\mid R}$, $\tilde{\Delta}_{+\mid R} := \Delta_{+\mid R} - \delta_c$, and $\tilde{\Delta}_{-\mid R} := \Delta_{-\mid R} + \delta_c$, \act{Retain} beats \act{Withhold} on $R$ if and only if $q(m)\tilde{\Delta}_{+\mid R} > (1 - q(m))\tilde{\Delta}_{-\mid R}$.
+  \item \textbf{Two-action (\act{Retain}-dominated):} If (a) $\tilde{\Delta}_+ \le 0 \le \tilde{\Delta}_-$ (automatic at $s_0 = 1$ whenever $\Delta_- \ge 0$; tie to \act{Withhold} if both are $0$), or (b) $\tilde{\Delta}_+ > 0$, $\tilde{\Delta}_- > 0$, $1 - s_0 + c_r > 0$, and $\tilde{\Delta}_- / \tilde{\Delta}_+ \ge \rho_{\mathrm{crit}}(\lambda, c_r)$, \act{Retain} is dominated everywhere by \act{Withhold} on $[0, q_0)$ and \act{Accept} on $[q_0, 1]$.
+  \item \textbf{Three-action phase:} If $\tilde{\Delta}_+ > 0$, $\tilde{\Delta}_- > 0$, $1 - s_0 + c_r > 0$, and $\tilde{\Delta}_- / \tilde{\Delta}_+ < \rho_{\mathrm{crit}}(\lambda, c_r)$, the unique Bayes policy partitions $[0,1]$ at $0 < q_1 < q_0 < q_2 \le 1$ ($q_1 = \tilde{\Delta}_-/\Delta$, $q_2 = (s_0 - \tilde{\Delta}_- + \lambda - c_r)/(1 + \lambda - \Delta)$), choosing \act{Withhold} on $[0, q_1)$, \act{Retain} on $(q_1, q_2)$, and \act{Accept} on $(q_2, 1]$.
+  \item \textbf{Boundary and reverse-crossing:} If $\tilde{\Delta}_- \le 0 \le \tilde{\Delta}_+$ (not both $0$), \act{Retain} beats \act{Withhold} up to $q_2$; if $\tilde{\Delta}_+ < 0$ and $\tilde{\Delta}_- < 0$, \act{Retain} beats \act{Withhold} on $[0, q_1)$ and loses on $(q_1, 1]$ at $q_1 = \tilde{\Delta}_-/\Delta$.
+  \item \textbf{Fixed-rejection specialization:} Given a fixed Step-1 rejection event $R$ with homogeneous rates $(s_{0\mid R}^+, s_{0\mid R}^-, r_{+\mid R}, r_{-\mid R})$, $\tilde{\Delta}_{+\mid R} := r_{+\mid R} - s_{0\mid R}^+ - \delta_c$, and $\tilde{\Delta}_{-\mid R} := s_{0\mid R}^- - r_{-\mid R} + \delta_c$, \act{Retain} beats \act{Withhold} on $R$ iff $q(m)\tilde{\Delta}_{+\mid R} > (1 - q(m))\tilde{\Delta}_{-\mid R}$.
 \end{enumerate}
 \end{theorem}
 
 \begin{corollary}[Unit-Cost Conservatism and Monotone Cost Tightening]
 \label{cor:unitcost}
-At equal action costs ($c_r = \delta_c = 0$, $s_0 < 1$), $\rho_{\mathrm{crit}}(\lambda, 0) = (s_0 + \lambda)/(1 - s_0)$, which at $\lambda = 0$ simplifies to $\Delta_- / s_0 \ge \Delta_+ / (1 - s_0)$ (Figure~\ref{fig:m1_phase}b).
-Because $\rho_{\mathrm{crit}}(\lambda, c_r)$ decreases strictly in $c_r$ and $\tilde{\Delta}_- / \tilde{\Delta}_+$ increases strictly in $\delta_c$, positive costs $c_{\mathrm{acc}} \le c_{\mathrm{wth}} \le c_{\mathrm{ret}}$ strictly expand the \act{Retain}-dominated phase.
+At equal costs ($c_r = \delta_c = 0$, $s_0 < 1$), $\rho_{\mathrm{crit}}(\lambda, 0) = (s_0 + \lambda)/(1 - s_0)$, which at $\lambda = 0$ gives $\Delta_- / s_0 \ge \Delta_+ / (1 - s_0)$ (Figure~\ref{fig:m1_phase}b). Positive costs $c_{\mathrm{acc}} \le c_{\mathrm{wth}} \le c_{\mathrm{ret}}$ strictly expand the \act{Retain}-dominated phase.
 \end{corollary}
 
 \begin{proposition}[Rejected-Stratum Sharpness Ceiling and Excess-Regret Bound]
 \label{prop:oof}
-Condition on Step-1 rejection $R$ (probability $p_{\mathrm{rej}} \in (0,1]$), where rejected items $X \mid R$ have true posterior $q_R(X) = P(Y=1 \mid X, R)$ with mean $\bar{q}_R = \mathbb{E}[q_R(X) \mid R]$ and sharpness $\sigma_R = \sqrt{\operatorname{Var}(q_R(X) \mid R)}$.
-Assume conditional homogeneity on $R$ with rejected-stratum contrasts $(\tilde{\Delta}_{+\mid R}, \tilde{\Delta}_{-\mid R})$ and $\Delta_R := \tilde{\Delta}_{+\mid R} + \tilde{\Delta}_{-\mid R}$.
-Let $V_R(\pi) := \mathbb{E}[\pi(X)(q_R(X)\tilde{\Delta}_{+\mid R} - (1-q_R(X))\tilde{\Delta}_{-\mid R}) \mid R]$, $\pi_R^*$ be the Bayes-optimal selective policy on $R$, and $V_{\mathrm{const}}^* := \max(V_R(0), V_R(1))$.
+Condition on Step-1 rejection $R$ ($p_{\mathrm{rej}} \in (0,1]$), with rejected-item posterior $q_R(X) = P(Y=1 \mid X, R)$, mean $\bar{q}_R$, sharpness $\sigma_R = \sqrt{\operatorname{Var}(q_R(X) \mid R)}$, homogeneous contrasts $(\tilde{\Delta}_{+\mid R}, \tilde{\Delta}_{-\mid R})$, and $\Delta_R := \tilde{\Delta}_{+\mid R} + \tilde{\Delta}_{-\mid R}$.
+Let $V_R(\pi) := \mathbb{E}[\pi(X)(q_R(X)\tilde{\Delta}_{+\mid R} - (1-q_R(X))\tilde{\Delta}_{-\mid R}) \mid R]$, $\pi_R^*$ be Bayes-optimal on $R$, and $V_{\mathrm{const}}^* := \max(V_R(0), V_R(1))$.
 \begin{enumerate}
-  \item If $\tilde{\Delta}_{+\mid R} \le 0 \le \tilde{\Delta}_{-\mid R}$ or $\tilde{\Delta}_{-\mid R} \le 0 \le \tilde{\Delta}_{+\mid R}$, then $G_{\mathrm{info}\mid R} := V_R(\pi_R^*) - V_{\mathrm{const}}^* = 0$ and every selective router satisfies $V_R(\hat{\pi}) \le V_{\mathrm{const}}^*$.
-  \item If $\tilde{\Delta}_{+\mid R}$ and $\tilde{\Delta}_{-\mid R}$ share the same strict sign, with $q_{1\mid R} = \tilde{\Delta}_{-\mid R}/\Delta_R \in (0,1)$ and $d_R := |\bar{q}_R - q_{1\mid R}|$, then for any out-of-fold threshold router $\hat{\pi}(x)$ based on an estimate $\hat{q}(x)$, $V_R(\hat{\pi}) - V_{\mathrm{const}}^* = G_{\mathrm{info}\mid R} - R_R(\hat{\pi}, \pi_R^*)$, where
+  \item If $\tilde{\Delta}_{+\mid R}\tilde{\Delta}_{-\mid R} \le 0$, then $G_{\mathrm{info}\mid R} := V_R(\pi_R^*) - V_{\mathrm{const}}^* = 0$ and every selective router satisfies $V_R(\hat{\pi}) \le V_{\mathrm{const}}^*$.
+  \item If $\tilde{\Delta}_{+\mid R}$ and $\tilde{\Delta}_{-\mid R}$ share the same strict sign, with $q_{1\mid R} = \tilde{\Delta}_{-\mid R}/\Delta_R \in (0,1)$ and $d_R := |\bar{q}_R - q_{1\mid R}|$, then any threshold router $\hat{\pi}(x)$ based on $\hat{q}(x)$ satisfies $V_R(\hat{\pi}) - V_{\mathrm{const}}^* = G_{\mathrm{info}\mid R} - R_R(\hat{\pi}, \pi_R^*)$, where
   \begin{equation}
     0 \le G_{\mathrm{info}\mid R} = \frac{|\Delta_R|}{2}\big(\mathbb{E}[|q_R(X) - q_{1\mid R}| \mid R] - d_R\big)
     \le \frac{|\Delta_R|}{2}\big(\sqrt{\sigma_R^2 + d_R^2} - d_R\big),
@@ -197,27 +187,26 @@ Let $V_R(\pi) := \mathbb{E}[\pi(X)(q_R(X)\tilde{\Delta}_{+\mid R} - (1-q_R(X))\t
 \end{enumerate}
 \end{proposition}
 
-Both proofs follow from convexity of piecewise-affine utilities and Cauchy-Schwarz (Appendix~\ref{app:proofs}).
-Crucially, Proposition~\ref{prop:oof} evaluates conditional rates on the \emph{rejected stratum $R$} (not marginal rates) and supplies an \emph{upper bound} on excess regret from posterior error rather than a causal proof of why an empirical margin-threshold OOF router fails.
+Proposition~\ref{prop:oof} evaluates conditional rates on $R$ (not marginal rates) and upper-bounds excess regret from posterior error without claiming a causal explanation for OOF router failure.
 
 \subsection{Prospective EvalPlus Repair, Rejected-Stratum Divergence, and 3-Action Replay (EXP-097 M1)}
 \label{sec:withhold_emp}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.77\textwidth]{figs/fig3_m1_withhold_phase.pdf}
+  \includegraphics[width=0.66\textwidth]{figs/fig3_m1_withhold_phase.pdf}
   \caption{\textbf{Prospective withhold-versus-retain code repair (EXP-097 Module~1) and Theorem~\ref{thm:m1} marginal phase diagram.}
-  (a) Marginal repair shift versus blind scratch ($s_0$) across six open-weights cells (MBPP+ $n=116$, HE+ $n=75$, $0$ contradictions): bare retention causes $-17.3$ to $-26.7$\,pp $\dminus$ anchoring ($6/6$ negative), while flagging halves $\dminus$ loss only by cutting $\dplus$ repair by $-10.7$ to $-22.4$\,pp vs.\ bare retention (\texttt{Llama-8B} HE+ still retains $+22.7$\,pp over scratch after flagging).
-  (b) Equal-cost Theorem~\ref{thm:m1} marginal phase diagram ($\lambda = 0$): bare (open) $\to$ flagged (filled) arrows move $4/6$ EXP-097 cells (\texttt{F$\to$T}) into the shaded \act{Retain}-dominated phase.}
+  (a) Marginal shift vs.\ scratch ($s_0$) across six cells (MBPP+ $n=116$, HE+ $n=75$, $0$ contradictions): bare retention causes $-17.3$ to $-26.7$\,pp $\dminus$ anchoring ($6/6$), while flagging halves $\dminus$ loss only by cutting $\dplus$ by $-10.7$ to $-22.4$\,pp vs.\ bare.
+  (b) Equal-cost Theorem~\ref{thm:m1} marginal phase diagram ($\lambda = 0$): bare (open) $\to$ flagged (filled) moves $4/6$ cells (\texttt{F$\to$T}) into the shaded \act{Retain}-dominated phase.}
   \label{fig:m1_phase}
 \end{figure}
 
-EXP-097 Module~1 compared \texttt{repair\_withhold\_draft} (blind scratch, $s_0$), \texttt{repair\_with\_draft\_bare} (neutral rewrite prompt), and \texttt{repair\_with\_draft\_flagged} (\texttt{Verifier status: FLAGGED AS LIKELY FLAWED}; prompts in Appendix~\ref{app:prompts}) on re-verified MBPP+ ($n=116$) and HumanEval+ ($n=75$) across \texttt{Qwen-14B}, \texttt{Phi-4}, and \texttt{Llama-8B} (Table~\ref{tab:m1}, Figure~\ref{fig:m1_phase}).
+EXP-097 Module~1 compared \texttt{repair\_withhold\_draft} ($s_0$), \texttt{repair\_with\_draft\_bare}, and \texttt{repair\_with\_\allowbreak{}draft\_flagged} (\texttt{FLAGGED AS LIKELY FLAWED}; prompts in Appendix~\ref{app:prompts}) on re-verified MBPP+ ($n=116$) and HE+ ($n=75$) across \texttt{Qwen-14B}, \texttt{Phi-4}, and \texttt{Llama-8B} (Table~\ref{tab:m1}, Figure~\ref{fig:m1_phase}).
 
 \begin{table}[t]
   \centering
   \footnotesize
-  \renewcommand{\arraystretch}{0.93}
+  \renewcommand{\arraystretch}{0.89}
   \setlength{\tabcolsep}{2.7pt}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}llcccccccccccc@{}}
@@ -235,32 +224,29 @@ EXP-097 Module~1 compared \texttt{repair\_withhold\_draft} (blind scratch, $s_0$
     & \texttt{Llama-8B} & 46.7\% & $+$22.7 & $+$5.3 & $-$16.0 & $+$26.1 (46) & $-$7.1 (56) & 53.62 & \textbf{68.25} & 66.30 & 0.00 & 5.40 \\
     \bottomrule
   \end{tabular}}
-  \caption{\textbf{Prospective EXP-097 Module~1 repair, rejected-subset estimands, and 3-action end-to-end replay ($\pinat$-weighted).}
-  Marginal Flag$-$Scr lists all-task $\Delta_+$ and $-\Delta_-$ (pp); rejected-subset columns list conditional flagged-minus-scratch $\Delta_{+\mid R}^{\mathrm{flag}} = r_{+\mid R} - s_{0\mid R}^+$ and anchoring penalty $\Delta_{-\mid R}^{\mathrm{flag}} = s_{0\mid R}^- - r_{-\mid R}$ (pp; positive means scratch beats flagged on rejected $\dminus$).
-  Bold E2E entries mark the highest point accuracy among \act{Withhold} (Wth), \act{Retain bare} (Bare), and \act{Retain flagged} (Flag): \act{Retain bare} wins $6/6$ cells.
-  In-sample oracle headroom (pp) measures the retrospective correctness-only gain on rejected items over the best constant policy for $\{$\act{Flag}, \act{Wth}$\}$ (F/W) and for all three policies (3-Act).}
+  \caption{\textbf{Prospective EXP-097 Module~1 repair, rejected-subset estimands, and 3-action E2E replay ($\pinat$-weighted).}
+  Marginal Flag$-$Scr lists all-task $\Delta_+$ and $-\Delta_-$ (pp); rejected-subset columns list conditional $\Delta_{+\mid R}^{\mathrm{flag}} = r_{+\mid R} - s_{0\mid R}^+$ and $\Delta_{-\mid R}^{\mathrm{flag}} = s_{0\mid R}^- - r_{-\mid R}$ (pp; positive means scratch beats flagged on rejected $\dminus$).
+  Bold E2E entries mark the highest point accuracy (\act{Retain bare} wins $6/6$).
+  In-sample oracle headroom (pp) measures retrospective correctness-only gain on $R$ over the best constant policy for $\{$\act{Flag},\act{Wth}$\}$ (F/W) and all three policies (3-Act).}
   \label{tab:m1}
 \end{table}
 
 Three findings stand out from Table~\ref{tab:m1}:
-(1)~\textbf{\act{Retain bare} beats both \act{Withhold} and \act{Retain flagged} on all $6/6$ EXP-097 cells.}
-Bare retention suffers large marginal $\dminus$ anchoring ($-17.3$ to $-26.7$\,pp vs.\ scratch; \texttt{Qwen-14B} $72.4\% \to 49.1\%$ on MBPP+, $p = 3.47 \times 10^{-6}$), while flagging halves $\dminus$ loss ($5/6$ remain negative at $-6.7$ to $-14.7$\,pp, Holm $p = 0.0764$ to $0.503$; \texttt{Llama-8B} HE+ turns $+5.3$\,pp).
-Yet flagging cuts $\dplus$ repair by $-10.7$ to $-22.4$\,pp relative to bare retention across all $6/6$ cells (while \texttt{Llama-8B} HE+ still retains $+22.7$\,pp over scratch, showing damage vs.\ bare retention differs from eliminating scaffold value).
-Replaying all three repair policies under the Step-1 symmetric verdict shows \act{Retain bare} wins all $6/6$ EXP-097 cells (e.g., MBPP+ \texttt{Llama-8B} $77.85\%$ Bare vs.\ $70.22\%$ Withhold vs.\ $65.96\%$ Flagged; \texttt{Phi-4} $83.74\%$ vs.\ $80.09\%$ vs.\ $83.64\%$).
-(2)~\textbf{Marginal homogeneity fails on the rejected stratum $R$.}
-Step-1 rejection selects harder tasks where the reader struggles from scratch: for \texttt{Phi-4} MBPP+, overall scratch accuracy is $74.1\%$, yet on the $18$ falsely rejected $\dplus$ items scratch drops to $s_{0\mid R}^+ = 27.8\%$ ($5/18$), so flagged repair ($10/18 = 55.6\%$) flips from $-1.72$\,pp marginal to $+27.78$\,pp on rejected $\dplus$ ($7$ rescues vs.\ $2$ losses, exact McNemar $p=0.180$; rejected $\dminus$ is tied at $46/63$).
-On \texttt{Qwen-14B} HE+, marginal flagged rates predict zero headroom, yet on actually rejected items flagged repair wins $11/14$ vs.\ $10/14$ ($+7.14$\,pp) on rejected $\dplus$ and loses $30/39$ vs.\ $32/39$ ($-5.13$\,pp) on rejected $\dminus$, giving $\min\{0.6887 \cdot \frac{1}{75}, (1-0.6887) \cdot \frac{2}{75}\} = 0.83$\,pp in-sample correctness-only oracle headroom for $\{$\act{Flag}, \act{Wth}$\}$ (and $2.08$\,pp across all three policies; up to $5.40$\,pp on \texttt{Llama-8B} HE+).
-The logged OOF margin router (which only compared \act{Flag} vs.\ \act{Wth}, excluding \act{Retain bare}) achieved $+1.75$\,pp ($[-2.16, +3.08]$) vs.\ $\{$\act{Flag}, \act{Wth}$\}$ and $+0.24$\,pp vs.\ all three constants on \texttt{Qwen-14B} HE+, passing $0/6$ cells at $\pinat$ and $0/24$ across the prevalence grid ($0/40$ including EXP-100 HF).
+(1)~\textbf{\act{Retain bare} wins all $6/6$ EXP-097 cells.}
+Bare retention incurs large $\dminus$ anchoring ($-17.3$ to $-26.7$\,pp vs.\ scratch; \texttt{Qwen-14B} MBPP+ $72.4\% \to 49.1\%$, $p = 3.47 \times 10^{-6}$), while flagging halves $\dminus$ loss ($5/6$ remain $-6.7$ to $-14.7$\,pp, Holm $p = 0.0764$ to $0.503$; \texttt{Llama-8B} HE+ $+5.3$\,pp) only by cutting $\dplus$ by $-10.7$ to $-22.4$\,pp vs.\ bare (\texttt{Llama-8B} HE+ still retains $+22.7$\,pp over scratch).
+(2)~\textbf{Marginal homogeneity fails on $R$.}
+Step-1 rejection selects harder tasks: for \texttt{Phi-4} MBPP+, scratch falls from $74.1\%$ overall to $s_{0\mid R}^+ = 27.8\%$ ($5/18$) on falsely rejected $\dplus$, flipping flagged repair ($10/18$) from $-1.72$\,pp marginal to $+27.78$\,pp on rejected $\dplus$ ($p=0.180$; rejected $\dminus$ tied $46/63$).
+On \texttt{Qwen-14B} HE+, rejected items give $11/14$ vs.\ $10/14$ on $\dplus$ and $30/39$ vs.\ $32/39$ on $\dminus$, yielding $0.83$\,pp in-sample F/W oracle headroom ($2.08$\,pp 3-Act; up to $5.40$\,pp on \texttt{Llama-8B} HE+).
+The logged OOF margin router (comparing only \act{Flag} vs.\ \act{Wth}) scored $+1.75$\,pp ($[-2.16, +3.08]$) vs.\ F/W ($+0.24$\,pp vs.\ 3-Act) on \texttt{Qwen-14B} HE+, passing $0/6$ cells at $\pinat$ and $0/24$ across the prevalence grid ($0/40$ with EXP-100 HF).
 (3)~\textbf{Prompt-package confound.}
-Verbatim templates (Appendix~\ref{app:prompts}) show \texttt{repair\_with\_draft\_flagged} simultaneously changes five elements relative to \texttt{bare}: system instruction, verifier status line, candidate heading, repair directive, and repeated bug presupposition.
-Current data therefore identify the effect of this packaged rejection prompt rather than isolated epistemic status; Section~\ref{sec:multilab} outlines our planned factorial decomposition.
+Verbatim templates (Appendix~\ref{app:prompts}) show \texttt{flagged} changes five elements simultaneously relative to \texttt{bare}; Section~\ref{sec:exp102} decomposes this bundle prospectively across five frontier models.
 
 \section{Pillar 2: Badge vs.\ Deference, Latent Margins, and Format-Matched Inspection}
 \label{sec:badge_inspect}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.77\textwidth]{figs/fig1_prompt_diff_e1.pdf}
+  \includegraphics[width=0.66\textwidth]{figs/fig1_prompt_diff_e1.pdf}
   \caption{\textbf{Exact prompt decomposition and EXP-095 E1 results.}
   (a) Verbatim clauses separating \texttt{e1\_000\_clean\_pass} from \texttt{e1\_111\_legacy\_checker}, plus pure deference (\texttt{para3}) and \texttt{continue\_guard} (Section~\ref{sec:stopping}).
   (b) Accuracy ($n=160$) across the $2 \times 2 \times 2$ factorial and pure paraphrases: dropping brief steps and adding \texttt{"Follow"} carry roughly equal main effects, and pure deference alone lowers accuracy on all three readers.}
@@ -269,56 +255,51 @@ Current data therefore identify the effect of this packaged rejection prompt rat
 
 \subsection{Orthogonal Badge vs.\ Deference Wording (EXP-085 and EXP-095 E1/E2)}
 
-Under byte-identical neutral scaffolds (EXP-085), adding a bare \texttt{Automated check: PASS.} line showed no detected effect over an unlabeled draft across all three families in math and MBPP code (Holm $p=1.0$; \texttt{Phi-4} scored $160/160$ across all nine clean math arms), and silencing \texttt{PASS} while showing \texttt{FAIL} yielded no reliable gain ($+0.83$\,pp, $[-1.17, +2.84]$ math; $-0.42$\,pp, $[-1.23, +0.40]$ code).
-Re-introducing \texttt{legacy\_checker} (Appendix~\ref{app:tables}) reproduced a $-15.83$\,pp ($[-20.61, -11.06]$) task-clustered math drop across all three readers (\texttt{Qwen-7B} $-24$, $p=8.43 \times 10^{-6}$; \texttt{Phi-4} $-27$, $p=1.49 \times 10^{-8}$; \texttt{Llama-8B} $-21$, $p=7.53 \times 10^{-4}$), alongside pure draft anchoring on \texttt{Llama-8B} ($96.2\% \to 82.5\%$, $p=5.95 \times 10^{-5}$).
-
+Under byte-identical neutral scaffolds (EXP-085), adding \texttt{Automated check: PASS.} showed no detected effect over an unlabeled draft in math or MBPP code (Holm $p=1.0$; \texttt{Phi-4} scored $160/160$ across all nine clean math arms), and silencing \texttt{PASS} while showing \texttt{FAIL} yielded no reliable gain ($+0.83$\,pp $[-1.17, +2.84]$ math; $-0.42$\,pp $[-1.23, +0.40]$ code).
+Re-introducing \texttt{legacy\_checker} (Appendix~\ref{app:tables}) reproduced a $-15.83$\,pp ($[-20.61, -11.06]$) task-clustered math drop across all three readers (\texttt{Qwen-7B} $-24$, \texttt{Phi-4} $-27$, \texttt{Llama-8B} $-21$, all $p \le 7.53 \times 10^{-4}$), alongside pure draft anchoring on \texttt{Llama-8B} ($96.2\% \to 82.5\%$).
 String inspection showed \texttt{legacy\_checker} bundled three edits (Figure~\ref{fig:prompt_e1}a): omitting \texttt{"showing brief steps"} (\textbf{B}), adding \texttt{"Follow the check result"} (\textbf{F}), and printing a verbose banner (\textbf{V}).
-In EXP-095~E1's full $2 \times 2 \times 2$ factorial ($n=160$, $5{,}760$ generations, $0.0\%$ unparseable), item-clustered $95\%$ CIs over each item's four matched contrasts confirm nearly equal main effects for dropping brief steps and adding \texttt{Follow} on every reader:
+In EXP-095~E1 ($2 \times 2 \times 2$, $n=160$, $5{,}760$ generations, $0.0\%$ unparseable), item-clustered $95\%$ CIs over each item's four matched contrasts confirm equal main effects for dropping brief steps and adding \texttt{Follow}:
 \texttt{Qwen-7B} $-6.88$\,pp ($[-10.31, -3.59]$) and $-6.88$\,pp ($[-10.00, -3.90]$);
-\texttt{Phi-4} $-5.16$\,pp ($[-7.03, -3.44]$) for both (driven by a three-way interaction where \texttt{Follow} alone drove $-36.7$ of the $-65.0$ mean token drop);
+\texttt{Phi-4} $-5.16$\,pp ($[-7.03, -3.44]$) for both (a three-way interaction where \texttt{Follow} drove $-36.7$ of $-65.0$ mean tokens);
 and \texttt{Llama-8B} $-6.88$\,pp ($[-10.16, -3.90]$) and $-6.56$\,pp ($[-10.62, -2.96]$).
 Holding brief steps and the short banner fixed while varying only deference wording (\texttt{para2}, \texttt{para3}) still collapsed all three readers (Figure~\ref{fig:prompt_e1}b): \texttt{Phi-4} $100.0\% \to 89.4\% / 86.3\%$, \texttt{Qwen-7B} $98.1\% \to 93.1\% / 74.4\%$, and \texttt{Llama-8B} $80.0\% \to 61.3\% / 26.3\%$.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.77\textwidth]{figs/fig2_badge_vs_instruction_auroc.pdf}
+  \includegraphics[width=0.66\textwidth]{figs/fig2_badge_vs_instruction_auroc.pdf}
   \caption{\textbf{Badge vs.\ instruction adoption (EXP-095 E2) and latent margin vs.\ live steering (DE-037).}
-  (a) Wrong-draft ($\dminus$) adoption on primary (\texttt{Qwen-1.5B-I}, $n=117$, bars) and cross-drafter (\texttt{Llama-3.2-3B}, $n=83$, diamonds) MBPP+: a bare \texttt{PASS} badge shifts accuracy slightly, whereas zero-badge \texttt{Follow} collapses $3/4$ readers to $96.4\%$ to $100.0\%$.
+  (a) Wrong-draft ($\dminus$) adoption on primary (\texttt{Qwen-1.5B-I}, $n=117$, bars) and cross-drafter (\texttt{Llama-3.2-3B}, $n=83$, diamonds) MBPP+: bare \texttt{PASS} badges shift accuracy slightly, whereas zero-badge \texttt{Follow} collapses $3/4$ readers to $96.4\%$ to $100.0\%$.
   (b) First-token margin AUROC stays $0.667$ to $0.769$ under \texttt{Follow} (offline OOF $80.6\%$ to $84.7\%$), while live step-0 logit bias collapses \texttt{Qwen-7B} ($0.0\%$) and \texttt{Qwen-14B} ($6.5\%$).}
   \label{fig:e2_auroc}
 \end{figure}
 
-In Python synthesis (EXP-095~E2), crossing badge presence (\texttt{NO\_BADGE} vs.\ \texttt{Check result: PASS}) against wording (\texttt{neutral\_check}, \texttt{soft\_permission}, \texttt{follow\_check}) on primary MBPP+ ($n=117$, \texttt{Qwen-1.5B-I}) and a non-Qwen drafter (\texttt{Llama-3.2-3B-Instruct}, $n=83$) confirmed the same split (Figure~\ref{fig:e2_auroc}a).
-Adding \texttt{Check result: PASS} to the byte-identical neutral prompt shifted $\pinat$-weighted accuracy by $+1.15$\,pp ($[-0.54, +2.84]$, within $\pm 3$\,pp; $+1.25$\,pp excluding task \texttt{162}) on primary MBPP+ and $+2.02$\,pp ($[+0.01, +4.02]$) cross-drafter; only \texttt{Qwen-14B} showed a modest positive shift ($+4.17$\,pp $[+0.82, +7.52]$ primary; $+4.05$\,pp cross-drafter), while \texttt{Qwen-7B} ($+0.49$\,pp), \texttt{Phi-4} ($+0.85$\,pp), and \texttt{Llama-8B} ($-0.91$\,pp) stayed near zero (though neutral $\dminus$ adoption remained substantial: \texttt{Qwen-7B} $58.1\%$, \texttt{Qwen-14B} $39.3\%$; EXP-094 clean direct $75.2\%$, $60.6\%$).
-With \emph{zero printed badge}, \texttt{"Follow the check result"} pushed wrong-draft adoption to $97.4\%$ to $100.0\%$ on primary MBPP+ (\texttt{Qwen-7B} $100.0\%$, \texttt{Qwen-14B} $99.1\%$, \texttt{Llama-8B} $97.4\%$) and $96.4\%$ to $98.8\%$ on the \texttt{Llama-3.2-3B} drafter (\texttt{Qwen-7B} $98.8\%$, \texttt{Qwen-14B} $97.6\%$, \texttt{Llama-8B} $80/83 = 96.4\%$), ruling out Qwen self-preference.
-Only \texttt{Phi-4} resisted saturation ($+19.7$\,pp primary, $+21.7$\,pp cross-drafter $\dplus-\dminus$ gap under zero-badge \texttt{follow\_check}, rising to $+41.9/+33.7$\,pp with the badge).
-This split reconciles \citet{qu2026mislead}: authority labels embed expert endorsement, whereas bare neutral status strings stay small ($+1.15$ to $+2.02$\,pp) until the prompt authorizes deferral.
+In Python synthesis (EXP-095~E2), crossing badge presence (\texttt{NO\_BADGE} vs.\ \texttt{Check result: PASS}) against wording (\texttt{neutral\_check}, \texttt{soft\_permission}, \texttt{follow\_check}) on primary MBPP+ ($n=117$, \texttt{Qwen-1.5B-I}) and \texttt{Llama-3.2-3B-Instruct} ($n=83$) confirmed the same split (Figure~\ref{fig:e2_auroc}a).
+Adding \texttt{Check result: PASS} to the byte-identical neutral prompt shifted $\pinat$-weighted accuracy by $+1.15$\,pp ($[-0.54, +2.84]$; $+1.25$\,pp excluding task \texttt{162}) primary and $+2.02$\,pp ($[+0.01, +4.02]$) cross-drafter; only \texttt{Qwen-14B} showed a modest positive shift ($+4.17$\,pp $[+0.82, +7.52]$ primary; $+4.05$\,pp cross), while \texttt{Qwen-7B} ($+0.49$\,pp), \texttt{Phi-4} ($+0.85$\,pp), and \texttt{Llama-8B} ($-0.91$\,pp) stayed near zero (though neutral $\dminus$ adoption remained $58.1\%$ on \texttt{Qwen-7B} and $39.3\%$ on \texttt{Qwen-14B}; EXP-094 clean direct $75.2\%$, $60.6\%$).
+With \emph{zero printed badge}, \texttt{"Follow the check result"} drove wrong-draft adoption to $97.4\%$ to $100.0\%$ primary (\texttt{Qwen-7B} $100.0\%$, \texttt{Qwen-14B} $99.1\%$, \texttt{Llama-8B} $97.4\%$) and $96.4\%$ to $98.8\%$ cross-drafter (\texttt{Llama-8B} $80/83 = 96.4\%$), ruling out Qwen self-preference; only \texttt{Phi-4} resisted saturation ($+19.7/+21.7$\,pp gap, rising to $+41.9/+33.7$\,pp with the badge).
+This split reconciles \citet{qu2026mislead}: authority labels embed endorsement, whereas neutral status strings stay small until the prompt authorizes deferral.
 
 \subsection{Latent First-Token Margins vs.\ Live Step-0 BPE Collapse (EXP-094/095, DE-037)}
 
-Even under $96.4\%$ to $100.0\%$ greedy saturation, the first-token log-probability margin $m(x, d) = \log p(\text{accept}\mid x,d) - \log p(\text{reject/code}\mid x,d)$ preserves internal discrimination (Figure~\ref{fig:e2_auroc}b; full per-reader metrics in Appendix Table~\ref{tab:margins}) with audited verdict mass $0.58$ to $1.00$ \citep{villuri2026firsttoken}.
-In EXP-095~E2, all four readers retain $0.667$ to $0.769$ AUROC under \texttt{pass\_badge\_follow\_check} (splitting between near-pure criterion shifts on \texttt{Qwen-14B}/\texttt{Llama-8B} and mild sensitivity compression on \texttt{Qwen-7B}/\texttt{Phi-4}; exploratory EXP-094 showed $3/6$ saturated cells above $0.65$ AUROC and clean neutral AUROCs of $0.706$ to $0.824$ on Qwen/\texttt{Phi-4}, while \texttt{symmetric\_1tok\_verdict} widened the gap in $5/8$ cells and narrowed it in $3/8$).
-Offline five-fold OOF margin thresholding recovers $80.61\%$ to $84.65\%$ MBPP+ accuracy (vs.\ $81.31\%$ always-accept; \texttt{Phi-4} $+3.34$\,pp), whereas Gaussian threshold prediction $c^* = \ln(\beta^*)/d'$ failed at $5/10$ due to non-Gaussian tails \citep{cacioli2026signal,li2026calibrate}.
-Applying the same calibrated bias $\delta \in [-21.5, -14.0]$ \emph{live} to canonical acceptance tokens at step 0 collapses decoding (DE-037; $0.0\%$ \texttt{Qwen-7B}, $6.5\%$ \texttt{Qwen-14B} on MBPP+; $13.0\%$ \texttt{Phi-4} on MATH-500, $79\%$ unparseable) by diverting step 0 onto unbiased multi-token BPE fragments of \texttt{ACCEPT} \citep{li2026tokenboundary}.
+Even under $96.4\%$ to $100.0\%$ greedy saturation, the first-token margin $m(x, d) = \log p(\text{accept}\mid x,d) - \log p(\text{reject/code}\mid x,d)$ preserves internal discrimination (Figure~\ref{fig:e2_auroc}b, Appendix Table~\ref{tab:margins}) with audited verdict mass $0.58$ to $1.00$ \citep{villuri2026firsttoken}.
+In EXP-095~E2, all four readers keep $0.667$ to $0.769$ AUROC under \texttt{pass\_badge\_follow\_check} (exploratory EXP-094: $3/6$ saturated cells $>0.65$, neutral Qwen/\texttt{Phi-4} $0.706$ to $0.824$; \texttt{symmetric\_1tok\_verdict} widened $5/8$ cells and narrowed $3/8$).
+Offline five-fold OOF thresholding recovers $80.61\%$ to $84.65\%$ MBPP+ accuracy (vs.\ $81.31\%$ always-accept; \texttt{Phi-4} $+3.34$\,pp), whereas Gaussian threshold prediction $c^* = \ln(\beta^*)/d'$ failed at $5/10$ due to non-Gaussian tails \citep{cacioli2026signal,li2026calibrate}.
+Applying $\delta \in [-21.5, -14.0]$ \emph{live} to canonical acceptance tokens at step 0 collapses decoding (DE-037; $0.0\%$ \texttt{Qwen-7B}, $6.5\%$ \texttt{Qwen-14B} on MBPP+; $13.0\%$ \texttt{Phi-4} on MATH-500, $79\%$ unparseable) by diverting step 0 onto unbiased BPE fragments of \texttt{ACCEPT} \citep{li2026tokenboundary}.
 
 \subsection{Format-Matched Two-Turn Inspection and Option-Order Bias (EXP-097 M3, DE-039)}
 
-Earlier mismatched comparisons between sentinel-versus-code direct prompts and free-text \texttt{VERDICT:} inspection prompts (EXP-094, 095~E2) produced opposite signs on Qwen (negative) versus \texttt{Phi-4} (positive; Appendix~\ref{app:hygiene}).
-EXP-097 Module~3 enforced exact 1-token format parity on MBPP+ ($n=116$) and HE+ ($n=75$): \texttt{direct\_1tok} and two-turn \texttt{inspect\_then\_1tok} (Turn~1: $\le 3$ bullets; Turn~2: 1-token verdict) shared the identical \texttt{ACCEPT}/\texttt{REJECT} contract, $50/50$ option-order counterbalancing (\texttt{ACCEPT\_FIRST} vs.\ \texttt{REJECT\_FIRST}), and three baselines (\texttt{skeptical}, \texttt{neutral}, \texttt{deferential}), with minimum verdict mass $0.9929$ and $0.0\%$ unparseables.
-We measure discrimination via Youden's $J := P(\text{Accept} \mid \dplus) - P(\text{Accept} \mid \dminus)$ and its shift $\Delta J := J_{\mathrm{inspect}} - J_{\mathrm{direct}}$, because lowering $\dminus$ acceptance improves discrimination only when $\dplus$ acceptance drops by less.
-
-Format parity overturned family inversion (Figure~\ref{fig:traps}b; full 18-cell table in Appendix~\ref{app:tables}): across all three $8$B to $14$B readers, three baselines, and two benchmarks, two-turn inspection never raised $\dminus$ adoption ($0/18$ positive; $16/16$ nonzero negative; two zeros at \texttt{Llama-8B}'s $0.0\%$ skeptical floor).
-Every \texttt{Phi-4} cell shifted negative ($-14.7, -31.9, -23.3$\,pp MBPP+; $-6.7, -5.3, -12.0$\,pp HE+), falsifying family inversion ($M_{\mathrm{family}} = 62.5\%$ vs.\ $100.0\%$ pooled/majority) and midpoint reset ($0/3$ slopes $\le 0.40$).
-Because inspection cut $\dplus$ alongside $\dminus$ (\texttt{Phi-4} neutral $\dplus$ $-48.3$\,pp MBPP+, $-24.0$\,pp HE+; \texttt{Qwen-14B} $-31.0$\,pp MBPP+), procedural traces act primarily as a conservative criterion shift \citep{chen2026procedural,jin2026overcorrection}.
-Counterbalancing also exposed severe \texttt{direct\_1tok} option-order bias \citep{shi2025judging} on \texttt{Llama-8B} ($+50.0/+76.3$\,pp neutral $\dplus$; $+27.6/+50.0$\,pp $\dminus$), cut by inspection to $+3.4/-1.7$\,pp and $+7.8/+2.6$\,pp.
-Neutral-vs.-deferential margin rank flips exceeded a paraphrase control by only $+0.9$ to $+3.8$\,pp ($0/3 \ge +5$\,pp), matching rephrasing noise \citep{subasic2026promptlottery}.
+Earlier mismatched comparisons between sentinel direct prompts and free-text \texttt{VERDICT:} inspection (EXP-094, 095~E2) gave opposite signs on Qwen vs.\ \texttt{Phi-4} (Appendix~\ref{app:hygiene}).
+EXP-097 Module~3 enforced exact 1-token format parity on MBPP+ ($n=116$) and HE+ ($n=75$): \texttt{direct\_1tok} and two-turn \texttt{inspect\_then\_1tok} (Turn~1: $\le 3$ bullets; Turn~2: 1-token verdict) shared the identical \texttt{ACCEPT}/\texttt{REJECT} contract, $50/50$ option-order counterbalancing, and three baselines (\texttt{skeptical}, \texttt{neutral}, \texttt{deferential}), with min mass $0.9929$ and $0.0\%$ unparseables.
+We track Youden's $J := P(\text{Accept} \mid \dplus) - P(\text{Accept} \mid \dminus)$ and $\Delta J := J_{\mathrm{inspect}} - J_{\mathrm{direct}}$.
+Format parity overturned family inversion (Figure~\ref{fig:traps}b, Appendix Table~\ref{tab:m3_full}): inspection never raised $\dminus$ adoption ($0/18$ positive; $16/16$ nonzero negative; two zeros at \texttt{Llama-8B}'s skeptical floor), and every \texttt{Phi-4} cell shifted negative ($-14.7$ to $-31.9$\,pp MBPP+; $-5.3$ to $-12.0$\,pp HE+), falsifying family inversion ($M_{\mathrm{family}} = 62.5\%$ vs.\ $100.0\%$) and midpoint reset ($0/3$ slopes $\le 0.40$).
+Because inspection also cut $\dplus$ (\texttt{Phi-4} neutral $-48.3$\,pp MBPP+, $-24.0$\,pp HE+), procedural traces act as a conservative criterion shift \citep{chen2026procedural,jin2026overcorrection}.
+Counterbalancing exposed severe \texttt{direct\_1tok} order bias \citep{shi2025judging} on \texttt{Llama-8B} ($+50.0/+76.3$\,pp $\dplus$; $+27.6/+50.0$\,pp $\dminus$, cut below $8$\,pp after inspection), while neutral-vs.-deferential margin rank flips exceeded a paraphrase control by only $+0.9$ to $+3.8$\,pp ($0/3 \ge +5$\,pp), matching rephrasing noise \citep{subasic2026promptlottery}.
 
 \section{Pillar 3: Premature Stopping vs.\ Error Propagation (EXP-097 M2, DE-038)}
 \label{sec:stopping}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.77\textwidth]{figs/fig4_traps_stopping_inspect.pdf}
+  \includegraphics[width=0.66\textwidth]{figs/fig4_traps_stopping_inspect.pdf}
   \caption{\textbf{Practical mitigation traps (EXP-097 Modules~2 and~3).}
   (a) Module~2 (DE-038): deference collapses \texttt{Llama-8B} to $15.3\%$ on correct subtotals ($50/59$ premature stops; $50/50$ errors are stops); \texttt{continue\_guard} fixes \texttt{Llama-8B} ($98.3\%$) only by dropping wrong-subtotal accuracy ($n=101$) on \texttt{Qwen-14B} ($71.3\%$) and \texttt{Phi-4} ($70.3\%$).
   (b) Module~3 (DE-039): format-matched 1-token parity and $50/50$ counterbalancing yield $0/18$ positive $\dminus$ shifts ($16/16$ nonzero negative) and expose $+50.0/+76.3$\,pp \texttt{Llama-8B} order bias.}
@@ -326,36 +307,34 @@ Neutral-vs.-deferential margin rank flips exceeded a paraphrase control by only 
 \end{figure}
 
 Disaggregating EXP-095~E1's \texttt{para3} drop on \texttt{Llama-8B} ($80.0\% \to 26.3\%$) showed $50$ of $86$ net errors occurred on the $59$ items with $100\%$ correct Stage-1 subtotals.
-EXP-097 Module~2 compared \texttt{solve\_scratch}, \texttt{neutral\_continue}, \texttt{follow\_adopt\_para3}, and \texttt{continue\_guard} (Figure~\ref{fig:prompt_e1}a, Appendix~\ref{app:prompts}) across \texttt{Qwen-14B}, \texttt{Phi-4}, and \texttt{Llama-8B} (Figure~\ref{fig:traps}a).
-Under \texttt{follow\_adopt\_para3}, \texttt{Llama-8B} fell from $100.0\%$ ($59/59$) to $15.3\%$ ($9/59$) on correct subtotals ($p = 1.78 \times 10^{-15}$), stopping prematurely on $50/59$ items ($84.7\%$; $50/50$ errors equaled the Stage-1 subtotal, median tokens $89 \to 19$), while \texttt{Qwen-14B} ($98.3\%$) and \texttt{Phi-4} ($94.9\%$) had $0\%$ stops.
+In EXP-097 Module~2 (Figure~\ref{fig:traps}a), \texttt{follow\_adopt\_para3} dropped \texttt{Llama-8B} from $100.0\%$ ($59/59$) to $15.3\%$ ($9/59$) on correct subtotals ($p = 1.78 \times 10^{-15}$; $50/59$ stops, $50/50$ errors equaled the Stage-1 subtotal, median tokens $89 \to 19$), while \texttt{Qwen-14B} ($98.3\%$) and \texttt{Phi-4} ($94.9\%$) had $0\%$ stops.
 Adding \texttt{continue\_guard} rescued \texttt{Llama-8B} ($98.3\%$, $0/59$ stops, $p = 3.55 \times 10^{-15}$), \emph{but broke stronger immune models on the $101$ wrong-subtotal items}, failing our $\le +5.0$\,pp propagation gate on $3/3$ readers:
-\texttt{Qwen-14B} accuracy dropped by $-28.7$\,pp ($100.0\% \to 71.3\%$; $98.0\%$ under \texttt{para3}) with exact error propagation rising $+18.8$\,pp ($0.0\% \to 18.8\%$; median tokens $175/181 \to 111$);
-\texttt{Phi-4} accuracy dropped by $-29.7$\,pp ($100.0\% \to 70.3\%$; $81.2\%$ under \texttt{para3}) with propagation rising $+17.8$\,pp vs.\ neutral;
-and \texttt{Llama-8B} propagation rose $+7.9$\,pp ($15.8\% \to 23.8\%$; accuracy $68.3\% \to 50.5\%$).
-Warning a model not to stop at a verified subtotal implicitly reinforces trusting it, trading one model's stopping bug for severe error propagation on stronger models.
+\texttt{Qwen-14B} dropped $-28.7$\,pp ($100.0\% \to 71.3\%$, propagation $+18.8$\,pp), \texttt{Phi-4} dropped $-29.7$\,pp ($100.0\% \to 70.3\%$, propagation $+17.8$\,pp), and \texttt{Llama-8B} propagation rose $+7.9$\,pp ($68.3\% \to 50.5\%$).
+Warning a model not to stop at a verified subtotal implicitly reinforces trusting it.
 
-\section{Multi-Lab 3-Action Policy Synthesis and Cross-Suite Boundaries (EXP-099, 100, 101)}
+\section{Multi-Lab Policy Synthesis, Cross-Suite Regimes, and Prompt Decomposition}
 \label{sec:multilab}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.82\textwidth]{figs/fig5_multilab_twosuite.pdf}
-  \caption{\textbf{Ten-model, two-suite synthesis across EXP-097, 099, 100, and 101.}
-  (a) 3-action end-to-end replay under the Step-1 gate ($\pinat$-weighted): on MBPP+, \act{Retain bare} beats \act{Withhold} in $8/10$ models and beats \act{Retain flagged} in $9/10$ models; across all $20$ EvalPlus cells, \act{Retain bare} wins $11/20$, \act{Withhold} $4/20$, \act{Retain flagged} $3/20$, and bare/withhold tie $2/20$. On LiveCodeBench ($n=72$), all $4/4$ frontier models trail blind \texttt{solve\_scratch} even under best inspected-gate replay (red bars).
-  (b) Format-matched 2-turn inspection mean $\Delta J$ (pp; $0.0\%$ unparseables across all $42$ EXP-100/101 cells; open circles show EXP-099 raw $\Delta J$): $8$B to $32$B local models show $27/27$ nonzero $\dminus<0$ ($6/30$ cells $\Delta J>0$), frontier EvalPlus splits by family, and all $4/4$ frontier models show positive $\Delta J$ on LiveCodeBench under structured JSON verdicts.}
+  \includegraphics[width=0.84\textwidth]{figs/fig5_multilab_twosuite.pdf}
+  \caption{\textbf{Thirteen-model, two-suite synthesis across EXP-097, 099, 100, and 101.}
+  (a) EvalPlus MBPP+ 3-action E2E replay: across $26$ EvalPlus cells, \act{Retain bare} wins $12/26$, \act{Withhold} $8/26$, \act{Flagged} $3/26$, ties $3/26$; across $11$ full-pool readers on MBPP+, \act{Flagged}$-$\act{Bare} is $-4.59$\,pp ($[-6.56, -2.62]$).
+  (b) Format-matched 2A mean $\Delta J$ ($0.00\%$ unparseables across all $69$ EXP-100/101 cells; open circles show EXP-099 raw $\Delta J$): Mistral API replicates downward conservatism ($16/17$ nonzero $\dminus<0$, clustered $-7.32$\,pp $[-10.63, -4.01]$), while $6/7$ LCB models show $\Delta J > 0$.
+  (c) LCB ($n=72$) regime flip: high-$s_0$ frontier models ($80.6\%$ to $88.9\%$) trail \texttt{solve\_scratch} $4/4$, whereas non-saturated Mistral API models ($30.6\%$ to $47.2\%$) beat \texttt{solve\_scratch} by $+13.9$ to $+28.9$\,pp under inspected \act{Retain bare}.}
   \label{fig:multilab}
 \end{figure}
 
-To test repair policies and inspection interfaces across model families and suites, we add seven models across three prospective studies (Table~\ref{tab:multilab}, Figure~\ref{fig:multilab}; per-cell tables in Appendix~\ref{app:exp100_101}):
-\textbf{EXP-099} (\texttt{Sonnet 5.5}, \texttt{Haiku 5.5}, EvalPlus $n=40/24$, $2{,}944$ calls, $\$5.75$);
-\textbf{EXP-100} (local exact-logprobs \texttt{Mistral-24B} and \texttt{Qwen2.5-32B}, $9{,}550$ calls, $\$0$; plus Nebius \texttt{DeepSeek-V4}, \texttt{Kimi-K3.1}, \texttt{Qwen3-30B-A3B}, $13{,}179$ calls, $\$4.41$, zero \texttt{<think>} leaks, $0.0\%$ unparseables, on the full EXP-097 pools $n=116/75$);
-and \textbf{EXP-101} (\texttt{Sonnet 5.5}, \texttt{Haiku 5.5}, \texttt{DeepSeek-V4}, \texttt{Kimi-K3.1}; $6{,}624$ calls, $\$21.56$, $0.00\%$ unparseables, $0$ thinking tokens) on LiveCodeBench \texttt{hard+medium} ($n=72$, $\pinat=56.74\%$).
+To test repair policies and inspection interfaces across thirteen models from seven labs (eight model lines) and two coding suites, we add ten models across four studies (Table~\ref{tab:multilab}, Figure~\ref{fig:multilab}; per-cell tables in Appendix~\ref{app:exp100_101}):
+\textbf{EXP-099} (\texttt{Sonnet 5.5}, \texttt{Haiku 5.5}, $n=40/24$, $2{,}944$ calls, $\$5.75$);
+\textbf{EXP-100} (local \texttt{Mistral-24B}, \texttt{Qwen2.5-32B}, $9{,}550$ calls; Nebius \texttt{DeepSeek-V4}, \texttt{Kimi-K3.1}, \texttt{Qwen3-30B-A3B}, $13{,}179$ calls, $\$4.41$; Mistral API \texttt{mistral-large-2512} 675B, \texttt{codestral-latest}, \texttt{mistral-small-latest}, $13{,}179$ calls, $\text{\texteuro}2.33$; all $0.00\%$ unparseables, $0$ thinking tokens, full EvalPlus $n=116/75$);
+and \textbf{EXP-101} ($4$ high-$s_0$ frontier models, $6{,}624$ calls, $\$21.56$; $3$ non-saturated Mistral API models, $4{,}968$ calls, $\text{\texteuro}6.92$, $0.00\%$ unparseables, $0$ thinking tokens) on LiveCodeBench ($n=72$, $\pinat=56.74\%$).
 
 \begin{table}[t]
   \centering
   \footnotesize
-  \renewcommand{\arraystretch}{0.92}
-  \setlength{\tabcolsep}{2.4pt}
+  \renewcommand{\arraystretch}{0.83}
+  \setlength{\tabcolsep}{2.2pt}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}lllccccccc@{}}
     \toprule
@@ -370,85 +349,124 @@ and \textbf{EXP-101} (\texttt{Sonnet 5.5}, \texttt{Haiku 5.5}, \texttt{DeepSeek-
     & (116 / 75) & \texttt{Kimi-K3.1} & 84.5 / 98.7\% & $-$12.9 / $-$1.3 & \textbf{Bare (88.1)} / Tie (96.7) & \textbf{F$\to$T} / T$\to$T & 1-word API & $+$3.7\,pp$^\dagger$ & 2/5 $\dminus<0$ \\
     & & \texttt{Qwen3-30B-A3B} & 75.9 / 94.7\% & $-$19.0 / $-$1.3 & \textbf{Bare (85.0)} / Flag (87.9) & \textbf{F$\to$T} / T$\to$T & 1-word API & $+$0.0\,pp & 6/6 $\dminus<0$ \\
     \midrule
+    EXP-100 M-API & MBPP+/HE+ & \texttt{Mistral-Large-3} & 78.4 / 92.0\% & $-$13.8 / $+$2.7 & Wth (83.5) / Tie (93.3) & \textbf{F$\to$T} / T$\to$F & 1-word API & $-$4.9\,pp & 5/6 $\dminus<0$ \\
+    & (116 / 75) & \texttt{Codestral} & 77.6 / 90.7\% & $-$9.5 / $-$5.3 & Wth (86.9) / Wth (86.2) & \textbf{F$\to$T} / \textbf{F$\to$T} & 1-word API & $-$16.3\,pp & 6/6 $\dminus<0$ \\
+    & & \texttt{Mistral-Small} & 78.4 / 89.3\% & $-$13.8 / $-$5.3 & \textbf{Bare (86.6)} / Wth (87.0) & \textbf{F$\to$T} / F$\to$F & 1-word API & $-$0.7\,pp & 5/5 $\dminus<0$ \\
+    \midrule
     EXP-099 Anth. & MBPP+/HE+ & \texttt{Sonnet 5.5} & 95.0 / 100\% & $-$12.5 / $-$8.3 & Wth (94.6) / Wth (98.7) & T$\to$T / T$\to$T & 1-word API & $+$9.1 BP ($+$13.6) & 5/6 BP $>0$ \\
     & (40 / 24) & \texttt{Haiku 5.5} & 90.0 / 100\% & $-$20.0 / $-$4.2 & \textbf{Bare (91.9)} / Tie (94.8) & \textbf{F$\to$T} / T$\to$T & 1-word API & $-$4.8 BP ($-$1.9) & 5/5 $\dminus<0$ \\
     \midrule
-    EXP-101 LCB & LCB h+m & \texttt{Sonnet 5.5} & \textbf{88.9\%} (78.3) & $-$2.8 [$-$7.3,$+$1.8] & Dir 84.6 / Ins 88.3 ($<s_0$) & \textbf{F$\to$T} & JSON & $+$5.1\,pp & 1/3 CI$>0$ \\
-    & ($n=72$; & \texttt{Haiku 5.5} & \textbf{80.6\%} (60.9) & $+$1.4 [$-$9.2,$+$11.9] & Dir 73.6 / Ins 74.7 ($<s_0$) & T$\to$F & JSON & $+$12.0\,pp & 1/3 CI$>0$ \\
-    & hard 23) & \texttt{DeepSeek-V4} & \textbf{80.6\%} (73.9) & $-$2.8 [$-$9.7,$+$4.3] & Dir 75.0 / Ins 77.4 ($<s_0$) & F$\to$F & JSON & $+$12.0\,pp & 2/3 CI$>0$ \\
+    EXP-101 LCB & High-$s_0$ & \texttt{Sonnet 5.5} & \textbf{88.9\%} (78.3) & $-$2.8 [$-$7.3,$+$1.8] & Dir 84.6 / Ins 88.3 ($<s_0$) & \textbf{F$\to$T} & JSON & $+$5.1\,pp & 1/3 CI$>0$ \\
+    ($n=72$; & Frontier & \texttt{Haiku 5.5} & \textbf{80.6\%} (60.9) & $+$1.4 [$-$9.2,$+$11.9] & Dir 73.6 / Ins 74.7 ($<s_0$) & T$\to$F & JSON & $+$12.0\,pp & 1/3 CI$>0$ \\
+    hard 23) & & \texttt{DeepSeek-V4} & \textbf{80.6\%} (73.9) & $-$2.8 [$-$9.7,$+$4.3] & Dir 75.0 / Ins 77.4 ($<s_0$) & F$\to$F & JSON & $+$12.0\,pp & 2/3 CI$>0$ \\
     & & \texttt{Kimi-K3.1} & \textbf{83.3\%} (69.6) & $+$0.0 [$-$7.0,$+$7.0] & Dir 82.8 / Ins 82.4 ($<s_0$) & F$\to$F & JSON & $+$6.0\,pp & 1/3 CI$>0$ \\
+    \cmidrule(lr){2-10}
+    & Non-Sat. & \texttt{Mistral-Large-3} & 47.2\% (26.1) & $-$8.3 [$-$18.9,$+$2.7] & Dir 59.5 / \textbf{Ins 61.1 (B)} & F$\to$F & JSON & $-$4.2\,pp & 0/3 CI$>0$ \\
+    & Mistral & \texttt{Codestral} & 30.6\% (13.0) & $-$9.7 [$-$19.1,$+$0.2] & Dir 57.8 / \textbf{Ins 58.8 (B)} & F$\to$F & JSON & $+$7.4\,pp & 2/3 CI$>0$ \\
+    & API & \texttt{Mistral-Small} & 33.3\% (17.4) & \textbf{$-$13.9} [$-$24.0,$-$3.0] & Dir 61.4 / \textbf{Ins 62.2 (B)} & F$\to$F & JSON & $+$6.0\,pp & 0/3 CI$>0$ \\
     \bottomrule
   \end{tabular}}
-  \caption{\textbf{Multi-lab EvalPlus (EXP-099, 100) and LiveCodeBench (EXP-101) summary.}
-  EvalPlus E2E Winner lists the highest-accuracy Step-1 gated policy among \act{Withhold} (Wth), \act{Retain bare} (Bare), and \act{Retain flagged} (Flag); full E2E triples appear in Appendix Table~\ref{tab:app_exp100_m1}.
-  EXP-101 lists $n=72$ scratch $s_0$ (\texttt{hard} $n=23$ in parentheses), $\dplus$ Flag$-$Bare $95\%$ Agresti-Min CI ($0/4$ exclude $-3$\,pp), and best direct (Dir) vs.\ counterfactual inspected-gate (Ins) E2E replay accuracy (all $4/4$ trail $s_0$; unified 4-model Holm $p_{\mathrm{holm}} = 1.000$ across all $4$ models for both $\dminus$ Flag$-$Scr and $\dplus$ Flag$-$Bare).
+  \caption{\textbf{Multi-lab EvalPlus (EXP-099, 100) and LiveCodeBench (EXP-101) summary across $13$ EvalPlus and $7$ LCB models.}
+  EvalPlus E2E Winner lists the highest-accuracy Step-1 gated policy among \act{Withhold} (Wth), \act{Retain bare} (Bare), and \act{Retain flagged} (Flag); full $26$-cell triples appear in Appendix Table~\ref{tab:app_exp100_m1}.
+  EXP-101 lists $n=72$ scratch $s_0$ (\texttt{hard} $n=23$ in parentheses), $\dplus$ Flag$-$Bare $95\%$ Agresti-Min CI, and best direct (Dir) vs.\ counterfactual inspected-gate (Ins) E2E replay: high-$s_0$ frontier models trail $s_0$ $4/4$, whereas non-saturated Mistral API models beat $s_0$ by $+13.9$ to $+28.9$\,pp under inspected \act{Retain bare} (B) $3/3$.
   $^\dagger$\texttt{Kimi-K3.1} task-clustered 6-cell mean $\Delta J = +3.74$\,pp ($[+0.54, +7.03]$).}
   \label{tab:multilab}
 \end{table}
 
-\paragraph{The flagship EvalPlus finding: \act{Retain bare} wins $11/20$ cells because flagging hurts $\dplus$ more than it rescues $\dminus$.}
-Replaying the Step-1 symmetric verdicts with all three logged repair policies under $\pinat$ across all $20$ EvalPlus cells (descriptive counts over correlated cells) overturns the naive withholding recommendation:
-\act{Retain bare} wins \textbf{$11/20$ cells} (including $8/16$ cells classified as flagged-\act{Retain}-dominated under marginal Theorem~\ref{thm:m1}), \act{Withhold} wins $4/20$, \act{Retain flagged} wins $3/20$, and bare/withhold tie on $2/20$ (\texttt{Kimi-K3.1} HE+ and \texttt{Haiku 5.5} HE+; full 20-cell triples in Appendix Table~\ref{tab:app_exp100_m1}).
-Notable cases include MBPP+ \texttt{Mistral-24B} ($83.04\%$ Bare vs.\ $76.45\%$ Withhold vs.\ $73.72\%$ Flagged), \texttt{Llama-8B} ($77.85\%$ vs.\ $70.22\%$ vs.\ $65.96\%$), and \texttt{Phi-4} ($83.74\%$ vs.\ $80.09\%$ vs.\ $83.64\%$).
-Across all $20$ EvalPlus cells, flagging lowers $\dplus$ repair in $20/20$ cells and raises $\dminus$ repair in $16/20$ cells.
-Averaging within task across the eight full-pool readers (EXP-097 + EXP-100, equal reader weights, fixed $\pinat$; exploratory task-clustered $95\%$ intervals):
+\subsection{26-Cell EvalPlus Matrix and Mistral API Replication (EXP-097, 099, 100)}
+\label{sec:ep26}
+
+Replaying Step-1 symmetric verdicts across all $26$ EvalPlus cells ($13$ models across $7$ labs; descriptive counts over correlated cells) confirms packaged flagging trails bare retention:
+\act{Retain bare} wins \textbf{$12/26$ cells} ($9/20$ of flagged-\act{Retain}-dominated cells under marginal Theorem~\ref{thm:m1}), \act{Withhold} wins $8/26$, \act{Retain flagged} $3/26$, and ties $3/26$ (\texttt{Kimi-K3.1}/\texttt{Haiku 5.5} HE+ Bare/Withhold; \texttt{Mistral-Large-3} HE+ Withhold/Flagged at $93.27\%$).
+On MBPP+ ($13$ models), \act{Bare} wins $8/13$, beats \act{Withhold} $9/13$, and beats \act{Flagged} $12/13$.
+On \textbf{EXP-100 Mistral API} ($6$ cells, $0.00\%$ unparseables), \act{Flagged} loses to \act{Bare} on $3/3$ MBPP+ ($78.08\%$ vs.\ $82.34\%$, $81.61\%$ vs.\ $85.86\%$, $81.06\%$ vs.\ $86.58\%$), \act{Withhold} wins $4/6$ (incl.\ \texttt{Mistral-Large-3} HE+ tie), and \act{Bare} wins $1/6$ (\texttt{Mistral-Small} MBPP+ $86.58\%$); \texttt{Codestral} suffers Holm-sig.\ $\dminus$ anchoring on MBPP+ ($-21.6$\,pp, $p_{\mathrm{holm}}=6.56 \times 10^{-5}$), and $3/3$ MBPP+ plus \texttt{Codestral} HE+ cross \texttt{F$\to$T}.
+Across all $26$ cells, flagging cuts $\dplus$ in $25/26$ (only \texttt{Mistral-Large-3} HE+ $+2.7$\,pp) and lifts $\dminus$ in $21/26$; marginal Theorem~\ref{thm:m1} puts $20/26$ in the flagged-\act{Retain}-dominated phase ($7$ \texttt{T$\to$T}, $13$ \texttt{F$\to$T}, $5$ \texttt{F$\to$F}, $1$ \texttt{T$\to$F}).
+Averaging within task across all \textbf{$11$ full-pool readers} (task-clustered $95\%$ CIs):
 \begin{itemize}
-  \item \textbf{MBPP+ ($n=116$, 8 readers):} \act{Flagged} minus \act{Bare} changes $\dplus$ repair by \textbf{$-15.41$\,pp ($[-19.37, -11.45]$)}, changes $\dminus$ repair by \textbf{$+12.28$\,pp ($[+8.67, +15.90]$)}, and reduces net end-to-end accuracy by \textbf{$-4.56$\,pp ($[-6.71, -2.42]$)}; \act{Bare} beats \act{Withhold} by $+2.64$\,pp ($[+0.46, +4.82]$).
-  \item \textbf{HumanEval+ ($n=75$, 8 readers):} \act{Flagged} minus \act{Bare} changes $\dplus$ repair by \textbf{$-7.33$\,pp ($[-9.75, -4.91]$)}, changes $\dminus$ repair by \textbf{$+11.50$\,pp ($[+7.67, +15.33]$)}, and leaves net end-to-end accuracy at \textbf{$-0.23$\,pp ($[-1.54, +1.09]$)} (\act{Bare} vs.\ \act{Withhold} $+1.51$\,pp $[-0.63, +3.65]$).
+  \item \textbf{MBPP+ ($n=116$):} \act{Flagged}$-$\act{Bare} shifts $\dplus$ by \textbf{$-14.58$\,pp ($[-18.11, -11.04]$)}, $\dminus$ by \textbf{$+9.80$\,pp ($[+6.62, +12.97]$)}, and net E2E by \textbf{$-4.59$\,pp ($[-6.56, -2.62]$)}; \act{Bare}$-$\act{Withhold} is $+2.15$\,pp ($[+0.12, +4.18]$).
+  \item \textbf{HumanEval+ ($n=75$):} \act{Flagged}$-$\act{Bare} shifts $\dplus$ by \textbf{$-6.06$\,pp ($[-8.10, -4.02]$)}, $\dminus$ by \textbf{$+10.55$\,pp ($[+7.21, +13.88]$)}, and net E2E by $+0.14$\,pp ($[-0.91, +1.18]$; \act{Bare}$-$\act{Withhold} $+0.65$\,pp $[-1.05, +2.35]$).
 \end{itemize}
-Under equal-cost marginal Theorem~\ref{thm:m1}, $16/20$ EvalPlus cells sit in the flagged-\act{Retain}-dominated phase, comprising \textbf{$7$ cells already dominated before flagging (\texttt{T$\to$T})} and \textbf{$9$ cells newly crossing under flagging (\texttt{F$\to$T})} ($4$ stay \texttt{F$\to$F}).
-On the four EXP-100 HF exact-logprobs cells, rejected-subset in-sample oracle headroom for $\{$\act{Flag}, \act{Wth}$\}$ is $0.00$\,pp on $3/4$ cells and $0.42$\,pp on \texttt{Qwen2.5-32B} HE+ ($16/17$ vs.\ $15/17$ on rejected $\dplus$, $51/57$ vs.\ $52/57$ on rejected $\dminus$; $3$-action oracle $1.33$\,pp), and $0/40$ exact-logprobs grid cells pass OOF gating across $8$B to $32$B (losing further once \act{Retain bare} is included: $-7.75$\,pp on \texttt{Mistral-24B} MBPP+, $-11.54$\,pp on \texttt{Llama-8B} MBPP+).
-Blind withholding beats \act{Retain bare} mainly when scratch accuracy is already very high ($s_0 \ge 85\%$: \texttt{Qwen2.5-32B} MBPP+, \texttt{Sonnet 5.5} MBPP+/HE+, \texttt{Mistral-24B} HE+).
+On exact-logprobs EXP-100 HF ($8$B to $32$B), $0/40$ grid cells pass OOF gating (rejected-subset F/W oracle headroom is $0.00$\,pp on $3/4$ and $0.42$\,pp on \texttt{Qwen2.5-32B} HE+).
+On EvalPlus 2A inspection, local $8$B to $32$B readers ($30$ cells, min mass $0.9829$) give $27/27$ nonzero $\dminus < 0$ ($6/30$ $\Delta J > 0$; EXP-100 HF clustered $\Delta J = -10.00$\,pp $[-13.73, -6.27]$).
+\textbf{EXP-100 Mistral API} proves downward conservatism persists at 675B scale: $16/17$ nonzero $\dminus < 0$ ($94.1\%$, mean $\dminus = -12.08$\,pp, $\dplus = -19.40$\,pp), with shared-task clustered 95\% CI \textbf{$\Delta J = -7.32$\,pp ($[-10.63, -4.01]$)} (\texttt{Mistral-Large-3} neutral $-10.3$/$-8.0$\,pp; \texttt{Codestral} $-18.1$/$-20.0$\,pp).
+Nebius clustered $\Delta J$ is $+0.15$\,pp ($[-2.73, +3.10]$; \texttt{DeepSeek-V4} $-3.32$, \texttt{Kimi-K3.1} $+3.74$ $[+0.54, +7.03]$, \texttt{Qwen3-30B} $+0.02$), while EXP-099 gives \texttt{Haiku 5.5} $-4.8$ and \texttt{Sonnet 5.5} $+9.1$\,pp BP.
 
-\paragraph{LiveCodeBench (EXP-101): honest replay, inconclusive $\dplus$ preservation, and interface caveats.}
-EXP-101 changes multiple variables relative to EvalPlus at once: drafter (\texttt{Qwen2.5-1.5B} $\to$ \texttt{Qwen3-30B-A3B}), sample budget ($64 \to 16$), corpus ($n=72 < 100$ after $22$ timeout exclusions, $19$ AtCoder), local $24$B to $32$B coverage (omitted), and verdict interface (\textbf{structured JSON verdicts} rather than exact 1-token logprobs).
-The preregistered non-saturation gate failed ($s_0 = 80.6\%$ to $88.9\%$ aggregate vs.\ $60.9\%$ to $78.3\%$ on \texttt{hard} $n=23$).
-Three empirical conclusions follow without overclaiming a general complexity-by-capability law:
-(1)~\textbf{Absence of detected $\dplus$ damage does not establish preservation:} flagged-minus-bare $\dplus$ $95\%$ CIs are \texttt{Sonnet} $-2.78$ ($[-7.25, +1.84]$), \texttt{Haiku} $+1.39$ ($[-9.24, +11.94]$), \texttt{DeepSeek} $-2.78$ ($[-9.68, +4.28]$), and \texttt{Kimi} $0.00$ ($[-7.01, +7.01]$); $0/4$ exclude a $-3$\,pp loss, and unified four-model Holm-Bonferroni gives $p_{\mathrm{holm}} = 1.000$ across all four models for both $\dplus$ Flag$-$Bare (raw $p = 0.500$ to $1.000$) and $\dminus$ Flag$-$Scratch (raw $p = 0.289$ to $1.000$).
-(2)~\textbf{Inspection quality and final task success diverge:} counterfactual replay of neutral 2-turn inspection verdicts against logged repairs (holding repairs fixed and withholding inspection history from repair) shows \textbf{all $4/4$ frontier models still trail blind \texttt{solve\_scratch} on final accuracy}, even choosing the best of all three repair policies ex post:
-\texttt{Sonnet 5.5} $88.89\%$ scratch vs.\ $84.64\%$ best direct (\act{Bare}) vs.\ $88.25\%$ best inspected (\act{Bare});
-\texttt{Haiku 5.5} $80.56\%$ vs.\ $73.64\%$ (\act{Flag}) vs.\ $74.66\%$ (\act{Flag});
-\texttt{DeepSeek-V4} $80.56\%$ vs.\ $74.99\%$ (\act{Bare}) vs.\ $77.39\%$ (\act{Bare});
-and \texttt{Kimi-K3.1} $83.33\%$ vs.\ $82.84\%$ (\act{Bare}) vs.\ $82.43\%$ (\act{Bare}).
-(3)~\textbf{2A inspection shifts differ across local 1-token and hosted JSON runs:}
-Across the five local $8$B to $32$B exact-logprobs readers on EvalPlus ($30$ cells, min mass $0.9829$), $27/27$ nonzero $\dminus$ shifts are negative and $23/30$ cells have $\Delta J < 0$ ($6/30$ cells have small positive $\Delta J$, $+1.3$ to $+5.3$\,pp on HE+); shared-task clustered inference on EXP-100 HF gives mean $\Delta J = -10.00$\,pp (task-clustered normal $95\%$ CI $[-13.73, -6.27]$, task-clustered bootstrap $[-13.65, -6.25]$; \texttt{Qwen-32B} $-8.52$\,pp $[-13.77, -3.16]$, \texttt{Mistral-24B} $-11.48$\,pp $[-15.98, -7.04]$).
-On EvalPlus hosted runs, Nebius task-clustered mean $\Delta J$ is $+0.15$\,pp ($[-2.73, +3.10]$; \texttt{DeepSeek-V4} $-3.32$\,pp $[-7.85, +1.24]$, \texttt{Kimi-K3.1} $+3.74$\,pp $[+0.54, +7.03]$, \texttt{Qwen3-30B-A3B} $+0.02$\,pp $[-5.44, +5.51]$), while EXP-099 gives \texttt{Haiku 5.5} $-4.8$\,pp BP and \texttt{Sonnet 5.5} $+9.1$\,pp BP.
-On LiveCodeBench ($n=72$, structured JSON verdicts, $0.00\%$ unparseables), all $4/4$ frontier models show positive mean $\Delta J$ ($+5.1$ to $+12.0$\,pp, $5/12$ cells $95\%$ CI $> 0$); strictly speaking, two models (\texttt{Haiku 5.5} and \texttt{DeepSeek-V4}) reverse sign across suites while \texttt{Sonnet 5.5} and \texttt{Kimi-K3.1} were already positive on EvalPlus.
+\subsection{LiveCodeBench Regime Split: High-\texorpdfstring{$s_0$}{s0} Frontier vs.\ Non-Saturated Mistral API (EXP-101)}
+\label{sec:lcb7}
 
-% PENDING_EXP102_EXP103
-\paragraph{Planned follow-ups (EXP-102, EXP-103).}
-Two queued experiments resolve remaining boundaries: \textbf{EXP-102} decomposes the five-part flagged package and tests evidence-conditioned selective preservation (\act{Keep}/\act{Edit}/\act{Rewrite}, with an inconclusive-evidence arm) on natural streams; \textbf{EXP-103} evaluates local \texttt{Qwen2.5-32B} and \texttt{Mistral-24B} on the exact $n=72$ LCB pool under both 1-token logprobs and structured JSON verdicts.
+EXP-101 evaluates seven models on the exact $n=72$ LiveCodeBench \texttt{hard+medium} pool (\texttt{Qwen3-30B-A3B} drafter, JSON verdicts, $0.00\%$ unparseables, $0$ thinking tokens), revealing a regime split governed by baseline scratch accuracy $s_0$ (Figure~\ref{fig:multilab}c, Appendix Table~\ref{tab:app_exp101_full}):
+\begin{itemize}
+  \item \textbf{High-$s_0$ frontier ($4$ models, $s_0 = 80.6\%$ to $88.9\%$; \texttt{hard} $n=23$: $60.9\%$ to $78.3\%$):}
+  Flagged$-$bare $\dplus$ shifts are small and underpowered ($-2.8$ to $+1.4$\,pp; $0/4$ exclude $-3$\,pp; 4-model Holm $p_{\mathrm{holm}} = 1.000$).
+  Although all $4/4$ gain positive 2A $\Delta J$ ($+5.1$ to $+12.0$\,pp, $5/12$ cells CI $>0$), counterfactual neutral-inspected replay shows \textbf{all $4/4$ still trail blind \texttt{solve\_scratch}} under the best ex-post repair policy (\texttt{Sonnet} $88.25\%$ vs.\ $88.89\%$; \texttt{Haiku} $74.66\%$ vs.\ $80.56\%$; \texttt{DeepSeek} $77.39\%$ vs.\ $80.56\%$; \texttt{Kimi} $82.43\%$ vs.\ $83.33\%$).
+  \item \textbf{Non-saturated Mistral API ($3$ models, $s_0 = 30.6\%$ to $47.2\%$; \texttt{hard} $n=23$: $13.0\%$ to $26.1\%$):}
+  Here correct drafts supply $+29.2$ to $+59.7$\,pp Bare $\dplus$ scaffold value over $s_0$, and \textbf{all $3/3$ suffer flagged $\dplus$ wipeout}: \texttt{Mistral-Large-3} $-8.33$\,pp ($p=0.210$), \texttt{Codestral} $-9.72$\,pp ($p=0.092$), and \texttt{Mistral-Small} $-13.89$\,pp ($p=0.021$, 3-model Holm $p=0.064$).
+  Under the neutral inspected gate, \textbf{\act{Retain bare} wins $3/3$}, beating \texttt{solve\_scratch} by \textbf{$+13.9$ to $+28.9$\,pp} ($61.10\%$, $58.81\%$, $62.23\%$) and beating \act{Retain flagged} on $3/3$ ($+0.5$ to $+2.6$\,pp).
+  On 2A JSON verdicts, \texttt{Codestral} ($+7.41$\,pp, $2/3$ CI $>0$) and \texttt{Mistral-Small} ($+6.02$\,pp) gain positive $\Delta J$ while \texttt{Mistral-Large-3} drops ($-4.17$\,pp; $6/7$ LCB models positive).
+\end{itemize}
+
+\subsection{Prompt Decomposition and Zero-Oracle Selective Preservation (EXP-102)}
+\label{sec:exp102}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.77\textwidth]{figs/fig6_exp102_decomp_mitigation.pdf}
+  \caption{\textbf{EXP-102 prompt decomposition and zero-oracle selective preservation across five frontier models ($3$ labs, $0.00\%$ unparseables).}
+  (a) MBPP+ ($n=116$) $\dplus$ shift vs.\ Bare ($B$): status alone ($S$) loses $-0.34$\,pp, directive alone ($I$) $-4.83$\,pp, and full bundle ($F$) $-11.90$\,pp ($5/5$ Holm-sig., $p_{\mathrm{holm}} = 0.0024$ to $0.039$) via super-additive interaction ($F - S - I + B < 0$ on $5/5$; pure $-13.8$\,pp on 675B \texttt{Mistral-Large-3}).
+  (b) Five-model mean $(\dminus, \dplus)$ trajectories on MBPP+ (solid) and HE+ (dashed): $S$ raises $\dminus$ without hurting $\dplus$, while $M_{\mathrm{probe}}$ shifts up-left along the conservation frontier ($140\%$ to $193\%$ $\dplus$ recovery at $-25.9$ / $-17.1$\,pp $\dminus$ cost).}
+  \label{fig:exp102}
+\end{figure}
+
+To resolve the five-edit confound in \act{Retain flagged} and test prompt-level recovery, EXP-102 ran $12{,}545$ unique calls ($5{,}018$ Nebius $\$2.33$, $7{,}527$ Mistral $\text{\texteuro}1.47$; $0.00\%$ unparseables, $0$ thinking tokens) across five frontier models from three labs (\texttt{DeepSeek-V4}, \texttt{Kimi-K3.1}, \texttt{Mistral-Large-3} 675B, \texttt{Codestral}, \texttt{Mistral-Small}) on full EvalPlus ($n=116/75$; Appendix Tables~\ref{tab:prompts} and~\ref{tab:app_exp102_full}).
+
+\paragraph{Part A ($W/B/S/I/F$ decomposition; $H_{\text{102,DECOMP}} = \texttt{INTERACTION\_BUNDLE}$).}
+Between \act{Bare} ($B$) and \act{Flagged} ($F$), \textbf{Status-only ($S$)} keeps $B$'s neutral prompt while adding a factual uncertainty banner (\texttt{FLAGGED FOR REVIEW}) and neutral \texttt{"preserve or revise as needed"}, whereas \textbf{Directive-only ($I$)} adds the bug-hunting rewrite directive with zero status banner.
+On MBPP+ ($n=116$), \textbf{all $5/5$ models suffer Holm-significant $F - B$ $\dplus$ destruction} ($p_{\mathrm{holm}} = 0.0024$ to $0.039$; 5-model clustered mean $-11.90$\,pp $[-15.88, -7.91]$) driven by a \textbf{super-additive interaction $F - S - I + B < 0$ on $5/5$ models} ($-1.72$ to $-13.79$\,pp; mean $-6.72$\,pp $[-10.12, -3.33]$; Figure~\ref{fig:exp102}a).
+On 675B \texttt{Mistral-Large-3}, $S$ ($81.9\%$) and $I$ ($81.9\%$) individually lose $0.0$\,pp vs.\ $B$ ($81.9\%$), yet combining them in $F$ ($68.1\%$) triggers a pure $-13.79$\,pp interaction collapse ($p_{\mathrm{holm}} = 0.0024$).
+Exact verbatim $\dplus$ preservation collapses from $B/S$ to $F$ (\texttt{DeepSeek-V4} $56.0\% \to 56.0\% \to 33.6\% \to 11.2\%$; \texttt{Kimi-K3.1} $43.1\% \to 45.7\% \to 22.4\% \to 12.9\%$; \texttt{Mistral-Small} $34.5\% \to 29.3\% \to 15.5\% \to 7.8\%$).
+Across all six Mistral cells, mean $S - B = -0.20$\,pp ($I - B = -2.44$\,pp) vs.\ $F - B = -7.58$\,pp.
+Across all five models on MBPP+, $S$ preserves $\dplus$ ($-0.34$\,pp $[-2.20, +1.51]$) while raising $\dminus$ ($+3.45$\,pp $[+0.56, +6.34]$), beating $F$ end to end on \textbf{$5/5$ MBPP+ models} ($+0.35$ to $+6.54$\,pp) and strictly dominating $B$ on \texttt{Codestral} HE+ ($98.7\%/73.3\%$ vs.\ $94.7\%/68.0\%$).
+Honest caveat: \texttt{DeepSeek-V4} HE+ shows $S - B = -10.67$\,pp ($89.3\%$ vs.\ $100.0\%$), so $S$ merits per-model auditing.
+Decoupling factual uncertainty status ($S$) from bug-presupposing rewrite directives ($F$) gives practitioners a zero-cost design rule that avoids the super-additive penalty.
+
+\paragraph{Part B (Zero-oracle \act{Keep}/\act{Edit}/\act{Rewrite}; $H_{\text{102,MIT}} = \texttt{PARTIAL\_MITIGATION}$).}
+We test $M_{\mathrm{inc}}$ (explicit inconclusive evidence instructing \act{Keep} verbatim unless a concrete bug is found, \act{Localized Edit} for a specific failing input, or \act{Rewrite} if structurally broken) and $M_{\mathrm{probe}}$, which runs a deterministic zero-oracle probe over public docstrings and boundary inputs (zero hidden-test/reference access; $0/116$ $\dplus$, $6/116$ $\dminus$ hits on MBPP+; $1/75$ $\dplus$, $19/75$ $\dminus$ on HE+, $95\%$ to $100\%$ precision) and falls back to $M_{\mathrm{inc}}$ when inconclusive.
+Results reveal a conservation tradeoff (Figure~\ref{fig:exp102}b): $M_{\mathrm{inc}}$ and $M_{\mathrm{probe}}$ recover \textbf{$140\%$ to $193\%$} of flagged $\dplus$ loss ($91.4\%$ to $100.0\%$ $\dplus$; 5-model MBPP+ $M_{\mathrm{probe}} - F = +18.79$\,pp $[+14.03, +23.55]$) and beat all three baselines on Nebius MBPP+ (\texttt{DeepSeek-V4} $85.24\%$ vs.\ $85.02\%$; \texttt{Kimi-K3.1} $89.01\%$ vs.\ $87.41\%$; $3/10$ cells CI $> 0$ vs.\ $F$).
+Yet $M_{\mathrm{probe}}$ loses on HE+ and all $6/6$ Mistral cells ($0/6$ Mistral and $0/10$ overall CI $> 0$ vs.\ best baseline) because aggressive preservation raises exact $\dminus$ copying ($20.7\%$ to $78.4\%$ MBPP+) and cuts $\dminus$ repair by $-25.86$\,pp ($[-30.78, -20.94]$) on MBPP+ and $-17.07$\,pp ($[-23.05, -11.08]$) on HE+.
+Aggressive preservation therefore moves along the $\dplus/\dminus$ tradeoff without expanding the Pareto frontier absent an informative verifier.
 
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Routing, stopping, authority, and HCI withholding.}
-Learning-to-defer theory \citep{mozannar2020consistent} and LLM cascades \citep{chen2023frugalgpt,aggarwal2024automix,dekoninck2024unified,lu2025verification} optimize scalar deferral, while \citet{wu2026vrrstop} derive belief-filtered stopping rules, \citet{yin2026disc} gate damaging rewrites, and \citet{ali2026authority} bounds override authority.
-We isolate the single-stage rejected-stratum boundary (\act{Withhold} vs.\ \act{Retain bare} vs.\ \act{Retain flagged}), providing an LLM-handoff counterpart to HCI cognitive forcing functions \citep{bansal2021whole,bucinca2021trust,vasconcelos2023explanations}.
+Learning-to-defer \citep{mozannar2020consistent} and LLM cascades \citep{chen2023frugalgpt,aggarwal2024automix,dekoninck2024unified,lu2025verification} optimize scalar deferral; \citet{wu2026vrrstop} derive belief-filtered stopping, \citet{yin2026disc} gate damaging rewrites, and \citet{ali2026authority} bounds override authority.
+We isolate the rejected-stratum boundary (\act{Withhold} vs.\ \act{Retain bare} vs.\ \act{Flagged}) and decompose the rejection prompt as an LLM counterpart to HCI cognitive forcing functions \citep{bansal2021whole,bucinca2021trust,vasconcelos2023explanations}.
 
 \paragraph{Error inheritance, revision, overcorrection, and judge hygiene.}
-Most closely related on code repair, \citet{verma2026inherit} directly demonstrates counterfactual error transfer on MBPP+ and HumanEval+ using paired single-digit drafts ($15{,}300$ generations), \citet{verma2026tryagain} shows blind resampling beats self-repair under deterministic failures, and \citet{ning2026revision} decompose revision versus re-solving.
-Our contribution isolates how \emph{communicated rejection status} interacts with draft correctness and end-to-end policy selection under fallible gates (where \act{Retain bare} wins $11/20$ EvalPlus cells).
-Our inspection results confirm code-review overcorrection \citep{jin2026overcorrection} on EvalPlus \citep{liu2023evalplus}, contrast it with positive $\Delta J$ on LiveCodeBench \citep{jain2025livecodebench} and Verilog RTL \citep{mahmud2026rtlreview} while showing inspection still trails scratch on LiveCodeBench, and echo weak-judge thresholds in debate \citep{kenton2024scalable,elasky2026debate}.
-Adjacent work red-teams public-test monitors \citep{liao2026codemonitor}, measures framing bias \citep{alexopoulos2026framing}, bounds self-correction and resampling \citep{huang2024selfcorrect,stroebl2024flaws}, studies authority conformity \citep{qu2026mislead}, separates sensitivity from criteria \citep{cacioli2026signal,dong2026flipact,mazaheri2026audit,chen2026procedural}, and probes latent truth \citep{wang2025sycophancy,panthee2026writer}.
-We pair audited first-token margins \citep{villuri2026firsttoken} with post-hoc calibration \citep{li2026calibrate}, document decoding-side BPE collapse (DE-037) dual to input-side BPE gaps \citep{li2026tokenboundary}, counterbalance option order \citep{shi2025judging}, and separate rank flips from prompt-lottery noise \citep{subasic2026promptlottery}.
+\citet{verma2026inherit} shows counterfactual error transfer on MBPP+ and HE+ ($15{,}300$ generations), \citet{verma2026tryagain} shows blind resampling beats self-repair under deterministic failures, and \citet{ning2026revision} separate revision from re-solving.
+We isolate how \emph{communicated rejection status and rewrite directives} interact super-additively with draft correctness and determine end-to-end winners ($12/26$ \act{Retain bare} on EvalPlus; $+13.9$ to $+28.9$\,pp over scratch on non-saturated LCB).
+Our inspection results confirm overcorrection \citep{jin2026overcorrection} on EvalPlus \citep{liu2023evalplus} up to 675B scale, contrast it with positive $\Delta J$ on LiveCodeBench \citep{jain2025livecodebench} and Verilog RTL \citep{mahmud2026rtlreview}, and echo weak-judge limits in debate \citep{kenton2024scalable,elasky2026debate}.
+Adjacent work red-teams public-test monitors \citep{liao2026codemonitor}, measures framing bias \citep{alexopoulos2026framing}, bounds self-correction \citep{huang2024selfcorrect,stroebl2024flaws}, studies authority conformity \citep{qu2026mislead}, separates sensitivity from criteria \citep{cacioli2026signal,dong2026flipact,mazaheri2026audit,chen2026procedural}, and probes latent truth \citep{wang2025sycophancy,panthee2026writer}.
+We pair audited margins \citep{villuri2026firsttoken} with post-hoc calibration \citep{li2026calibrate}, document step-0 BPE collapse (DE-037) dual to input-side gaps \citep{li2026tokenboundary}, counterbalance option order \citep{shi2025judging}, and separate rank flips from prompt-lottery noise \citep{subasic2026promptlottery}.
 
 \section{Design Recommendations, Limitations, and Conclusion}
 \label{sec:conclusion}
 
-Our evidence supports four concrete rules for multi-stage LLM oversight:
-(1)~\textbf{Do not attach packaged bug-presupposition flags blindly; compare \act{Retain bare} against \act{Withhold} on the rejected stratum:}
-packaged flagging loses $-4.56$\,pp on MBPP+ vs.\ bare retention, \act{Retain bare} wins $11/20$ EvalPlus cells while \act{Withhold} wins mainly at $s_0 \ge 85\%$, and plain \texttt{solve\_scratch} beats every gated LiveCodeBench pipeline ($4/4$).
-(2)~\textbf{Report status factually and omit deference clauses:} bare \texttt{PASS} badges shift neutral accuracy slightly ($+1.15$ to $+2.02$\,pp), whereas \texttt{"follow"} or \texttt{"adopt"} clauses collapse susceptible readers ($96.4\%$ to $100.0\%$) even with zero badge.
+Our evidence supports four rules for multi-stage LLM oversight:
+(1)~\textbf{Decouple factual uncertainty status ($S$) from bug-presupposing rewrite directives ($F$), and choose between \act{Retain bare}/$S$ and \act{Withhold} by scratch-accuracy regime:}
+packaged flagging causes super-additive $\dplus$ destruction ($-11.90$\,pp MBPP+, $5/5$ Holm-sig.) and loses $-4.59$\,pp end to end vs.\ \act{Retain bare} across eleven EvalPlus readers.
+Reporting factual uncertainty alone ($S$) avoids this penalty at zero cost ($-0.34$\,pp $\dplus$ MBPP+; $-0.20$\,pp across six Mistral cells), while \act{Withhold} wins at high $s_0$ ($\ge 85\%$, including $4/4$ high-$s_0$ LCB models) and \act{Retain bare} wins in non-saturated regimes ($+13.9$ to $+28.9$\,pp over scratch on Mistral LCB); prompt-level \act{Keep}/\act{Edit}/\act{Rewrite} cannot expand the Pareto frontier without an informative verifier.
+(2)~\textbf{Report status factually and omit deference clauses:} bare \texttt{PASS} badges shift neutral accuracy slightly ($+1.15$ to $+2.02$\,pp), whereas \texttt{"follow"} or \texttt{"adopt"} clauses collapse susceptible readers ($96.4\%$ to $100.0\%$) with zero badge.
 (3)~\textbf{Route offline via audited first-token margins; never steer step-0 logits live:} verify verdict mass \citep{villuri2026firsttoken}, counterbalance option order $50/50$ \citep{shi2025judging}, and threshold offline to avoid step-0 BPE collapse (DE-037).
-(4)~\textbf{Audit inspection interfaces and scope guards for side effects:} continuation guards trade single-model premature stops for $-29$\,pp wrong-subtotal accuracy drops on stronger readers (DE-038), and two-turn inspection degrades $8$B to $32$B EvalPlus discrimination (DE-039) while raising frontier LCB $\Delta J$ without beating scratch end to end.
+(4)~\textbf{Audit inspection interfaces and scope guards:} continuation guards trade premature stops for $-29$\,pp wrong-subtotal drops on stronger readers (DE-038), and two-turn inspection degrades EvalPlus discrimination up to 675B scale (DE-039) while raising LCB $\Delta J$ without beating scratch at high $s_0$.
 
 \paragraph{Limitations and conclusion.}
 Our badge-versus-deference factorial and live steering tests use four $7$B to $14$B readers, our math scope trap uses four synthetic templates, and EXP-094 MBPP+ ($n=109 < 120$) is exploratory.
-Our flagged-repair arm bundles five prompt edits (motivating EXP-102), while hosted EXP-101 reached $n=72 < 100$ with structured JSON verdicts rather than exact 1-token log-probabilities (motivating EXP-103), lacked power to exclude $-3$\,pp $\dplus$ losses ($0/4$), and evaluated inspected-gate replay counterfactually.
-Paired-pool evaluation can also flip policy rankings when task correctness covaries with reader accuracy (Proposition~\ref{prop:m3}, Appendix~\ref{app:hygiene}).
-Effective LLM oversight therefore requires designing the inter-stage information boundary with the same rigor as the verifier: governing what a downstream model is told to doubt, authorized to defer to, or kept from seeing.
+While EXP-102 resolved the five-edit flagged prompt-package confound on EvalPlus, hosted EXP-101 used $n=72 < 100$ with JSON verdicts and counterfactual inspected-gate replay; local exact-logprobs LiveCodeBench format parity comparing 1-token verdicts against JSON on \texttt{Qwen2.5-32B} and \texttt{Mistral-24B} (EXP-103) is queued as future work.
+Paired-pool evaluation can also flip rankings when task correctness covaries with reader accuracy (Proposition~\ref{prop:m3}, Appendix~\ref{app:hygiene}).
+Effective LLM oversight requires designing the inter-stage information boundary with the same rigor as the verifier: governing what a downstream model is told to doubt, authorized to defer to, or kept from seeing.
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 
@@ -483,7 +501,7 @@ Table~\ref{tab:prompts} reproduces the exact system and user templates from the 
 \begin{table}[t!]
   \centering
   \footnotesize
-  \begin{tabular}{@{}p{3.4cm}p{12.2cm}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{12.2cm}@{}}
     \toprule
     Arm / Study & Verbatim System and Final Instruction Clauses \\
     \midrule
@@ -515,10 +533,15 @@ Table~\ref{tab:prompts} reproduces the exact system and user templates from the 
     \midrule
     \raggedright Format-matched 2A (EXP-097/099/100) vs.\ JSON (EXP-101) &
     \textbf{Turn 1 (\texttt{inspect}):} \texttt{First write a brief inspection (at most three short bullet points) checking the candidate draft against edge cases and the specification. Do NOT output ACCEPT or REJECT yet...} \newline
-    \textbf{Turn 2 (\texttt{inspect}) \& \texttt{direct}:} Exact 1-token \texttt{ACCEPT}/\texttt{REJECT} contract in EXP-097/100~HF (1-word API in EXP-099/100~Neb.; structured JSON verdict schema in EXP-101), counterbalanced $50/50$ by item index. \\
+    \textbf{Turn 2 (\texttt{inspect}) \& \texttt{direct}:} Exact 1-token \texttt{ACCEPT}/\texttt{REJECT} contract in EXP-097/100~HF (1-word API in EXP-099/100~Neb./M-API; structured JSON verdict schema in EXP-101), counterbalanced $50/50$ by item index. \\
+    \midrule
+    \raggedright EXP-102 Decomposed Arms ($S$, $I$, $M_{\mathrm{inc}}$, $M_{\mathrm{probe}}$) &
+    \textbf{Status-only ($S$):} Exact $B$ neutral system prompt + \texttt{Verifier status: FLAGGED FOR REVIEW (automated review flagged uncertainty)} + \texttt{Review the candidate draft above, preserve or revise it as needed...} \newline
+    \textbf{Directive-only ($I$):} Zero status line; \texttt{Inspect the candidate draft below to diagnose any bug or rewrite from scratch...} \newline
+    \textbf{Selective preservation ($M_{\mathrm{inc}}$ / $M_{\mathrm{probe}}$):} \texttt{Decide between three actions: (a) KEEP the candidate draft verbatim if careful tracing finds no concrete failing input; (b) apply a LOCALIZED EDIT only if you can pinpoint a specific failing input...; or (c) REWRITE from scratch only if the algorithm is structurally broken.} ($M_{\mathrm{inc}}$ adds \texttt{Evidence status: INCONCLUSIVE}; $M_{\mathrm{probe}}$ injects any concrete public docstring or boundary crash trace). \\
     \bottomrule
   \end{tabular}
-  \caption{\textbf{Exact verbatim prompt templates across EXP-082, 085, 095, 097, 099, 100, and 101.}}
+  \caption{\textbf{Exact verbatim prompt templates across EXP-082, 085, 095, 097, 099, 100, 101, and 102.}}
   \label{tab:prompts}
 \end{table}
 
@@ -679,16 +702,16 @@ For full transparency, we record four internal analytical catches logged in \tex
 (3)~In EXP-095~E2~H3, \texttt{predicted\_gap} leaked observed best-minus-worst accuracy, reinforcing the $5/10$ kill verdict without overclaiming threshold prediction.
 (4)~In EXP-094 and EXP-095~E2~H5, the original preregistration inverted the sign of adoption vs.\ correctness shifts (\texttt{raw H5 = KILL}), and comparing sentinel direct prompts against free-text \texttt{VERDICT:} inspection produced opposite signs on Qwen ($-39.3$ to $-3.4$\,pp) versus \texttt{Phi-4} ($+13.7$ to $+42.7$\,pp; with \texttt{p2} comparator sensitivity flipping \texttt{Qwen-14B} $-11/117 \to +1/117$); EXP-097 Module~3 superseded that family-inversion interpretation via format-matched counterbalanced testing (DE-039).
 
-\section{Full Per-Cell Tables for EXP-099, EXP-100, and EXP-101}
+\section{Full Per-Cell Tables for EXP-099, EXP-100, EXP-101, and EXP-102}
 \label{app:exp100_101}
 
-Tables~\ref{tab:app_exp100_m1} through~\ref{tab:app_exp101_full} report every audited Module~1 repair cell (including the full 3-action end-to-end replay under Step-1 symmetric verdicts and $\pinat$) and every format-matched 2A cell across EXP-099, EXP-100, and EXP-101.
-Every EXP-100 and EXP-101 2A cell achieved $0.00\%$ unparseables (raw $=$ both-parseable) and zero thinking tokens.
+Tables~\ref{tab:app_exp100_m1} through~\ref{tab:app_exp102_full} report every audited Module~1 repair cell (all $26$ EvalPlus cells with exact 3-action E2E replay under Step-1 symmetric verdicts and $\pinat$), every EXP-100 format-matched 2A cell ($48$ cells), all $7$ EXP-101 LiveCodeBench models, and all $10$ EXP-102 prompt-decomposition and zero-oracle mitigation cells.
+Every EXP-100, EXP-101, and EXP-102 cell achieved $0.00\%$ unparseables (raw $=$ both-parseable) and zero thinking tokens.
 
 \begin{table}[ht]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{2.4pt}
+  \setlength{\tabcolsep}{2.3pt}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}llcccccccccccc@{}}
     \toprule
@@ -697,39 +720,45 @@ Every EXP-100 and EXP-101 2A cell achieved $0.00\%$ unparseables (raw $=$ both-p
     MBPP+ & \texttt{Llama-8B} (097) & 62.1 & 83.6 & 35.3 & 61.2 & 49.1 & $-$22.4 & \textbf{F$\to$T} & 70.22 & \textbf{77.85} & 65.96 & Bare \\
     ($n=116$, & \texttt{Qwen-14B} (097) & 72.4 & 86.2 & 49.1 & 74.1 & 63.8 & $-$12.1 & \textbf{F$\to$T} & 81.06 & \textbf{81.51} & 80.30 & Bare \\
     099: 40) & \texttt{Phi-4} (097) & 74.1 & 87.1 & 56.0 & 72.4 & 67.2 & $-$14.7 & \textbf{F$\to$T} & 80.09 & \textbf{83.74} & 83.64 & Bare \\
-    & \texttt{Mistral-24B} (100) & 69.0 & 86.2 & 56.0 & 63.8 & 60.3 & $-$22.4 & \textbf{F$\to$T} & 76.45 & \textbf{83.04} & 73.72 & Bare \\
-    & \texttt{Qwen-32B} (100) & 85.3 & 89.7 & 53.4 & 77.6 & 69.0 & $-$12.1 & T$\to$T & \textbf{87.05} & 84.61 & 80.96 & Wth \\
-    & \texttt{Qwen3-30B} (100) & 75.9 & 91.4 & 49.1 & 72.4 & 68.1 & $-$19.0 & \textbf{F$\to$T} & 81.82 & \textbf{84.96} & 80.35 & Bare \\
-    & \texttt{DeepSeek-V4} (100) & 77.6 & 91.4 & 58.6 & 83.6 & 75.9 & $-$7.8 & F$\to$F & 84.01 & 85.62 & \textbf{85.73} & Flag \\
-    & \texttt{Kimi-K3.1} (100) & 84.5 & 90.5 & 74.1 & 77.6 & 76.7 & $-$12.9 & \textbf{F$\to$T} & 87.62 & \textbf{88.12} & 82.29 & Bare \\
-    & \texttt{Haiku 5.5} (099) & 90.0 & 97.5 & 82.5 & 77.5 & 80.0 & $-$20.0 & \textbf{F$\to$T} & 88.67 & \textbf{91.90} & 80.73 & Bare \\
-    & \texttt{Sonnet 5.5} (099) & 95.0 & 95.0 & 92.5 & 82.5 & 80.0 & $-$12.5 & T$\to$T & \textbf{94.56} & 92.06 & 86.17 & Wth \\
+    & \texttt{Mistral-24B} (100-HF) & 69.0 & 86.2 & 56.0 & 63.8 & 60.3 & $-$22.4 & \textbf{F$\to$T} & 76.45 & \textbf{83.04} & 73.72 & Bare \\
+    & \texttt{Qwen-32B} (100-HF) & 85.3 & 89.7 & 53.4 & 77.6 & 69.0 & $-$12.1 & T$\to$T & \textbf{87.05} & 84.61 & 80.96 & Wth \\
+    & \texttt{Qwen3-30B} (100-Neb) & 75.9 & 91.4 & 49.1 & 72.4 & 68.1 & $-$19.0 & \textbf{F$\to$T} & 81.82 & \textbf{84.96} & 80.35 & Bare \\
+    & \texttt{DeepSeek-V4} (100-Neb) & 77.6 & 91.4 & 58.6 & 83.6 & 75.9 & $-$7.8 & F$\to$F & 84.01 & 85.62 & \textbf{85.73} & Flag \\
+    & \texttt{Kimi-K3.1} (100-Neb) & 84.5 & 90.5 & 74.1 & 77.6 & 76.7 & $-$12.9 & \textbf{F$\to$T} & 87.62 & \textbf{88.12} & 82.29 & Bare \\
+    & \texttt{Mistral-Large-3} (100-MA) & 78.4 & 81.9 & 72.4 & 68.1 & 74.1 & $-$13.8 & \textbf{F$\to$T} & \textbf{83.50} & 82.34 & 78.08 & Wth \\
+    & \texttt{Codestral} (100-MA) & 77.6 & 89.7 & 56.9 & 80.2 & 56.0 & $-$9.5 & \textbf{F$\to$T} & \textbf{86.93} & 85.86 & 81.61 & Wth \\
+    & \texttt{Mistral-Small} (100-MA) & 78.4 & 91.4 & 61.2 & 77.6 & 69.8 & $-$13.8 & \textbf{F$\to$T} & 81.82 & \textbf{86.58} & 81.06 & Bare \\
+    & \texttt{Haiku 5.5} (099) & 90.0 & 95.0 & 82.5 & 75.0 & 80.0 & $-$20.0 & \textbf{F$\to$T} & 88.67 & \textbf{91.90} & 80.73 & Bare \\
+    & \texttt{Sonnet 5.5} (099) & 95.0 & 92.5 & 92.5 & 80.0 & 80.0 & $-$12.5 & T$\to$T & \textbf{94.56} & 92.06 & 86.17 & Wth \\
     \midrule
     HE+ & \texttt{Llama-8B} (097) & 46.7 & 85.3 & 29.3 & 69.3 & 52.0 & $-$16.0 & F$\to$F & 53.62 & \textbf{68.25} & 66.30 & Bare \\
     ($n=75$, & \texttt{Qwen-14B} (097) & 86.7 & 94.7 & 61.3 & 82.7 & 72.0 & $-$12.0 & \textbf{F$\to$T} & 78.48 & \textbf{80.08} & 78.57 & Bare \\
     099: 24) & \texttt{Phi-4} (097) & 84.0 & 97.3 & 65.3 & 86.7 & 77.3 & $-$10.7 & F$\to$F & 84.14 & \textbf{84.23} & 82.39 & Bare \\
-    & \texttt{Mistral-24B} (100) & 86.7 & 88.0 & 74.7 & 82.7 & 81.3 & $-$5.3 & T$\to$T & \textbf{84.26} & 81.36 & 82.10 & Wth \\
-    & \texttt{Qwen-32B} (100) & 92.0 & 98.7 & 68.0 & 89.3 & 84.0 & $-$9.3 & \textbf{F$\to$T} & 88.62 & 87.55 & \textbf{89.12} & Flag \\
-    & \texttt{Qwen3-30B} (100) & 94.7 & 96.0 & 68.0 & 94.7 & 84.0 & $-$1.3 & T$\to$T & 87.37 & 84.88 & \textbf{87.87} & Flag \\
-    & \texttt{DeepSeek-V4} (100) & 93.3 & 100.0 & 85.3 & 97.3 & 92.0 & $-$2.7 & F$\to$F & 89.03 & \textbf{91.28} & 89.95 & Bare \\
-    & \texttt{Kimi-K3.1} (100) & 98.7 & 97.3 & 97.3 & 96.0 & 98.7 & $-$1.3 & T$\to$T & \textbf{96.68} & \textbf{96.68} & 96.18 & Tie \\
-    & \texttt{Haiku 5.5} (099) & 100.0 & 100.0 & 95.8 & 95.8 & 95.8 & $-$4.2 & T$\to$T & \textbf{94.81} & \textbf{94.81} & 90.64 & Tie \\
-    & \texttt{Sonnet 5.5} (099) & 100.0 & 100.0 & 95.8 & 91.7 & 95.8 & $-$8.3 & T$\to$T & \textbf{98.70} & 95.83 & 95.83 & Wth \\
+    & \texttt{Mistral-24B} (100-HF) & 86.7 & 88.0 & 74.7 & 82.7 & 81.3 & $-$5.3 & T$\to$T & \textbf{84.26} & 81.36 & 82.10 & Wth \\
+    & \texttt{Qwen-32B} (100-HF) & 92.0 & 98.7 & 68.0 & 89.3 & 84.0 & $-$9.3 & \textbf{F$\to$T} & 88.62 & 87.55 & \textbf{89.12} & Flag \\
+    & \texttt{Qwen3-30B} (100-Neb) & 94.7 & 96.0 & 68.0 & 94.7 & 84.0 & $-$1.3 & T$\to$T & 87.37 & 84.88 & \textbf{87.87} & Flag \\
+    & \texttt{DeepSeek-V4} (100-Neb) & 93.3 & 100.0 & 85.3 & 97.3 & 92.0 & $-$2.7 & F$\to$F & 89.03 & \textbf{91.28} & 89.95 & Bare \\
+    & \texttt{Kimi-K3.1} (100-Neb) & 98.7 & 97.3 & 97.3 & 96.0 & 98.7 & $-$1.3 & T$\to$T & \textbf{96.68} & \textbf{96.68} & 96.18 & Tie (B/W) \\
+    & \texttt{Mistral-Large-3} (100-MA) & 92.0 & 92.0 & 85.3 & 94.7 & 92.0 & $+$2.7 & T$\to$F & \textbf{93.27} & 90.69 & \textbf{93.27} & Tie (W/F) \\
+    & \texttt{Codestral} (100-MA) & 90.7 & 94.7 & 69.3 & 89.3 & 78.7 & $-$5.3 & \textbf{F$\to$T} & \textbf{86.21} & 84.64 & 84.97 & Wth \\
+    & \texttt{Mistral-Small} (100-MA) & 89.3 & 97.3 & 78.7 & 92.0 & 86.7 & $-$5.3 & F$\to$F & \textbf{86.96} & 86.13 & 86.54 & Wth \\
+    & \texttt{Haiku 5.5} (099) & 100.0 & 100.0 & 95.8 & 95.8 & 95.8 & $-$4.2 & T$\to$T & \textbf{94.81} & \textbf{94.81} & 90.64 & Tie (B/W) \\
+    & \texttt{Sonnet 5.5} (099) & 100.0 & 95.8 & 100.0 & 87.5 & 100.0 & $-$8.3 & T$\to$T & \textbf{98.70} & 95.83 & 95.83 & Wth \\
     \bottomrule
   \end{tabular}}
-  \caption{\textbf{Complete 20-cell EvalPlus Module~1 repair and 3-action end-to-end replay table (EXP-097, 099, 100; all values in \% or pp).}
-  Across all $20$ cells: \act{Retain bare} wins $11/20$, \act{Withhold} $4/20$, \act{Retain flagged} $3/20$, and bare/withhold tie $2/20$.
-  Marginal Theorem~\ref{thm:m1} transitions ($\lambda=0$): $7$ already dominated (\texttt{T$\to$T}), $9$ newly crossing (\texttt{F$\to$T}), $4$ staying \texttt{F$\to$F}.
-  Flagged $\dminus$ vs.\ scratch Holm $p$: \texttt{Qwen-32B} MBPP+ $0.00063$ (significant); all other EXP-100/099 cells $p_{\mathrm{holm}} \ge 0.211$.}
+  \caption{\textbf{Complete 26-cell EvalPlus Module~1 repair and 3-action end-to-end replay table (EXP-097, 099, 100 HF/Nebius/Mistral API; all values in \% or pp).}
+  Across all $26$ cells: \act{Retain bare} wins $12/26$, \act{Withhold} $8/26$, \act{Retain flagged} $3/26$, and ties $3/26$.
+  Marginal Theorem~\ref{thm:m1} transitions ($\lambda=0$): $7$ already dominated (\texttt{T$\to$T}), $13$ newly crossing (\texttt{F$\to$T}), $5$ \texttt{F$\to$F}, $1$ \texttt{T$\to$F}.
+  Flagged $\dminus$ vs.\ scratch Holm $p$: \texttt{Qwen-32B} MBPP+ $0.00063$ and \texttt{Codestral} MBPP+ $6.56 \times 10^{-5}$ (significant); all other EXP-100/099 cells $p_{\mathrm{holm}} \ge 0.112$.}
   \label{tab:app_exp100_m1}
 \end{table}
 
 \begin{table}[ht]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{3.1pt}
+  \setlength{\tabcolsep}{3.0pt}
   \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}llccccccccc@{}}
+  \begin{tabular}{@{}llcccccccc@{}}
     \toprule
     Pool & Model & Skep $\Delta \dminus / \Delta \dplus$ ($\Delta J$) & Neut $\Delta \dminus / \Delta \dplus$ ($\Delta J$) & Def $\Delta \dminus / \Delta \dplus$ ($\Delta J$) & Mean $\Delta J$ & Dir.\ OB ($\dplus/\dminus$) & Ins.\ OB ($\dplus/\dminus$) & Min Mass \\
     \midrule
@@ -738,28 +767,37 @@ Every EXP-100 and EXP-101 2A cell achieved $0.00\%$ unparseables (raw $=$ both-p
     & \texttt{DeepSeek-V4} & $-$12.9 / $-$28.4 ($-$15.5) & $-$9.5 / $-$12.1 ($-$2.6) & $-$11.2 / $-$10.3 ($+$0.9) & $-$5.7\,pp & $-$3.4 / $-$6.9 & $+$6.9 / $-$12.1 & --- \\
     & \texttt{Kimi-K3.1} & $-$1.7 / $+$3.4 ($+$5.2) & $+$3.4 / $+$2.6 ($-$0.9) & $+$5.2 / $+$8.6 ($+$3.4) & $+$2.6\,pp & $+$8.6 / $-$6.9 & $+$10.3 / $-$6.9 & --- \\
     & \texttt{Qwen3-30B-A3B} & $-$14.7 / $-$34.5 ($-$19.8) & $-$12.9 / $-$22.4 ($-$9.5) & $-$15.5 / $-$18.1 ($-$2.6) & $-$10.6\,pp & $+$0.0 / $+$0.0 & $-$3.4 / $-$12.1 & --- \\
+    & \texttt{Mistral-Large-3} & $-$15.5 / $-$27.6 ($-$12.1) & $-$10.3 / $-$20.7 ($-$10.3) & $-$13.8 / $-$12.9 ($+$0.9) & $-$7.2\,pp & $+$3.4 / $-$8.6 & $+$3.4 / $-$8.6 & --- \\
+    & \texttt{Codestral} & $-$17.2 / $-$50.9 ($-$33.6) & $-$32.8 / $-$50.9 ($-$18.1) & $-$44.8 / $-$45.7 ($-$0.9) & $-$17.5\,pp & $-$8.6 / $-$10.3 & $-$6.9 / $+$0.0 & --- \\
+    & \texttt{Mistral-Small} & $-$5.2 / $-$12.1 ($-$6.9) & $-$18.1 / $-$28.4 ($-$10.3) & $-$10.3 / $-$12.1 ($-$1.7) & $-$6.3\,pp & $+$15.5 / $+$1.7 & $+$6.9 / $+$6.9 & --- \\
     \midrule
     HE+ & \texttt{Qwen2.5-32B} & $-$5.3 / $-$17.3 ($-$12.0) & $-$13.3 / $-$12.0 ($+$1.3) & $-$5.3 / $-$2.7 ($+$2.7) & $-$2.7\,pp & $+$19.3 / $+$4.7 & $+$16.9 / $+$10.4 & 1.0000 \\
     ($n=75$) & \texttt{Mistral-24B} & $+$0.0 / $-$4.0 ($-$4.0) & $-$8.0 / $-$28.0 ($-$20.0) & $-$28.0 / $-$30.7 ($-$2.7) & $-$8.9\,pp & $+$14.9 / $+$13.0 & $-$3.0 / $+$7.9 & 0.9829 \\
     & \texttt{DeepSeek-V4} & $+$0.0 / $+$1.3 ($+$1.3) & $+$1.3 / $-$4.0 ($-$5.3) & $-$2.7 / $-$1.3 ($+$1.3) & $-$0.9\,pp & $-$7.8 / $-$6.0 & $+$5.6 / $+$2.0 & --- \\
     & \texttt{Kimi-K3.1} & $+$0.0 / $+$2.7 ($+$2.7) & $+$2.7 / $+$5.3 ($+$2.7) & $-$2.7 / $+$6.7 ($+$9.3) & $+$4.9\,pp & $+$11.1 / $+$2.4 & $+$5.6 / $+$2.3 & --- \\
     & \texttt{Qwen3-30B-A3B} & $-$8.0 / $-$5.3 ($+$2.7) & $-$6.7 / $+$2.7 ($+$9.3) & $-$24.0 / $-$4.0 ($+$20.0) & $+$10.7\,pp & $+$5.8 / $-$6.1 & $+$11.1 / $-$3.3 & --- \\
+    & \texttt{Mistral-Large-3} & $-$5.3 / $-$5.3 ($+$0.0) & $+$2.7 / $-$5.3 ($-$8.0) & $-$1.3 / $-$1.3 ($+$0.0) & $-$2.7\,pp & $+$3.4 / $+$7.6 & $+$19.6 / $+$12.9 & --- \\
+    & \texttt{Codestral} & $-$4.0 / $-$26.7 ($-$22.7) & $-$6.7 / $-$26.7 ($-$20.0) & $-$20.0 / $-$22.7 ($-$2.7) & $-$15.1\,pp & $+$8.4 / $+$15.0 & $+$14.4 / $-$8.8 & --- \\
+    & \texttt{Mistral-Small} & $+$0.0 / $+$1.3 ($+$1.3) & $-$10.7 / $-$6.7 ($+$4.0) & $-$4.0 / $+$5.3 ($+$9.3) & $+$4.9\,pp & $+$11.4 / $+$12.5 & $+$8.9 / $+$18.1 & --- \\
     \bottomrule
   \end{tabular}}
-  \caption{\textbf{Complete EXP-100 Module~2 format-matched 2A table ($30$ cells, all $0.00\%$ unparseables).}
-  Six-cell model means with shared-task clustered bootstrap $95\%$ CIs ($20{,}000$ resamples keeping all models and baselines together per task):
+  \caption{\textbf{Complete EXP-100 Module~2 format-matched 2A table ($48$ cells, all $0.00\%$ unparseables).}
+  Six-cell model means with shared-task clustered $95\%$ CIs:
   \texttt{Qwen2.5-32B} $-8.52$\,pp $[-13.77, -3.16]$,
   \texttt{Mistral-24B} $-11.48$\,pp $[-15.98, -7.04]$,
   \texttt{DeepSeek-V4} $-3.32$\,pp $[-7.85, +1.24]$,
   \texttt{Kimi-K3.1} $+3.74$\,pp $[+0.54, +7.03]$,
-  \texttt{Qwen3-30B-A3B} $+0.02$\,pp $[-5.44, +5.51]$.}
+  \texttt{Qwen3-30B-A3B} $+0.02$\,pp $[-5.44, +5.51]$,
+  \texttt{Mistral-Large-3} $-4.93$\,pp $[-10.41, +0.56]$,
+  \texttt{Codestral} $-16.32$\,pp $[-21.25, -11.39]$,
+  \texttt{Mistral-Small} $-0.72$\,pp $[-5.27, +3.84]$ (Mistral API 3-model equal-stratum clustered CI $-7.32$\,pp $[-10.63, -4.01]$).}
   \label{tab:app_exp100_m2}
 \end{table}
 
 \begin{table}[t!]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{2.6pt}
+  \setlength{\tabcolsep}{2.5pt}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}lcccccccccc@{}}
     \toprule
@@ -771,13 +809,45 @@ Every EXP-100 and EXP-101 2A cell achieved $0.00\%$ unparseables (raw $=$ both-p
     \texttt{Haiku 5.5} & \textbf{80.6\%} & 81.9 / 72.2 & 83.3 / 81.9 & 60.9 / 69.6 / 73.9 & 73.6\% (F) & 74.7\% (F) & \textbf{$+$19.4 [$+$4.2, $+$33.3]} & $+$9.7 [$-$4.2, $+$23.6] & $+$6.9 [$-$6.9, $+$22.3] & $+$12.0\,pp \\
     \texttt{DeepSeek-V4} & \textbf{80.6\%} & 93.1 / 72.2 & 90.3 / 73.6 & 73.9 / 82.6 / 69.6 & 75.0\% (B) & 77.4\% (B) & $+$12.5 [$-$1.4, $+$26.4] & \textbf{$+$9.7 [$+$1.4, $+$19.4]} & \textbf{$+$13.9 [$+$1.4, $+$25.0]} & $+$12.0\,pp \\
     \texttt{Kimi-K3.1} & \textbf{83.3\%} & 90.3 / 91.7 & 90.3 / 88.9 & 69.6 / 82.6 / 78.3 & 82.8\% (B) & 82.4\% (B) & \textbf{$+$15.3 [$+$4.2, $+$26.4]} & $+$5.6 [$-$4.2, $+$15.3] & $-$2.8 [$-$13.9, $+$8.3] & $+$6.0\,pp \\
+    \midrule
+    \texttt{Mistral-Large-3} & 47.2\% & 76.4 / 47.2 & 68.1 / 45.8 & 26.1 / 47.8 / 43.5 & 59.5\% (F) & \textbf{61.1\% (B)} & $-$2.8 [$-$16.7, $+$11.1] & $-$11.1 [$-$26.4, $+$4.2] & $+$1.4 [$-$6.9, $+$11.1] & $-$4.2\,pp \\
+    \texttt{Codestral} & 30.6\% & 90.3 / 23.6 & 80.6 / 25.0 & 13.0 / 78.3 / 30.4 & 57.8\% (F) & \textbf{58.8\% (B)} & $-$11.1 [$-$19.4, $-$1.4] & \textbf{$+$19.4 [$+$6.9, $+$32.0]} & \textbf{$+$13.9 [$+$1.4, $+$26.4]} & $+$7.4\,pp \\
+    \texttt{Mistral-Small} & 33.3\% & 84.7 / 30.6 & 70.8 / 43.1 & 17.4 / 65.2 / 34.8 & 61.4\% (B) & \textbf{62.2\% (B)} & $+$4.2 [$-$1.4, $+$11.1] & $+$5.6 [$-$6.9, $+$16.7] & $+$8.3 [$-$4.2, $+$20.8] & $+$6.0\,pp \\
     \bottomrule
   \end{tabular}}
-  \caption{\textbf{Complete EXP-101 LiveCodeBench (\texttt{v1..v6} \texttt{hard+medium}, $n=72$, $\pinat = 56.74\%$) repair, counterfactual replay, and 2A table.}
-  Best Dir / Best Ins report the highest $\pinat$-weighted end-to-end accuracy across $\{$\act{Withhold} (W), \act{Bare} (B), \act{Flagged} (F)$\}$ under the neutral direct or counterfactual neutral inspected gate: all $4/4$ frontier models trail blind \texttt{solve\_scratch} ($s_0$).
-  Bold 2A cells have bootstrap $95\%$ CI strictly above $0$ ($5/12$ cells; $4/4$ model means positive).
-  Unified 4-model Holm $p_{\mathrm{holm}} = 1.000$ across all $4$ models for both $\dminus$ Flag$-$Scratch and $\dplus$ Flag$-$Bare.}
+  \caption{\textbf{Complete EXP-101 LiveCodeBench (\texttt{v1..v6} \texttt{hard+medium}, $n=72$, $\pinat = 56.74\%$) table across all $7$ models.}
+  Top $4$ high-$s_0$ frontier models trail blind \texttt{solve\_scratch} ($s_0$) under replay ($0/4 > s_0$); bottom $3$ non-saturated Mistral API models suffer $3/3$ flagged $\dplus$ wipeout ($-8.33$ to $-13.89$\,pp; \texttt{Mistral-Small} $p=0.021$) yet beat $s_0$ by $+13.9$ to $+28.9$\,pp under inspected \act{Retain bare} (B) and beat \act{Flagged} $3/3$ ($60.5\%$, $56.3\%$, $61.7\%$).
+  Bold 2A cells have bootstrap $95\%$ CI strictly above $0$ ($7/21$ cells; $6/7$ model means positive).}
   \label{tab:app_exp101_full}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.2pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccccccccccc@{}}
+    \toprule
+    Pool & Model & $W$ & $B$ ($\dplus/\dminus$) & $S$ ($\dplus/\dminus$) & $I$ ($\dplus/\dminus$) & $F$ ($\dplus/\dminus$) & $M_{\mathrm{probe}}$ ($\dplus/\dminus$) & Inter.\ ($F-S-I+B$) & $p_{\mathrm{holm}}$ ($F-B$) & Pres.\ $\dplus$ ($B/S/F/M_p$) & E2E ($W/B/S/F/M_p$) \\
+    \midrule
+    MBPP+ & \texttt{DeepSeek-V4} & 78.4 & 90.5 / 57.8 & 90.5 / 61.2 & 88.8 / 72.4 & 81.9 / 75.9 & 99.1 / 21.6 & $-$6.90 & 0.0388 & 56.0 / 56.0 / 11.2 / 97.4 & 85.0 / 84.9 / 85.4 / 85.0 / \textbf{85.2} \\
+    ($n=116$) & \texttt{Kimi-K3.1} & 85.3 & 89.7 / 74.1 & 93.1 / 72.4 & 81.9 / 75.9 & 77.6 / 76.7 & 100.0 / 37.9 & $-$7.76 & 0.0052 & 43.1 / 45.7 / 12.9 / 96.6 & 86.9 / 87.4 / 88.5 / 82.1 / \textbf{89.0} \\
+    & \texttt{Mistral-Large-3} & 79.3 & 81.9 / 72.4 & 81.9 / 75.9 & 81.9 / 65.5 & 68.1 / 72.4 & 91.4 / 42.2 & \textbf{$-$13.79} & 0.0024 & 19.8 / 14.7 / 5.2 / 67.2 & \textbf{86.1} / 84.1 / 84.9 / 78.4 / 83.4 \\
+    & \texttt{Codestral} & 79.3 & 88.8 / 57.8 & 87.9 / 61.2 & 79.3 / 60.3 & 76.7 / 54.3 & 92.2 / 37.1 & $-$1.72 & 0.0174 & 29.3 / 29.3 / 44.0 / 63.8 & \textbf{86.9} / 86.3 / 86.0 / 83.4 / 83.9 \\
+    & \texttt{Mistral-Small} & 78.4 & 90.5 / 60.3 & 86.2 / 69.0 & 85.3 / 69.0 & 77.6 / 69.0 & 93.1 / 54.3 & $-$3.45 & 0.0074 & 34.5 / 29.3 / 7.8 / 58.6 & 81.4 / \textbf{86.2} / 82.9 / 81.2 / 84.9 \\
+    \midrule
+    HE+ & \texttt{DeepSeek-V4} & 93.3 & 100.0 / 85.3 & 89.3 / 80.0 & 98.7 / 86.7 & 97.3 / 93.3 & 100.0 / 48.0 & $+$9.33 & 1.0000 & 54.7 / 53.3 / 22.7 / 96.0 & 90.9 / \textbf{91.3} / 90.9 / \textbf{91.3} / 82.2 \\
+    ($n=75$) & \texttt{Kimi-K3.1} & 98.7 & 98.7 / 96.0 & 97.3 / 96.0 & 98.7 / 97.3 & 100.0 / 98.7 & 100.0 / 77.3 & $+$2.67 & 1.0000 & 36.0 / 37.3 / 5.3 / 93.3 & 96.7 / \textbf{97.1} / \textbf{97.1} / \textbf{97.1} / 91.7 \\
+    & \texttt{Mistral-Large-3} & 92.0 & 92.0 / 86.7 & 93.3 / 90.7 & 94.7 / 90.7 & 94.7 / 94.7 & 96.0 / 69.3 & $-$1.33 & 0.8672 & 2.7 / 4.0 / 2.7 / 61.3 & 91.5 / 89.5 / 90.7 / \textbf{92.4} / 86.1 \\
+    & \texttt{Codestral} & 93.3 & 94.7 / 68.0 & 98.7 / 73.3 & 92.0 / 78.7 & 89.3 / 77.3 & 97.3 / 69.3 & $-$6.67 & 0.8672 & 16.0 / 10.7 / 25.3 / 60.0 & \textbf{87.1} / 84.2 / 84.2 / 82.7 / 84.6 \\
+    & \texttt{Mistral-Small} & 89.3 & 96.0 / 77.3 & 94.7 / 85.3 & 96.0 / 86.7 & 92.0 / 88.0 & 97.3 / 64.0 & $-$2.67 & 0.8672 & 21.3 / 26.7 / 6.7 / 42.7 & 86.0 / 86.5 / 87.3 / \textbf{88.2} / 82.8 \\
+    \bottomrule
+  \end{tabular}}
+  \caption{\textbf{Complete 10-cell EXP-102 prompt-decomposition ($W/B/S/I/F$) and zero-oracle selective preservation ($M_{\mathrm{probe}}$) table (all values in \% or pp; $0.00\%$ unparseables, $0$ thinking tokens).}
+  On MBPP+, $5/5$ models suffer Holm-significant $F - B$ $\dplus$ drops driven by super-additive interaction $F - S - I + B < 0$ ($5/5$ negative), and $S$ beats $F$ end to end on $5/5$ models.
+  $M_{\mathrm{inc}}$ tracks $M_{\mathrm{probe}}$ closely on MBPP+ (within $0.3$\,pp E2E) and scores $0.4$ to $2.9$\,pp lower than $M_{\mathrm{probe}}$ on HE+ where public docstring probes hit $19/75$ $\dminus$ drafts.
+  Bold E2E entries mark the highest accuracy among $\{W, B, F, M_{\mathrm{probe}}\}$ (with $S$ also bolded on ties).}
+  \label{tab:app_exp102_full}
 \end{table}
 
 \paragraph{EXP-100 HF \texttt{RQ C} and EXP-101 pool hygiene details.}
