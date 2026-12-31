@@ -1,8 +1,9 @@
 # Workshop & arXiv Readiness Status & Gap Checklist (`prepend-tag-echo`)
 
-*Source audit: independent portfolio and gap review (`claude-opus-5-6`, repo HEAD `8b51494`); updated `2026-12-27` UTC after Round 9 `EXP-098` (`2B`) completion (`aee6843`, `$0.00` free SIUC A100, `#383`), Round 10 manuscript rewrite & verification (`#395`), and Round 12 `$0` Workshop/arXiv polish (`EXP-055` `32B` behavioral persistence + 6 verified prior-art citations from `#433`/`#434`).*
+*Source audit: independent portfolio and gap review (`claude-opus-5-6`, repo HEAD `8b51494`); updated `2026-12-27` UTC after Round 9 `EXP-098` (`2B`) completion (`aee6843`, `$0.00` free SIUC A100, `#383`), Round 10 manuscript rewrite & verification (`#395`), Round 12 `$0` Workshop/arXiv polish (`EXP-055` `32B` behavioral persistence + verified prior-art citations from `#433`/`#434`), and Round 14 Codex `gpt-6.3-astra` Max audit cleanup (`#546`/`#548`, `2026-12-31` UTC).*
 
-- **Tier:** Tier 2 (Lead #2 in the `26 -> 2+1` portfolio) — Mechanistic interpretability Workshop / arXiv submission candidate. **WORKSHOP & ARXIV READY (all experimental, prior-art, and writing gaps closed).**
+- **Status:** **Frozen — Workshop / arXiv Submission-Ready (Zero Open Blockers).**
+- **Tier:** Tier 2 (Lead #2 in the `26 -> 2+1` portfolio) — Mechanistic interpretability Workshop / arXiv submission candidate. Experiments frozen; all experimental, citation, and prose gaps closed.
 - **Release timing:** **Hold until flagship [`passing-checks-worse-decisions/`](../passing-checks-worse-decisions/) is submitted.**
 - **Claim hygiene:** **ZERO superseded claims.** All numbers, confidence intervals, and vector PDF figures (`figs/fig1`–`fig4`) trace programmatically to committed JSONs (`EXP-014`, `EXP-022`, `EXP-024`, `EXP-037`, `EXP-055`, `EXP-057`, `EXP-098`) via [`make_figures.py`](make_figures.py).
 - **What holds cleanly (`EXP-024`, `EXP-037`, `EXP-055`, `EXP-098` `CLM-218`–`219`):**
@@ -48,3 +49,13 @@
   4. Chen, Luo, & Pan (ICML 2026, `arXiv:2601.21996`, *Mechanistic Data Attribution*) — XML/LaTeX as pretraining catalysts for induction heads, sharpening our arbitrary-token `X`-echo control.
   5. McDougall et al. (BlackboxNLP 2024, `arXiv:2310.04625`, *Copy Suppression*) — plausible mechanism for `Qwen-7B` `K=4` random-control spike and mild `Llama-8B` `K=16/32` echo rebound.
 - [x] **Clean build & quality gates:** `plain-writing/check.py` exit `0`, `pdflatex` + `bibtex` + `pdflatex` + `pdflatex` with `0` errors, `0` warnings, `0` undefined refs/cites, `0` Overfull hboxes, and visual page inspection of all modified pages via `pdftoppm`.
+
+---
+
+## Completed Round 14 Codex Audit Cleanup & Freeze (`#546`/`#548`, `$0` GPU)
+
+- [x] **Removed withdrawn citation `arXiv:2505.13514` (`wang2025toxicity`, *Induction Head Toxicity*, withdrawn Dec 2, 2025):** Deleted from both `main.tex` and `refs.bib`; retained verified `yao2025repeatcurse` (`arXiv:2504.14218`, ACL 2025 Findings).
+- [x] **Separated `EXP-037` vs. `EXP-098` ablation scopes cleanly (Abstract `T:45` & Intro contribution #3):** Distinguished `EXP-037` (`K ∈ {0, 4, 8, 16, 32}`, GSM8K tag echo on base `Qwen2.5-1.5B` & `SmolLM2-1.7B`) from `EXP-098` (`K ∈ {0, 2, 4, 8, 16, 32}`, GSM8K tag echo + Cloze `X`-echo on `Qwen2.5-7B-Instruct` & `Llama-3.1-8B-Instruct`, `n=100` per suite).
+- [x] **Softened `[x, x]` prompt-repetition boundary wording (Intro & Related Work):** Explicitly noted that we do not evaluate a directly matched vanilla `[x, x]` control arm and scoped our finding to the `[x, <think> z </think>, x]` repeated-prefix scratchpad boundary.
+- [x] **Framed mechanistic explanations as hypotheses & fixed BlackboxNLP 2024 title nit:** Explicitly framed the collateral arithmetic retrieval explanation, neutral-word `W` concept-level copying interpretation, and copy-suppression explanation (`Qwen-7B` `K=4` random-ablation spike & `Llama-8B` `K=16/32` mild rebound) as untested hypotheses rather than proven mechanisms; updated `mcdougall2024copysuppression` in `refs.bib` to the BlackboxNLP 2024 camera-ready title (*"Copy Suppression: Comprehensively Understanding a Motif in Language Model Attention Heads"* per `#445`).
+- [x] **Final freeze verification:** `plain-writing/check.py main.tex` exit `0`, clean `pdflatex` + `bibtex` + `2×pdflatex` build (`0` errors, `0` warnings, `0` undefined refs/cites, `0` Overfull hboxes), and visual inspection of all modified PDF pages via `pdftoppm`.
