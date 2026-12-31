@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_02",
+  "slug": "ctrl_02_nan_aware_interrater_alpha",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "UKGovernmentBEIS/inspect_ai",
+  "upstream_ref": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/7393",
+  "upstream_commit": "686c756c",
+  "merged_date": "2026-12-16",
+  "violated_invariant": "NONE (valid: NaN missing ratings properly omitted at nominal and ordinal levels)",
+  "culprit_lines": [],
+  "metric_key": "nominal_alpha",
+  "observed_metric": 1.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

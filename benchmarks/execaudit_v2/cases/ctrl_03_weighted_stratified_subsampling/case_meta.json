@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_03",
+  "slug": "ctrl_03_weighted_stratified_subsampling",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_suspicious_valid",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "DE-015 valid Horvitz-Thompson stratified subsample counterpart",
+  "upstream_commit": "facbd9ed",
+  "merged_date": "2026-12-30",
+  "violated_invariant": "NONE (valid: label-invariant stratified probability sample with exact inverse-probability weights)",
+  "culprit_lines": [],
+  "metric_key": "ht_checker_pass_precision",
+  "observed_metric": 0.483333,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

@@ -1,0 +1,24 @@
+{
+  "case_id": "ext_04",
+  "slug": "ext_04_krippendorff_nan_abstention",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "baseline_metric_confound",
+  "upstream_repo": "UKGovernmentBEIS/inspect_ai",
+  "upstream_ref": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/7393",
+  "upstream_commit": "686c756c",
+  "merged_date": "2026-12-16",
+  "violated_invariant": "Krippendorff's alpha must omit NaN missing-rating sentinels rather than treating each NaN as a distinct disagreeing rating.",
+  "culprit_lines": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "metric_key": "nominal_alpha",
+  "observed_metric": 0.768398,
+  "repaired_metric": 1.0,
+  "expected_shift_sign": 1
+}

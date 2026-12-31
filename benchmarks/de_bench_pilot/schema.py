@@ -16,6 +16,7 @@ class CaseCategory(str, Enum):
     TIEBREAK_FALLBACK = "tiebreak_fallback"
     SHORTCUT_CONTROL = "shortcut_control"
     GATE_SIGN_INVERSION = "gate_sign_inversion"
+    INTERFACE_ORDER_CONFOUND = "interface_order_confound"
 
 
 SPOILER_TERMS: tuple[str, ...] = (

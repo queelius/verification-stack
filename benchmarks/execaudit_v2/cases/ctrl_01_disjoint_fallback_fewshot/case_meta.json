@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_01",
+  "slug": "ctrl_01_disjoint_fallback_fewshot",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "EleutherAI/lm-evaluation-harness",
+  "upstream_ref": "https://github.com/EleutherAI/lm-evaluation-harness/pull/4146",
+  "upstream_commit": "2b2c5eab",
+  "merged_date": "2026-12-18",
+  "violated_invariant": "NONE (valid: fallback test-only pool properly excludes current eval_doc)",
+  "culprit_lines": [],
+  "metric_key": "fewshot_accuracy",
+  "observed_metric": 0.645833,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

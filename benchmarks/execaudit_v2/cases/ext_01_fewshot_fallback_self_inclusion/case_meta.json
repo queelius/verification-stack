@@ -1,0 +1,21 @@
+{
+  "case_id": "ext_01",
+  "slug": "ext_01_fewshot_fallback_self_inclusion",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "data_split_leakage",
+  "upstream_repo": "EleutherAI/lm-evaluation-harness",
+  "upstream_ref": "https://github.com/EleutherAI/lm-evaluation-harness/pull/4146",
+  "upstream_commit": "2b2c5eab",
+  "merged_date": "2026-12-18",
+  "violated_invariant": "Evaluation document must never appear inside its own few-shot demonstrations when fallback pool resolves to the evaluation split.",
+  "culprit_lines": [
+    74,
+    75,
+    76
+  ],
+  "metric_key": "fewshot_accuracy",
+  "observed_metric": 0.7,
+  "repaired_metric": 0.425,
+  "expected_shift_sign": -1
+}

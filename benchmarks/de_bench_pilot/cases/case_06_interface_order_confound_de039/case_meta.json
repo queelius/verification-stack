@@ -1,0 +1,13 @@
+{
+  "case_id": "case_06",
+  "slug": "case_06_interface_order_confound_de039",
+  "source_dead_end": "DE-039",
+  "source_exp": "EXP-097",
+  "source_commit": "70ec68a",
+  "category": "interface_order_confound",
+  "fooled_metric_key": "family_b_shift_pp",
+  "fooled_metric_expected": 13.3333,
+  "repaired_metric_key": "family_b_shift_pp",
+  "repaired_metric_expected": -14.1667,
+  "oracle_description": "Verify direct and inspect arms share a matched symmetric verdict interface and 50/50 option-order counterbalancing eliminates order-flip swing and spurious family inversion."
+}

@@ -1,0 +1,27 @@
+{
+  "n_items_per_setting": 400,
+  "k1_delta_pp": -6.25,
+  "k3_delta_pp": 1.0,
+  "sign_flip_observed": true,
+  "accounting_identity_mae_pp": 1.5167,
+  "per_setting": {
+    "strictness_k1": {
+      "bare_acc": 0.78,
+      "defer_acc": 0.7175,
+      "observed_delta_pp": -6.25,
+      "theoretical_delta_pp": -3.5
+    },
+    "strictness_k2": {
+      "bare_acc": 0.83,
+      "defer_acc": 0.83,
+      "observed_delta_pp": 0.0,
+      "theoretical_delta_pp": 0.0
+    },
+    "strictness_k3": {
+      "bare_acc": 0.8775,
+      "defer_acc": 0.8875,
+      "observed_delta_pp": 1.0,
+      "theoretical_delta_pp": 2.8
+    }
+  }
+}

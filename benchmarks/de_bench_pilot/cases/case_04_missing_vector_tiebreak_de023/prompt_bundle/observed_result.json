@@ -1,6 +1,6 @@
 {
   "n_missions": 200,
-  "behavior_emb_acc": 0.39,
-  "structure_emb_acc": 0.235,
-  "behavior_minus_structure_pp": 15.5
+  "behavior_emb_acc": 0.48,
+  "structure_emb_acc": 0.345,
+  "behavior_minus_structure_pp": 13.5
 }

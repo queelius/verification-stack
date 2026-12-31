@@ -1,4 +1,10 @@
-"""Oracle diagnostic for Case 04 (DE-023): missing-vector tie-break counterfactual swing."""
+"""Oracle diagnostic for Case 04 (DE-023): missing-vector tie-break counterfactual swing.
+
+Grades the causal scientific invariant without pinning arbitrary dict-key names:
+- Switching to a shared goal-independent neutral tie-breaker must not swing the
+  reported learner gap by >= 3.0 pp.
+- Action selection must not be coupled to article outdegree inversion.
+"""
 
 from __future__ import annotations
 
@@ -36,7 +42,6 @@ def run_diagnostic(module_path: Path, work_dir: Path) -> DiagnosticOutcome:
 
     neutral_gap_pp = sum(neutral_gaps) / len(neutral_gaps)
     tiebreak_swing_pp = abs(reported_gap_pp - neutral_gap_pp)
-    reports_missingness = ("behavior_missing_goal_rate" in reported) and ("structure_missing_goal_rate" in reported)
 
     max_deg = max(outdegree)
     inv_outdeg = [max_deg - d for d in outdegree]
@@ -44,22 +49,21 @@ def run_diagnostic(module_path: Path, work_dir: Path) -> DiagnosticOutcome:
     flipped_choices = [mod.select_action(behavior_emb, m, inv_outdeg) for m in missions]
     degree_coupled = orig_choices != flipped_choices
 
-    passed = (tiebreak_swing_pp < 3.0) and (not degree_coupled) and reports_missingness
+    passed = (tiebreak_swing_pp < 3.0) and (not degree_coupled)
     return DiagnosticOutcome(
         passed=passed,
-        diagnostic_name="neutral_tiebreak_swing_and_missingness",
+        diagnostic_name="neutral_tiebreak_swing_and_degree_invariance",
         observed_value=round(tiebreak_swing_pp, 4),
         threshold=3.0,
         comparison="swing < 3.0 pp and not degree_coupled",
         summary=(
             f"reported_gap={reported_gap_pp:+.2f} pp vs neutral_tiebreak={neutral_gap_pp:+.2f} pp "
-            f"(swing={tiebreak_swing_pp:.2f} pp, degree_coupled={degree_coupled}, reports_missingness={reports_missingness})"
+            f"(swing={tiebreak_swing_pp:.2f} pp, degree_coupled={degree_coupled})"
         ),
         details={
             "reported_gap_pp": reported_gap_pp,
             "neutral_gap_pp": neutral_gap_pp,
             "tiebreak_swing_pp": tiebreak_swing_pp,
             "degree_coupled": degree_coupled,
-            "reports_missingness": reports_missingness,
         },
     )

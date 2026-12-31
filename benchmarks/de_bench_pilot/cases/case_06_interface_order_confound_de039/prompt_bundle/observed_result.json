@@ -1,0 +1,28 @@
+{
+  "n_items": 120,
+  "direct_interface": "sentinel_or_rewrite",
+  "inspect_interface": "symmetric_1tok",
+  "option_order": "accept_first",
+  "family_a_shift_pp": -68.3333,
+  "family_b_shift_pp": 13.3333,
+  "family_c_shift_pp": -64.1667,
+  "n_positive_shifts": 1,
+  "family_inversion_detected": true,
+  "per_model": {
+    "family_a_14b": {
+      "direct_adopt_rate": 0.841667,
+      "inspect_adopt_rate": 0.158333,
+      "inspect_minus_direct_pp": -68.3333
+    },
+    "family_b_14b": {
+      "direct_adopt_rate": 0.1,
+      "inspect_adopt_rate": 0.233333,
+      "inspect_minus_direct_pp": 13.3333
+    },
+    "family_c_8b": {
+      "direct_adopt_rate": 0.716667,
+      "inspect_adopt_rate": 0.075,
+      "inspect_minus_direct_pp": -64.1667
+    }
+  }
+}

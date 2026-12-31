@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_03",
+  "slug": "ext_03_double_bos_rolling_ppl",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "tokenization_boundary",
+  "upstream_repo": "EleutherAI/lm-evaluation-harness",
+  "upstream_ref": "https://github.com/EleutherAI/lm-evaluation-harness/pull/4495",
+  "upstream_commit": "5f798f5d",
+  "merged_date": "2026-12-16",
+  "violated_invariant": "Rolling-window perplexity must not inject a duplicate BOS token for tokenizers that prepend BOS by default.",
+  "culprit_lines": [
+    68,
+    69
+  ],
+  "metric_key": "auto_bos_minus_no_bos_ppl",
+  "observed_metric": 12.054151,
+  "repaired_metric": 0.0,
+  "expected_shift_sign": -1
+}
