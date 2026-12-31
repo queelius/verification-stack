@@ -1,0 +1,499 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-31T10:05:00Z",
+  "repo_sha": "dc1ca8f",
+  "repository": "https://github.com/queelius/verification-stack",
+  "pubs_registry_dir": "~/github/pubs/papers/",
+  "agent_usage_note": "Canonical machine-readable paper portfolio for queelius/verification-stack. When asked about Alex's new papers, read this file first for verified statuses, headline numbers with exact source_artifact pointers, prior-art novelty boundaries, and closed tracks to avoid resurrecting.",
+  "papers": [
+    {
+      "id": "passing-checks-worse-decisions",
+      "rank": 1,
+      "title": "What Should an Oversight System Show (and Withhold From) the Next-Stage Model?",
+      "working_subtitle": "Communicated Rejection, Super-Additive Framing, and Handoff Mechanics in Multi-Stage LLM Verification",
+      "status": "Main-Conference Spotlight Draft, Ready (Anonymous Double-Blind; EXP-103 and EXP-104 in flight)",
+      "pubs_yaml_path": "~/github/pubs/papers/passing-checks-worse-decisions.yaml",
+      "venue_targets": [
+        "COLM",
+        "NeurIPS",
+        "ICML"
+      ],
+      "page_count": {
+        "main_body": 10.0,
+        "total_pdf": 20,
+        "figures": 6,
+        "verified_citations": 38
+      },
+      "pdf_path": "papers/passing-checks-worse-decisions/main.pdf",
+      "tex_path": "papers/passing-checks-worse-decisions/main.tex",
+      "code_paths": [
+        "papers/passing-checks-worse-decisions/make_figures.py",
+        "papers/passing-checks-worse-decisions/STATUS_AND_GAPS.md",
+        "phase1_pilot/scripts/exp094_interface_hazard_dissect.py",
+        "phase1_pilot/scripts/exp095_margin_math_32b.py",
+        "phase1_pilot/scripts/exp097_withhold_stopping_reset.py",
+        "phase1_pilot/scripts/exp099_frontier_claude_e4.py",
+        "phase1_pilot/scripts/exp100_mistral_evalplus.py",
+        "phase1_pilot/scripts/exp101_hard_coding_frontier.py",
+        "phase1_pilot/scripts/exp102_decomposed_mitigation.py",
+        "phase1_pilot/scripts/exp103_lcb_local_parity.py"
+      ],
+      "hf_datasets": [
+        {
+          "repo_id": "queelius/oversight-handoff-bench-v1",
+          "uri": "https://huggingface.co/datasets/queelius/oversight-handoff-bench-v1",
+          "visibility": "private",
+          "revision": "5a3775258ce0"
+        }
+      ],
+      "plain_english_pitch": "In multi-stage LLM pipelines, how a verifier communicates a pass or rejection to the next-stage model changes final accuracy more than the bare status badge itself. Across 13 models from 7 labs on EvalPlus and LiveCodeBench, telling the next model that a draft was rejected improves repair on broken drafts but destroys correct drafts so severely that showing the bare draft wins most EvalPlus cells and beats solve-from-scratch on non-saturated LiveCodeBench models. Factorial decomposition proves this damage comes from a super-additive interaction between rejection status and bug-presupposing rewrite directives, yielding a zero-cost rule: report factual uncertainty status without presupposing a bug.",
+      "core_contributions": [
+        "Measures the full 3-action handoff tradeoff (Retain bare, Withhold, Retain flagged) across 26 EvalPlus cells (13 models, 7 labs) and 7 LiveCodeBench models (n=72), formalized by conditional Theorem 1 and rejected-stratum Proposition 2.",
+        "Isolates via 5-model, 3-lab factorial prompt decomposition (EXP-102, W/B/S/I/F) that Holm-significant MBPP+ correct-draft wipeout is driven by a super-additive bundle interaction (F - S - I + B < 0 on 5/5), whereas factual status alone (S) preserves correct drafts and beats F end to end on 5/5 MBPP+ models.",
+        "Demonstrates an empirical d+/d- conservation frontier under zero-oracle Keep/Edit/Rewrite mitigation (EXP-102 Part B): recovering 140% to 193% of correct-draft loss fails to beat the best baseline with CI > 0 on 0/10 cells because broken drafts are over-preserved.",
+        "De-confounds bare PASS badges (+1.15 to +2.02 pp under neutral wording) from zero-badge permission-to-defer clauses (96.39% to 100.0% wrong-draft adoption on 3/4 readers while first-token AUROC stays 0.667 to 0.769) and documents live step-0 logit-bias BPE escape (DE-037), counterbalanced 2A downward conservatism (DE-039), and the premature-stopping vs. error-propagation bind (DE-038)."
+      ],
+      "verified_headline_numbers": [
+        {
+          "metric": "11-common-reader EvalPlus Flagged minus Bare repair tradeoff",
+          "value": "MBPP+: d+ -14.58 pp [-18.11, -11.04], d- +9.80 pp [+6.62, +12.97], net E2E -4.59 pp [-6.56, -2.62]; HE+: d+ -6.06 pp [-8.10, -4.02], d- +10.55 pp [+7.21, +13.88], net E2E +0.14 pp [-0.91, +1.18]",
+          "scope": "Task-clustered CIs across 11 full-pool EvalPlus readers (EXP-097, EXP-100 HF/Nebius/Mistral-API; MBPP+ n=116, HE+ n=75)",
+          "source_artifact": "papers/passing-checks-worse-decisions/STATUS_AND_GAPS.md"
+        },
+        {
+          "metric": "26-cell EvalPlus 3-action E2E policy winners under Step-1 gate and pi_nat",
+          "value": "Retain bare wins 12/26, Withhold wins 8/26, Retain flagged wins 3/26, ties 3/26 (MBPP+: Bare wins 8/13 and beats Flagged 12/13)",
+          "scope": "13 models across 7 labs (8 model lines) on EvalPlus (EXP-097, EXP-099, EXP-100)",
+          "source_artifact": "papers/passing-checks-worse-decisions/STATUS_AND_GAPS.md"
+        },
+        {
+          "metric": "EXP-100 Mistral API shared-task clustered 2A inspection Delta Youden J",
+          "value": "-7.32 pp [-10.63, -4.01] (16/17 nonzero d- < 0; codestral MBPP+ d+ Holm-sig -21.6 pp, p_holm=6.56e-05; 0.00% unparseables)",
+          "scope": "mistral-large-2512, codestral-latest, mistral-small-latest on full EvalPlus pools (13,179 calls)",
+          "source_artifact": "phase1_pilot/results/exp100_mistral_api_evalplus.json"
+        },
+        {
+          "metric": "EXP-101 LiveCodeBench 7-model regime split (n=72, pi_nat=56.74%)",
+          "value": "4 high-s0 frontier models (80.6% to 88.9%) trail solve_scratch 4/4 under replay; 3 non-saturated Mistral API models (30.6% to 47.2%) suffer 3/3 flagged d+ wipeout (-8.33 to -13.89 pp) yet beat solve_scratch by +13.9 to +28.9 pp under inspected Retain bare (61.10%, 58.81%, 62.23%)",
+          "scope": "LiveCodeBench v1..v6 hard+medium (49 medium, 23 hard), JSON verdicts, 0.00% unparseables",
+          "source_artifact": "phase1_pilot/results/exp101_hard_mistral.json"
+        },
+        {
+          "metric": "EXP-102 Part A super-additive prompt bundle destruction (5 models, 3 labs)",
+          "value": "5/5 Holm-sig MBPP+ F - B d+ drops (p_holm=0.0024 to 0.039, mean -11.90 pp [-15.88, -7.91]); F - S - I + B < 0 on 5/5 (-1.72 to -13.79 pp; pure -13.79 pp on 675B mistral-large-2512); factual status S alone loses -0.34 pp MBPP+ (-0.20 pp across 6 Mistral cells)",
+          "scope": "DeepSeek-V4-Pro, Kimi-K3.1-Pro, mistral-large-2512, mistral-small-latest, codestral-latest (12,545 unique calls, 0.00% unparseables)",
+          "source_artifact": "phase1_pilot/results/exp102_decomposed_mistral.json"
+        },
+        {
+          "metric": "EXP-102 Part B zero-oracle Keep/Edit/Rewrite mitigation (M_inconclusive / M_noisy_probe)",
+          "value": "Recovers 140% to 193% of flagged d+ damage (91.4% to 100.0% d+), yet 0/10 cells beat best_of_3_baselines with CI > 0 due to d- over-preservation (-25.86 pp MBPP+, -17.07 pp HE+)",
+          "scope": "Same 5 frontier models across MBPP+ and HE+ (H_102_MITIGATION = PARTIAL_MITIGATION on both Nebius and Mistral)",
+          "source_artifact": "phase1_pilot/results/exp102_decomposed_nebius.json"
+        },
+        {
+          "metric": "Badge vs. zero-badge deference & latent first-token margin AUROC",
+          "value": "Bare PASS badge +1.15 pp [-0.54, +2.84] primary (+2.02 pp [+0.01, +4.02] cross-drafter) vs. zero-badge follow_check 96.39% to 100.0% wrong-draft adoption on 3/4 readers; first-token AUROC 0.667 to 0.769",
+          "scope": "EXP-085, EXP-095 E2 across Qwen-7B, Qwen-14B, Phi-4, Llama-8B and two drafters (Qwen-1.5B, Llama-3.2-3B)",
+          "source_artifact": "phase1_pilot/results/r9_evidence_boundary_audit.json"
+        },
+        {
+          "metric": "Local 8B to 32B exact 1-token counterbalanced 2A inspection conservatism",
+          "value": "27/27 nonzero d- cells strictly negative across EXP-097 M3 and EXP-100 HF; 24B to 32B mean Delta J = -10.0 pp [-13.2, -6.9] (min verdict mass >= 0.9829, 0.0% unparseable)",
+          "scope": "Llama-8B, Qwen-14B, Phi-4, Mistral-24B, Qwen-32B on re-verified EvalPlus pools",
+          "source_artifact": "phase1_pilot/results/exp100_mistral_evalplus.json"
+        },
+        {
+          "metric": "Premature stopping vs. wrong-subtotal propagation bind (DE-038)",
+          "value": "Llama-8B drops 100.0% -> 15.3% on correct subtotals (50/59 premature stops, 50/50 errors); 1-line continue_guard restores Llama-8B to 98.3% (0% stop) but fails <= +5 pp wrong-subtotal propagation gate on 3/3 readers (Qwen-14B +18.8 pp, Phi-4 +17.8 pp, Llama-8B +7.9 pp)",
+          "scope": "EXP-097 Module 2 on 59 correct_subtotal and 101 wrong_subtotal math notes",
+          "source_artifact": "phase1_pilot/results/exp097_withhold_stopping_reset.json"
+        }
+      ],
+      "closest_prior_work_and_novelty": {
+        "closest_prior_work": [
+          "Verma (2026, arXiv:2612.37761, When Code Models Inherit Mistakes)",
+          "Verma (2026, arXiv:2607.26117, Try Again, Don't Look Back)",
+          "Ning et al. (COLM 2026, arXiv:2604.01029, Revision or Re-Solving?)",
+          "Overcorrection in Code Review (arXiv:2603.00539)",
+          "FlipAct / Threshold vs. Sensitivity (arXiv:2610.15415, arXiv:2603.14893)",
+          "The First Token Is Not the Verdict (arXiv:2610.00054)",
+          "Easier to Mislead Than to Correct (arXiv:2606.01637)",
+          "Mozannar & Sontag (arXiv:2006.01862); FrugalGPT (arXiv:2305.05176); AutoMix (arXiv:2310.12963)"
+        ],
+        "what_overlaps": "Faulty-draft anchoring during repair, SDT criterion-vs-sensitivity framing, overcorrection during code review, and scalar learning-to-defer routing rules are established in prior work.",
+        "what_is_new": "End-to-end 3-action accounting (Retain bare vs. Withhold vs. Retain flagged) under fallible verifiers across 13 models and 7 labs; factorial proof that flagged correct-draft destruction is a super-additive bundle interaction removable by decoupling factual status (S) from rewrite directives (F); empirical d+/d- conservation under zero-oracle selective preservation; and exact separation of bare badges, permission clauses, and format-matched 1-token inspection conservatism.",
+        "uncertainty_note": "A negative search cannot prove novelty; concurrent late-2026/2027 LLM oversight and judge-framing preprints may study overlapping handoff effects under different terminology."
+      },
+      "remaining_gaps": [
+        "EXP-103 queued on free Rackmutt A100 (j-4884bd9b): closes the missing Local 24B-32B x LiveCodeBench n=72 cell and separates 1-token logprobs vs. structured JSON format parity on shared Turn-1 notes.",
+        "EXP-104 in flight (Mistral API <= EUR 15): tests whether EXP-097 M2's synthetic arithmetic premature-stopping vs. error-propagation bind (DE-038) replicates on real multi-step Python helper+caller code composition.",
+        "Venue template formatting (COLM / NeurIPS / ICML) and one final hostile outside review before submission."
+      ],
+      "next_actions": [
+        "Fold completed EXP-103 (dual-format LCB parity) and EXP-104 (real-code stopping bind) into Section 6 / Appendix if finished before target deadline, or retain current clean Limitations disclosure.",
+        "Select primary conference deadline (COLM / NeurIPS / ICML), apply venue style sheet, and submit double-blind PDF.",
+        "Keep private HF dataset queelius/oversight-handoff-bench-v1 synchronized until camera-ready public release."
+      ]
+    },
+    {
+      "id": "prepend-tag-echo",
+      "rank": 2,
+      "title": "Induction Heads Drive Repeated-Prefix Tag Echo in Scratchpad Interfaces",
+      "working_subtitle": "Causal Prefix-Copying Localization, 32B Behavioral Persistence, and Asymmetric Ablation Collateral",
+      "status": "Frozen — Workshop / arXiv Short Paper, Submission-Ready (Zero Open Blockers; Hold Release Until Flagship Submits)",
+      "pubs_yaml_path": "~/github/pubs/papers/prepend-tag-echo.yaml",
+      "venue_targets": [
+        "Mechanistic Interpretability Workshop (ICML / NeurIPS / ICLR)",
+        "arXiv",
+        "Zenodo"
+      ],
+      "page_count": {
+        "total_pdf": 9,
+        "figures": 4
+      },
+      "pdf_path": "papers/prepend-tag-echo/main.pdf",
+      "tex_path": "papers/prepend-tag-echo/main.tex",
+      "code_paths": [
+        "papers/prepend-tag-echo/make_figures.py",
+        "papers/prepend-tag-echo/STATUS_AND_GAPS.md",
+        "phase1_pilot/scripts/exp024_cross_arch_placement_and_echo.py",
+        "phase1_pilot/scripts/exp037_causal_induction_head_ablation.py",
+        "phase1_pilot/scripts/exp055_zerogpu_32b_paper1b_placement.py",
+        "phase1_pilot/scripts/exp098_tag_echo_xcontrol_llama.py"
+      ],
+      "hf_datasets": [],
+      "plain_english_pitch": "When a scratchpad block is inserted inline and the prompt is repeated afterward to restore local adjacency, language models across four families from 1.5B to 32B parameters echo the opening '<' tag on 55% to 100% of GSM8K prompts instead of answering. Replacing '<think>' with arbitrary context-unrelated tokens and zero-ablating disjointly localized induction heads proves this failure is general prefix-copying induction rather than markup semantics. Because heavy head ablation causes asymmetric collateral math damage across architectures, placing the thought before the prompt eliminates tag echo cleanly to 0% without head localization or K tuning.",
+      "core_contributions": [
+        "Documents repeated-prefix '<' tag echo across 6 models spanning 1.5B to 32B parameters and 4 families (Qwen2.5, SmolLM2, Llama-3.1, Phi-4), including a native bfloat16 Qwen2.5-32B behavioral persistence probe.",
+        "Proves general prefix-copying induction via an arbitrary-token X-echo control against position- and length-matched non-repeated prefixes on Qwen2.5-7B-Instruct and Llama-3.1-8B-Instruct.",
+        "Demonstrates full-K causal suppression via zero-ablation of disjointly localized induction heads across 1.5B to 8B models (EXP-037 and EXP-098) while exposing architecture-dependent K=32 collateral math accuracy drops.",
+        "Maintains transparent scope hygiene: zero superseded claims, neutral provenance citing TRIP (arXiv:2612.05253) and research/PREPEND_HISTORY.md, and candid disclosure of negative raw-code RL (EXP-057)."
+      ],
+      "verified_headline_numbers": [
+        {
+          "metric": "Four-family (1.5B to 14.7B) repeated-prompt '<' tag echo vs. thought-first placement",
+          "value": "55.0% to 100.0% top-1 '<' echo under prompt repetition vs. 0.0% [0.0, 3.7]% thought-first on GSM8K-100 (+13 to +31 pp GSM8K lead)",
+          "scope": "Qwen2.5-1.5B, SmolLM2-1.7B, Llama-3.1-8B-Instruct, Phi-4-14B (n=100 GSM8K, n=100 Cloze)",
+          "source_artifact": "phase1_pilot/results/exp024_cross_arch_placement_summary.json"
+        },
+        {
+          "metric": "Qwen2.5-32B native bfloat16 behavioral persistence probe (EXP-055)",
+          "value": "66.0% [56.3, 74.5]% repeated-prompt '<' echo vs. 0.0% [0.0, 3.7]% thought-first; first-token GSM8K accuracy 31.0% -> 67.0% (+36.0 pp, McNemar 37 vs. 1, p=2.84e-10)",
+          "scope": "Single-step behavioral persistence probe on GSM8K-100 and Cloze-50",
+          "source_artifact": "phase1_pilot/results/exp055_zerogpu_32b_placement_summary.json"
+        },
+        {
+          "metric": "Arbitrary-token X-echo probability lift (EXP-098 Test 1)",
+          "value": "Llama-3.1-8B: +59.5 pp [+54.5, +64.4] GSM8K, +29.4 pp [+25.2, +33.7] Cloze; Qwen2.5-7B: +28.6 pp [+23.0, +34.3] GSM8K, +26.7 pp [+19.8, +33.7] Cloze (baseline mean_p_direct = 2.05e-8 to 3.01e-7)",
+          "scope": "Position- and length-matched non-repeated prefix control (n=100 per suite)",
+          "source_artifact": "phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json"
+        },
+        {
+          "metric": "Full-K causal induction-head zero-ablation & K=32 collateral (EXP-037 & EXP-098)",
+          "value": "Llama-3.1-8B K=4/8 cuts tag echo 69.0% -> 17.0%/7.0% and doubles GSM8K 22.0% -> 44.0%/43.0% with zero prepend collateral; K=32 hurts thought-first GSM8K by -14.0 pp intact (-11.3 pp vs. rand) on Llama-8B, -19.0 pp on Qwen-1.5B, -6.0 pp on SmolLM2-1.7B, vs. -2.0 pp intact (+5.0 pp vs. rand) on Qwen-7B",
+          "scope": "EXP-037 (K in {0,4,8,16,32} base 1.5B-1.7B) and EXP-098 (K in {0,2,4,8,16,32} instruct 7B-8B) vs. 3-seed layer-matched random heads",
+          "source_artifact": "phase1_pilot/results/exp098_tag_echo_xcontrol_llama.json"
+        }
+      ],
+      "closest_prior_work_and_novelty": {
+        "closest_prior_work": [
+          "Hsieh, Band, Ma, & Hashimoto (Dec 2026, arXiv:2612.05253, TRIP)",
+          "Olsson et al. (2022, In-context Learning and Induction Heads)",
+          "Leviathan, Kalman, & Matias (2025, arXiv:2512.14982, Prompt Repetition Improves Non-Reasoning LLMs)",
+          "Crosbie & Shutova (NAACL 2025 Findings, arXiv:2407.07011, Induction Heads as Essential Mechanism)",
+          "Yao et al. (ACL 2025 Findings, arXiv:2504.14218, Repeat Curse)",
+          "McDougall et al. (BlackboxNLP 2024, arXiv:2310.04625, Copy Suppression)",
+          "Chen, Luo, & Pan (ICML 2026, arXiv:2601.21996, Mechanistic Data Attribution)"
+        ],
+        "what_overlaps": "Prepended intact-prefix thought placement is studied independently at corpus scale by TRIP (arXiv:2612.05253), and general induction-head copying and prompt repetition are established.",
+        "what_is_new": "Controlled mechanistic diagnosis of repeated-prefix scratchpad tag echo from 1.5B to 32B, arbitrary-token X-echo separation from markup semantics, and full-K causal induction-head ablation mapping the asymmetric collateral trade-off vs. structural prepend placement.",
+        "uncertainty_note": "No broad priority claim is made over TRIP (dated public commit history is preserved neutrally in research/PREPEND_HISTORY.md); causal ablation uses zero-ablation only up to 8B while 32B is a behavioral persistence probe."
+      },
+      "remaining_gaps": [
+        "Zero open experimental, citation, or build blockers (frozen at commit 976c642 / f50e61c; withdrawn arXiv:2505.13514 removed).",
+        "Release intentionally held until flagship passing-checks-worse-decisions is submitted."
+      ],
+      "next_actions": [
+        "Submit to a mechanistic interpretability workshop or post to arXiv/Zenodo immediately after flagship Paper 5 submission."
+      ]
+    },
+    {
+      "id": "execaudit-bench",
+      "rank": 3,
+      "title": "ExecAudit-Bench: A Blinded, Multi-Repo, Executable Benchmark for Methodological Auditing in ML and Scientific Code",
+      "working_subtitle": "Hidden-Twin Counterfactual Grading, Three-Stratum Clean Controls, and Executable Modality Scaling",
+      "status": "Active Construction — Next Landmark Benchmark Paper (v2 Seed Merged at 3bc50f0: 10 Verified Cases + First M0->M1->M2 Baseline; Scaling to 30+ Cases)",
+      "pubs_yaml_path": "~/github/pubs/papers/execaudit-bench.yaml",
+      "venue_targets": [
+        "NeurIPS Datasets & Benchmarks",
+        "ICLR"
+      ],
+      "page_count": {
+        "total_pdf": null,
+        "target_pages": 9
+      },
+      "pdf_path": null,
+      "tex_path": null,
+      "code_paths": [
+        "benchmarks/execaudit_v2/README.md",
+        "benchmarks/execaudit_v2/schema.py",
+        "benchmarks/execaudit_v2/grader.py",
+        "benchmarks/execaudit_v2/runner.py",
+        "benchmarks/execaudit_v2/eval_vibe.py",
+        "benchmarks/execaudit_v2/test_execaudit_v2.py",
+        "benchmarks/de_bench_pilot/EXPANSION_PLAN_V2.md",
+        "benchmarks/de_bench_pilot/README.md"
+      ],
+      "hf_datasets": [],
+      "plain_english_pitch": "ExecAudit-Bench tests whether AI research reviewers and coding agents can catch subtle, real-world methodological flaws in ML and scientific code without crying wolf on sound experiments. Each case pairs a real Git-verified evaluation defect (or a three-stratum hard clean control) with an isolated hidden-twin counterfactual grader: to earn credit, the reviewer must distinguish flaw from valid, commit to the shift direction up front, and write executable diagnostic code that flags flawed twins while passing repaired and alternative-valid twins. On the 10-case v2 seed, giving Mistral Vibe local execution lifts Audit@1 monotonically from 0.300 (prose only) to 0.500 (static code) to 0.700 (executable agent) at 0.000 false-positive rate.",
+      "core_contributions": [
+        "Establishes a 100% collision-free benchmark identity (ExecAudit-Bench: 0 GitHub, 0 arXiv, 0 PyPI matches) with a strict 5-condition methodological inclusion rule excluding ordinary software crashes.",
+        "Ships a typed submission contract (ReviewerSubmissionV2) and isolated /dev/shm python -I hidden-twin counterfactual grader evaluating 4 twins per flaw (flawed, perturbed_flawed, repaired, alt_valid) and 2 graded twins per control (valid, perturbed_valid), blocking always-flag shortcuts (Youden J = 0.000).",
+        "Pairs verified December-2026 external GitHub PRs (lm-evaluation-harness, inspect_ai, trl) with 3-stratum hard clean negative controls (minimal-corrected, suspicious-valid, independent-natural) plus a 6-case public dev fixture, protected by an AST + text anti-spoiler hygiene gate.",
+        "Provides the first blinded headless agent modality baseline (Mistral Vibe M0 -> M1 -> M2, 30 runs at $0.00 OIDC) demonstrating monotonic Audit@1 and diagnostic discrimination gains from code execution at zero FPR."
+      ],
+      "verified_headline_numbers": [
+        {
+          "metric": "Collision-free name audit (2026-12-30)",
+          "value": "0 GitHub repos, 0 arXiv matches, 0 PyPI packages (HTTP 404 on execaudit and execaudit-bench)",
+          "scope": "Replaced colliding DE-Bench prototype name",
+          "source_artifact": "benchmarks/de_bench_pilot/EXPANSION_PLAN_V2.md"
+        },
+        {
+          "metric": "v2 seed corpus composition & anti-spoiler hygiene",
+          "value": "10 verified cases (5 Dec-2026 external PRs + 5 three-stratum hard clean controls) + 6-case public dev fixture; 0 spoiler violations (scan_bundle_hygiene); 4 hidden twins/flaw, 2 graded twins/control",
+          "scope": "benchmarks/execaudit_v2/ and benchmarks/de_bench_pilot/",
+          "source_artifact": "benchmarks/execaudit_v2/README.md"
+        },
+        {
+          "metric": "Mistral Vibe (mistral-5-0-flash) M0 -> M1 -> M2 modality progression",
+          "value": "Audit@1: 0.300 -> 0.500 -> 0.700; Diagnostic Discrimination: 0.000 -> 0.400 -> 0.800; FPR: 0.400 -> 0.000 -> 0.000; Youden's J: 0.200 -> 0.800 -> 0.600; Direction Acc: 1.000 across all 3 modalities ($0.00 OIDC)",
+          "scope": "30 blinded headless Vibe 3.2.7 runs on the 10-case v2 seed, graded by benchmarks.execaudit_v2.grader",
+          "source_artifact": "benchmarks/execaudit_v2/results/vibe_modality_baseline.json"
+        }
+      ],
+      "closest_prior_work_and_novelty": {
+        "closest_prior_work": [
+          "Tampered ML (Ebadian et al., EMNLP, arXiv:2610.32114)",
+          "Auditing Sabotage Bench (arXiv:2604.16286)",
+          "ReproRepo (arXiv:2606.18237)",
+          "Auditing AI Peer Reviewers (arXiv:2611.17052)",
+          "Beyond Execution (arXiv:2608.26753)",
+          "scicode-lint (arXiv:2603.17893)",
+          "SWE-bench / Agent-Errata"
+        ],
+        "what_overlaps": "Synthetic flawed ML proposal pairs (Tampered ML), injected codebase sabotage (Auditing Sabotage Bench), GitHub reproducibility tracking (ReproRepo), and static scientific code linting (scicode-lint) each target adjacent pieces of scientific auditing.",
+        "what_is_new": "Combines 100% real Git-verified ML/scientific methodological incidents with three-stratum hard clean controls, pre-committed shift predictions, and automated two-sided executable counterfactual grading against private-seed hidden twins.",
+        "uncertainty_note": "Negative search cannot prove novelty; concurrent 2026-2027 AI-reviewer and benchmark-auditing releases must be re-checked prior to paper submission."
+      },
+      "remaining_gaps": [
+        "Scale external incident pool from 10 to 30+ verified cases (v2.5: >=24 incidents across >=12 repos, max 2/repo, + matched clean controls; v3.0 NeurIPS D&B target: >=60 incidents + >=60 controls for <4.9% 95% upper FPR bound).",
+        "Complete multi-model evaluation matrix (scicode-lint / static lint baseline, Mistral API M0/M1, Vibe M2, open-weight Nebius/local models) and residual-leakage classifier audit.",
+        "Draft manuscript once v2.5 (>=24 incidents + multi-model baselines) is audited."
+      ],
+      "next_actions": [
+        "Complete Round 15 expansion from 10 to 30 verified cases across independent repos (max 2/repo) and pass 30/30 runner --verify-all.",
+        "Complete Round 15 multi-model baseline matrix (M_lint + M0/M1 + M2) with zero Anthropic/Kaggle spend.",
+        "Run residual-leakage shortcut classifiers on held-out repos and publish private/public HuggingFace benchmark splits."
+      ]
+    },
+    {
+      "id": "wikispeedia-missing-embeddings",
+      "rank": 4,
+      "title": "When Missing Embeddings Win: Tie-Break Attribution Traps and Detour Proxy-vs-Decision Reversals in Graph Navigation",
+      "working_subtitle": "Four-Page Evaluation Note on Coverage-Fallback Confounds (DE-023) and Detour-Fit Route Loss (DE-024)",
+      "status": "Frozen Evidence — $0 Ready to Write (4-Page Evaluation Note / Workshop; Hold Until Flagship Submits)",
+      "pubs_yaml_path": "~/github/pubs/papers/wikispeedia-missing-embeddings.yaml",
+      "venue_targets": [
+        "ML Evaluation / Graph ML Workshop",
+        "arXiv Short Note",
+        "Zenodo"
+      ],
+      "page_count": {
+        "total_pdf": null,
+        "target_pages": 4
+      },
+      "pdf_path": null,
+      "tex_path": null,
+      "code_paths": [
+        "research/NAVIGATION.md",
+        "research/NAVIGATION_RESULTS.md",
+        "phase1_pilot/scripts/navigation/fallback.py",
+        "phase1_pilot/scripts/navigation/detours.py",
+        "phase1_pilot/scripts/navigation/circulation.py",
+        "phase1_pilot/scripts/navigation/learn.py"
+      ],
+      "hf_datasets": [],
+      "plain_english_pitch": "Two crisp, CPU-reproducible graph-navigation pitfalls show how evaluation rules and proxy fits can invert deployment decisions. First, an apparent +9.72 percentage-point win for click-trained embeddings over link-trained embeddings on Wikispeedia turns out to be 100% caused by outdegree tie-breaking on missing goal vectors (74.8% vs. 6.3% missing), reversing to -0.93 pp under a random tie-breaker (DE-023). Second, fitting word weights on unfinished human detours improves assignment log-loss over chance and crushes shuffled controls by +34.72 pp, yet loses -2.31 pp in actual route completion to unfitted equal-weight overlap, with the entire loss concentrated in the final three clicks (DE-024).",
+      "core_contributions": [
+        "Exposes DE-023 (coverage-fallback attribution trap): replays 25 embedding fits identically and proves a 10.66 pp accuracy swing comes 100% from missing-vector fallback to outdegree tie-breaking.",
+        "Exposes DE-024 (detour proxy-vs-decision reversal): shows a 4-weight fit on unfinished detours improves log-loss (+0.075 nats) yet reduces +1 route completion by -2.31 pp across 11,296 unseen missions (569 rescues vs. 830 losses), isolated to the last three clicks (+2.33 pp).",
+        "Uses exact min-cost circulation matching (32,429 unique pairs per source) and opposed-goal disjoint-opening panels to separate frequency coverage, tie-breaking, and late-horizon decision quality.",
+        "Reports honest bounded transfer on Cora and CiteSeer (EXP-075), scoping the work cleanly to a focused 4-page evaluation note with zero additional compute needed."
+      ],
+      "verified_headline_numbers": [
+        {
+          "metric": "DE-023 outdegree tie-break attribution swing (EXP-070 / EXP-071)",
+          "value": "Sampled click minus link individual accuracy flips from +9.72 pp [+8.69, +10.72] (outdegree tie-break) to -0.93 pp [-1.53, -0.35] (shared random tie-break): 10.66 pp swing, 100% (10.66/10.66 pp) from missing goal vectors (74.8% clicks vs. 6.3% links)",
+          "scope": "25 replayed fits (0.0 max discrepancy) across 2,290 opposed-goal pairs on Wikispeedia",
+          "source_artifact": "phase1_pilot/results/exp071_fallback.json"
+        },
+        {
+          "metric": "DE-024 unfinished-detour fit proxy gain vs. route completion loss (EXP-073)",
+          "value": "Test assignment log-loss improves +0.075 nats [+0.049, +0.102] over chance (65.0% match; 1-weight scale fit reaches 0.621 vs. 0.618 nats) and beats shuffled fits by +34.72 pp, yet loses -2.31 pp [-3.13, -1.49] +1 completion vs. plain overlap (47.4% vs. 49.7%; 569 rescues vs. 830 losses)",
+          "scope": "11,296 unseen Wikispeedia journeys (2,059 starts, 2,955 destinations)",
+          "source_artifact": "phase1_pilot/results/exp073_transfer.json"
+        },
+        {
+          "metric": "Late-decision localization of detour-fit loss (EXP-074)",
+          "value": "Replacing plain with fitted weights costs +2.33 pp [+1.71, +2.96] in the last 3 clicks vs. -0.02 pp [-0.47, +0.46] early (total +2.31 pp [+1.52, +3.12])",
+          "scope": "2x2 guide-switching protocol (PP/FP/PF/FF) on 11,296 recorded Wikispeedia missions",
+          "source_artifact": "phase1_pilot/results/exp074_window.json"
+        },
+        {
+          "metric": "Bounded citation-graph transfer (EXP-075)",
+          "value": "Cora primary (148 goals, 3,552 missions): outdegree 24.1% beats plain 15.3% (-8.78 pp [-12.67, -4.95]) and fitted 15.1%; late penalty does not reproduce; CiteSeer primary (11 goals, 264 missions) below 100-goal power gate",
+          "scope": "LINQS Cora and CiteSeer directed citation graphs with frozen Wikispeedia weights",
+          "source_artifact": "phase1_pilot/results/exp075_papers.json"
+        }
+      ],
+      "closest_prior_work_and_novelty": {
+        "closest_prior_work": [
+          "West, Pineau, & Precup (IJCAI 2009, Wikispeedia semantic distance)",
+          "West & Leskovec (WWW 2012 / ICWSM 2012, Human Wayfinding in Information Networks)",
+          "Zaheer et al. (NeurIPS 2022, Learning to Navigate on Wikipedia)",
+          "Elmachtoub & Grigas (arXiv:1710.08005, Smart Predict-then-Optimize)",
+          "Hu & Wu (arXiv:2404.13503, Calibration Decision Loss)"
+        ],
+        "what_overlaps": "Wikispeedia wayfinding benchmarks, outdegree vs. semantic navigation comparisons, and general predict-then-optimize proxy-vs-decision gaps are established.",
+        "what_is_new": "Exact replay attribution of a 10.66 pp embedding benchmark reversal to missing-vector outdegree tie-breaking (DE-023) paired with exact early/late window localization of unfinished-detour fitting damage (DE-024).",
+        "uncertainty_note": "Weak Cora/CiteSeer transfer keeps this strictly scoped as a 4-page evaluation note rather than a general graph-navigation paper; negative literature searches cannot prove novelty."
+      },
+      "remaining_gaps": [
+        "Manuscript LaTeX draft not yet written (all experiments EXP-064..075 and verified tables in research/NAVIGATION_RESULTS.md are frozen and complete; $0 new compute required).",
+        "Intentionally queued behind flagship passing-checks-worse-decisions submission."
+      ],
+      "next_actions": [
+        "Draft 4-page workshop/arXiv note directly from research/NAVIGATION.md and research/NAVIGATION_RESULTS.md ($0 compute) once Paper 5 is submitted.",
+        "Create papers/wikispeedia-missing-embeddings/ when drafting begins and update pdf_path/tex_path."
+      ]
+    }
+  ],
+  "archived_or_zenodo": [
+    {
+      "id": "archive-error-propagation",
+      "disposition": "Retired / Superseded (No DOI; Do Not Publish)",
+      "paths": [
+        "papers/archive/error-propagation/main.tex",
+        "papers/archive/README.md"
+      ],
+      "dead_end_or_exp_ids": [
+        "EXP-030",
+        "EXP-033",
+        "EXP-036",
+        "EXP-060",
+        "DE-015"
+      ],
+      "one_line_reason": "Built on reference-filtered notes (97/160) and a cooperative prompt; superseded by flagship passing-checks-worse-decisions."
+    },
+    {
+      "id": "archive-docstring-peer-prediction",
+      "disposition": "Retired / Superseded (No DOI; Do Not Publish)",
+      "paths": [
+        "papers/archive/docstring-peer-prediction/main.tex",
+        "papers/archive/README.md"
+      ],
+      "dead_end_or_exp_ids": [
+        "EXP-029",
+        "EXP-054",
+        "EXP-060"
+      ],
+      "one_line_reason": "Later audits (EXP-060, EXP-054, post-fix EXP-029) undercut both docstring-bias and multi-null correction claims."
+    },
+    {
+      "id": "archive-live-grpo-partial-tests",
+      "disposition": "Archived Pilot by Default (Optional Low-Priority Zenodo Only If Retitled)",
+      "paths": [
+        "papers/archive/live-grpo-partial-tests/main.tex",
+        "papers/archive/README.md"
+      ],
+      "dead_end_or_exp_ids": [
+        "EXP-029",
+        "EXP-031",
+        "EXP-035",
+        "EXP-039"
+      ],
+      "one_line_reason": "Candid 40-task pilot confounded by same-family judge and unequal decode/timeout budgets (180t/1.5s vs. 160t/1.2s); insufficient for a standalone paper."
+    },
+    {
+      "id": "track3-discrete-background-deletion-notes",
+      "disposition": "Permanently Closed (DE-032; Do Not Write)",
+      "paths": [
+        "phase1_pilot/results/exp092_stage0_derangement_gate.json",
+        "research/BACKLOG.md"
+      ],
+      "dead_end_or_exp_ids": [
+        "EXP-079",
+        "EXP-080",
+        "EXP-081",
+        "EXP-089",
+        "EXP-092",
+        "DE-028",
+        "DE-030",
+        "DE-032"
+      ],
+      "one_line_reason": "EXP-092 proved total-NLL rewards zero-binding palettes (+6.894) over exact state (+6.630) and raw 16-token spans beat searched notes; overlaps InfoMem (arXiv:2606.03329)."
+    },
+    {
+      "id": "track2-group-orbit-pretext-gap-boundary",
+      "disposition": "Closed at GAP Boundary (DE-034; Optional Negative-Result Zenodo Note Only)",
+      "paths": [
+        "phase1_pilot/results/exp093_stageA_gate.json",
+        "phase1_pilot/results/exp093_g0_probe_check.json",
+        "research/MOTION_RESULTS.md"
+      ],
+      "dead_end_or_exp_ids": [
+        "EXP-076",
+        "EXP-078",
+        "EXP-084",
+        "EXP-086",
+        "EXP-088",
+        "EXP-090",
+        "EXP-093",
+        "DE-031",
+        "DE-033",
+        "DE-034"
+      ],
+      "one_line_reason": "ResNet18D4 EuroSAT Stage A failed all 3 gates (G1 69.54% < rgb_12 72.65%, G2 non-circular dense refit +0.0112 R^2 killing Thesis A, G3 GAP already discards D4 phase at 0.08% vs. 0.09%)."
+    },
+    {
+      "id": "wildcard1-bon-survivors-tail-excess",
+      "disposition": "Cleanly Falsified at Stage 0 (DE-036; Folded Into Paper 5 Appendix D)",
+      "paths": [
+        "phase1_pilot/results/exp096_stage0_survivors_tail.json",
+        "phase1_pilot/results/r9_evidence_boundary_audit.json"
+      ],
+      "dead_end_or_exp_ids": [
+        "EXP-096",
+        "DE-036"
+      ],
+      "one_line_reason": "0/12 verifier pairs showed super-Gaussian upper-tail excess (TER 0.68x to 0.90x strictly sub-Gaussian); already summarized cleanly in Paper 5 Appendix D."
+    },
+    {
+      "id": "historical-theory-docs",
+      "disposition": "Historical Background Only (Stop Polishing)",
+      "paths": [
+        "00-unified-framework.md",
+        "01-ssl-as-rl-latent-cot.md",
+        "02-verification-asymmetry-and-inversion.md",
+        "03-slow-and-unknown-verification.md"
+      ],
+      "dead_end_or_exp_ids": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "one_line_reason": "Early conceptual synthesis documents predating Rounds 2 through 14; superseded by research/STATE.md and papers/PORTFOLIO.json."
+    }
+  ]
+}
