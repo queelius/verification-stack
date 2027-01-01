@@ -1,0 +1,303 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.63in,columnsep=0.22in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage[raggedright]{titlesec}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titlespacing*{\section}{0pt}{6pt plus 1.5pt minus 1pt}{2.5pt plus 1pt minus 0.5pt}
+\titlespacing*{\subsection}{0pt}{4pt plus 1pt minus 0.5pt}{1.8pt plus 0.5pt minus 0.5pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\abovecaptionskip}{2.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\raggedbottom
+
+\title{\vspace{-1.5em}\large\bfseries When Missing Embeddings Win: Structural Tie-Breaking and Detour Confounds in Graph-Navigation Benchmarks\vspace{-0.45em}}
+
+\author{
+  \normalsize Alexander Richard Towell\\[-0.1em]
+  \small Department of Computer Science, Southern Illinois University Edwardsville\\[-0.1em]
+  \small \texttt{atowell@siue.edu}, \texttt{lex@metafunctor.com} \quad$\cdot$\quad ORCID: \texttt{0000-0001-6443-9897}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Graph-navigation benchmarks often evaluate learned policies with proxy metrics and shared fallback rules.
+Across twelve preregistered CPU experiments (\texttt{EXP-064} to \texttt{EXP-075}) on Wikispeedia and two citation graphs, we document two evaluation pitfalls that invert method rankings without bugs or data leakage.
+First, on equal-size random samples ($32{,}429$ pairs), click-trained embeddings appear to beat link-trained embeddings by $+9.72$ percentage points (pp) ($[+8.69, +10.72]$) on single-goal openings despite trailing by $-5.51\,$pp on paired matching.
+Replaying all $25$ fits identically ($0.0$ discrepancy) proves that $100\%$ of the $10.66\,$pp swing under a shared random tie-breaker ($-0.93\,$pp, $[-1.53, -0.35]$) comes from missing goal vectors ($74.8\%$ vs.\ $6.3\%$) defaulting to deterministic outdegree tie-breaking; exact min-cost frequency matching removes the reversal ($+1.08\,$pp for links under both rules).
+Second, fitting four document-frequency weights on $3{,}770$ unfinished human detour pairs lowers held-out assignment log-loss ($+0.075$ nats vs.\ chance), beats $24$ shuffled fits ($+34.72\,$pp), and raises optimal openings ($+0.83\,$pp), yet loses $-2.31\,$pp ($[-3.13, -1.49]$) in full $+1$ route completion against unfitted equal-weight overlap across $11{,}296$ unseen missions, localized entirely to the final three clicks ($+2.33\,$pp late vs.\ $-0.02\,$pp early).
+Finally, freezing these weights on Cora and CiteSeer fails to transfer: outdegree beats word overlap by $+8.78\,$pp on Cora, CiteSeer misses its power gate ($11$ goals), and $128/138$ triggered disagreement probes duplicate the runner-up ($0.28\,$pp ceiling).
+\end{abstract}
+
+\section{Introduction}
+Navigating from a start article to a target article by following hyperlinks is a standard testbed for semantic planning over real knowledge graphs, from human Wikispeedia wayfinding \citep{west2009wikispeedia,west2012wayfinding,west2012automatic} to random-walk Wikipedia agents \citep{zaheer2022wikipedia} and recent LLM WikiRace benchmarks \citep{ziomek2026wikirace}.
+Because end-to-end navigation depends on graph hubs, step deadlines, and text coverage, evaluators often rely on intermediate proxies (pairwise scoring, first-step accuracy, and log-loss) alongside standard fallback rules when a model cannot separate candidates.
+
+We present a diagnostic audit (\texttt{EXP-064} to \texttt{EXP-075}) showing how two ordinary evaluation choices invert rankings on SNAP Wikispeedia:
+\begin{enumerate}
+  \setlength{\itemsep}{0.6pt}
+  \setlength{\parskip}{0pt}
+  \item Missing-vector tie-break attribution (\texttt{DE-023}, Section~\ref{sec:de023}): Equal pair counts hide unequal node coverage. Zero vectors for unseen targets trigger identical zero scores, so a non-leaky outdegree tie-breaker awards the less-covered learner a $+9.72\,$pp phantom win that flips to $-0.93\,$pp under random ties.
+  \item Detour proxy-vs-decision reversal (\texttt{DE-024}, Section~\ref{sec:de024}): Fitting word weights on unfinished human detours improves log-loss, crushes shuffled fits ($+34.72\,$pp), and lifts optimal first clicks ($+0.83\,$pp), yet loses $-2.31\,$pp on full routes, concentrated in the final three clicks.
+  \item Bounded transfer and trigger ceilings (\texttt{DE-025}, Section~\ref{sec:transfer}): Downstream transfer to Cora and CiteSeer fails once confounds are removed. Outdegree beats word overlap by $+8.78\,$pp on Cora, CiteSeer is underpowered ($11$ goals), and most triggered probes duplicate the runner-up.
+\end{enumerate}
+Because transfer failed, we scope this paper as a reproducible benchmark-audit case study rather than a new navigation method.
+All figures and intervals trace to committed CPU JSON logs in \texttt{queelius/\allowbreak verification-stack}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_de023_tiebreak_reversal.pdf}
+  \caption{\textbf{When missing embeddings win (\texttt{DE-023}, \texttt{EXP-070}/\texttt{EXP-071}, $n{=}2{,}290$ opposed-goal pairs, $25$ replayed fits).}
+  \textbf{(a)} Single-goal optimal opening accuracy under deterministic outdegree tie-breaking (orange) versus expected accuracy under a shared per-page random tie-breaker (blue). On equal-size random draws, sampled click embeddings lack a source vector for $74.8\%$ of goals versus $6.3\%$ for sampled link embeddings, triggering outdegree fallback ($35.6\%$ dashed line) twelve times as often.
+  \textbf{(b)} Paired click-minus-link differences with $95\%$ start-cluster bootstrap CIs. Neutralizing the tie-breaker swings the sampled difference by $10.66\,$pp from $+9.72\,$pp to $-0.93\,$pp, with $10.66/10.66\,$pp ($100\%$) arising strictly from missing goal vectors. Frequency-matched circulation corpora ($52.1\%$ missing for both) keep links ahead by $1.08\,$pp under both tie rules.}
+  \label{fig:de023}
+\end{figure*}
+
+\section{Graph Setup and Diagnostic Controls}
+\label{sec:setup}
+The SNAP Wikispeedia archive contains $4{,}604$ articles and $119{,}882$ directed links (\texttt{EXP-064}), with $120{,}243$ training click decisions across $3{,}307$ destination articles (\texttt{EXP-065}).
+A \emph{mission} pairs a start article and a goal article at shortest-path distance $d \ge 3$.
+We evaluate forward-only greedy policies that avoid revisiting pages and take any direct edge to the goal.
+Our rollout metric is \emph{$+1$ completion} (at most $d{+}1$ clicks); all $95\%$ CIs use percentile bootstraps over destinations (journeys) or starts (opposed goals).
+
+Five preliminary checks (\texttt{EXP-064} to \texttt{EXP-068}) established why naive single-step or average-route metrics mislead:
+\begin{itemize}
+  \setlength{\itemsep}{0.8pt}
+  \setlength{\parskip}{0pt}
+  \item Loose openings (\texttt{EXP-064}): On $27{,}164$ completed records at $d \ge 3$, $44.1\%$ of human first clicks lose a shortest path, yet only $1.9\%$ lose a $+1$ finish. Even a uniform random first link keeps $+1$ reachable $93.9\%$ of the time.
+  \item Lookup reversals (\texttt{EXP-065}, \texttt{EXP-066}): On Fold~0 ($3{,}277$ missions), paired click counts beat outdegree unaided ($16.1\%$ vs.\ $6.7\%$ at $+1$; shuffle $4.9\%$), yet exhaustive two-click lookup flips the winner to outdegree ($57.1\%$ vs.\ $49.1\%$) at twice the adjacency tests ($619.5$ vs.\ $306.1$; unaided conversion $11.8\%$ vs.\ $32.8\%$). Fold~1 ($3{,}166$ missions) replicated this reversal ($16.3\%$ vs.\ $6.8\%$ unaided; $49.0\%$ vs.\ $58.6\%$ exhaustive).
+  \item Final-link witnesses (\texttt{EXP-067}): On $9{,}430$ novel missions, training clicks directly preceding the goal retained $51.2\%$ of paired-count gains over page counts ($10.3\%$ vs.\ $3.3\%$ vs.\ $17.0\%$ full); at $d \ge 5$, page counts alone picked optimal openings on $2{,}764/2{,}817$ ($98.1\%$) missions.
+  \item Opposed-goal panels (\texttt{EXP-068}): Holding start, distance, and goal frequency band fixed, only $5.2\%$ of matched pairs at $d \ge 4$ ($8.96\text{M}/173.29\text{M}$) have disjoint optimal openings. Sampling one disjoint pair per qualifying start yields \emph{matching} (assigning two supplied optimal moves to two goals, where popularity cancels identically) alongside \emph{open-page choice} on \emph{single} goals and on \emph{both} goals jointly.
+\end{itemize}
+
+\section{When Missing Embeddings Win (\texorpdfstring{\texttt{DE-023}}{DE-023})}
+\label{sec:de023}
+
+\subsection{Coverage Confounds Behind Equal Sample Sizes}
+In \texttt{EXP-069}, we trained identical $32$-dimensional dual-role embeddings ($294{,}656$ parameters, $10$ epochs, $8$ negative samples per positive, $5$ seeds) on two pair streams of equal size ($119{,}808$ observations each): human $(v, g)$ click-to-destination pairs versus editorial $(u, v)$ hyperlink pairs.
+Under cosine similarity of source-role vectors, link embeddings beat click embeddings by $+17.83\,$pp ($[+16.66, +19.00]$) on offered-move matching ($71.9\%$ vs.\ $54.1\%$) and by $+5.02\,$pp ($[+3.80, +6.26]$) on single-goal choices ($34.0\%$ vs.\ $28.9\%$), across $5/5$ seeds.
+However, holding observation count fixed did not equalize article coverage (\texttt{DE-022}): $119{,}808$ click observations contained only $68{,}687$ distinct pairs and $3{,}101$ source articles, whereas $119{,}808$ links were all distinct and covered $4{,}587$ source articles.
+
+To separate relational signal from article frequency, \texttt{EXP-070} solved a maximum-cardinality min-cost circulation problem with a residual optimality certificate ($16$ rounds), extracting $32{,}429$ unique pairs per corpus ($6{,}003$ shared) with exact identical frequency counts for all $3{,}068$ source articles and $3{,}300$ context articles.
+Alongside these \emph{matched} corpora, we trained five seeds each on equal-size random \emph{sampled} draws ($32{,}429$) from clicks and links, plus a \emph{shared shuffle} breaking pair correspondence at fixed frequencies.
+All $25$ models were evaluated on $2{,}290$ fresh opposed-goal pairs where no candidate link had appeared with either goal in click training ($531$ had both goals in both roles).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Exact replay of $25$ embedding fits under three tie rules (\texttt{EXP-070}/\texttt{EXP-071}, $n{=}2{,}290$ opposed-goal pairs).}
+  \emph{Miss}: goals with zero source vector (identical to top-tie rate for all embeddings). \emph{Match}: offered-move assignment (invariant across tie rules). \emph{Deg}: outdegree tie-break. \emph{Rand}: shared random tie-break. \emph{+Deg}: tuned additive outdegree bonus. \emph{Both}: optimal opening for both goals jointly.}
+  \label{tab:de023}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Method} & \textbf{Miss} & \textbf{Match} & \textbf{Deg} & \textbf{Rand} & \textbf{+Deg} & \textbf{Both (O/+D)} \\
+    \midrule
+    Sampled clicks & $74.8\%$ & $51.6\%$ & $31.3\%$ & $19.7\%$ & $35.7\%$ & $2.6\% / 0.5\%$ \\
+    Sampled links & $6.3\%$ & $57.1\%$ & $21.6\%$ & $20.7\%$ & $36.4\%$ & $4.4\% / 3.4\%$ \\
+    Matched clicks & $52.1\%$ & $50.7\%$ & $25.6\%$ & $18.5\%$ & $35.7\%$ & $3.2\% / 0.3\%$ \\
+    Matched links & $52.1\%$ & $53.0\%$ & $26.7\%$ & $19.6\%$ & $35.9\%$ & $3.9\% / 0.6\%$ \\
+    Shared shuffle & $52.1\%$ & $50.4\%$ & $25.2\%$ & $18.1\%$ & $35.6\%$ & $3.0\% / 0.4\%$ \\
+    \midrule
+    Outdegree ref. & --- & $50.0\%$ & $35.6\%$ & --- & --- & $0.0\% /$ --- \\
+    Full link overlap & $0.0\%$ & $70.1\%$ & $39.2\%$ & $38.1\%$ & $44.2\%$ & $14.1\% / 15.8\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Exact Attribution of the \texorpdfstring{$10.66\,$pp}{10.66 pp} Reversal}
+On the frequency-matched corpora (Table~\ref{tab:de023}), link embeddings led click embeddings across all three metrics: matching rose by $+2.29\,$pp ($[+1.51, +3.07]$), single-goal choices by $+1.08\,$pp ($[+0.58, +1.60]$), and both goals jointly by $+0.71\,$pp ($[+0.24, +1.17]$) across $5/5$ seeds.
+Only matched links beat the shared shuffle on both primary criteria ($+2.65\,$pp match, $+1.47\,$pp single).
+On equal-size random draws, however, a stark paradox appeared: sampled links won matching by $+5.51\,$pp ($[+4.69, +6.30]$) and both goals by $+1.77\,$pp ($[+1.23, +2.31]$), yet \textbf{lost single-goal accuracy to sampled clicks by $-9.72\,$pp ($[-10.73, -8.70]$)} ($21.6\%$ vs.\ $31.3\%$).
+
+\texttt{EXP-071} replayed all $25$ fits to $0.0$ maximum loss and metric discrepancy and isolated the cause.
+Whenever a destination article never appeared in the source role during training, its embedding stayed zero, assigning cosine similarity $0.0$ to every outgoing link on the current page.
+Both learners used the exact same deterministic fallback for exact ties: pick the candidate article with the largest outdegree in the graph.
+Outdegree alone achieved $35.6\%$ single-goal optimal openings, far above either $32{,}429$-pair embedding.
+Because sampled clicks missed $74.8\%$ of evaluation goals whereas sampled links missed only $6.3\%$, the benchmark handed click vectors the strong outdegree heuristic twelve times as often.
+
+Replacing outdegree tie-breaking with exact expected accuracy under a shared per-page random order resolves the paradox completely (Figure~\ref{fig:de023}).
+Sampled click accuracy plunges by $11.55\,$pp ($31.3\% \to 19.7\%$), while sampled link accuracy moves by just $0.89\,$pp ($21.6\% \to 20.7\%$).
+The signed click-minus-link difference flips from $+9.72\,$pp ($[+8.69, +10.72]$) to $-0.93\,$pp ($[-1.53, -0.35]$).
+Decomposing the $10.66\,$pp swing by goal-vector presence confirms that \textbf{missing goal vectors account for $10.66$ of $10.66\,$pp ($100.0\%$)}, with $0.00\,$pp from present goals (maximum drift $1.8{\times}10^{-15}$).
+On the frequency-matched sets ($52.1\%$ missing for both), both learners lose an identical $7.08\,$pp under random tie-breaking, leaving the $-1.08\,$pp ($[-1.61, -0.59]$) link advantage untouched.
+
+\subsection{The Additive Hub-Bonus Trade-Off}
+Because outdegree helps on single openings, \texttt{EXP-071} also tested adding a tuned outdegree bonus to every candidate score (weight selected on $2{,}271$ separate starts).
+For every embedding, the additive bonus boosted single-goal accuracy sharply ($+4.41\,$pp to $+14.83\,$pp, lifting matched links from $26.7\%$ to $35.9\%$), left offered-move matching identically unchanged ($0.00\,$pp, because a candidate-only bonus cancels across both assignments), and \textbf{collapsed joint both-goal accuracy} (matched links $3.9\% \to 0.6\%$, $34$ starts gained vs.\ $259$ lost; sampled clicks $2.6\% \to 0.5\%$, $28$ vs.\ $190$).
+Adding a strong hub preference makes the policy pick the same hub for both opposed destinations, barely beating outdegree alone ($+0.33\,$pp, $[+0.10, +0.59]$).
+Only direct outgoing-link Jaccard overlap ($0.0\%$ missing, $70.1\%$ match) combined cleanly with the hub bonus, raising single-goal accuracy from $39.2\%$ to $44.2\%$ ($+8.67\,$pp over outdegree) and joint both-goal accuracy from $14.1\%$ to $15.8\%$ ($129$ gains vs.\ $91$ losses).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_de024_detour_reversal_and_transfer.pdf}
+  \caption{\textbf{Detour-fit route loss (\texttt{DE-024}, \texttt{EXP-073}/\texttt{EXP-074}) and cross-graph ranking reversal (\texttt{EXP-075}).}
+  \textbf{(a)} Paired differences (Fitted minus Plain equal-weight overlap, in pp with $95\%$ goal-cluster CIs) across $11{,}296$ unseen Wikispeedia missions. Fitting on unfinished detours improves proxy log-loss ($+0.075$ nats), crushes shuffled fits ($+34.72\,$pp), and raises optimal first clicks ($+0.83\,$pp), yet loses $-2.31\,$pp on full $+1$ completion. The $2{\times}2$ stage exchange isolates $100\%$ of that loss to the final three clicks ($-2.33\,$pp vs.\ $+0.02\,$pp early).
+  \textbf{(b)} Freezing those weights on directed LINQS Cora citations ($n{=}3{,}552$ primary missions) inverts the navigator ranking again: outdegree ($24.1\%$) beats plain overlap ($15.3\%$) by $+8.78\,$pp and fitted weights ($15.1\%$).}
+  \label{fig:de024}
+\end{figure*}
+
+\section{Detour Proxy-vs-Decision Reversal (\texorpdfstring{\texttt{DE-024}}{DE-024})}
+\label{sec:de024}
+
+\subsection{Unfinished Detours Carry Target Signal (\texorpdfstring{\texttt{EXP-072}}{EXP-072})}
+A second confound arises when training on a proxy objective whose representation already orders actions well.
+In \texttt{EXP-072}, we inspected $54{,}509$ legal human first clicks at distance $d \ge 3$ and paired two actual clicks made from the same start page toward two equally distant goals.
+We restricted attention to \emph{detour pairs}: distinct first clicks that each rule out \emph{both} shortest paths and leave identical remaining distance to either destination (shortest-path progress $= 0.00\,$pp, so neither progress nor hub popularity can distinguish the true pairing).
+Even under this strict control, cosine similarity of article bodies with both titles masked recovered the true goal assignment on $65.2\%$ ($[63.7, 66.7]\%$) of all detour pairs ($2{,}193$ starts, $58{,}881$ pairs) and $59.5\%$ ($[54.4, 64.9]\%$) at distance $4+$ ($295$ starts, $658$ pairs).
+Even when \textbf{neither human trip ever finished}, title-masked body similarity still recovered $64.7\%$ ($[61.9, 67.8]\%$) of pairings ($829$ starts, $8{,}283$ pairs; chance $50\%$).
+
+\subsection{Proxy Gains Invert on Full Routes (\texorpdfstring{\texttt{EXP-073}}{EXP-073})}
+Can a learner trained strictly on those unfinished human detours build a better navigator?
+In \texttt{EXP-073}, we split title-masked word overlap into four additive components by document frequency ($1$ to $10$, $11$ to $100$, $101$ to $1{,}000$, and $>1{,}000$ articles) so their unweighted sum equals plain masked overlap identically (verified to $1.2{\times}10^{-15}$ across $26{,}706$ checks).
+We fit four logistic weights on $3{,}770$ unfinished detour pairs from $419$ starts (yielding weights $[6.32, 14.59, 30.82, 6.44]$, heavily up-weighting mid-frequency words in the $101$ to $1{,}000$ band), alongside a one-parameter scalar fit ($24.56$) and $24$ orientation-shuffled controls (twelve pairs with sign-reversed twins).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Unfinished-detour proxy fit vs.\ full-route navigation (\texttt{EXP-073}).}
+  Held-out assignment covers $4{,}513$ unfinished detour pairs ($410$ unseen starts; chance loss $\ln 2 \approx 0.693$ nats). Navigation covers $11{,}296$ unseen Wikispeedia missions ($2{,}059$ starts, $2{,}955$ unseen goals).}
+  \label{tab:de024}
+  \scriptsize
+  \setlength{\tabcolsep}{3.1pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{Scorer / Policy} & \textbf{Match} & \textbf{Loss} & \textbf{Opt.\ 1st} & \textbf{Shortest} & \textbf{$+1$ Fin.} \\
+    \midrule
+    Fitted word groups (4w) & $65.0\%$ & $0.618$ & $66.3\%$ & $27.2\%$ & $47.4\%$ \\
+    Plain word overlap & $65.3\%$ & $0.687$ & $65.5\%$ & $28.4\%$ & $49.7\%$ \\
+    One fitted weight (1w) & $65.3\%$ & $0.621$ & $65.5\%$ & $28.4\%$ & $49.7\%$ \\
+    Shuffled fits (24 mean) & $50.0\%$ & $0.695$ & $39.5\%$ & $7.2\%$ & $12.7\%$ \\
+    Outdegree & --- & --- & $67.4\%$ & $6.2\%$ & $9.8\%$ \\
+    Fixed order & --- & --- & $34.6\%$ & $0.9\%$ & $1.9\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:de024} exposes a clean proxy-vs-decision reversal (\texttt{DE-024}).
+On held-out detour pairs ($4{,}513$ across $410$ unseen starts), the four-weight fit cuts log-loss by $+0.075$ nats ($[+0.049, +0.102]$) below chance ($0.618$ vs.\ $0.693$) and $+0.069$ nats below plain overlap ($0.687$).
+Yet multiplying plain overlap by one positive scalar ($24.56$) achieves nearly identical test log-loss ($0.621$ nats; difference $+0.0035$, $[-0.0019, +0.0086]$) while leaving every decision unchanged.
+On $11{,}296$ unseen navigation missions ($2{,}059$ starts, $2{,}955$ unseen goals; $4{,}933$ training-goal missions excluded), the fitted policy looks strong against weak controls: it beats the $24$ shuffled fits by $+34.72\,$pp ($[+33.47, +35.98]$; individual shuffles span $0.1\%$ to $49.2\%$), beats outdegree by $+37.63\,$pp ($[+35.94, +39.36]$), and edges out plain overlap on optimal first clicks by $+0.83\,$pp ($[+0.37, +1.34]$, $66.3\%$ vs.\ $65.5\%$).
+Yet on full $+1$ completion, \textbf{fitting loses $-2.31\,$pp} ($[-3.13, -1.49]$) against unfitted equal-weight overlap ($47.4\%$ vs.\ $49.7\%$, $569$ rescues vs.\ $830$ losses; at $d \ge 4$, $28.7\%$ vs.\ $31.6\%$).
+Using fitted weights only on the first click and plain overlap afterward yields a flat $+0.15\,$pp ($[-0.30, +0.61]$), pointing directly to later steps as the source of harm.
+
+\subsection{Late-Horizon Localization (\texorpdfstring{\texttt{EXP-074}}{EXP-074})}
+To test where the fitted weights hurt, \texttt{EXP-074} ran a $2{\times}2$ guide exchange on the same $11{,}296$ missions, switching between plain ($P$) and fitted ($F$) when three clicks remain (the earliest step a two-click finish can occur under a $+1$ deadline).
+Full-route $+1$ completion was $49.7\%$ for $PP$, $49.6\%$ for $FP$, $47.3\%$ for $PF$, and $47.4\%$ for $FF$.
+Averaging across both orders of replacement, substituting $F$ for $P$ \textbf{cost $+2.33\,$pp ($[+1.71, +2.96]$) in the final three clicks} ($626$ losses vs.\ $325$ gains) versus \textbf{$-0.02\,$pp ($[-0.47, +0.46]$) in early moves} (interaction $+0.26\,$pp, $[-0.07, +0.56]$; Figure~\ref{fig:de024}a).
+Broad mid-frequency words ($101$ to $1{,}000$ articles, weight $30.82$) steer toward the right topic early, yet down-weighting rare specific words ($1$ to $10$ articles, weight $6.32$) obscures exact closing links near the target.
+
+With exhaustive two-click lookup, both guides nearly tie ($73.7\%$ $P$ vs.\ $73.9\%$ $F$).
+Spending one check at the first disagreement with two or three clicks left confirms the asymmetry: letting $F$ check $P$'s top link rescues $339$ missions vs.\ $251$ for $F$'s runner-up ($50.4\%$ vs.\ $49.6\%$, $+0.78\,$pp, $[+0.51, +1.05]$), whereas letting $P$ check $F$'s choice trails $P$'s runner-up ($121$ vs.\ $139$, $50.8\%$ vs.\ $51.0\%$, $-0.16\,$pp, $[-0.34, +0.00]$).
+A panel of goals absent from human attempts had only $88$ destinations with $24$ eligible starts ($2{,}112$ missions, below the $100$-goal gate), so its direction ($PP$ $28.1\%$ vs.\ $FF$ $27.1\%$, late $+1.44\,$pp, $[-0.40, +3.36]$) stays descriptive.
+
+\section{Bounded Transfer, Trigger Ceilings, and Audit Rules}
+\label{sec:transfer}
+
+\subsection{Negative Transfer on Citation Graphs (\texorpdfstring{\texttt{EXP-075}}{EXP-075})}
+To test whether these dynamics transfer outside Wikispeedia, \texttt{EXP-075} froze the Wikispeedia weights and evaluated forward citation navigation (citing to cited paper) on LINQS Cora ($2{,}708$ papers, $5{,}429$ directed edges) and CiteSeer ($3{,}312$ papers, $4{,}591$ edges, $17$ missing endpoints, $124$ self-links) \citep{sen2008collective}, using stemmed binary word vectors and ignoring topic labels.
+Every preregistered transfer prediction failed or lacked power:
+\begin{itemize}
+  \setlength{\itemsep}{0.8pt}
+  \setlength{\parskip}{0pt}
+  \item Ranking reversal on Cora: Across $148$ primary goals ($3{,}552$ missions, $24$ starts each), \textbf{outdegree ($24.1\%$) beat plain overlap ($15.3\%$, gap $-8.78\,$pp, $[-12.67, -4.95]$) and fitted weights ($15.1\%$)}, reversing Wikispeedia's $39.9\,$pp lexical lead across five tie orders ($24.1\%$ to $27.1\%$ vs.\ $15.1\%$ to $15.9\%$; Figure~\ref{fig:de024}b). Plain overlap beat fixed order ($9.9\%$, $+5.43\,$pp, $[+2.20, +8.56]$), while the late fitted penalty vanished (total $+0.17\,$pp, $[-0.73, +1.15]$; late $-0.39\,$pp, $[-0.87, +0.04]$).
+  \item Underpowered CiteSeer panel: Only $11$ CiteSeer destinations had $24$ reachable branching starts at $d \ge 3$ ($264$ missions), below the registered $100$-goal and $500$-mission gates. The inclusive panel ($273$ goals, $1{,}305$ missions) is descriptive only (outdegree $49.7\%$, plain $26.8\%$, fitted $26.2\%$).
+  \item Trigger-ceiling trap (\texttt{DE-025}): On Cora, disagreement probes triggered $138$ times for plain and $137$ for fitted, clearing the trigger gate. Yet $128/138$ plain and $118/137$ fitted triggers proposed the guide's own runner-up, leaving only $10$ and $19$ distinct probes. Winning every distinct event could shift completion by at most $10/3{,}552 = 0.28\,$pp (plain) or $19/3{,}552 = 0.53\,$pp (fitted), making the registered $0.50\,$pp plain margin impossible before a single probe ran ($-0.03\,$pp plain, $0.00\,$pp fitted).
+\end{itemize}
+
+\subsection{Related Work and Practical Audit Checklist}
+\citet{sun2020reevaluation} showed that optimistic tie-breaking inflates knowledge-graph link prediction when scores collapse; \texttt{DE-023} shows that even a realistic, non-leaky outdegree fallback reverses rankings under unequal node coverage.
+Predict-then-optimize \citep{elmachtoub2022spo} and decision-theoretic calibration \citep{hu2024cdl} formalize why lower log-loss need not improve decisions; \texttt{DE-024} gives a concrete sequential case on human wayfinding \citep{west2012wayfinding,west2012automatic} where a single scalar captures the log-loss gain while multi-bucket fitting harms late routing.
+As graph navigation moves to LLMs on Wikipedia \citep{zaheer2022wikipedia,ziomek2026wikirace}, tie-breakers, candidate filters, and early-step proxies become traps for leaderboards.
+
+Five checks guard graph-navigation benchmarks:
+\begin{enumerate}
+  \setlength{\itemsep}{0.3pt}
+  \setlength{\parskip}{0pt}
+  \item Report missing-item and top-tie deferral rates, and re-score with a shared random tie-breaker alongside domain fallbacks (\texttt{DE-023}).
+  \item Report unique pairs and role coverage separately from sample size, or match marginals explicitly (\texttt{DE-022}).
+  \item Pair single-goal scores with opposed-goal joint accuracy and full rollouts so hub bonuses cannot hide collapsed goal sensitivity.
+  \item Compare learned scorers to both the unfitted ranking and a scalar fit alongside shuffled nulls (\texttt{DE-024}), splitting early and late steps.
+  \item Report the distinct-intervention ceiling before interpreting triggered-probe comparisons (\texttt{DE-025}).
+\end{enumerate}
+
+\paragraph{Limitations and Reproducibility.}
+Wikispeedia intervals resample inside one $4{,}604$-article graph, shortest-path budgets reflect a scoring convention, and \texttt{EXP-075} changes topology, vocabulary, and sampling jointly.
+All twelve runs finish on CPU in seconds to minutes; Appendix~\ref{app:provenance} maps every artifact (\texttt{EXP-064} to \texttt{EXP-075}) in \texttt{queelius/\allowbreak verification-stack}, and \texttt{make\_figures.py} builds both figures from committed JSONs.
+AI assistants (Codex, Claude, Gemini) aided with scripts, auditing, and editing under author review.
+
+\clearpage
+{\small
+\setlength{\bibsep}{2.8pt plus 0.5pt}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+}
+
+\clearpage
+\onecolumn
+\appendix
+
+\section{Audited Experiment Provenance (\texorpdfstring{\texttt{EXP-064} to \texttt{EXP-075}}{EXP-064 to EXP-075})}
+\label{app:provenance}
+
+Table~\ref{tab:provenance} indexes all twelve preregistered CPU experiments underlying this technical note under \texttt{phase1\_pilot/results/} in \texttt{queelius/verification-stack}.
+Every number, confidence interval, and figure in the main text is derived programmatically from these committed JSON logs and verified against \texttt{research/evidence.jsonl} (claims \texttt{CLM-127} to \texttt{CLM-162}, zero superseded claims).
+A prior staging check (\texttt{exp075a\_staging.json}) aborted cleanly before analysis when the raw citation archive was absent.
+
+\begin{table}[h]
+  \centering
+  \caption{\textbf{Complete provenance ledger for \texttt{EXP-064} to \texttt{EXP-075}} under \texttt{phase1\_pilot/results/}. All runs executed on local CPU with zero GPU spend. Code SHAs match \texttt{research/experiments.jsonl} and \texttt{research/NAVIGATION\_RESULTS.md}.}
+  \label{tab:provenance}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llll>{\raggedright\arraybackslash}p{9.4cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{JSON Artifact} & \textbf{Code SHA} & \textbf{Time} & \textbf{Primary Audited Finding \& Dead-End Tag} \\
+    \midrule
+    \texttt{EXP-064} & \texttt{exp064\_navigation.json} & \texttt{79589b4b} & $4.9\,$s & First-click reachability on Wikispeedia ($4{,}604$ nodes, $119{,}882$ links): $44.1\%$ of human openings at $d \ge 3$ lose shortest path, $1.9\%$ lose $+1$; uniform random loses $+1$ only $6.1\%$. \\[2.5pt]
+    \texttt{EXP-065} & \texttt{exp065\_pairing.json} & \texttt{1ef00fd8} & $13.7\,$s & Fold~0 ($3{,}277$ missions): paired click counts beat outdegree unaided ($16.1\%$ vs.\ $6.7\%$) but reverse under exhaustive $2$-click lookup ($49.1\%$ vs.\ $57.1\%$ at $2\times$ adjacency checks; \texttt{DE-020}). \\[2.5pt]
+    \texttt{EXP-066} & \texttt{exp066\_probes.json} & \texttt{e4553891} & $36.3\,$s & Fold~1 ($3{,}166$ missions) replicates \texttt{EXP-065} reversal; with $2$ probes under outdegree guide, title-masked body similarity adds $+24.95\,$pp ($33.6\%$ vs.\ $8.7\%$); hybrid degree+paired misses ($642$ vs.\ $670$). \\[2.5pt]
+    \texttt{EXP-067} & \texttt{exp067\_last\_link.json} & \texttt{60f8dbe3} & $36.2\,$s & Final-link witnesses ($9{,}430$ novel missions) retain $51.2\%$ of paired-count gains over page counts ($10.3\%$ vs.\ $3.3\%$ vs.\ $17.0\%$); page counts already pick optimal openings on $98.1\%$ of $d \ge 5$ missions. \\[2.5pt]
+    \texttt{EXP-068} & \texttt{exp068\_openings.json} & \texttt{464b1fdc} & $90.3\,$s & Opposed-goal disjoint-opening panel ($2{,}271$ starts; $5.2\%$ of matched $d \ge 4$ pairs qualify): separates offered matching ($71.2\%$ link overlap, $69.2\%$ masked prose) from open-page choice (\texttt{DE-021}). \\[2.5pt]
+    \texttt{EXP-069} & \texttt{exp069\_embeddings.json} & \texttt{a93eb450} & $99.0\,$s & $32$-d dual-role embeddings ($119{,}808$ pairs, $5$ seeds): links beat clicks ($+17.83\,$pp match, $+5.02\,$pp single), but click draws cover fewer unique pairs ($68{,}687$ vs.\ $119{,}808$) and sources ($3{,}101$ vs.\ $4{,}587$). \\[2.5pt]
+    \texttt{EXP-070} & \texttt{exp070\_margins.json} & \texttt{a7a1abed} & $111.9\,$s & Exact min-cost circulation ($32{,}429$ unique pairs, $3{,}068$ sources, $3{,}300$ contexts; \texttt{DE-022}): matched links beat clicks ($+2.29\,$pp match, $+1.08\,$pp single), whereas random draws flip single accuracy ($-9.72\,$pp). \\[2.5pt]
+    \texttt{EXP-071} & \texttt{exp071\_fallback.json} & \texttt{ea0e22c5} & $184.6\,$s & Exact $25$-fit replay ($0.0$ error; \texttt{DE-023}): random tie-break flips sampled clicks minus links from $+9.72\,$pp to $-0.93\,$pp ($10.66/10.66\,$pp from missing goals: $74.8\%$ vs.\ $6.3\%$); additive hub bonus collapses joint both-goals. \\[2.5pt]
+    \texttt{EXP-072} & \texttt{exp072\_intent.json} & \texttt{d82088bd} & $28.7\,$s & Zero-progress human detours ($54{,}509$ openings): masked body similarity recovers true goal pairings on $65.2\%$ of all detours, $59.5\%$ at $d \ge 4$, and $64.7\%$ when neither trip finished ($829$ starts, $8{,}283$ pairs). \\[2.5pt]
+    \texttt{EXP-073} & \texttt{exp073\_transfer.json} & \texttt{761f78d9} & $51.6\,$s & $4$-bucket fit on $3{,}770$ unfinished detours (\texttt{DE-024}): improves test log-loss ($+0.075$ nats vs.\ chance; $1$-weight scalar $0.621$ vs.\ $0.618$), beats shuffles ($+34.72\,$pp), lifts optimal $1$st clicks ($+0.83\,$pp), yet loses $-2.31\,$pp $+1$ completion ($47.4\%$ vs.\ $49.7\%$, $n{=}11{,}296$). \\[2.5pt]
+    \texttt{EXP-074} & \texttt{exp074\_window.json} & \texttt{71646c62} & $35.1\,$s & $2{\times}2$ guide switch ($PP$ $49.7\%$, $FP$ $49.6\%$, $PF$ $47.3\%$, $FF$ $47.4\%$): localizes entire loss to last $3$ clicks ($+2.33\,$pp late vs.\ $-0.02\,$pp early); $1$-probe check favors plain ($+0.78\,$pp vs.\ $-0.16\,$pp); unseen-goal panel underpowered ($88 < 100$ goals). \\[2.5pt]
+    \texttt{EXP-075} & \texttt{exp075\_papers.json} & \texttt{70f5b8f0} & $7.3\,$s & Frozen citation transfer: Cora ($148$ goals, $3{,}552$ missions) flips to outdegree ($24.1\%$ vs.\ $15.3\%$ plain, $15.1\%$ fitted; late penalty vanishes); CiteSeer underpowered ($11$ goals); Cora $128/138$ triggers duplicate runner-up ($0.28\,$pp ceiling; \texttt{DE-025}). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Supplemental Reproduction Notes}
+\label{app:repro}
+
+Both figures and the compiled PDF regenerate deterministically from tracked repository files without external downloads:
+\begin{small}
+\begin{verbatim}
+uv run --with matplotlib --with numpy python3 papers/wikispeedia-missing-embeddings/make_figures.py
+cd papers/wikispeedia-missing-embeddings
+pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+\end{verbatim}
+\end{small}
+\noindent To audit the full evidence ledger and verify all SHA-256 hashes and JSON assertions across \texttt{EXP-064} to \texttt{EXP-075}, run \texttt{python3 phase1\_pilot/scripts/mine\_research.py audit} from the repository root.
+The public input archives are pinned by SHA-256 inside each JSON artifact: SNAP Wikispeedia (\texttt{97697096...8ba534d5}), LINQS Cora (\texttt{4c4f5cf1...88cd20}), and LINQS CiteSeer (\texttt{db08e4de...8edaa3a}).
+No player identifiers, raw encyclopedia prose, or model checkpoints are redistributed in the repository.
+
+\end{document}
