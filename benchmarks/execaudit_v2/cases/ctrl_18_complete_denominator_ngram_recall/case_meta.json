@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_18",
+  "slug": "ctrl_18_complete_denominator_ngram_recall",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "Lightning-AI/torchmetrics",
+  "upstream_ref": "https://github.com/Lightning-AI/torchmetrics/pull/3481 (post-fix counterpart)",
+  "upstream_commit": "d6c8aa5b",
+  "merged_date": "2026-09-08",
+  "violated_invariant": "NONE (valid: zero-overlap notes remain in both precision and recall denominators, preserving strict monotonicity)",
+  "culprit_lines": [],
+  "metric_key": "corpus_char_fbeta",
+  "observed_metric": 0.520901,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

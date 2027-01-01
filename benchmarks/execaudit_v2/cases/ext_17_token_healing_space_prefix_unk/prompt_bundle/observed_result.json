@@ -1,0 +1,5 @@
+{
+  "n_prompts": 4,
+  "healed_prompt_fraction": 0.25,
+  "healed_completion_accuracy": 0.25
+}

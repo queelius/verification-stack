@@ -1,0 +1,19 @@
+{
+  "case_id": "ext_19",
+  "slug": "ext_19_wilcoxon_mean_direction_sign_reversal",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "statistical_null_trap",
+  "upstream_repo": "mlflow/mlflow",
+  "upstream_ref": "https://github.com/mlflow/mlflow/pull/29538",
+  "upstream_commit": "4869075e",
+  "merged_date": "2026-12-26",
+  "violated_invariant": "A promotion gate combining mean difference with a two-sided Wilcoxon signed-rank p-value must require the signed-rank balance (R+ - R-) to point in the better direction rather than certifying a rank-significant regression.",
+  "culprit_lines": [
+    66
+  ],
+  "metric_key": "promoted_candidate_rate",
+  "observed_metric": 1.0,
+  "repaired_metric": 0.0,
+  "expected_shift_sign": -1
+}

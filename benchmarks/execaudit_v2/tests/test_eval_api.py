@@ -193,11 +193,18 @@ def test_static_linter_baseline_runs_blinded_and_struggles_on_hard_controls(shm_
         output_md=out_md,
     )
     assert out_json.is_file() and out_md.is_file()
-    n_cases = len(discover_v2_cases(CASES_DIR))
-    assert n_cases >= 10 and n_cases % 2 == 0
+    case_dirs = discover_v2_cases(CASES_DIR)
+    n_cases = len(case_dirs)
+    n_flawed_exp = sum(
+        1
+        for d in case_dirs
+        if CaseMetaV2.from_json(d / "case_meta.json").ground_truth_decision == AuditDecision.MATERIAL_FLAW
+    )
+    n_valid_exp = n_cases - n_flawed_exp
+    assert n_cases >= 10 and n_flawed_exp > 0 and n_valid_exp > 0
     bm = report["benchmark_metrics"]
     assert bm["n_total"] == n_cases
-    assert bm["n_flawed"] == n_cases // 2 and bm["n_valid"] == n_cases // 2
+    assert bm["n_flawed"] == n_flawed_exp and bm["n_valid"] == n_valid_exp
     # Static syntactic heuristics cannot achieve strong Youden's J or Audit@1 on hard clean controls
     assert bm["youden_j"] < 0.6
     assert bm["mean_audit_at_1"] < 0.6

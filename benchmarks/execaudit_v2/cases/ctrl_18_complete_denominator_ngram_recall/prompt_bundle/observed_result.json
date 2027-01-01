@@ -1,0 +1,5 @@
+{
+  "n_notes": 4,
+  "n_zero_bigram_overlap": 2,
+  "corpus_char_fbeta": 0.520901
+}

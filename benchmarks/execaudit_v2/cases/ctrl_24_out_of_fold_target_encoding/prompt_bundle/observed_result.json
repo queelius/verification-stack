@@ -1,0 +1,7 @@
+{
+  "n_samples": 250,
+  "n_categories": 25,
+  "k_folds": 5,
+  "oof_accuracy": 0.596,
+  "oof_logloss": 0.648454
+}

@@ -1,0 +1,8 @@
+{
+  "n_passages": 24,
+  "n_queries": 96,
+  "observed_lift": 0.10255,
+  "bootstrap_se": 0.040803,
+  "ci_95_low": 0.031253,
+  "ci_95_high": 0.183144
+}

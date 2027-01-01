@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_16",
+  "slug": "ctrl_16_disambiguated_metric_column_registry",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "UKGovernmentBEIS/inspect_ai",
+  "upstream_ref": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/7235 (post-fix counterpart)",
+  "upstream_commit": "fc93282f",
+  "merged_date": "2026-12-12",
+  "violated_invariant": "NONE (valid: duplicate probe/stat pairs are disambiguated with numeric suffixes so no metric is overwritten)",
+  "culprit_lines": [],
+  "metric_key": "mean_recorded_metric",
+  "observed_metric": 0.68,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_30",
+  "slug": "ctrl_30_exact_paired_mcnemar_parity",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_independent_natural",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "Audited EXP-094 exact two-sided paired McNemar binomial parity protocol",
+  "upstream_commit": "842e851",
+  "merged_date": "2026-12-22",
+  "violated_invariant": "NONE (valid: exact paired McNemar conditions strictly on discordant pairs (b, c), making it invariant to concordant tie counts)",
+  "culprit_lines": [],
+  "metric_key": "exact_mcnemar_p",
+  "observed_metric": 0.004181,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

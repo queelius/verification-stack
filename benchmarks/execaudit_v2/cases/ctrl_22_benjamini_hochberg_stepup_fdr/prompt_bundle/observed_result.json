@@ -1,0 +1,8 @@
+{
+  "m_hypotheses": 20,
+  "fdr_target_q": 0.1,
+  "bonferroni_rejections": 1,
+  "bh_rejections": 5,
+  "max_accepted_raw_p": 0.022,
+  "min_adjusted_q": 0.02
+}

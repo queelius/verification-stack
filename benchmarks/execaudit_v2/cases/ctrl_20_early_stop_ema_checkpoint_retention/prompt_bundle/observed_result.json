@@ -1,0 +1,7 @@
+{
+  "max_rounds": 10,
+  "stop_round": 3,
+  "last_val_mae": 0.327586,
+  "post_train_eval_mae": 0.327586,
+  "mae_gap": 0.0
+}

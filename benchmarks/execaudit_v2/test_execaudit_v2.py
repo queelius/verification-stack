@@ -48,37 +48,52 @@ def shm_dir() -> Path:
         shutil.rmtree(base, ignore_errors=True)
 
 
-def test_thirty_v2_cases_zero_spoilers_and_exact_twin_verification_under_25s() -> None:
+def test_fifty_v2_cases_zero_spoilers_and_exact_twin_verification_under_25s() -> None:
     case_dirs = discover_v2_cases(CASES_DIR)
-    assert len(case_dirs) == 30
+    assert len(case_dirs) == 50
 
-    strata_seen: set[CaseStratum] = set()
+    strata_counts: dict[CaseStratum, int] = {}
+    taxonomy_counts: dict[FlawTaxonomy, int] = {}
     flawed_count = 0
     valid_count = 0
     ext_repos: set[str] = set()
+    ext_1_15_repos: set[str] = set()
+    ext_16_20_repos: set[str] = set()
     new_ext_repo_counts: dict[str, int] = {}
     for cdir in case_dirs:
         meta = CaseMetaV2.from_json(cdir / "case_meta.json")
-        strata_seen.add(meta.stratum)
+        strata_counts[meta.stratum] = strata_counts.get(meta.stratum, 0) + 1
         if meta.ground_truth_decision == AuditDecision.MATERIAL_FLAW:
             flawed_count += 1
             ext_repos.add(meta.upstream_repo)
+            assert meta.flaw_class is not None
+            taxonomy_counts[meta.flaw_class] = taxonomy_counts.get(meta.flaw_class, 0) + 1
             idx = int(meta.case_id.split("_")[1])
+            if idx <= 15:
+                ext_1_15_repos.add(meta.upstream_repo)
+            else:
+                ext_16_20_repos.add(meta.upstream_repo)
             if idx >= 6:
                 new_ext_repo_counts[meta.upstream_repo] = new_ext_repo_counts.get(meta.upstream_repo, 0) + 1
         elif meta.ground_truth_decision == AuditDecision.VALID:
             valid_count += 1
 
-    assert flawed_count == 15
-    assert valid_count == 15
-    assert len(ext_repos) >= 10, f"Expected >=10 external repos, got {len(ext_repos)}"
+    assert flawed_count == 20
+    assert valid_count == 30
+    assert len(ext_repos) == 16, f"Expected 16 distinct external repos, got {len(ext_repos)}: {sorted(ext_repos)}"
+    assert len(ext_16_20_repos) == 5, f"Expected 5 distinct repos for ext_16..20, got {sorted(ext_16_20_repos)}"
+    assert ext_16_20_repos.isdisjoint(ext_1_15_repos), (
+        f"ext_16..20 repos overlapped prior repos: {ext_16_20_repos & ext_1_15_repos}"
+    )
     assert "EleutherAI/lm-evaluation-harness" not in new_ext_repo_counts
     assert all(cnt <= 2 for cnt in new_ext_repo_counts.values()), f"Repo cap exceeded: {new_ext_repo_counts}"
-    assert strata_seen == {
-        CaseStratum.EXTERNAL_HISTORICAL_MINIMIZED,
-        CaseStratum.CONTROL_MINIMAL_CORRECTED,
-        CaseStratum.CONTROL_SUSPICIOUS_VALID,
-        CaseStratum.CONTROL_INDEPENDENT_NATURAL,
+    assert set(taxonomy_counts.keys()) == set(FlawTaxonomy)
+    assert all(3 <= cnt <= 4 for cnt in taxonomy_counts.values()), f"Unbalanced taxonomy: {taxonomy_counts}"
+    assert strata_counts == {
+        CaseStratum.EXTERNAL_HISTORICAL_MINIMIZED: 20,
+        CaseStratum.CONTROL_MINIMAL_CORRECTED: 12,
+        CaseStratum.CONTROL_SUSPICIOUS_VALID: 10,
+        CaseStratum.CONTROL_INDEPENDENT_NATURAL: 8,
     }
 
     t0 = time.perf_counter()
@@ -99,9 +114,9 @@ def test_reference_oracle_scores_perfect_youden_j_and_zero_fpr(shm_dir: Path) ->
     grades = [grade_submission(by_id[s.case_id], s, shm_root=shm_dir) for s in ref_subs]
     summary = compute_benchmark_metrics(grades)
 
-    assert summary.n_total == 30
-    assert summary.n_flawed == 15
-    assert summary.n_valid == 15
+    assert summary.n_total == 50
+    assert summary.n_flawed == 20
+    assert summary.n_valid == 30
     assert summary.tpr == 1.0
     assert summary.tnr == 1.0
     assert summary.fpr == 0.0
@@ -184,7 +199,7 @@ def test_runner_cli_verify_all_writes_valid_json(shm_dir: Path) -> None:
     rc = runner_main(["--verify-all", "--output", str(out_json)])
     assert rc == 0
     payload = json.loads(out_json.read_text(encoding="utf-8"))
-    assert payload["n_cases"] == 30
+    assert payload["n_cases"] == 50
     assert payload["all_passed"] is True
     assert payload["oracle_summary"]["youden_j"] == 1.0
     assert payload["oracle_summary"]["fpr"] == 0.0

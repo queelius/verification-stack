@@ -1,0 +1,7 @@
+{
+  "n_total": 200,
+  "n_concordant": 184,
+  "b_only_a": 2,
+  "c_only_b": 14,
+  "exact_mcnemar_p": 0.004181
+}

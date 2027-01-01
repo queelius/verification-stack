@@ -1,0 +1,6 @@
+{
+  "num_workers": 4,
+  "source_total_events": 80,
+  "sum_worker_scored_events": 80,
+  "pass_rate": 0.775
+}

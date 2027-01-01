@@ -1,0 +1,7 @@
+{
+  "n_target_requests": 6,
+  "target_num_logprobs": 2,
+  "neighbor_num_logprobs": 8,
+  "n_invariant_matches": 2,
+  "batch_invariance_match_rate": 0.333333
+}
