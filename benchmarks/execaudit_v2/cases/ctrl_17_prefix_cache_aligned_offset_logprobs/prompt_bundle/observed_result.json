@@ -1,0 +1,8 @@
+{
+  "sequence_len": 14,
+  "cached_prefix_len": 5,
+  "n_queried_positions": 5,
+  "cached_continuation_nll": 1.246,
+  "uncached_continuation_nll": 1.246,
+  "cache_minus_uncached_nll": 0.0
+}

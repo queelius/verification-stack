@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_19",
+  "slug": "ctrl_19_rank_preserving_stream_concat",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "huggingface/datasets",
+  "upstream_ref": "https://github.com/huggingface/datasets/pull/8800 (post-fix counterpart)",
+  "upstream_commit": "60c225fe",
+  "merged_date": "2026-10-21",
+  "violated_invariant": "NONE (valid: merging worker-assigned shards iterates each partition view before concatenating, guaranteeing zero cross-worker duplication)",
+  "culprit_lines": [],
+  "metric_key": "sum_worker_scored_events",
+  "observed_metric": 80.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

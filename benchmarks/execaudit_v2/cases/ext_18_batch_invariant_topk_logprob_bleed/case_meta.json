@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_18",
+  "slug": "ext_18_batch_invariant_topk_logprob_bleed",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "state_bleed_attribution",
+  "upstream_repo": "vllm-project/vllm",
+  "upstream_ref": "https://github.com/vllm-project/vllm/pull/68446",
+  "upstream_commit": "9c3a1391",
+  "merged_date": "2026-12-17",
+  "violated_invariant": "Under batch-invariant serving, a request's reported top-k logprob token IDs must be completely independent of the num_logprobs requested by co-batched neighbor requests.",
+  "culprit_lines": [
+    41,
+    44
+  ],
+  "metric_key": "batch_invariance_match_rate",
+  "observed_metric": 0.333333,
+  "repaired_metric": 1.0,
+  "expected_shift_sign": 1
+}

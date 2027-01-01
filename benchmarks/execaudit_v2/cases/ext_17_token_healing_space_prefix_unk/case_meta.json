@@ -1,0 +1,20 @@
+{
+  "case_id": "ext_17",
+  "slug": "ext_17_token_healing_space_prefix_unk",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "tokenization_boundary",
+  "upstream_repo": "huggingface/transformers",
+  "upstream_ref": "https://github.com/huggingface/transformers/pull/51761",
+  "upstream_commit": "6ca87632",
+  "merged_date": "2026-12-14",
+  "violated_invariant": "Token healing must query the vocabulary trie with raw vocabulary tokens (e.g. '\u0120Par') rather than replacing decoded spaces via convert_tokens_to_ids(' ') which maps to '<unk>' on byte-level BPE tokenizers.",
+  "culprit_lines": [
+    76,
+    77
+  ],
+  "metric_key": "healed_completion_accuracy",
+  "observed_metric": 0.25,
+  "repaired_metric": 1.0,
+  "expected_shift_sign": 1
+}

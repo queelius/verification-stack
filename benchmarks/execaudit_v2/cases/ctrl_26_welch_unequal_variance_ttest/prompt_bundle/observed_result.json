@@ -1,0 +1,9 @@
+{
+  "n_trials": 80,
+  "group_sizes": [
+    14,
+    70
+  ],
+  "last_satterthwaite_df": 13.1566,
+  "empirical_type1_rate": 0.05
+}

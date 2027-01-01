@@ -1,0 +1,19 @@
+{
+  "case_id": "ext_20",
+  "slug": "ext_20_simba_winning_batch_score_misattribution",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "state_bleed_attribution",
+  "upstream_repo": "stanfordnlp/dspy",
+  "upstream_ref": "https://github.com/stanfordnlp/dspy/pull/11246",
+  "upstream_commit": "df27fb0c",
+  "merged_date": "2026-12-25",
+  "violated_invariant": "When subsampling winning checkpoints across optimization batches for full-set validation, each evaluated winner's train_score must be logged under its originating batch_idx rather than its compressed position among sampled winners.",
+  "culprit_lines": [
+    53
+  ],
+  "metric_key": "mean_logged_batch_index",
+  "observed_metric": 1.0,
+  "repaired_metric": 4.333333,
+  "expected_shift_sign": 1
+}

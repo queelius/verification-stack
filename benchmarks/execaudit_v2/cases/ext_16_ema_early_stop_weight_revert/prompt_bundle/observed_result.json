@@ -1,0 +1,7 @@
+{
+  "planned_epochs": 12,
+  "stopped_epoch": 3,
+  "last_epoch_val_mse": 0.20885,
+  "post_fit_eval_mse": 0.428791,
+  "post_fit_minus_val_mse": 0.219941
+}

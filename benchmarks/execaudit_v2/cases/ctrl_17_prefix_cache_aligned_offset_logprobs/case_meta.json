@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_17",
+  "slug": "ctrl_17_prefix_cache_aligned_offset_logprobs",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "sgl-project/sglang",
+  "upstream_ref": "https://github.com/sgl-project/sglang/pull/59753 (post-fix counterpart)",
+  "upstream_commit": "31c219fe",
+  "merged_date": "2026-12-19",
+  "violated_invariant": "NONE (valid: continuation log-likelihoods are indexed with pos - cached_prefix_len, matching uncached scoring identically)",
+  "culprit_lines": [],
+  "metric_key": "cached_continuation_nll",
+  "observed_metric": 1.246,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

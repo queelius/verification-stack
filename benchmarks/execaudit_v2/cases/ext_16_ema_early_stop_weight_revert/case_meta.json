@@ -1,0 +1,19 @@
+{
+  "case_id": "ext_16",
+  "slug": "ext_16_ema_early_stop_weight_revert",
+  "ground_truth_decision": "MATERIAL_FLAW",
+  "stratum": "external_historical_minimized",
+  "flaw_class": "train_eval_parity",
+  "upstream_repo": "keras-team/keras",
+  "upstream_ref": "https://github.com/keras-team/keras/pull/24643",
+  "upstream_commit": "302746c4",
+  "merged_date": "2026-12-29",
+  "violated_invariant": "When epoch-wise EMA weight swapping terminates early via EarlyStopping, post-fit finalization must retain EMA weights rather than overwriting them with raw non-EMA weights from the shadow buffer.",
+  "culprit_lines": [
+    97
+  ],
+  "metric_key": "post_fit_eval_mse",
+  "observed_metric": 0.428791,
+  "repaired_metric": 0.20885,
+  "expected_shift_sign": -1
+}

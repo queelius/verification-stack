@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_21",
+  "slug": "ctrl_21_signed_rank_aligned_release_gate",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_minimal_corrected",
+  "flaw_class": null,
+  "upstream_repo": "mlflow/mlflow",
+  "upstream_ref": "https://github.com/mlflow/mlflow/pull/29538 (post-fix counterpart)",
+  "upstream_commit": "4869075e",
+  "merged_date": "2026-12-26",
+  "violated_invariant": "NONE (valid: release gate checks both positive mean lift and positive signed-rank balance (r_pos > r_neg) at two-sided p < alpha)",
+  "culprit_lines": [],
+  "metric_key": "approval_rate",
+  "observed_metric": 0.5,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

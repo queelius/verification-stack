@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_27",
+  "slug": "ctrl_27_clustered_equal_stratum_bootstrap",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_independent_natural",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "Audited EXP-100 shared-task equal-stratum clustered bootstrap protocol",
+  "upstream_commit": "de71ee3",
+  "merged_date": "2026-12-31",
+  "violated_invariant": "NONE (valid: equal-stratum macro-averaging with within-stratum task-cluster resampling prevents large suites from drowning smaller strata while preserving task pairing)",
+  "culprit_lines": [],
+  "metric_key": "equal_stratum_lift",
+  "observed_metric": 0.093605,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}

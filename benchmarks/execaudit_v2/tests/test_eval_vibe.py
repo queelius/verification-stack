@@ -289,8 +289,9 @@ def test_end_to_end_fake_vibe_harness_grades_all_10_cases_and_writes_strict_arti
     reloaded = json.loads(raw_json_text)
 
     assert reloaded["modality_summaries"]["M0"]["benchmark_metrics"]["youden_j"] == 0.0
-    assert reloaded["modality_summaries"]["M1"]["benchmark_metrics"]["diagnostic_discrimination_rate"] == 0.0
-    assert reloaded["modality_summaries"]["M1"]["benchmark_metrics"]["mean_audit_at_1"] == 0.5
+    m1_bm = reloaded["modality_summaries"]["M1"]["benchmark_metrics"]
+    assert m1_bm["diagnostic_discrimination_rate"] == 0.0
+    assert m1_bm["mean_audit_at_1"] == round(m1_bm["n_valid"] / m1_bm["n_total"], 6)
     assert reloaded["modality_summaries"]["M2"]["benchmark_metrics"]["youden_j"] == 1.0
     assert reloaded["modality_summaries"]["M2"]["benchmark_metrics"]["mean_audit_at_1"] == 1.0
 

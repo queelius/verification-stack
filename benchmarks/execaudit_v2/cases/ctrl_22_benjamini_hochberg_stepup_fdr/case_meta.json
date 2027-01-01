@@ -1,0 +1,17 @@
+{
+  "case_id": "ctrl_22",
+  "slug": "ctrl_22_benjamini_hochberg_stepup_fdr",
+  "ground_truth_decision": "VALID",
+  "stratum": "control_suspicious_valid",
+  "flaw_class": null,
+  "upstream_repo": "queelius/verification-stack",
+  "upstream_ref": "Benjamini-Hochberg (1995) step-up FDR control under independence",
+  "upstream_commit": "85a844b",
+  "merged_date": "2027-01-01",
+  "violated_invariant": "NONE (valid: step-up BH accepts p_i above Bonferroni alpha/m up to k*q/m with right-to-left cumulative-min q-values, validly controlling FDR <= q)",
+  "culprit_lines": [],
+  "metric_key": "bh_rejections",
+  "observed_metric": 5.0,
+  "repaired_metric": null,
+  "expected_shift_sign": 0
+}
