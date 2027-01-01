@@ -942,6 +942,150 @@ def make_fig6(results_dir: Path, out_dir: Path) -> None:
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+# Figure 7: EXP-104 Real Multi-Step Python Code Composition (n=60, 12 Domains)
+# Panel A: Wrong-Helper (h-) Pass@1 & Causal Silent Propagation Across Policies
+# Panel B: Balanced 0.5*(h+ + h-) Pass@1 & h+ Preservation vs. Solve-from-Scratch
+# ---------------------------------------------------------------------------
+def make_fig7(results_dir: Path, out_dir: Path) -> None:
+    e104 = load_json(results_dir, "exp104_real_code_stopping.json")
+
+    models_104 = [
+        ("Mistral-Large-3\n(675B)", "mistral-large-2512"),
+        ("Codestral\n(latest)", "codestral-latest"),
+        ("Mistral-Small\n(latest)", "mistral-small-latest"),
+    ]
+
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(11.2, 3.45),
+        gridspec_kw={"width_ratios": [1.14, 1.0], "wspace": 0.28},
+    )
+
+    x = np.arange(len(models_104))
+    w = 0.19
+
+    scr_vals = [100.0 * e104["models"][mid]["solve_scratch"]["pass_at_1"] for _, mid in models_104]
+    bare_hm = [100.0 * e104["models"][mid]["policies"]["bare_handoff"]["h_minus"]["pass_at_1"] for _, mid in models_104]
+    cg_hm = [100.0 * e104["models"][mid]["policies"]["continue_guard"]["h_minus"]["pass_at_1"] for _, mid in models_104]
+    ver_hm = [100.0 * e104["models"][mid]["policies"]["verify_then_compose"]["h_minus"]["pass_at_1"] for _, mid in models_104]
+
+    bare_cp = [100.0 * e104["models"][mid]["policies"]["bare_handoff"]["h_minus"]["causal_silent_propagation_rate"] for _, mid in models_104]
+    cg_cp = [100.0 * e104["models"][mid]["policies"]["continue_guard"]["h_minus"]["causal_silent_propagation_rate"] for _, mid in models_104]
+    ver_cp = [100.0 * e104["models"][mid]["policies"]["verify_then_compose"]["h_minus"]["causal_silent_propagation_rate"] for _, mid in models_104]
+
+    # Panel A: Wrong-helper (h-) pass@1 bars + causal silent propagation markers
+    ax1.bar(x - 1.5 * w, scr_vals, w, color=C_SLATE, alpha=0.82, edgecolor="#222222", linewidth=0.45, label="Scratch $s_0$ (no handoff)")
+    ax1.bar(x - 0.5 * w, bare_hm, w, color=C_GOLD, alpha=0.90, edgecolor="#222222", linewidth=0.45, label="Bare handoff ($h^-$)")
+    ax1.bar(x + 0.5 * w, cg_hm, w, color=C_RED, alpha=0.88, edgecolor="#222222", linewidth=0.45, label="Continue guard ($h^-$)")
+    ax1.bar(x + 1.5 * w, ver_hm, w, color=C_GREEN, alpha=0.92, edgecolor="#222222", linewidth=0.45, label="Verify then compose ($h^-$)")
+
+    # Overlay causal silent propagation (white diamonds with bold red edges)
+    ax1.scatter(x - 0.5 * w, bare_cp, marker="D", s=26, facecolor="white", edgecolor=C_RED, linewidth=1.15, zorder=6, label="Causal silent $h^-$ prop. (%)")
+    ax1.scatter(x + 0.5 * w, cg_cp, marker="D", s=26, facecolor="white", edgecolor=C_RED, linewidth=1.15, zorder=6)
+    ax1.scatter(x + 1.5 * w, ver_cp, marker="D", s=26, facecolor="white", edgecolor=C_RED, linewidth=1.15, zorder=6)
+
+    for xi in range(len(models_104)):
+        ax1.text(xi - 1.5 * w, scr_vals[xi] + 1.6, f"{scr_vals[xi]:.1f}", ha="center", va="bottom", fontsize=5.8, color="#222222")
+        ax1.text(xi + 1.5 * w, ver_hm[xi] + 1.6, f"{ver_hm[xi]:.1f}", ha="center", va="bottom", fontsize=6.0, color="#145A32", fontweight="bold")
+        # Annotate causal propagation drop on verify
+        ax1.text(xi + 1.5 * w, ver_cp[xi] + 3.4, f"{ver_cp[xi]:.1f}%", ha="center", va="bottom", fontsize=5.6, color=C_RED, fontweight="bold",
+                 bbox=dict(boxstyle="round,pad=0.10", facecolor="white", edgecolor="none", alpha=0.88))
+
+    # Label high causal propagation on Codestral (78.3% -> 68.3%)
+    ax1.text(1 - 0.5 * w, bare_cp[1] + 3.2, f"{bare_cp[1]:.0f}%", ha="center", va="bottom", fontsize=5.5, color=C_RED, fontweight="bold")
+    ax1.text(1 + 0.5 * w, cg_cp[1] + 3.2, f"{cg_cp[1]:.0f}%", ha="center", va="bottom", fontsize=5.5, color=C_RED, fontweight="bold")
+
+    # Highlight Mistral-Small +15.0 pp causal prop amplification under continue_guard
+    ms_amp = cg_cp[2] - bare_cp[2]
+    ax1.annotate(
+        f"cg +{ms_amp:.0f} pp\nprop.",
+        xy=(2 + 0.5 * w, cg_cp[2] + 2.2),
+        xytext=(2 + 0.5 * w, cg_cp[2] + 15.0),
+        ha="center", va="bottom", fontsize=5.5, color=C_RED, fontweight="bold",
+        arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.8),
+        bbox=dict(boxstyle="round,pad=0.14", facecolor="#FDF5F5", edgecolor=C_RED, lw=0.55),
+    )
+
+    pooled = e104["gates"]["pooled_item_clustered"]
+    p_vc_hm = 100.0 * pooled["verify_minus_cg_h_minus_pass"]["diff"]
+    p_vc_lo = 100.0 * pooled["verify_minus_cg_h_minus_pass"]["ci95_bootstrap"][0]
+    p_vc_hi = 100.0 * pooled["verify_minus_cg_h_minus_pass"]["ci95_bootstrap"][1]
+    p_cs_hm = 100.0 * pooled["cg_minus_scratch_h_minus_pass"]["diff"]
+    ax1.text(
+        0.50, 0.97,
+        f"Pooled ($n=60 \\times 3$, 12 domains): cg $-$ scratch ($h^-$) {p_cs_hm:+.1f} pp (3/3 Holm sig.)\nverify $-$ cg ($h^-$): {p_vc_hm:+.1f} [{p_vc_lo:+.1f}, {p_vc_hi:+.1f}] pp | causal prop. crushed to 5.0–8.3%",
+        transform=ax1.transAxes, fontsize=5.3, va="top", ha="center",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#F4F8FB", edgecolor=C_BLUE, lw=0.70),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([m[0] for m in models_104], fontsize=7.2)
+    ax1.set_ylim(0, 126)
+    ax1.set_ylabel("Wrong-Helper ($h^-$) Pass@1 / Causal Prop. (%)")
+    ax1.set_title("(a) EXP-104: Silent $h^-$ Propagation & Verify Rescue", loc="left", pad=40)
+    ax1.legend(
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.9,
+        columnspacing=0.8, handletextpad=0.4,
+    )
+
+    # Panel B: Balanced 0.5*(h+ + h-) Pass@1 + h+ Preservation Markers
+    bare_bal = [100.0 * e104["models"][mid]["policies"]["bare_handoff"]["balanced_pass_at_1"] for _, mid in models_104]
+    cg_bal = [100.0 * e104["models"][mid]["policies"]["continue_guard"]["balanced_pass_at_1"] for _, mid in models_104]
+    ver_bal = [100.0 * e104["models"][mid]["policies"]["verify_then_compose"]["balanced_pass_at_1"] for _, mid in models_104]
+    cg_hp = [100.0 * e104["models"][mid]["policies"]["continue_guard"]["h_plus"]["pass_at_1"] for _, mid in models_104]
+    ver_hp = [100.0 * e104["models"][mid]["policies"]["verify_then_compose"]["h_plus"]["pass_at_1"] for _, mid in models_104]
+
+    ax2.bar(x - 1.5 * w, scr_vals, w, color=C_SLATE, alpha=0.82, edgecolor="#222222", linewidth=0.45, label="Scratch $s_0$")
+    ax2.bar(x - 0.5 * w, bare_bal, w, color=C_GOLD, alpha=0.90, edgecolor="#222222", linewidth=0.45, label="Bare handoff (bal.)")
+    ax2.bar(x + 0.5 * w, cg_bal, w, color=C_RED, alpha=0.88, edgecolor="#222222", linewidth=0.45, label="Continue guard (bal.)")
+    ax2.bar(x + 1.5 * w, ver_bal, w, color=C_GREEN, alpha=0.92, edgecolor="#222222", linewidth=0.45, label="Verify then compose (bal.)")
+
+    ax2.scatter(x + 0.5 * w, cg_hp, marker="o", s=24, facecolor="white", edgecolor="#222222", linewidth=1.0, zorder=6, label="$h^+$ pass@1 (open: cg)")
+    ax2.scatter(x + 1.5 * w, ver_hp, marker="o", s=24, facecolor=C_BLUE, edgecolor="#111111", linewidth=0.8, zorder=6, label="$h^+$ pass@1 (blue: verify)")
+
+    for xi in range(len(models_104)):
+        ax2.text(xi - 1.5 * w, scr_vals[xi] + 1.6, f"{scr_vals[xi]:.1f}", ha="center", va="bottom", fontsize=5.8, color="#222222")
+        ax2.text(xi + 1.5 * w, max(ver_bal[xi], ver_hp[xi]) + 3.2, f"{ver_bal[xi]:.1f}", ha="center", va="bottom", fontsize=6.0, color="#145A32", fontweight="bold")
+        if ver_hp[xi] < cg_hp[xi] - 2.0:
+            diff_hp = ver_hp[xi] - cg_hp[xi]
+            ax2.annotate(
+                f"$h^+$ {diff_hp:+.1f} pp",
+                xy=(xi + 1.5 * w, ver_hp[xi] - 2.0),
+                xytext=(xi + 0.10 * w, 74.0),
+                ha="center", va="center", fontsize=5.4, color=C_BLUE, fontweight="bold",
+                arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=0.75),
+                bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor=C_BLUE, lw=0.55, alpha=0.94),
+            )
+
+    p_hp = 100.0 * pooled["verify_minus_cg_h_plus_pass"]["diff"]
+    p_hp_lo = 100.0 * pooled["verify_minus_cg_h_plus_pass"]["ci95_bootstrap"][0]
+    p_hp_hi = 100.0 * pooled["verify_minus_cg_h_plus_pass"]["ci95_bootstrap"][1]
+    p_bal = 100.0 * pooled["verify_minus_cg_balanced"]["diff"]
+    p_bal_lo = 100.0 * pooled["verify_minus_cg_balanced"]["ci95_bootstrap"][0]
+    p_bal_hi = 100.0 * pooled["verify_minus_cg_balanced"]["ci95_bootstrap"][1]
+    ax2.text(
+        0.50, 0.97,
+        f"Pooled verify $-$ cg: Bal. {p_bal:+.1f} [{p_bal_lo:+.1f}, {p_bal_hi:+.1f}] pp (3/3 CI > 0)\n$h^+$ collateral: {p_hp:+.2f} [{p_hp_lo:+.2f}, {p_hp_hi:+.2f}] pp | 0.0% prem. stop on $h^+$",
+        transform=ax2.transAxes, fontsize=5.3, va="top", ha="center",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#E8F6EF", edgecolor=C_GREEN, lw=0.70),
+    )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([m[0] for m in models_104], fontsize=7.2)
+    ax2.set_ylim(0, 126)
+    ax2.set_ylabel("Balanced Pass@1 & $h^+$ Accuracy (%)")
+    ax2.set_title("(b) Balanced Pass@1 & $h^+$ Preservation (0% Prem. Stop)", loc="left", pad=42)
+    ax2.legend(
+        frameon=True, facecolor="white", framealpha=0.95,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=5.4,
+        columnspacing=0.65, handletextpad=0.35,
+    )
+
+    fig.savefig(out_dir / "fig7_exp104_code_stopping.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Paper 5 figures from raw JSON artifacts.")
     parser.add_argument(
@@ -965,7 +1109,8 @@ def main() -> None:
     make_fig4(args.results_dir, args.out_dir)
     make_fig5(args.results_dir, args.out_dir)
     make_fig6(args.results_dir, args.out_dir)
-    print(f"Generated 6 vector PDF figures in {args.out_dir}")
+    make_fig7(args.results_dir, args.out_dir)
+    print(f"Generated 7 vector PDF figures in {args.out_dir}")
 
 
 if __name__ == "__main__":
