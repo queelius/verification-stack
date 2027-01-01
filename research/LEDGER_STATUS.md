@@ -12,12 +12,12 @@
 | `H1c` | 2 | 2 | 0 | 1 | 0 |
 | `H2` | 25 | 4 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-01` | 78 | 33 | 5 | 45 | 9 |
-| `RQ-02` | 59 | 19 | 3 | 27 | 3 |
+| `RQ-01` | 79 | 33 | 5 | 46 | 9 |
+| `RQ-02` | 61 | 19 | 3 | 28 | 3 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 56 | 32 | 2 | 22 | 2 |
+| `RQ-04` | 58 | 32 | 2 | 23 | 2 |
 
-## Ledger Totals: 99 completed, 5 planned/preregistered, 3 aborted (107 total records), 240 structured claims (230 active), 149.44 GPU-hours + 23.99 CPU-hours (173.43 total logged compute-hours).
+## Ledger Totals: 100 completed, 4 planned/preregistered, 3 aborted (107 total records), 243 structured claims (233 active), 152.84 GPU-hours + 23.99 CPU-hours (176.82 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -34,12 +34,12 @@ _None — every preregistered experiment is logged._
 | `EXP-075a` | `aborted` | EXP-075 first attempt, missing input archive |
 | `EXP-078a` | `aborted` | First MotionSense attempt stopped on aggregate null check |
 | `EXP-080a` | `aborted` | EXP-080 python_bg v1 cancelled before 2h timeout due to post-SFT eval() thrashing and transformers 5.x cache kwarg |
-| `EXP-103` | `planned` | Free Rackmutt local Qwen2.5-32B-Instruct & Mistral-Small-24B-Instruct-2501 bridge on exact n=72 LiveCodeBench (hard+medium) pool: repair decomposition (W/B/S/F/M_inconclusive) + dual-format parity (exact 1-token logprobs vs structured JSON) |
 
-## Completed Experiments (99 Verified)
+## Completed Experiments (100 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-103` | 2027-01-01 | 3.39 | GPU-hr | `CLM-241`, `CLM-242` | `phase1_pilot/results/exp103_lcb_local_parity.json` | `H_103_HYGIENE_PASS_H_103_LCB_MITIGATION_PASS_LOCAL_LCB_MITIGATION_H_103_FORMAT_PARITY_MIXED_OR_INCONCLUSIVE_NO_FORMAT_ARTIFACT` |
 | `EXP-104` | 2026-12-31 | 0.59 | CPU-hr | `CLM-237`, `CLM-238` | `phase1_pilot/results/exp104_real_code_stopping.json` | `H_104_HYGIENE_PASS_H_104_PREMATURE_KILL_COMMERCIAL_MODELS_IMMUNE_TO_PREMATURE_STOP_H_104_PROPAGATION_BIND_PASS_PROPAGATION_BIND_REPLICATED_H_104_VERIFY_MITIGATION_PASS_VERIFY_BREAKS_BIND` |
 | `EXP-102` | 2026-12-31 | 0.19 | CPU-hr | `CLM-232`, `CLM-233`, `CLM-235`, `CLM-236` | `phase1_pilot/results/exp102_decomposed_nebius.json` | `H_102_HYGIENE_PASS_H_102_DECOMP_INTERACTION_BUNDLE_5OF5_MBPP_HOLM_SIG_H_102_MITIGATION_PARTIAL_MITIGATION` |
 | `EXP-101` | 2026-12-30 | 2.37 | CPU-hr | `CLM-228`, `CLM-229`, `CLM-231` | `phase1_pilot/results/exp101_hard_anthropic.json` | `H_101_HYGIENE_PASS_H_101_NONSAT_FAIL_CEILING_OR_UNDERPOWERED_H_101_PHASE_FRONTIER_PRESERVES_SCAFFOLD_H_101_A1_PARTIAL_DIRECTIONAL_H_101_2A_FRONTIER_DISCRIMINATION_CLEAN_CONFIRMED` |
@@ -83,7 +83,7 @@ _None — every preregistered experiment is logged._
 | `EXP-063` | 2026-12-12 | 0.00 | CPU-hr | `CLM-124`, `CLM-125`, `CLM-126` | `phase1_pilot/results/exp063_allocation.json` | `H63A_MET_H63B_MISSED` |
 | `EXP-062` | 2026-12-12 | 0.00 | CPU-hr | `CLM-121`, `CLM-122`, `CLM-123` | `phase1_pilot/results/exp062_draft_routing.json` | `H62A_MISSED_H62B_MET_H62C_MISSED` |
 | `EXP-061` | 2026-12-12 | 0.00 | CPU-hr | `CLM-119`, `CLM-120` | `track3_h3/results/exp061_causal_sensitivity.json` | `H61A_MISSED_H61B_MET` |
-| `EXP-060` | 2026-12-12 | 0.00 | CPU-hr | `CLM-098`, `CLM-099`, `CLM-100`, `CLM-101`, `CLM-102`, `CLM-103`, `CLM-104`, `CLM-105`, `CLM-106`, `CLM-107`, `CLM-108`, `CLM-109`, `CLM-110`, `CLM-111`, `CLM-112`, `CLM-113`, `CLM-114`, `CLM-115`, `CLM-116`, `CLM-117`, `CLM-118`, `CLM-234`, `CLM-239`, `CLM-240` | `phase1_pilot/results/exp060_reassessment.json` | `STRONG_READING_CONTRADICTED` |
+| `EXP-060` | 2026-12-12 | 0.00 | CPU-hr | `CLM-098`, `CLM-099`, `CLM-100`, `CLM-101`, `CLM-102`, `CLM-103`, `CLM-104`, `CLM-105`, `CLM-106`, `CLM-107`, `CLM-108`, `CLM-109`, `CLM-110`, `CLM-111`, `CLM-112`, `CLM-113`, `CLM-114`, `CLM-115`, `CLM-116`, `CLM-117`, `CLM-118`, `CLM-234`, `CLM-239`, `CLM-240`, `CLM-243` | `phase1_pilot/results/exp060_reassessment.json` | `STRONG_READING_CONTRADICTED` |
 | `EXP-058` | 2026-12-11 | 0.47 | GPU-hr | `CLM-097` | `phase1_pilot/results/exp058_ouro_witness_gated_looping_summary.json` | `EXP058_OURO_4MODEL_JUDGE_DEPTH_COMPLETE` |
 | `EXP-059` | 2026-12-10 | 0.18 | GPU-hr | `CLM-096` | `phase1_pilot/results/exp059_zerogpu_70b_paper1a_summary.json` | `EXP059_ZEROGPU_PAPER1A_COMPLETE` |
 | `EXP-056` | 2026-12-10 | 0.14 | GPU-hr | `CLM-095` | `phase1_pilot/results/exp056_looped_counterfactual_summary.json` | `EXP056_LOOPED_COUNTERFACTUAL_COMPLETE` |
