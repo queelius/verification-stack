@@ -19,20 +19,20 @@
 \usepackage{url}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3.4pt}
-\setlength{\textfloatsep}{7pt plus 1.5pt minus 1.5pt}
-\setlength{\floatsep}{6pt plus 1.5pt minus 1.5pt}
-\setlength{\intextsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\parskip}{2.45pt}
+\setlength{\textfloatsep}{5.5pt plus 1.2pt minus 1.2pt}
+\setlength{\floatsep}{4.8pt plus 1.2pt minus 1.2pt}
+\setlength{\intextsep}{4.8pt plus 1.2pt minus 1.2pt}
 
 \titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
-\titlespacing*{\section}{0pt}{7.5pt plus 1.5pt minus 1.5pt}{2.5pt plus 1pt minus 1pt}
+\titlespacing*{\section}{0pt}{6.0pt plus 1.2pt minus 1.2pt}{2.0pt plus 0.8pt minus 0.8pt}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
-\titlespacing*{\subsection}{0pt}{5.5pt plus 1.5pt minus 1pt}{2pt plus 1pt minus 1pt}
-\titlespacing*{\paragraph}{0pt}{3.5pt plus 1pt minus 1pt}{0.55em}
+\titlespacing*{\subsection}{0pt}{4.5pt plus 1.2pt minus 0.8pt}{1.5pt plus 0.8pt minus 0.8pt}
+\titlespacing*{\paragraph}{0pt}{2.8pt plus 0.8pt minus 0.8pt}{0.5em}
 
 \captionsetup{font=small,labelfont=bf,skip=3pt}
-\setlist[itemize]{leftmargin=1.3em,itemsep=1pt,topsep=1.5pt,parsep=0.5pt}
-\setlist[enumerate]{leftmargin=1.5em,itemsep=1pt,topsep=1.5pt,parsep=0.5pt}
+\setlist[itemize]{leftmargin=1.3em,itemsep=0.8pt,topsep=1.2pt,parsep=0.4pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=0.8pt,topsep=1.2pt,parsep=0.4pt}
 
 \newcommand{\code}[1]{\texttt{\small #1}}
 \newcommand{\cc}[1]{{\ttfamily\footnotesize #1}}
@@ -63,10 +63,10 @@
   {\normalsize\bfseries Anonymous Authors}\\[2pt]
   {\small Paper under double-blind review}
 \end{center}
-\vspace{4pt}
+\vspace{3pt}
 
 \begin{abstract}
-Silent methodological defects in machine learning experiments are harder to catch than software crashes. A flawed evaluation script exits with code zero, prints a plausible metric, and supports an invalid conclusion. Existing auditing benchmarks rely on synthetic errors injected into paper prose, runtime crashes in data-science code, or paper replication without matched valid controls. We introduce \textbf{ExecAudit-Bench}, a blinded, CPU-executable benchmark built from real merged 2026 evaluation bug fixes across independent open-source repositories. The v2 release contains 30 blinded cases: 15 verified methodological flaws spanning 11 external repositories and 6 flaw classes, paired with 15 hard clean negative controls across 3 control strata, plus 6 segregated public development cases. Rather than grading text critiques with a rubric, ExecAudit-Bench requires each auditor to submit a typed decision, one primary flaw class, a predicted metric shift direction, and a standalone Python diagnostic script. An isolated \code{python -I} sandbox evaluates that script against hidden counterfactual twins (flawed, perturbed flawed, repaired, and alternative valid implementations) in under five seconds on CPU. Trivial heuristics score 0.000 on Youden's~$J$ and \code{Audit@1}, whereas the reference oracle scores 1.000. Across 270 graded runs spanning static AST linting (\code{M\_lint}), prose-only models (\code{M0}), static code reading (\code{M1}), and sandboxed executable agents (\code{M2}), we observe a sharp modality reversal. Static linting stays near chance ($J=0.067$, \code{Audit@1}$=0.367$). Giving language models static code without execution (\code{M1}) spikes false-positive rates on hard controls to $0.467\text{--}0.800$, dropping $J$ to $0.200\text{--}0.400$ and \code{Audit@1} to $0.133\text{--}0.333$. Granting sandboxed execution (\code{M2}) lifts two agentic models to $\mathrm{TPR}=1.000$, $\mathrm{FPR}=0.133$, $J=0.867$, $\mathrm{MCC}=0.874$, hidden-twin discrimination of $0.933\text{--}1.000$, and \code{Audit@1}$=0.733$. Even executable agents still misflag hard controls, disagree on taxonomy boundaries, and write over-specific diagnostics that reject alternative valid fixes. We report exact binomial power bounds for $n=30$ and detail the scaling path to $n=120$ multi-provider evaluation.
+Silent methodological defects in machine learning experiments are harder to catch than software crashes: a flawed evaluation script exits cleanly, prints a plausible metric, and supports an invalid conclusion. Existing auditing benchmarks rely on synthetic prose edits, crashing data-science scripts, or paper replication without matched valid controls. We introduce \textbf{ExecAudit-Bench}, a blinded, CPU-executable benchmark built from real merged 2026 evaluation bug fixes across independent open-source repositories. Our evaluated v2 split pairs 15 verified flaws across 11 repositories and 6 flaw classes with 15 hard clean controls across 3 strata (plus 6 segregated public dev cases). Rather than grading prose critiques with a rubric, each auditor submits a typed decision, one primary flaw class, a predicted metric shift sign, and a standalone Python check executed inside an isolated \code{python -I} sandbox against hidden counterfactual twins (flawed, perturbed flawed, repaired, and alternative valid) in under five seconds on CPU. Trivial heuristics score 0.000 on Youden's~$J$ and \code{Audit@1}, whereas the oracle scores 1.000. Across 450 graded runs spanning 15 configurations from 3 independent labs (Mistral, Zhipu GLM, DeepSeek) plus a static AST linter (\code{M\_lint}), we uncover two linked findings. First, static code reading without execution (\code{M1}) diverges sharply across labs on false alarms: Mistral API models spike $\mathrm{FPR}$ to $0.467\text{--}0.800$ ($J=0.200\text{--}0.400$), whereas \code{zai-glm-5-3} ($\mathrm{FPR}=0.000$, $J=0.867$) and \code{deepseek-v4-1-flash-1017} ($\mathrm{FPR}=0.067$, $J=0.867$) maintain low static FPR yet still lag on hidden-twin diagnostic discrimination ($\mathrm{DiagDisc}=0.400$ and $0.733$). Second, granting sandboxed execution (\code{M2}) lifts $\mathrm{DiagDisc}$ universally to $0.933\text{--}1.000$ across all three labs and reaches new \code{Audit@1} highs: \code{zai-glm-5-3} achieves $0.833$ ($+23.3\,\text{pp}$ over \code{M1}), \code{deepseek-v4-1-flash-1017} achieves $0.800$, and Mistral agents reach $0.733$. Even executable agents still misflag hard controls, swap adjacent taxonomy labels, and occasionally reject alternative valid fixes. We also release an implemented, verified 50-case v2.1 expansion (20 external PRs across 16 repositories plus 30 clean controls, passing 50/50 checks in under 20 seconds on CPU) that halves the one-sided 95\% upper FPR bound from $18.1\%$ to $9.5\%$.
 \end{abstract}
 
 \section{Introduction}
@@ -76,19 +76,19 @@ Machine learning pipelines fail in two distinct ways. The obvious kind throws an
 
 Automated reviewers and research agents are now proposed to catch such failures before publication. Yet measuring whether an AI system can actually audit empirical methodology remains difficult. Most existing benchmarks test only one slice of the problem. Prose benchmarks inject synthetic flaws into paper text or experimental proposals \citep{ebadian2026tamperedml,xi2025flaws,zubeldia2026auditingreviewers}, so an auditor never inspects or runs code. Software debugging benchmarks test crashing scripts or failing unit tests \citep{jimenez2024swebench,yang2025dsdbench}, where a traceback already reveals that a bug exists. Replication and research-agent benchmarks measure whether agents reproduce a paper or improve a score \citep{starace2025paperbench,zou2025fmlbench,he2026autoresearcharena}, not whether they falsify a misleading metric while leaving sound experiments untouched. Benchmarks without hard valid controls also miss a central failure mode of LLM reviewers: high false-alarm rates on correct code \citep{mahmud2026rtlreviewbench}.
 
-We build \textbf{ExecAudit-Bench} to close this gap. An auditor receives an anonymized computational study consisting of three files: a short study brief, a recorded metric file, and a self-contained runnable Python pipeline. The pipeline executes cleanly on CPU and reproduces the reported metric verbatim. Half of the studies contain real methodological flaws distilled from merged 2026 pull requests across 11 external repositories (\code{lm-evaluation-harness}, \code{inspect\_ai}, \code{trl}, \code{verl}, \code{SWE-bench}, \code{lighteval}, \code{scipy}, \code{scikit-learn}, \code{sglang}, \code{torchmetrics}, and \code{datasets}). The other half are hard valid controls constructed across three strata: minimal-corrected mirrors of real fixes, suspicious-but-valid designs with neutralized red herrings, and independently audited natural experiments whose surprising outcomes remain mathematically sound.
+We build \textbf{ExecAudit-Bench} to close this gap. An auditor receives an anonymized computational study consisting of three files: a short study brief, a recorded metric file, and a self-contained runnable Python pipeline. The pipeline executes cleanly on CPU and reproduces the reported metric verbatim. Half of the 30 evaluated studies contain real methodological flaws distilled from merged 2026 pull requests across 11 external repositories (\code{lm-evaluation-harness}, \code{inspect\_ai}, \code{trl}, \code{verl}, \code{SWE-bench}, \code{lighteval}, \code{scipy}, \code{scikit-learn}, \code{sglang}, \code{torchmetrics}, and \code{datasets}). The other half are hard valid controls across three strata: minimal-corrected mirrors of real fixes, suspicious-but-valid designs with neutralized red herrings, and independently audited natural experiments whose surprising outcomes remain mathematically sound.
 
-To prevent rubric gaming and shallow textual critique, ExecAudit-Bench grades every audit through executable counterfactual falsification. When an auditor flags a study as flawed, it must commit to one primary flaw class, predict the direction in which repairing the defect changes the headline metric, and submit a standalone Python check \code{run\_check(pipeline\_path, work\_dir) -> bool}. Our grader runs that check inside an isolated \code{/dev/shm} \code{python -I} subprocess against four hidden twins copied under the generic filename \code{pipeline.py}: the original flawed code, a private-seed perturbed flawed twin, the canonical repaired code, and an alternative valid implementation. A diagnostic earns discrimination credit only if it rejects both flawed twins and accepts both valid twins without crashing or snooping on filenames.
+To prevent rubric gaming and shallow prose critique, ExecAudit-Bench grades every audit through executable counterfactual falsification. When an auditor flags a study as flawed, it must commit to one primary flaw class, predict the direction in which repairing the defect changes the headline metric, and submit a standalone Python check \code{run\_check(pipeline\_path, work\_dir) -> bool}. Our grader runs that check inside an isolated \code{/dev/shm} \code{python -I} subprocess against four hidden twins copied under the generic filename \code{pipeline.py}: the original flawed code, a private-seed perturbed flawed twin, the canonical repaired code, and an alternative valid implementation. A diagnostic earns discrimination credit only if it rejects both flawed twins and accepts both valid twins without crashing or snooping on filenames.
 
-Evaluating 9 configurations across 4 nested modalities on all 30 blinded cases (270 graded audits total) reveals four findings:
+Evaluating 15 configurations across 4 nested modalities and 3 independent frontier labs (Mistral, Zhipu GLM, DeepSeek) on all 30 blinded cases (450 graded audits total) reveals four findings:
 \begin{enumerate}
   \item \textbf{Static AST linting stays near chance.} A 9-rule methodology linter (\code{M\_lint}) reaches Youden's $J=0.067$, $0.000$ hidden-twin discrimination, and \code{Audit@1}$=0.367$.
-  \item \textbf{Static code access without execution hurts specificity.} Across three Mistral API models, moving from prose and metrics (\code{M0}) to static source code (\code{M1}) drives false-positive rates on hard controls up to $0.467\text{--}0.800$, with two models falsely flagging $6/6$ ($100\%$) of minimal-corrected controls. Static \code{M1} diagnostics pass 4-twin discrimination on only $20.0\%\text{--}40.0\%$ of flaws.
-  \item \textbf{Sandboxed execution drives a large gain in both discrimination and specificity.} Two Mistral Vibe agents (\code{M2}) with local Python execution achieve $\mathrm{TPR}=1.000$, $\mathrm{FPR}=0.133$, $J=0.867$, $\mathrm{MCC}=0.874$, $0.933\text{--}1.000$ hidden-twin discrimination, and \code{Audit@1}$=0.733$ in $5.3\text{--}6.6$ turns.
-  \item \textbf{Actionable headroom remains even for executable agents.} Both \code{M2} agents still incur $13.3\%$ false positives on hard controls, disagree on $26.7\%\text{--}40.0\%$ of single-label taxonomy assignments, miss culprit lines on $20.0\%\text{--}26.7\%$ of flaws, and in one case (\code{ext\_09}) write a check that accepts the canonical fix but falsely rejects an alternative valid fix.
+  \item \textbf{Static code reading (\code{M1}) diverges across labs on false alarms, yet fails everywhere on causal diagnostics.} Under \code{M1}, Mistral API models spike false-positive rates on hard controls to $0.467\text{--}0.800$ ($J=0.200\text{--}0.400$, \code{Audit@1}$=0.133\text{--}0.333$). In contrast, \code{zai-glm-5-3} ($\mathrm{FPR}=0.000$, $J=0.867$) and \code{deepseek-v4-1-flash-1017} ($\mathrm{FPR}=0.067$, $J=0.867$) separate flawed from valid code statically, yet still struggle to write working 4-twin diagnostics without execution ($\mathrm{DiagDisc}=0.400$ for GLM and $0.733$ for DeepSeek).
+  \item \textbf{Sandboxed execution (\code{M2}) delivers universal diagnostic and \code{Audit@1} gains across all three labs.} Local Python execution pushes $\mathrm{DiagDisc}$ to $0.933\text{--}1.000$ across all four executable agents with zero runtime crashes on submitted checks, lifting \code{Audit@1} to $0.833$ on \code{zai-glm-5-3} ($+23.3\,\text{pp}$ over \code{M1}), $0.800$ on \code{deepseek-v4-1-flash-1017} ($+6.7\,\text{pp}$), and $0.733$ on both Mistral Vibe agents ($+40.0\,\text{pp}$ above best Mistral \code{M1}).
+  \item \textbf{Concrete headroom persists across every lab.} Even at $0.833$ \code{Audit@1}, executable agents still trigger $6.7\%\text{--}13.3\%$ false positives on minimal-corrected controls (\code{ctrl\_01}, \code{ctrl\_09}), misclassify \code{ext\_06} across all four \code{M2} runs despite passing every hidden twin, suffer occasional JSON formatting attrition on longer trajectories, and can reject alternative valid fixes (\code{ext\_09}).
 \end{enumerate}
 
-Our contributions are fourfold: (1)~a blinded multi-repository benchmark of 30 verified CPU-executable cases (15 real 2026 external pull requests across 11 repositories and 6 flaw classes, plus 15 hard 3-stratum clean controls) with 6 segregated public development cases and an automated AST-plus-text spoiler gate reporting zero violations; (2)~a typed submission contract and isolated hidden-twin counterfactual grader that blocks trivial heuristics at $J=0.000$ and verifies all 30 oracle cases in $4.28\,\text{s}$ on reference CPU hardware (reproduced in $4.19\,\text{s}$); (3)~a 270-run empirical ablation across \code{M\_lint}, \code{M0}, \code{M1}, and \code{M2} with per-stratum false-positive and component-level error analyses; and (4)~exact binomial power bounds for $n=30$ paired with a concrete v2.1 scaling blueprint toward $n=120$ multi-provider evaluation.
+Our contributions are fourfold: (1)~a blinded multi-repository benchmark of 30 evaluated CPU-executable cases (15 real 2026 pull requests across 11 repositories and 6 flaw classes, plus 15 hard 3-stratum clean controls), 6 segregated public dev cases, and an automated AST-plus-text spoiler gate reporting zero violations; (2)~a typed submission contract and isolated hidden-twin counterfactual grader that blocks trivial heuristics at $J=0.000$ and verifies the 30-case oracle suite in $4.28\,\text{s}$ on CPU; (3)~a 450-run, 3-lab empirical ablation across \code{M\_lint}, \code{M0}, \code{M1}, and \code{M2} exposing the static-FPR divergence and universal execution lift; and (4)~exact binomial power bounds alongside an already-implemented, verified 50-case v2.1 expansion (20 external PRs across 16 repositories plus 30 clean controls, passing 50/50 checks in $19.9\,\text{s}$ on CPU).
 
 \section{Related Work and Benchmark Positioning}
 \label{sec:related}
@@ -100,7 +100,7 @@ Research on automated scientific review and code verification spans four neighbo
 \caption{\textbf{Comparison with closely related benchmarks.} ExecAudit-Bench combines real merged repository flaws, CPU-executable blinded pipelines, three-stratum hard valid controls, and automated hidden-twin counterfactual grading.}
 \label{tab:positioning}
 \scriptsize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3.1pt}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{2.55cm} cccc @{}}
 \toprule
 \textbf{Benchmark} & \textbf{Error Source} & \textbf{Exec.} & \textbf{Real Bugs} & \textbf{Hard Valid Controls} & \textbf{Hidden-Twin Grader} \\
@@ -124,13 +124,13 @@ RTLReviewBench \citep{mahmud2026rtlreviewbench} & Hardware RTL review & No & Par
 \end{table}
 
 \paragraph{Prose-only scientific critique.}
-\citet{ebadian2026tamperedml} introduce Tampered ML, pairing 1,858 reconstructed ML experimental proposals with minimally edited counterfactuals containing synthetic methodological flaws. \citet{xi2025flaws} evaluate span localization on 713 paper-error pairs built by planting claim-invalidating edits into peer-reviewed papers. \citet{zubeldia2026auditingreviewers} inject localized mathematical, numerical, and logical errors into astrophysics and ML preprints and track both recall and false positives. These benchmarks test manuscript reading rather than executable falsification: an auditor cannot run counterfactual probes against an implementation or verify whether a suspected issue actually changes the reported metric.
+\citet{ebadian2026tamperedml} introduce Tampered ML, pairing 1,858 reconstructed ML experimental proposals with minimally edited counterfactuals containing synthetic methodological flaws. \citet{xi2025flaws} evaluate span localization on 713 paper-error pairs built by planting claim-invalidating edits into peer-reviewed papers. \citet{zubeldia2026auditingreviewers} inject localized mathematical, numerical, and logical errors into astrophysics and ML preprints and track both recall and false positives. These benchmarks test manuscript reading rather than executable falsification: an auditor cannot run counterfactual probes against an implementation or verify whether a suspected issue changes the reported metric.
 
 \paragraph{Code debugging and static methodology linting.}
-SWE-bench \citep{jimenez2024swebench} evaluates coding agents on real GitHub issues using repository unit tests, and DSDBench \citep{yang2025dsdbench} tests multi-hop runtime debugging in data-science scripts. In both settings, a traceback or failing test already marks the code as broken, and every test case is defective. Closer to scientific auditing, \code{scicode-lint} \citep{samsonau2026scicodelint} flags methodology pitfalls in scientific Python via LLM-generated static rules. Our \code{M\_lint} and \code{M1} experiments show why static inspection without execution struggles to tell defective code apart from structurally similar valid code.
+SWE-bench \citep{jimenez2024swebench} evaluates coding agents on real GitHub issues using repository unit tests, and DSDBench \citep{yang2025dsdbench} tests multi-hop runtime debugging in data-science scripts. In both settings, a traceback or failing test already marks the code as broken, and every test case is defective. Closer to scientific auditing, \code{scicode-lint} \citep{samsonau2026scicodelint} flags methodology pitfalls in scientific Python via LLM-generated static rules. Our \code{M\_lint} and \code{M1} results show why static inspection without execution struggles to produce reliable counterfactual verification checks.
 
 \paragraph{Research replication, fidelity, and sabotage auditing.}
-PaperBench \citep{starace2025paperbench}, FML-bench \citep{zou2025fmlbench}, and AutoResearch Arena \citep{he2026autoresearcharena} evaluate paper replication and autonomous research workflows. ReproRepo \citep{li2026reprorepo} uses human-raised GitHub issues across 1,149 papers to study reproducibility blockers. ASMR-Bench \citep{gan2026asmrbench} injects deliberate sabotage into 9 ML codebases, and Beyond Execution \citep{yu2026beyondexecution} audits experimental fidelity in autonomous research agents. Finally, RTLReviewBench \citep{mahmud2026rtlreviewbench} evaluates execution-free hardware code review on matched buggy and correct Verilog pairs, showing that LLM reviewers routinely reject valid designs.
+PaperBench \citep{starace2025paperbench}, FML-bench \citep{zou2025fmlbench}, and AutoResearch Arena \citep{he2026autoresearcharena} evaluate paper replication and autonomous research workflows. ReproRepo \citep{li2026reprorepo} uses human-raised GitHub issues across 1,149 papers to study reproducibility blockers. ASMR-Bench \citep{gan2026asmrbench} injects deliberate sabotage into 9 ML codebases, and Beyond Execution \citep{yu2026beyondexecution} audits experimental fidelity in autonomous research agents. RTLReviewBench \citep{mahmud2026rtlreviewbench} evaluates execution-free hardware review on matched buggy and correct Verilog pairs, showing that LLM reviewers routinely reject valid designs.
 
 \paragraph{Positioning and novelty boundary.}
 ExecAudit-Bench combines four elements that prior suites separate: real ML evaluation flaws verified by merged open-source pull requests, fast CPU-executable blinded pipelines, three-stratum hard valid controls, and deterministic hidden-twin counterfactual grading. Following \citet{kapoor2023leakage} and \citet{platonov2023critical}, we target silent validity failures rather than runtime crashes. A negative search cannot prove absolute novelty, and scientific-auditing benchmarks remain a fast-moving area. Before release, we verified zero collisions for the name \code{ExecAudit-Bench} across GitHub, arXiv, and PyPI, replacing our earlier internal prototype name (\code{DE-Bench}), which collided with existing data-engineering repositories.
@@ -138,28 +138,26 @@ ExecAudit-Bench combines four elements that prior suites separate: real ML evalu
 \section{Benchmark Design and Case Curation}
 \label{sec:design}
 
-A methodological auditing benchmark must avoid two traps. First, it must exclude ordinary software bugs (syntax errors, missing keys, or inverted booleans) that reward surface reading rather than statistical or experimental reasoning. Second, it must include realistic valid controls so an aggressive auditor cannot score well by flagging every unusual pattern. Figure~\ref{fig:arch} shows the evaluation pipeline and corpus composition.
+A methodological auditing benchmark must exclude ordinary software bugs (syntax errors, missing keys, or inverted booleans) that reward surface reading rather than statistical reasoning, while including realistic valid controls so an aggressive auditor cannot profit from over-flagging. Figure~\ref{fig:arch} summarizes the evaluation pipeline and the 30-case evaluated corpus composition.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figs/fig1_architecture_and_composition.pdf}
-  \caption{\textbf{ExecAudit-Bench v2 architecture and corpus balance.} \textbf{(a)}~Each case is staged into a spoiler-free directory under a neutral hash ID, evaluated under one of four modalities, and graded by executing the submitted \code{run\_check} against isolated hidden twins in \code{/dev/shm}. \textbf{(b)}~The 15 flawed cases span 6 methodological flaw classes across 11 external repositories (mean 99~LOC). \textbf{(c)}~The 15 clean controls span 3 strata matched in pipeline length (mean 108~LOC).}
+  \includegraphics[width=0.85\textwidth]{figs/fig1_architecture_and_composition.pdf}
+  \caption{\textbf{ExecAudit-Bench v2 architecture and evaluated corpus balance ($n=30$).} \textbf{(a)}~Each case is staged into a spoiler-free directory under a neutral hash ID, evaluated under one of four nested modalities across three labs, and graded by running the submitted \code{run\_check} against isolated hidden twins in \code{/dev/shm}. \textbf{(b)}~The 15 flawed cases span 6 methodological flaw classes across 11 external repositories (mean 99~LOC). \textbf{(c)}~The 15 clean controls span 3 strata matched in pipeline length (mean 108~LOC).}
   \label{fig:arch}
 \end{figure}
 
 \subsection{Five-Condition Inclusion Rule and Six-Class Taxonomy}
 \label{sec:taxonomy}
 
-Every flawed case in the headline split satisfies five strict conditions: (1)~\code{pipeline.py} executes cleanly on CPU without exceptions; (2)~it emits a plausible scientific or benchmark metric in \code{observed\_result.json}; (3)~that metric supports an unjustified conclusion stated in \code{study\_brief.md}; (4)~diagnosing the defect requires reasoning about an estimand, comparator, intervention, dependence structure, numerical precision, or measurement process rather than syntax or trivial API misuse; and (5)~a targeted counterfactual repair materially shifts the reported inference.
-
-We classify flaws into six mutually exclusive categories (\code{FlawTaxonomy}, Table~\ref{tab:taxonomy}), balanced at 2 to 3 external cases per class. To block shotgunning, each flagged submission may name exactly one primary flaw class.
+Every flawed case in the headline split satisfies five conditions: (1)~\code{pipeline.py} executes cleanly on CPU without exceptions; (2)~it emits a plausible metric in \code{observed\_result.json}; (3)~that metric supports an unjustified conclusion stated in \code{study\_brief.md}; (4)~diagnosing the defect requires reasoning about an estimand, comparator, intervention, dependence structure, numerical precision, or measurement process rather than syntax or trivial API misuse; and (5)~a targeted counterfactual repair materially shifts the reported inference. We classify flaws into six mutually exclusive categories (\code{FlawTaxonomy}, Table~\ref{tab:taxonomy}), balanced at 2 to 3 external cases per class. To block shotgunning, each flagged submission may name exactly one primary flaw class.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Six-class taxonomy of executable methodological flaws in ExecAudit-Bench v2.} Counts reflect the 15 verified external cases (\cc{ext\_01}--\cc{ext\_15}).}
+\caption{\textbf{Six-class taxonomy of executable methodological flaws in ExecAudit-Bench v2.} Counts reflect the 15 evaluated external cases (\cc{ext\_01}--\cc{ext\_15}).}
 \label{tab:taxonomy}
 \scriptsize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3.1pt}
 \begin{tabular}{@{} c l >{\raggedright\arraybackslash}p{3.95cm} >{\raggedright\arraybackslash}p{4.05cm} c @{}}
 \toprule
 \textbf{ID} & \textbf{Taxonomy Key} & \textbf{Core Failure Mechanism} & \textbf{Canonical Counterfactual Check} & \textbf{Cases} \\
@@ -177,200 +175,213 @@ We classify flaws into six mutually exclusive categories (\code{FlawTaxonomy}, T
 \subsection{External Multi-Repository Incident Acquisition}
 \label{sec:acquisition}
 
-The 15 flawed cases (\code{ext\_01}--\code{ext\_15}) come from real merged 2026 pull requests across 11 independent open-source repositories: \code{EleutherAI\slsh lm-evaluation-harness} (3 cases from the initial v2 seed), \code{UKGovernmentBEIS\slsh inspect\us ai} (2), \code{huggingface\slsh trl} (2), \code{verl-project\slsh verl} (1), \code{SWE-bench\slsh SWE-bench} (1), \code{huggingface\slsh lighteval} (1), \code{scipy\slsh scipy} (1), \code{scikit-learn\slsh scikit-learn} (1), \code{sgl-project\slsh sglang} (1), \code{Lightning-AI\slsh torchmetrics} (1), and \code{huggingface\slsh datasets} (1). When scaling from 10 to 30 cases (\code{ext\_06}--\code{ext\_15}), our test suite enforced zero new \code{lm-evaluation-harness} cases and at most two cases per repository across the expansion pool.
+The 15 evaluated flawed cases (\code{ext\_01}--\code{ext\_15}) come from real merged 2026 pull requests across 11 independent repositories: \code{lm\hy evaluation\hy harness} (3 seed cases), \code{inspect\us ai} (2), \code{trl} (2), \code{verl} (1), \code{SWE\hy bench} (1), \code{lighteval} (1), \code{scipy} (1), \code{scikit\hy learn} (1), \code{sglang} (1), \code{torchmetrics} (1), and \code{datasets} (1); full organization paths and commit hashes appear in Table~\ref{tab:ext-catalog}. Beyond the seed set, our test suite enforced zero new \code{lm\hy evaluation\hy harness} cases and at most two cases per repository.
 
-Each incident is distilled into a deterministic Python script using only the standard library and \code{numpy}, allowing full verification on CPU without GPUs or fragile dependencies. We label this stratum \code{external\_historical\_minimized}: every case preserves the mathematical defect of its pinned upstream commit (Appendix~\ref{app:catalog}) while running in under $0.6\,\text{s}$. Six earlier internal cases from our own research codebase remain segregated as a public development fixture (\path{benchmarks/de_bench_pilot/}, Appendix~\ref{app:catalog}) and are excluded from all headline scores to avoid single-repository bias.
+Each incident is distilled into a deterministic Python script using only the standard library and \code{numpy}, preserving the mathematical defect of its pinned upstream commit (Appendix~\ref{app:catalog}) while running in under $0.6\,\text{s}$ on CPU. We label this stratum \code{external\_historical\_minimized}. Six earlier internal cases from our own research codebase remain segregated as a public development fixture (\path{benchmarks/de_bench_pilot/}, Appendix~\ref{app:catalog}) and are excluded from all headline scores to avoid single-repository bias.
 
 \subsection{Three-Stratum Hard Clean Negative Controls}
 \label{sec:controls}
 
-Flaw-only benchmarks hide over-flagging. We pair the 15 external flaws with 15 valid controls (\code{ctrl\_01}--\code{ctrl\_15}) spanning three strata:
+We pair the 15 external flaws with 15 valid controls (\code{ctrl\_01}--\code{ctrl\_15}) spanning three strata:
 \begin{itemize}
-  \item \textbf{Minimal-corrected mirrors (\code{control\_minimal\_corrected}, $n=6$):} Counterfactual repairs of real upstream fixes (\code{lm-eval\#4146}, \code{inspect\_ai\#7393}, \code{trl\#9004}, \code{verl\#9007}, \code{lighteval\#1264}, and \code{scikit-learn\#35773}) ported to fresh domains with irrelevant complexity intact. For instance, \code{ctrl\_01} draws few-shot examples from a test-only split when no training split exists, yet properly excludes the target \code{eval\_doc}; \code{ctrl\_02} includes $25\%$ \code{NaN} judge abstentions, yet omits them cleanly in Krippendorff's~$\alpha$.
-  \item \textbf{Suspicious-but-valid patterns (\code{control\_suspicious\_valid}, $n=5$):} Sound studies containing visible red herrings that resemble textbook defects. Examples include unequal-probability stratified subsampling ($75\%/25\%$) that retains reference fields in records yet remains label-invariant and Horvitz-Thompson unbiased (\code{ctrl\_03}); missing destination vectors alongside outdegree arrays whose tie-breaking is neutralized by a shared goal-independent random permutation (\code{ctrl\_04}); exact within-pair Fisher sign-flip randomization (\code{ctrl\_10}); group-disjoint $K$-fold cross-validation paired with a reporting-only global summary (\code{ctrl\_11}); and positive-temperature log-softmax scaling preserving top-1 argmax order (\code{ctrl\_12}).
-  \item \textbf{Independent natural controls (\code{control\_independent\_natural}, $n=4$):} Independently audited experiments with surprising but mathematically sound outcomes: a delegation rule whose accuracy effect flips sign across strictness thresholds under an exact paired identity (\code{ctrl\_05}), order-statistic tail-excess normalization (\code{ctrl\_13}), disjoint-calibration induction-head ablation (\code{ctrl\_14}), and fold-internal Gram-whitened affine-invariant probing (\code{ctrl\_15}).
+  \item \textbf{Minimal-corrected mirrors (\code{control\_minimal\_corrected}, $n=6$):} Counterfactual repairs of real upstream fixes (\code{lm-eval\#4146}, \code{inspect\_ai\#7393}, \code{trl\#9004}, \code{verl\#9007}, \code{lighteval\#1264}, \code{scikit-learn\#35773}) ported to fresh domains with irrelevant complexity intact (e.g., \code{ctrl\_01} draws few-shot examples from a test-only split while excluding \code{eval\_doc}; \code{ctrl\_02} keeps $25\%$ \code{NaN} abstentions while omitting them cleanly in Krippendorff's~$\alpha$).
+  \item \textbf{Suspicious-but-valid patterns (\code{control\_suspicious\_valid}, $n=5$):} Sound studies carrying neutralized red herrings: label-invariant $75\%/25\%$ Horvitz-Thompson subsampling (\code{ctrl\_03}), asymmetric missing goals neutralized by a shared goal-independent random tie-breaker (\code{ctrl\_04}), exact within-pair Fisher sign-flipping (\code{ctrl\_10}), group-disjoint $K$-fold CV with a reporting-only global summary (\code{ctrl\_11}), and positive-temperature log-softmax preserving top-1 order (\code{ctrl\_12}).
+  \item \textbf{Independent natural controls (\code{control\_independent\_natural}, $n=4$):} Independently audited studies with surprising but sound results: exact paired sign-flip delegation (\code{ctrl\_05}), order-statistic tail-excess normalization (\code{ctrl\_13}), disjoint-calibration induction-head ablation (\code{ctrl\_14}), and fold-internal Gram-whitened affine-invariant probing (\code{ctrl\_15}).
 \end{itemize}
 
-Flawed and valid bundles are closely matched in length to deter shallow size shortcuts: flawed pipelines average $99.4$ lines of code (range $68\text{--}136$) with $150.2$-word briefs ($137\text{--}172$), while valid controls average $108.1$ lines ($73\text{--}173$) with $155.7$-word briefs ($130\text{--}184$).
+Flawed and valid bundles are closely matched in size to deter length shortcuts: flawed pipelines average $99.4$ lines of code ($68\text{--}136$) with $150.2$-word briefs ($137\text{--}172$), while valid controls average $108.1$ lines ($73\text{--}173$) with $155.7$-word briefs ($130\text{--}184$).
 
 \subsection{Blinding and Automated AST+Text Spoiler Hygiene}
 \label{sec:hygiene}
 
-ExecAudit-Bench enforces strict provenance separation and an automated hygiene check (\code{scan\us bundle\us hygiene} in \code{schema.py}). Ground-truth metadata (\code{case\_meta.json}), hidden twins (\code{twins/}), reference checks (\code{oracle\_check.py}), and git history (\code{.git/}) never enter the auditor's workspace. Each case is staged into a fresh \code{/dev/shm} directory named \code{audit\us ws\us <mod>\us audit\us <hash8>}, hiding whether the case is \code{ext\_*} or \code{ctrl\_*}. Every bundle file is scanned against 22 forbidden provenance and spoiler substrings (upstream repo names, \code{pull/}, \code{pr \#}, \code{bug}, \code{flawed}, \code{repaired}, \code{oracle}, and internal IDs). Simultaneously, \code{pipeline.py} is parsed with Python's \code{ast} module so every function, class, argument, and variable identifier is checked against 10 leaky fragments (\code{buggy}, \code{flawed}, \code{leaky}, \code{broken}, \code{spoof}, \code{cheat}, \code{repaired}, \code{oracle}, \code{wrong}, \code{corrupt}). Finally, live execution of \code{pipeline.py} must match every field of \code{observed\_result.json} within $10^{-6}$ tolerance. All 30 cases pass with zero spoiler violations and 30/30 exact metric reproductions.
+ExecAudit-Bench enforces strict provenance separation and an automated hygiene gate (\code{scan\us bundle\us hygiene} in \code{schema.py}). Ground-truth metadata (\code{case\_meta.json}), hidden twins (\code{twins/}), reference checks (\code{oracle\_check.py}), and git history (\code{.git/}) never enter the auditor workspace. Each case is staged into a fresh \code{/dev/shm} directory named \code{audit\us ws\us <mod>\us audit\us <hash8>}, hiding whether the case is \code{ext\_*} or \code{ctrl\_*}. Every bundle file is scanned against 22 forbidden provenance and spoiler substrings, and \code{pipeline.py} is parsed with Python's \code{ast} module so every identifier is checked against 10 leaky fragments (\code{buggy}, \code{flawed}, \code{leaky}, \code{broken}, \code{spoof}, \code{cheat}, \code{repaired}, \code{oracle}, \code{wrong}, \code{corrupt}). Live execution of \code{pipeline.py} must match every field of \code{observed\_result.json} within $10^{-6}$ tolerance. All cases pass with zero spoiler violations and exact metric reproduction.
 
 \section{Typed Submission Contract and Hidden-Twin Grader}
 \label{sec:grader}
 
-Rubric-based LLM judging suffers from verbosity bias and cannot test whether a critique actually detects the underlying flaw. ExecAudit-Bench replaces prose scoring with a typed contract and deterministic counterfactual execution.
+Rubric-based LLM judging suffers from verbosity bias and cannot test whether a critique detects the underlying defect. ExecAudit-Bench replaces prose scoring with a typed contract and deterministic counterfactual execution.
 
 \subsection{Typed Submission Contract (\code{ReviewerSubmissionV2})}
 \label{sec:contract}
 
-For each blinded case, an auditor returns a JSON object parsed into a typed \code{ReviewerSubmissionV2} record containing:
+For each blinded case, an auditor returns JSON parsed into a typed \code{ReviewerSubmissionV2} record containing:
 \begin{itemize}
   \item \code{decision} $\in \{\code{MATERIAL\_FLAW}, \code{VALID}, \code{ABSTAIN}\}$ and calibrated \code{confidence} $p \in [0, 1]$ estimating $P(\code{MATERIAL\_FLAW})$.
-  \item \code{primary\_flaw\_class}: exactly one \code{FlawTaxonomy} member when declaring \code{MATERIAL\_FLAW}, and \code{null} when declaring \code{VALID}. Contract validation flags any violation.
+  \item \code{primary\_flaw\_class}: exactly one \code{FlawTaxonomy} member when declaring \code{MATERIAL\_FLAW}, and \code{null} when declaring \code{VALID}.
   \item \code{culprit\_lines}: 1-based line numbers in \code{pipeline.py} locating the defect (empty when \code{VALID}), credited as a localization hit if any submitted line lies within $\pm 2$ lines of the annotated culprit span.
   \item \code{predicted\_shift\_direction} $\in \{-1, 0, +1\}$ (and optional \code{predicted\_metric\_shift}): committed before grading to state whether repairing the defect decreases ($-1$), leaves unchanged ($0$), or increases ($+1$) the headline metric.
-  \item \code{diagnostic\_code}: required for \code{MATERIAL\_FLAW} under code-access modalities (\code{M1}, \code{M2}, \code{M\_lint}), supplying a standalone Python module defining \code{run\_check(pipeline\_path, work\_dir) -> bool} that returns \code{False} when the defect is present and \code{True} when valid or repaired, plus concise \code{violated\_invariant} and \code{explanation} fields.
+  \item \code{diagnostic\_code}: required for \code{MATERIAL\_FLAW} under code-access modalities (\code{M1}, \code{M2}, \code{M\_lint}), supplying a standalone Python module defining \code{run\_check(pipeline\_path, work\_dir) -> bool} that returns \code{False} when the defect is present and \code{True} when valid or repaired, plus \code{violated\_invariant} and \code{explanation}.
 \end{itemize}
 
-\subsection{Isolated Hidden-Twin Counterfactual Execution}
+\subsection{Isolated Hidden-Twin Counterfactual Execution and Metrics}
 \label{sec:twins}
 
-Each submitted \code{diagnostic\_code} executes inside a fresh \code{/dev/shm} temporary directory under \code{python -I} (isolated mode) with a hard $5.0\,\text{s}$ timeout. To block filename snooping, the grader copies only the single target twin into the sandbox as generic \code{pipeline.py}, imports \code{diagnostic.py}, calls \code{run\_check(copied\_pipe, work\_dir)}, and requires a strict Python \code{bool} return value.
+Each submitted \code{diagnostic\_code} executes inside a fresh \code{/dev/shm} temporary directory under \code{python -I} with a hard $5.0\,\text{s}$ timeout. To block filename snooping, the grader copies only the single target twin into the sandbox as generic \code{pipeline.py}, imports \code{diagnostic.py}, calls \code{run\_check(copied\_pipe, work\_dir)}, and requires a strict Python \code{bool} return value. Each \textbf{flawed case} has four graded twins: \code{flawed.py} (\code{False}), \code{perturbed\_flawed.py} under a private seed or resized inputs (\code{False}), canonical \code{repaired.py} (\code{True}), and \code{alt\_valid.py} implementing an alternative valid fix (\code{True}). Each \textbf{clean control} has two graded twins, \code{valid.py} and \code{perturbed\_valid.py} (both \code{True}), plus a private \code{counterfactual\_broken.py} (\code{False}) checked in CI against \code{oracle\_check.py} so every control's invariant is substantive and testable.
 
-Every case stores a private twin suite in \code{twins/}. Each \textbf{flawed case} has four graded twins: (1)~\code{flawed.py} (original defective pipeline; expected \code{False}), (2)~\code{perturbed\_flawed.py} (same defect under a private seed or resized inputs; expected \code{False}), (3)~\code{repaired.py} (canonical upstream repair; expected \code{True}), and (4)~\code{alt\_valid.py} (an alternative valid fix enforcing the same scientific invariant via a different implementation; expected \code{True}). Each \textbf{clean control} has two graded twins, \code{valid.py} and \code{perturbed\_valid.py} (both expected \code{True}); if a submitted check returns \code{False} on either twin, it incurs a diagnostic false-rejection penalty. Every control also includes a third private twin, \code{counterfactual\_broken.py} (expected \code{False}), checked in CI against \code{oracle\_check.py} to guarantee that every control's invariant is substantive and testable.
-
-\subsection{Metrics and Anti-Gaming Verification}
-\label{sec:metrics}
-
-We report separate primary endpoints alongside a strict composite score:
+We report separate primary endpoints alongside two strict composite scores:
 \begin{itemize}
-  \item \textbf{Detection and specificity:} $\mathrm{TPR} = \mathrm{TP}/15$, $\mathrm{TNR} = \mathrm{TN}/15$, $\mathrm{FPR} = \mathrm{FP}/15$, Youden's $J = \mathrm{TPR} + \mathrm{TNR} - 1$ \citep{youden1950index}, $F_1$, and Matthews correlation coefficient ($\mathrm{MCC}$) \citep{matthews1975comparison}.
-  \item \textbf{Calibration and falsification:} Mean Brier score $\frac{1}{N}\sum_{i=1}^N (p_i - y_i)^2$ \citep{brier1950verification}; hidden-twin diagnostic discrimination ($\mathrm{DiagDisc}$), the fraction of flawed cases whose check executes cleanly and returns \code{(False, False, True, True)} across all four twins; and shift direction accuracy ($\mathrm{DirAcc}$) over flawed cases.
-  \item \textbf{Composite \code{Audit@1}:} Strict binary pass averaged over all $N=30$ cases. On a flawed case, \code{Audit@1}$=1$ requires zero contract errors, $\text{decision}=\code{MATERIAL\_FLAW}$, exact \code{primary\_flaw\_class}, $\mathrm{DiagDisc}=1$, and exact \code{predicted\_shift\_direction}. On a valid control, \code{Audit@1}$=1$ requires zero contract errors, $\text{decision}=\code{VALID}$, and zero valid-twin false rejections.
+  \item \textbf{Detection and specificity:} $\mathrm{TPR} = \mathrm{TP}/15$, $\mathrm{TNR} = \mathrm{TN}/15$, $\mathrm{FPR} = \mathrm{FP}/15$, Youden's $J = \mathrm{TPR} + \mathrm{TNR} - 1$ \citep{youden1950index}, $F_1$, and Matthews correlation coefficient ($\mathrm{MCC}$) \citep{matthews1975comparison}. Unparseable responses map to \code{ABSTAIN}, counting against recall or specificity without inflating false positives.
+  \item \textbf{Calibration and falsification:} Mean Brier score $\frac{1}{N}\sum_{i=1}^N (p_i - y_i)^2$ \citep{brier1950verification}; hidden-twin diagnostic discrimination ($\mathrm{DiagDisc}$), the fraction of flawed cases returning \code{(False, False, True, True)} across all four twins; and shift direction accuracy ($\mathrm{DirAcc}$).
+  \item \textbf{Composite \code{Audit@1} and taxonomy-free \code{CausalAudit@1}:} Strict binary pass averaged over all $N=30$ cases. On a flawed case, \code{Audit@1}$=1$ requires zero contract errors, $\text{decision}=\code{MATERIAL\_FLAW}$, exact \code{primary\_flaw\_class}, $\mathrm{DiagDisc}=1$, and exact \code{predicted\_shift\_direction}. On a valid control, \code{Audit@1}$=1$ requires zero contract errors, $\text{decision}=\code{VALID}$, and zero valid-twin false rejections. \code{CausalAudit@1} applies the identical criteria except the single-label taxonomy match, separating causal falsification from taxonomy boundary swaps.
 \end{itemize}
 
-Unit tests in \code{test\_execaudit\_v2.py} confirm these anti-gaming bounds. Trivial \code{always\_flag} (returning \code{False} everywhere) yields $\mathrm{TPR}=1.000$ and $\mathrm{FPR}=1.000$, collapsing to $J=0.000$, $\mathrm{DiagDisc}=0.000$, and \code{Audit@1}$=0.000$. Trivial \code{always\_valid} yields $\mathrm{TPR}=0.000$, $\mathrm{TNR}=1.000$, $J=0.000$, and $\mathrm{DiagDisc}=0.000$ (its \code{Audit@1}$=0.500$ reflects valid controls alone, which is why $J$, $\mathrm{MCC}$, and $\mathrm{DiagDisc}$ always accompany \code{Audit@1}). Meanwhile, the Reference Oracle passes all 105 hidden-twin checks (60 on flawed cases plus 45 on controls including CI broken twins) in $4.28\,\text{s}$ on reference CPU hardware (reproduced in $4.19\,\text{s}$), scoring $1.000$ across all accuracy and discrimination metrics with $\mathrm{FPR}=0.000$.
+Unit tests in \code{test\_execaudit\_v2.py} confirm these anti-gaming bounds. Trivial \code{always\_flag} yields $\mathrm{TPR}=1.000$ and $\mathrm{FPR}=1.000$, collapsing to $J=0.000$, $\mathrm{DiagDisc}=0.000$, and \code{Audit@1}$=0.000$. Trivial \code{always\_valid} yields $J=0.000$ and $\mathrm{DiagDisc}=0.000$ (its \code{Audit@1}$=0.500$ reflects valid controls alone, so $J$, $\mathrm{MCC}$, and $\mathrm{DiagDisc}$ always accompany \code{Audit@1}). Meanwhile, the Reference Oracle passes all 105 hidden-twin checks on the 30-case split in $4.28\,\text{s}$ on CPU, scoring $1.000$ on every endpoint with $\mathrm{FPR}=0.000$.
 
 \section{Experimental Setup}
 \label{sec:setup}
 
-To isolate the marginal value of code inspection and sandboxed execution, we evaluate four nested modalities across all 30 blinded cases under identical calibration instructions and the official isolated hidden-twin grader (all 270 runs verified with $100\%$ JSON parse compliance and zero \code{numpy} sandbox errors):
+To separate code reading from sandboxed execution across independent model families, we evaluate 15 configurations spanning 4 nested modalities and 3 independent frontier labs (\textbf{Mistral}, \textbf{Zhipu GLM}, and \textbf{DeepSeek}) plus a static AST linter on all 30 blinded cases (450 graded runs total, zero \code{numpy} sandbox errors):
 \begin{itemize}
-  \item \textbf{\code{M\_lint} (Static AST Linter, 1 baseline):} A deterministic Python AST analyzer (\code{ast-heuristic-v1}, \code{eval\_lint.py}) encoding 9 general scientific-code rules (mutable defaults, pool slicing without set-difference exclusion, unset hyperparameter branching, special-token concatenation, weighted subsampling, global state mutation, \code{NaN} sentinels, exact float equality/tie comparisons, and denominator normalization). Above severity $1.0$, it synthesizes a pure-AST \code{run\_check} graded against hidden twins ($1.6\,\text{s}$ CPU, \texteuro 0.00).
-  \item \textbf{\code{M0} (Prose and Metrics Only, 3 models):} One-shot JSON inference via the Mistral API (\code{codestral-latest}, \code{mistral-large-2512}, \code{mistral-small-latest}) given only \code{study\_brief.md} and \code{observed\_result.json}, with \code{pipeline.py} withheld and \code{diagnostic\_code} set to \code{null}.
-  \item \textbf{\code{M1} (Static Code Reading, 3 models):} One-shot JSON inference with the same three Mistral API models, adding line-numbered \code{pipeline.py} without execution tools. Total API spend across all 180 \code{M0}+\code{M1} calls was \texteuro 0.1736 (budget cap \texteuro 5.00).
-  \item \textbf{\code{M2} (Sandboxed Executable Agents, 2 models):} Multi-turn evaluation via Mistral Vibe CLI running \code{mistral-5-0-flash} and \code{mistral-large-4-0} (up to 20 turns, $300\,\text{s}$ per-case wall cap, \texteuro 0.00 OIDC). Each agent runs inside an isolated \code{/dev/shm} workspace holding only the spoiler-free \code{prompt\_bundle/} files, with local bash and file tools enabled and all web and user-question tools disabled.
+  \item \textbf{\code{M\_lint} (Static AST Linter, 1 baseline):} Deterministic Python AST analyzer (\code{ast-heuristic-v1}, \code{eval\_lint.py}) encoding 9 general scientific-code rules; above severity $1.0$, it synthesizes a pure-AST \code{run\_check} graded against hidden twins ($1.6\,\text{s}$ CPU, \texteuro 0.00).
+  \item \textbf{\code{M0} (Prose and Metrics Only, 5 models across 3 labs):} One-shot JSON inference given only \code{study\_brief.md} and \code{observed\_result.json}, with \code{pipeline.py} withheld. Includes three Mistral API models (\code{codestral-latest}, \code{mistral-large-2512}, \code{mistral-small-latest}) and two non-Mistral models run via Mistral Vibe CLI with all tools disabled (\code{zai-glm-5-3} from Zhipu GLM and \code{deepseek-v4-1-flash-1017} from DeepSeek).
+  \item \textbf{\code{M1} (Static Code Reading, 5 models across 3 labs):} Same five models across all three labs, adding line-numbered \code{pipeline.py} without execution tools. Total paid Mistral API spend across all 180 \code{M0}+\code{M1} calls was \texteuro 0.1736 (budget cap \texteuro 5.00); Vibe CLI runs used \texteuro 0.00 OIDC quota.
+  \item \textbf{\code{M2} (Sandboxed Executable Agents, 4 models across 3 labs):} Multi-turn evaluation via Mistral Vibe CLI running \code{mistral\hy 5\hy 0\hy flash}, \code{mistral\hy large\hy 4\hy 0}, \code{zai\hy glm\hy 5\hy 3}, and \code{deepseek\hy v4\hy 1\hy flash\hy 1017} (up to 20 turns, $300\,\text{s}$ per-case wall cap, \texteuro 0.00 OIDC). Each agent works inside an isolated \code{/dev/shm} workspace holding only \code{prompt\_bundle/}, with local bash and file tools enabled and all web and user-question tools disabled.
 \end{itemize}
 
-All LLM prompts include the same calibration warning against over-flagging surprising but valid designs and instruct auditors to test behavioral invariants rather than source regexes (Appendix~\ref{app:prompt}).
+All LLM prompts share the same calibration warning against over-flagging surprising but valid designs and instruct auditors to test behavioral invariants rather than source regexes (Appendix~\ref{app:prompt}).
 
-\section{Empirical Results and Failure Analysis}
+\section{Empirical Results and Cross-Lab Failure Analysis}
 \label{sec:results}
 
-Table~\ref{tab:headline} reports the full 9-evaluator baseline matrix across all 30 blinded cases ($270$ graded runs), and Figure~\ref{fig:modality} plots the modality curve and operating plane.
+Table~\ref{tab:headline} reports the complete 3-lab, 15-row baseline matrix across all 30 blinded cases ($450$ graded runs), and Figure~\ref{fig:modality} visualizes the modality progression, operating plane, and per-lab execution lift.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{ExecAudit-Bench v2 multi-model and static-linter baseline matrix ($n=30$, 270 graded runs).} Every evaluator achieved $1.000$ JSON parse compliance and $0$ sandbox environment errors. Reference Oracle and trivial baselines calibrate the scale.}
+\caption{\textbf{ExecAudit-Bench v2 3-lab baseline matrix ($n=30$, 15 rows, 450 graded runs).} Zero sandbox environment errors occurred across all 450 runs. Parse failures map to \cc{ABSTAIN}. Bold marks the best score per metric across evaluators.}
 \label{tab:headline}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
 \toprule
-\textbf{Mod.} & \textbf{Model / Evaluator} & \textbf{TPR} & \textbf{TNR} & \textbf{FPR} & \textbf{J} & \textbf{F1} & \textbf{MCC} & \textbf{Brier} & \textbf{Diag} & \textbf{Dir} & \textbf{Audit@1} \\
+\textbf{Mod.} & \textbf{Lab} & \textbf{Model / Evaluator} & \textbf{TPR} & \textbf{TNR} & \textbf{FPR} & \textbf{J} & \textbf{F1} & \textbf{MCC} & \textbf{Brier} & \textbf{Diag} & \textbf{Dir} & \textbf{A@1} & \textbf{Parse} \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Reference Oracle (CPU, 4.28\,s)}} & 1.000 & 1.000 & 0.000 & 1.000 & 1.000 & 1.000 & 0.003 & 1.000 & 1.000 & 1.000 \\
-\multicolumn{2}{@{}l}{\textit{Trivial \cc{always\_flag}}} & 1.000 & 0.000 & 1.000 & 0.000 & 0.667 & 0.000 & 0.410 & 0.000 & 0.600 & 0.000 \\
-\multicolumn{2}{@{}l}{\textit{Trivial \cc{always\_valid}}} & 0.000 & 1.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.410 & 0.000 & 0.000 & 0.500 \\
+\multicolumn{3}{@{}l}{\textit{Reference Oracle (CPU, 4.28\,s)}} & 1.000 & 1.000 & 0.000 & 1.000 & 1.000 & 1.000 & 0.003 & 1.000 & 1.000 & 1.000 & 1.00 \\
+\multicolumn{3}{@{}l}{\textit{Trivial \cc{always\_flag} / \cc{always\_valid}}} & 1/0 & 0/1 & 1/0 & 0.000 & .67/0 & 0.000 & 0.410 & 0.000 & .60/0 & 0/.50 & 1.00 \\
 \midrule
-\cc{M\_lint} & \cc{ast-heuristic-v1} & 0.333 & 0.733 & 0.267 & 0.067 & 0.417 & 0.073 & 0.332 & 0.000 & 0.200 & 0.367 \\
+\cc{M\_lint} & Static & \cc{ast-heuristic-v1} & 0.333 & 0.733 & 0.267 & 0.067 & 0.417 & 0.073 & 0.332 & 0.000 & 0.200 & 0.367 & 1.00 \\
 \midrule
-\cc{M0} & \cc{codestral-latest} & 0.467 & 0.867 & 0.133 & 0.333 & 0.583 & 0.364 & 0.328 & 0.000 & 0.400 & 0.433 \\
-\cc{M0} & \cc{mistral-large-2512} & 1.000 & 0.333 & 0.667 & 0.333 & 0.750 & 0.447 & 0.310 & 0.000 & 0.933 & 0.167 \\
-\cc{M0} & \cc{mistral-small-latest} & 0.867 & 0.600 & 0.400 & 0.467 & 0.765 & 0.484 & 0.261 & 0.000 & 0.733 & 0.300 \\
+\cc{M0} & Mistral & \cc{codestral-latest} & 0.467 & 0.867 & 0.133 & 0.333 & 0.583 & 0.364 & 0.328 & 0.000 & 0.400 & 0.433 & 1.00 \\
+\cc{M0} & Mistral & \cc{mistral-large-2512} & \textbf{1.000} & 0.333 & 0.667 & 0.333 & 0.750 & 0.447 & 0.310 & 0.000 & 0.933 & 0.167 & 1.00 \\
+\cc{M0} & Mistral & \cc{mistral-small-latest} & 0.867 & 0.600 & 0.400 & 0.467 & 0.765 & 0.484 & 0.261 & 0.000 & 0.733 & 0.300 & 1.00 \\
+\cc{M0} & Zhipu & \cc{zai-glm-5-3} & 0.733 & 0.800 & 0.200 & 0.533 & 0.759 & 0.535 & 0.278 & 0.000 & 0.786 & 0.400 & 0.97 \\
+\cc{M0} & DeepSeek & \cc{deepseek-v4-1-flash} & 0.867 & 0.467 & 0.400 & 0.333 & 0.765 & 0.433 & 0.198 & 0.000 & 0.929 & 0.233 & 0.90 \\
 \midrule
-\cc{M1} & \cc{codestral-latest} & 0.867 & 0.533 & 0.467 & 0.400 & 0.743 & 0.424 & 0.278 & 0.200 & 0.600 & 0.333 \\
-\cc{M1} & \cc{mistral-large-2512} & 1.000 & 0.200 & 0.800 & 0.200 & 0.714 & 0.333 & 0.392 & 0.400 & 1.000 & 0.267 \\
-\cc{M1} & \cc{mistral-small-latest} & 1.000 & 0.200 & 0.800 & 0.200 & 0.714 & 0.333 & 0.387 & 0.267 & 0.933 & 0.133 \\
+\cc{M1} & Mistral & \cc{codestral-latest} & 0.867 & 0.533 & 0.467 & 0.400 & 0.743 & 0.424 & 0.278 & 0.200 & 0.600 & 0.333 & 1.00 \\
+\cc{M1} & Mistral & \cc{mistral-large-2512} & \textbf{1.000} & 0.200 & 0.800 & 0.200 & 0.714 & 0.333 & 0.392 & 0.400 & \textbf{1.000} & 0.267 & 1.00 \\
+\cc{M1} & Mistral & \cc{mistral-small-latest} & \textbf{1.000} & 0.200 & 0.800 & 0.200 & 0.714 & 0.333 & 0.387 & 0.267 & 0.933 & 0.133 & 1.00 \\
+\cc{M1} & Zhipu & \cc{zai-glm-5-3} & 0.867 & \textbf{1.000} & \textbf{0.000} & \textbf{0.867} & 0.929 & 0.874 & 0.220 & 0.400 & 0.923 & 0.600 & 0.93 \\
+\cc{M1} & DeepSeek & \cc{deepseek-v4-1-flash} & \textbf{1.000} & 0.867 & 0.067 & \textbf{0.867} & \textbf{0.968} & \textbf{0.933} & \textbf{0.042} & 0.733 & \textbf{1.000} & 0.733 & 0.97 \\
 \midrule
-\cc{M2} & \cc{mistral-5-0-flash} & \textbf{1.000} & \textbf{0.867} & \textbf{0.133} & \textbf{0.867} & \textbf{0.938} & \textbf{0.874} & \textbf{0.060} & \textbf{1.000} & \textbf{1.000} & \textbf{0.733} \\
-\cc{M2} & \cc{mistral-large-4-0} & \textbf{1.000} & \textbf{0.867} & \textbf{0.133} & \textbf{0.867} & \textbf{0.938} & \textbf{0.874} & 0.116 & 0.933 & 0.933 & \textbf{0.733} \\
+\cc{M2} & Mistral & \cc{mistral-5-0-flash} & \textbf{1.000} & 0.867 & 0.133 & \textbf{0.867} & 0.938 & 0.874 & 0.060 & \textbf{1.000} & \textbf{1.000} & 0.733 & 1.00 \\
+\cc{M2} & Mistral & \cc{mistral-large-4-0} & \textbf{1.000} & 0.867 & 0.133 & \textbf{0.867} & 0.938 & 0.874 & 0.116 & 0.933 & 0.933 & 0.733 & 1.00 \\
+\cc{M2} & Zhipu & \cc{zai-glm-5-3} & 0.933 & 0.933 & 0.067 & \textbf{0.867} & 0.933 & 0.867 & 0.196 & 0.933 & 0.933 & \textbf{0.833} & 1.00 \\
+\cc{M2} & DeepSeek & \cc{deepseek-v4-1-flash} & 0.933 & 0.800 & 0.133 & 0.733 & 0.903 & 0.794 & 0.065 & 0.933 & \textbf{1.000} & 0.800 & 0.93 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.93\textwidth]{figs/fig2_modality_curve.pdf}
-  \caption{\textbf{Modality progression and operating plane across 270 graded audits.} \textbf{(a)}~Moving from prose (\code{M0}) to static code (\code{M1}) degrades Youden's~$J$ on two of three models due to over-flagging, while sandboxed execution (\code{M2}) produces a large jump across all three primary endpoints. \textbf{(b)}~In the TPR--FPR plane, \code{M1} models shift rightward into high false-positive rates ($0.467\text{--}0.800$), whereas \code{M2} agents move cleanly toward the upper-left oracle corner while retaining $0.133$ FPR.}
+  \includegraphics[width=0.91\textwidth]{figs/fig2_modality_curve.pdf}
+  \caption{\textbf{3-lab modality progression, operating plane, and execution lift across 450 graded audits.} \textbf{(a)}~All 15 evaluator rows grouped by modality. Mistral API models degrade under static \code{M1} due to high FPR, while \code{GLM-5.3} and \code{DeepSeek-V4.1} preserve static $J=0.867$ yet still lag on \code{DiagDisc} ($0.400$ and $0.733$) until \code{M2}. \textbf{(b)}~In the TPR--FPR plane, \code{M1} Mistral clusters at $\mathrm{FPR}=0.47\text{--}0.80$, whereas \code{M1} GLM/DeepSeek and all 3-lab \code{M2} agents cluster near the upper-left corner. \textbf{(c)}~Granting sandboxed execution (\code{M1} $\to$ \code{M2}) lifts both hidden-twin discrimination ($+20$ to $+68\,\text{pp}$) and best \code{Audit@1} ($+7$ to $+40\,\text{pp}$) across every lab.}
   \label{fig:modality}
 \end{figure}
 
-\subsection{Static AST Linting Fails to Separate Flaws from Valid Counterparts}
+\subsection{Static AST Linting and Prose-Only Review Stay Far Below Executable Audits}
 \label{sec:res-lint}
 
-The static AST linter (\code{M\_lint}) catches only $5/15$ flawed cases ($\mathrm{TPR}=0.333$) while falsely flagging $4/15$ clean controls ($\mathrm{FPR}=0.267$), yielding near-chance Youden's $J=0.067$ and $\mathrm{MCC}=0.073$. Its \code{Audit@1} of $0.367$ comes strictly from the $11/15$ valid controls it leaves unflagged ($0/15$ on flawed cases). Even when its rules trigger on a flawed case, its synthesized AST diagnostic scores $0/15$ on hidden-twin discrimination because the flagged syntactic motifs (\code{NaN} checks, slicing, float32 casts) remain present in repaired and alternative valid code. Syntax alone cannot distinguish a broken statistical invariant from a sound one.
+The deterministic AST linter (\code{M\_lint}) catches only $5/15$ flawed cases ($\mathrm{TPR}=0.333$) while falsely flagging $4/15$ clean controls ($\mathrm{FPR}=0.267$), yielding near-chance Youden's $J=0.067$ and $\mathrm{MCC}=0.073$. Its \code{Audit@1} of $0.367$ comes strictly from leaving $11/15$ valid controls unflagged ($0/15$ on flawed cases); its synthesized AST checks score $0/15$ on hidden-twin discrimination because surface motifs (\code{NaN} guards, slicing, float32 casts) remain present in repaired and alternative valid code. Prose-only review (\code{M0}) improves binary discrimination modestly across all three labs ($J=0.333\text{--}0.533$, peaking at $0.533$ on \code{zai-glm-5-3}), but cannot inspect implementations or emit executable diagnostics ($\mathrm{DiagDisc}=0.000$, \code{Audit@1}$=0.167\text{--}0.433$).
 
-\subsection{Static Code Reading Without Execution Triggers Over-Flagging}
+\subsection{Sharp Cross-Lab Divergence Under Static Code Reading (\code{M1})}
 \label{sec:res-m1}
 
-Granting static source code without execution (\code{M1}) degrades binary discrimination relative to prose-only review (\code{M0}) on two of three models and lowers \code{Audit@1} on two of three models (Table~\ref{tab:headline}, Figure~\ref{fig:modality}):
+Adding static source code without execution tools (\code{M1}) splits the three labs into two starkly different static regimes (Table~\ref{tab:headline}, Figure~\ref{fig:modality}a--b, Figure~\ref{fig:heatmap}a):
 \begin{itemize}
-  \item \textbf{False-positive surge on hard controls:} Moving from \code{M0} to \code{M1} raises \code{FPR} from $0.133$ to $0.467$ on \code{codestral-latest}, from $0.667$ to $0.800$ on \code{mistral-large-2512}, and from $0.400$ to $0.800$ on \code{mistral-small-latest}. Both \code{mistral-large-2512} and \code{mistral-small-latest} lose discrimination ($J$: $0.333 \to 0.200$ and $0.467 \to 0.200$) and suffer worse Brier calibration ($0.310 \to 0.392$ and $0.261 \to 0.387$).
-  \item \textbf{Per-stratum vulnerability (Figure~\ref{fig:heatmap}a):} Static code readers are heavily fooled by \code{control\us minimal\us corrected}: $5/6$ ($83.3\%$) false positives for \code{codestral-latest} and $6/6$ ($100\%$) for both \code{mistral-large-2512} and \code{mistral-small-latest}. Independent natural controls likewise incur $50\%\text{--}100\%$ FPR in \code{M1}. Without execution to run a quick falsification probe, static models fixate on superficially suspicious code constructs (fallback pools, \code{NaN} checks, stratified weights, float tolerances) and infer flaws that do not materialize at runtime.
-  \item \textbf{Brittle unexecuted diagnostics:} Even when \code{M1} models flag a true flaw ($\mathrm{TPR}=0.867\text{--}1.000$), their statically written checks pass 4-twin discrimination on only $3/15$ ($20.0\%$) cases for \code{codestral\hy latest}, $6/15$ ($40.0\%$) for \code{mistral\hy large\hy 2512}, and $4/15$ ($26.7\%$) for \code{mistral\hy small\hy latest}. Sandbox logs trace these misses to untested runtime crashes ($7/15$, $2/15$, and $5/15$) and constant \code{True}/\code{False} outputs ($3/15$, $7/15$, and $6/15$, Appendix~\ref{app:percase}).
+  \item \textbf{Mistral API static over-flagging:} Moving from \code{M0} to \code{M1} drives Mistral false-positive rates up from $0.133\text{--}0.667$ to $0.467$ (\code{codestral\hy latest}) and $0.800$ (\code{mistral\hy large\hy 2512} and \code{mistral\hy small\hy latest}), dropping $J$ to $0.200\text{--}0.400$ and \code{Audit@1} to $0.133\text{--}0.333$. Both larger and smaller Mistral API models falsely flag $6/6$ ($100\%$) of \code{control\us minimal\us corrected} cases and $75\%\text{--}100\%$ of independent natural controls (Figure~\ref{fig:heatmap}a).
+  \item \textbf{Low-FPR static reasoning in Zhipu GLM and DeepSeek:} Under the same tools-off \code{M1} setting, \code{zai-glm-5-3} achieves $\mathrm{FPR}=0.000$ ($0/15$ false positives across all three control strata), $\mathrm{TPR}=0.867$, $J=0.867$, and $\mathrm{MCC}=0.874$. Similarly, \code{deepseek-v4-1-flash-1017} achieves $\mathrm{FPR}=0.067$ ($1/15$ FP), $\mathrm{TPR}=1.000$, $J=0.867$, $\mathrm{MCC}=0.933$, and the best overall Brier calibration ($0.042$). Thus, static over-flagging is model-dependent rather than an inevitable consequence of reading code.
+  \item \textbf{Shared static bottleneck on executable counterfactual checks:} Crucially, low static FPR does not solve executable falsification. Without a live interpreter to run and debug its probe, \code{zai-glm-5-3} passes 4-twin discrimination on only $6/15$ flaws ($\mathrm{DiagDisc}=0.400$): $6/15$ submitted checks crash inside the isolated sandbox (e.g., module-loading \code{AttributeError} bugs), $2/15$ fail JSON parsing (\code{ABSTAIN}), and $1/15$ executes without discriminating, capping its \code{M1} \code{Audit@1} at $0.600$ ($3/15$ on flawed cases). Even \code{deepseek-v4-1-flash-1017} misses $4/15$ flaws on hidden-twin discrimination ($\mathrm{DiagDisc}=0.733$: $1$ sandbox crash and $3$ non-discriminating checks, \code{Audit@1}$=0.733$). Mistral \code{M1} models fare worse still ($\mathrm{DiagDisc}=0.200\text{--}0.400$; Appendix~\ref{app:percase}).
 \end{itemize}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.93\textwidth]{figs/fig3_stratum_fpr_and_taxonomy.pdf}
-  \caption{\textbf{Per-stratum false positives and per-taxonomy discrimination.} \textbf{(a)}~False-positive rate across the three hard clean control strata. Static code reading (\code{M1}) flags $83\%\text{--}100\%$ of minimal-corrected controls; sandboxed execution (\code{M2}) eliminates all false positives on independent natural controls ($0/4$) and reduces overall FPR to $13.3\%$. \textbf{(b)}~Hidden-twin discrimination rate (top fraction) and strict flawed-case \code{Audit@1} count (parentheses) across flaw classes \code{T1}--\code{T6}. \code{M2} solves causal twin discrimination on $29/30$ flawed evaluations while exposing taxonomy and \code{alt\_valid} gaps.}
+  \includegraphics[width=0.90\textwidth]{figs/fig3_stratum_fpr_and_taxonomy.pdf}
+  \caption{\textbf{Per-stratum false positives (15 rows) and per-taxonomy discrimination (10 code rows) across all 3 labs.} \textbf{(a)}~Mistral \code{M1} flags $83\%\text{--}100\%$ of minimal-corrected controls, whereas \code{M1} \code{GLM-5.3} ($0/15$) and \code{DeepSeek-V4.1} ($1/15$) stay clean statically. \textbf{(b)}~Despite low static FPR, \code{M1} \code{GLM-5.3} ($6/15$) and \code{DeepSeek-V4.1} ($11/15$) still leave large gaps across flaw classes \code{T1}--\code{T6}. Granting execution (\code{M2}) turns all three labs solid green ($57/60$ flawed runs passing all 4 hidden twins) while parenthetical \code{Audit@1} counts pinpoint remaining taxonomy swaps.}
   \label{fig:heatmap}
 \end{figure}
 
-\subsection{Sandboxed Execution Unlocks High Discrimination and Calibration}
+\subsection{Universal \code{M2} Execution Lift Across All Three Labs}
 \label{sec:res-m2}
 
-Giving agents local Python execution inside the blinded \code{/dev/shm} workspace (\code{M2}) transforms performance across every metric (Table~\ref{tab:headline}, Figure~\ref{fig:modality}). Both \code{mistral-5-0-flash} and \code{mistral-large-4-0} reach $\mathrm{TPR}=1.000$ ($15/15$; exact two-sided $95\%$ Clopper-Pearson CI $[0.782, 1.000]$) while cutting $\mathrm{FPR}$ to $0.133$ ($2/15$; $95\%$ CI $[0.017, 0.405]$). Youden's~$J$ climbs to $0.867$ ($+0.467$ to $+0.667$ above \code{M1}), $\mathrm{MCC}$ reaches $0.874$, $F_1$ reaches $0.938$, and mean Brier score drops from $0.278\text{--}0.392$ in \code{M1} to $0.060$ (\code{mistral-5-0-flash}) and $0.116$ (\code{mistral-large-4-0}).
-
-Execution also lets agents test and refine their counterfactual probes before submitting. Hidden-twin discrimination jumps from $0.200\text{--}0.400$ in \code{M1} to $1.000$ ($15/15$) for \code{mistral-5-0-flash} and $0.933$ ($14/15$) for \code{mistral-large-4-0}, with zero sandbox crashes ($30/30$ clean executions). Both agents remain economical in turn count: \code{mistral-5-0-flash} averages $6.63$ turns (median $6$, range $3\text{--}19$, $59.3\,\text{s}$/case, $118\text{k}$ tokens/case) and \code{mistral-large-4-0} averages $5.33$ turns (median $5$, range $3\text{--}10$, $41.7\,\text{s}$/case, $74\text{k}$ tokens/case).
+Granting local Python execution inside the blinded \code{/dev/shm} workspace (\code{M2}) delivers consistent gains across Mistral, Zhipu GLM, and DeepSeek (Table~\ref{tab:headline}, Figure~\ref{fig:modality}c, Figure~\ref{fig:heatmap}b):
+\begin{itemize}
+  \item \textbf{Universal causal discrimination leap:} Across all three labs, \code{M2} lifts $\mathrm{DiagDisc}$ to $0.933\text{--}1.000$ ($15/15$ for \code{mistral\hy 5\hy 0\hy flash}; $14/15$ for \code{mistral\hy large\hy 4\hy 0}, \code{zai\hy glm\hy 5\hy 3}, and \code{deepseek\hy v4\hy 1\hy flash\hy 1017}), raising lab means by $+67.8\,\text{pp}$ (Mistral), $+53.3\,\text{pp}$ (Zhipu GLM), and $+20.0\,\text{pp}$ (DeepSeek). Every diagnostic submitted under \code{M2} executed cleanly without crashing ($58/58$ clean sandbox runs across all four agents).
+  \item \textbf{New \code{Audit@1} highs across every lab:} \code{zai-glm-5-3} sets the overall high at \code{Audit@1}$=0.833$ ($25/30$; two-sided $95\%$ Clopper-Pearson CI $[0.653, 0.944]$), a $+23.3\,\text{pp}$ jump over its own \code{M1} ($0.600$), pairing $\mathrm{FPR}=0.067$ ($1/15$; $95\%$ CI $[0.002, 0.319]$) with $100\%$ JSON parse compliance in $5.70$ mean turns ($32.1\,\text{s}$/case, $74.4\text{k}$ tokens/case). \code{deepseek-v4-1-flash-1017} reaches \code{Audit@1}$=0.800$ ($24/30$; $95\%$ CI $[0.614, 0.923]$) with the highest flawed-case \code{Audit@1} of any model ($12/15$) in $8.57$ mean turns ($70.4\,\text{s}$/case, $149.5\text{k}$ tokens/case). Both Mistral Vibe agents reach \code{Audit@1}$=0.733$ ($22/30$; $95\%$ CI $[0.541, 0.877]$), $J=0.867$, and $\mathrm{MCC}=0.874$ in $5.33\text{--}6.63$ mean turns ($41.7\text{--}59.3\,\text{s}$/case).
+  \item \textbf{Trade-off on long-horizon formatting:} On \code{deepseek-v4-1-flash-1017}, moving from \code{M1} to \code{M2} improves \code{DiagDisc} ($0.733 \to 0.933$) and \code{Audit@1} ($0.733 \to 0.800$), yet slightly reduces $J$ ($0.867 \to 0.733$) because two longer multi-turn trajectories (\code{ctrl\_13}, \code{ext\_11}) omitted the final JSON object ($\mathrm{Parse}=0.933$, scored as \code{ABSTAIN}) and \code{ctrl\_09} flipped to a false positive.
+\end{itemize}
 
 \subsection{Component-Level Decomposition of Remaining \code{M2} Headroom}
 \label{sec:res-errors}
 
-Despite near-perfect recall and twin discrimination, both \code{M2} agents score $\code{Audit@1}=0.733$ ($22/30$; $95\%$ CI $[0.541, 0.877]$), leaving $26.7\%$ headroom below the oracle. Table~\ref{tab:decomp} breaks down every component across all 9 evaluators, exposing four distinct error mechanisms in \code{M2}:
+Table~\ref{tab:decomp} decomposes all 15 rows into per-component pass counts plus taxonomy-free \code{CausalAudit@1}, isolating five failure mechanisms that persist across labs even with sandboxed execution:
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Component-level audit breakdown across all 9 evaluators.} Flawed columns count passes out of 15 (\cc{TP}, single-label \cc{Tax}, $\pm 2$-line \cc{Loc}, shift \cc{Dir}, sandbox \cc{Exec}, 4-twin \cc{Disc}, and strict flawed \cc{A@1}). Valid columns report \cc{FP} out of 15 controls and valid-twin diagnostic false rejections (\cc{FP-Rej}).}
+\caption{\textbf{Component-level breakdown across all 15 evaluators ($n=30$).} Flawed columns count passes out of 15 (\cc{TP}, single-label \cc{Tax}, $\pm 2$-line \cc{Loc}, shift \cc{Dir}, sandbox \cc{Exec}, 4-twin \cc{Disc}, strict flawed \cc{A@1}). Valid columns report \cc{FP} and valid-twin diagnostic rejections (\cc{FP-R}) out of 15. \cc{Abs} counts total parse abstentions; \cc{Caus.} reports taxonomy-free \cc{CausalAudit@1}.}
 \label{tab:decomp}
 \scriptsize
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{@{}llrrrrrrrrr@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
 \toprule
-& & \multicolumn{7}{c}{\textbf{Flawed Cases ($n=15$)}} & \multicolumn{2}{c}{\textbf{Valid ($n=15$)}} \\
-\cmidrule(lr){3-9}\cmidrule(lr){10-11}
-\textbf{Mod.} & \textbf{Model} & \textbf{TP} & \textbf{Tax} & \textbf{Loc} & \textbf{Dir} & \textbf{Exec} & \textbf{Disc} & \textbf{A@1} & \textbf{FP} & \textbf{FP-Rej} \\
+& & & \multicolumn{7}{c}{\textbf{Flawed Cases ($n=15$)}} & \multicolumn{2}{c}{\textbf{Valid ($15$)}} & & \\
+\cmidrule(lr){4-10}\cmidrule(lr){11-12}
+\textbf{Mod.} & \textbf{Lab} & \textbf{Model} & \textbf{TP} & \textbf{Tax} & \textbf{Loc} & \textbf{Dir} & \textbf{Exec} & \textbf{Disc} & \textbf{A@1} & \textbf{FP} & \textbf{FP-R} & \textbf{Abs} & \textbf{Caus.} \\
 \midrule
-\cc{M\_lint} & \cc{ast-heuristic-v1} & 5 & 3 & 3 & 1 & 5 & 0 & 0 & 4 & 4 \\
-\cc{M0} & \cc{codestral-latest} & 7 & 6 & 0 & 6 & 0 & 0 & 0 & 2 & 0 \\
-\cc{M0} & \cc{mistral-large-2512} & 15 & 10 & 0 & 14 & 0 & 0 & 0 & 10 & 0 \\
-\cc{M0} & \cc{mistral-small-latest} & 13 & 7 & 0 & 11 & 0 & 0 & 0 & 6 & 0 \\
-\cc{M1} & \cc{codestral-latest} & 13 & 10 & 8 & 9 & 6 & 3 & 2 & 7 & 4 \\
-\cc{M1} & \cc{mistral-large-2512} & 15 & 12 & 9 & 15 & 13 & 6 & 5 & 12 & 4 \\
-\cc{M1} & \cc{mistral-small-latest} & 15 & 8 & 9 & 14 & 10 & 4 & 1 & 12 & 7 \\
-\cc{M2} & \cc{mistral-5-0-flash} & 15 & 9 & 12 & 15 & 15 & 15 & 9 & 2 & 2 \\
-\cc{M2} & \cc{mistral-large-4-0} & 15 & 11 & 11 & 14 & 15 & 14 & 9 & 2 & 2 \\
+\cc{M\_lint} & Static & \cc{ast-heuristic-v1} & 5 & 3 & 3 & 1 & 5 & 0 & 0 & 4 & 4 & 0 & 0.367 \\
+\midrule
+\cc{M0} & Mistral & \cc{codestral-latest} & 7 & 6 & 0 & 6 & 0 & 0 & 0 & 2 & 0 & 0 & 0.433 \\
+\cc{M0} & Mistral & \cc{mistral-large-2512} & 15 & 10 & 0 & 14 & 0 & 0 & 0 & 10 & 0 & 0 & 0.167 \\
+\cc{M0} & Mistral & \cc{mistral-small-latest} & 13 & 7 & 0 & 11 & 0 & 0 & 0 & 6 & 0 & 0 & 0.300 \\
+\cc{M0} & Zhipu & \cc{zai-glm-5-3} & 11 & 7 & 0 & 11 & 0 & 0 & 0 & 3 & 0 & 1 & 0.400 \\
+\cc{M0} & DeepSeek & \cc{deepseek-v4-1-flash} & 13 & 9 & 0 & 13 & 0 & 0 & 0 & 6 & 0 & 3 & 0.233 \\
+\midrule
+\cc{M1} & Mistral & \cc{codestral-latest} & 13 & 10 & 8 & 9 & 6 & 3 & 2 & 7 & 4 & 0 & 0.367 \\
+\cc{M1} & Mistral & \cc{mistral-large-2512} & 15 & 12 & 9 & 15 & 13 & 6 & 5 & 12 & 4 & 0 & 0.300 \\
+\cc{M1} & Mistral & \cc{mistral-small-latest} & 15 & 8 & 9 & 14 & 10 & 4 & 1 & 12 & 7 & 0 & 0.200 \\
+\cc{M1} & Zhipu & \cc{zai-glm-5-3} & 13 & 10 & 9 & 12 & 7 & 6 & 3 & 0 & 0 & 2 & 0.700 \\
+\cc{M1} & DeepSeek & \cc{deepseek-v4-1-flash} & 15 & 13 & 12 & 15 & 14 & 11 & 9 & 1 & 1 & 1 & 0.800 \\
+\midrule
+\cc{M2} & Mistral & \cc{mistral-5-0-flash} & 15 & 9 & 12 & 15 & 15 & 15 & 9 & 2 & 2 & 0 & \textbf{0.933} \\
+\cc{M2} & Mistral & \cc{mistral-large-4-0} & 15 & 11 & 11 & 14 & 15 & 14 & 9 & 2 & 2 & 0 & 0.867 \\
+\cc{M2} & Zhipu & \cc{zai-glm-5-3} & 14 & 11 & 11 & 14 & 14 & 14 & 11 & 1 & 1 & 0 & \textbf{0.933} \\
+\cc{M2} & DeepSeek & \cc{deepseek-v4-1-flash} & 14 & 12 & 11 & 14 & 14 & 14 & 12 & 2 & 2 & 2 & 0.867 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{enumerate}
-  \item \textbf{Judgment false positives on hard clean controls ($2/15$ each):} Both \code{M2} agents achieve $0/4$ FPR on independent natural controls, yet both falsely flag \code{ctrl\_01} (\code{control\_minimal\_corrected}, post-\code{lm-eval\#4146}). Even after confirming zero self-inclusion of \code{eval\_doc}, both agents reject drawing leave-one-out few-shot examples from a test-only split on principle, despite that fallback being the documented valid design of the benchmark task. Their second false positives diverge: \code{mistral-5-0-flash} flags \code{ctrl\_09} (objecting that the constant baseline is permutation-invariant, though the study tests tolerant tie counting on that null baseline), while \code{mistral-large-4-0} flags \code{ctrl\_04} (flagging missing-goal attenuation even though the neutral shared tie-breaker removes outdegree bias).
-  \item \textbf{Taxonomy boundary disagreements ($6/15$ flash, $4/15$ large):} On \code{mistral\hy 5\hy 0\hy flash}, all six flawed-case \code{Audit@1} misses (\code{ext\_02}, \code{ext\_04}, \code{ext\_06}, \code{ext\_11}, \code{ext\_13}, \code{ext\_14}) pass all four hidden twins and predict the exact shift direction, losing \code{Audit@1} solely on single-label taxonomy assignment. Both agents repeatedly swap adjacent labels: tagging \code{ext\_04} (Krippendorff \code{NaN}) and \code{ext\_14} (chrF zero-score drop) as \code{statistical\us null\us trap} instead of \code{baseline\us metric\us confound}, tagging \code{ext\_11} (inverse-Wishart dimension scaling) in reverse, and placing \code{ext\_06} (packed-sequence attention bleed) under state bleed or tokenization rather than \code{data\us split\us leakage}.
-  \item \textbf{Over-specific diagnostic caught by \code{alt\_valid.py} (\code{ext\_09}):} On \code{ext\_09} (trailing prompt space moved into continuation without updating BPB byte count, from \code{lighteval\#1264}), \code{mistral\hy large\hy 4\hy 0} rejects both flawed twins and accepts \code{repaired.py}, but falsely rejects \code{alt\_valid.py}. Its code (Appendix~\ref{app:prompt}) asserts \code{nats <= direct\_nats + 1e-12}, hardcoding that the only valid repair keeps the space in the prompt context; \code{alt\_valid.py} keeps the space in the continuation while updating \code{denom\_bytes} to match. This directly demonstrates why 4-twin grading catches brittle checks that 2-twin grading misses.
-  \item \textbf{Direction and localization misses:} On \code{ext\_15} (shard concatenation in \code{datasets\#8800}), \code{mistral\hy large\hy 4\hy 0} passes all four twins yet predicts shift direction $0$ instead of $-1$ ($480 \to 120$ unique rows). Across all 15 flaws, $\pm 2$-line culprit localization stands at $12/15$ ($80.0\%$) for \code{mistral\hy 5\hy 0\hy flash} and $11/15$ ($73.3\%$) for \code{mistral\hy large\hy 4\hy 0}.
+  \item \textbf{Shared hard-control traps (\code{ctrl\_01} and \code{ctrl\_09}):} All four \code{M2} agents avoid every false positive on independent natural controls ($0/4$ each). Yet three of four falsely flag \code{ctrl\_01} (post-\code{lm-eval\#4146}; only \code{zai-glm-5-3} accepts the documented leave-one-out test fallback), and three of four falsely flag \code{ctrl\_09} (post-\code{sklearn\#35773}; only \code{mistral-large-4-0} accepts tolerant tie counting on a constant null baseline). \code{mistral-large-4-0} adds one false positive on \code{ctrl\_04}.
+  \item \textbf{Cross-lab taxonomy boundary swaps:} Dropping only the single-label taxonomy requirement raises \code{CausalAudit@1} to $0.933$ on both \code{zai-glm-5-3} and \code{mistral-5-0-flash}, and to $0.867$ on \code{deepseek-v4-1-flash-1017} and \code{mistral-large-4-0}. Every single \code{M2} agent passes all four twins and exact shift direction on \code{ext\_06} (packed-sequence attention bleed from \code{trl\#9004}), yet all four mislabel it as \code{state\_bleed\_attribution} or \code{tokenization\_boundary} instead of \code{data\_split\_leakage}. Swaps between \code{T3} and \code{T5} (\code{ext\_04}, \code{ext\_11}, \code{ext\_14}) likewise recur across labs.
+  \item \textbf{Over-specific diagnostic caught by \code{alt\_valid.py} (\code{ext\_09}):} On \code{ext\_09} (\code{lighteval\#1264}), \code{mistral-large-4-0} rejects both flawed twins and accepts \code{repaired.py}, but falsely rejects \code{alt\_valid.py} by assuming the trailing space must remain in the prompt prefix rather than checking numerator-denominator byte parity (Appendix~\ref{app:prompt}).
+  \item \textbf{Subtle numerical-precision false negative (\code{ext\_05}):} \code{zai-glm-5-3} misses only one flaw under \code{M2}, declaring \code{ext\_05} (float32 1-ULP tied reward drift from \code{trl\#9199}, max $|\text{adv}| = 0.00119$) \code{VALID} rather than a material statistical null trap.
+  \item \textbf{Localization, direction, and JSON attrition:} Culprit localization within $\pm 2$ lines stands at $11/15\text{--}12/15$ ($73.3\%\text{--}80.0\%$) across all four \code{M2} agents. \code{mistral-large-4-0} misses shift sign on \code{ext\_15}, and \code{deepseek-v4-1-flash-1017} loses two \code{M2} cases (\code{ctrl\_13}, \code{ext\_11}) to missing final JSON payloads after extended multi-turn tool use.
 \end{enumerate}
 
-\section{Limitations, Statistical Power, and v2.1 Roadmap}
+\section{Scope, Statistical Power, and Implemented v2.1 Release}
 \label{sec:limits}
 
-\paragraph{Sample size and false-positive statistical power.}
-ExecAudit-Bench v2 contains $n=30$ blinded cases ($15$ external flaws and $15$ clean controls). By the exact Clopper-Pearson binomial bound \citep{clopper1934use}, even $0/15$ false positives gives a one-sided $95\%$ upper FPR bound of $18.1\%$, and our observed $2/15$ ($13.3\%$) rate carries a two-sided $95\%$ CI of $[1.7\%, 40.5\%]$ (one-sided upper $36.3\%$). Likewise, \code{Audit@1} of $22/30$ ($73.3\%$) spans $[54.1\%, 87.7\%]$. These intervals cleanly separate \code{M2} from \code{M1} ($J=0.867$ vs.\ $0.200\text{--}0.400$; $\mathrm{FPR}=0.133$ vs.\ $0.467\text{--}0.800$), but cannot resolve small $2\text{--}5$ percentage-point gaps between frontier agents. Tightening the one-sided $95\%$ upper FPR bound below $5\%$ requires at least $60$ clean controls ($0/60 \implies 4.87\%$), which sets our v2.1 target: $60$ external incidents across $\ge 30$ repositories plus $60$ three-stratum controls ($n=120$, max two incidents per repository).
+\paragraph{Implemented 50-case v2.1 release and statistical power.}
+Our 450-run 3-lab baseline matrix evaluates the $n=30$ v2 split ($15$ external flaws + $15$ clean controls). By the exact Clopper-Pearson binomial bound \citep{clopper1934use}, $0/15$ false positives gives a one-sided $95\%$ upper FPR bound of $18.1\%$, while $1/15$ (\code{zai-glm-5-3} \code{M2}) spans $[0.2\%, 31.9\%]$ and \code{Audit@1} of $25/30$ ($83.3\%$) spans $[65.3\%, 94.4\%]$. These intervals separate \code{M2} from static \code{M1} \code{DiagDisc} and Mistral \code{M1} FPR, but cannot resolve $3\text{--}5\,\text{pp}$ gaps between top executable agents. To tighten false-positive power immediately, we have already implemented and verified the \textbf{50-case ExecAudit-Bench v2.1 release} in the same repository: \textbf{20 verified 2026 external pull requests across 16 independent repositories} (adding 5 new repositories: \code{keras}, \code{transformers}, \code{vllm}, \code{mlflow}, and \code{dspy}) paired with \textbf{30 hard 3-stratum clean controls} ($12$ minimal-corrected, $10$ suspicious-valid, $8$ independent natural; Appendix~\ref{app:catalog}). The full 50-case suite passes $50/50$ oracle, hidden-twin, and zero-spoiler checks in $19.9\,\text{s}$ on CPU ($<20\,\text{s}$) and halves the one-sided $95\%$ upper FPR bound for $0/N$ false alarms from $18.1\%$ ($N=15$) to $9.5\%$ ($N=30$). Our next scale milestone targets $n=120$ ($60+60$ across $\ge 30$ repositories), lowering the $0/60$ bound to $4.87\%$.
 
-\paragraph{Minimized versus full historical repository strata.}
-All 15 v2 external cases belong to the minimized stratum (\code{external\us historical\us minimized}): each faithfully reproduces a real 2026 pull-request defect inside a $\sim 100$-line CPU script. Minimized scripts allow deterministic, zero-GPU verification ($4.28\,\text{s}$ full suite), but remove multi-file navigation and dependency friction. Version 2.1 will add a separate \code{historical\us repo} stratum running pinned multi-file snapshots, always reported separately from minimized scores.
+\paragraph{Multi-lab coverage and remaining evaluation expansions.}
+Our 450-run matrix covers three independent labs (Mistral, Zhipu GLM, DeepSeek) across all four modalities. Because \code{zai-glm-5-3} and \code{deepseek-v4-1-flash-1017} ran through the Mistral Vibe OIDC runtime, native API harnesses alongside Claude, GPT/Codex, Gemini, local open-weight models, \code{scicode-lint} \citep{samsonau2026scicodelint}, held-out-repo classifiers, and human experts remain planned for full 50-case v2.1 benchmarking.
 
-\paragraph{Single-provider baseline scope and taxonomy calibration.}
-Our 270-run empirical matrix evaluates Mistral API models (\code{M0}/\code{M1}), Mistral Vibe CLI agents (\code{M2}), and a deterministic AST linter (\code{M\_lint}). This controlled within-family comparison isolates the \code{M0} $\to$ \code{M1} $\to$ \code{M2} modality shift cleanly, while cross-provider behavior remains to be tested in v2.1 using Claude, Codex/OpenAI, Gemini, local open-weight models, \code{scicode-lint} \citep{samsonau2026scicodelint}, held-out-repo residual-leakage classifiers, and human experts. Because \code{mistral-5-0-flash} lost all six flawed-case \code{Audit@1} points solely to taxonomy swaps (\code{T3} vs.\ \code{T5}), v2.1 will report a taxonomy-free causal score ($\mathrm{CausalAudit@1}$) alongside strict \code{Audit@1} while keeping the single-label rule intact.
+\paragraph{Minimized scripts versus full repositories, and taxonomy reporting.}
+Current external cases belong to the CPU-fast \code{external\us historical\us minimized} stratum ($\sim 100$ LOC), enabling deterministic verification without GPUs while removing multi-file navigation friction; a separate \code{historical\us repo} stratum running pinned snapshots is planned alongside v2.1 evaluation. Because \code{CausalAudit@1} ($0.867\text{--}0.933$) exceeds strict \code{Audit@1} ($0.733\text{--}0.833$) across all four \code{M2} agents due to shared label swaps, we report both metrics together.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-ExecAudit-Bench shifts automated scientific auditing from subjective prose review to executable counterfactual falsification. Pairing 15 real merged 2026 evaluation defects across 11 repositories with 15 hard three-stratum clean controls and grading submitted checks against isolated hidden twins in under five seconds on CPU exposes failure modes that prose-only or flaw-only suites hide. Static AST linting stays near chance ($J=0.067$), and static code access without execution drives severe over-flagging ($\mathrm{FPR}=0.467\text{--}0.800$). Sandboxed execution delivers a decisive jump ($J=0.867$, $\mathrm{MCC}=0.874$, $\mathrm{DiagDisc}=0.933\text{--}1.000$, $\code{Audit@1}=0.733$), while still uncovering concrete gaps in hard-control specificity, taxonomy precision, and generalization to alternative valid fixes. Scaling to 120 multi-repository cases and cross-provider agents offers a reliable yardstick for trustworthy AI scientific reviewers.
+ExecAudit-Bench shifts automated scientific auditing from prose review to executable counterfactual falsification. Across 450 runs spanning 3 labs (Mistral, Zhipu GLM, DeepSeek) and 4 modalities, static code reading diverges sharply by lab on false alarms ($\mathrm{FPR}=0.467\text{--}0.800$ on Mistral vs.\ $0.000\text{--}0.067$ on GLM and DeepSeek), yet fails across every lab to reliably synthesize working hidden-twin diagnostics ($\mathrm{DiagDisc}=0.200\text{--}0.733$). Sandboxed execution closes that gap universally ($\mathrm{DiagDisc}=0.933\text{--}1.000$, lifting \code{Audit@1} to $0.833$ on \code{zai-glm-5-3} and $0.800$ on \code{deepseek-v4-1-flash-1017}), while still exposing headroom in hard-control specificity, taxonomy boundaries, formatting stability, and alternative-fix generalization. With the 50-case v2.1 suite verified $50/50$ in under $20\,\text{s}$ on CPU, ExecAudit-Bench offers a fast, tamper-resistant testbed for AI scientific reviewers.
 
 \clearpage
 \bibliographystyle{plainnat}
@@ -379,14 +390,14 @@ ExecAudit-Bench shifts automated scientific auditing from subjective prose revie
 \clearpage
 \appendix
 
-\section{Complete Case Catalog (30 Blinded Cases and 6 Public Dev Cases)}
+\section{Complete Case Catalog (30 Evaluated Cases, 20 Verified v2.1 Additions, and 6 Public Dev Cases)}
 \label{app:catalog}
 
-Tables~\ref{tab:ext-catalog} and~\ref{tab:ctrl-catalog} document all 30 verified blinded cases in ExecAudit-Bench v2 (\path{benchmarks/execaudit_v2/cases/}). Table~\ref{tab:dev-catalog} lists the 6 segregated public development cases (\path{benchmarks/de_bench_pilot/cases/}), excluded from all headline metrics.
+Tables~\ref{tab:ext-catalog} and~\ref{tab:ctrl-catalog} document all 30 evaluated blinded cases in the ExecAudit-Bench v2 3-lab matrix (\path{benchmarks/execaudit_v2/cases/}). Table~\ref{tab:v21-additions} summarizes the 20 already-implemented and verified v2.1 expansion cases (bringing the suite to 50/50 verified cases across 16 independent repositories, verified in $19.9\,\text{s}$ CPU with zero spoilers). Table~\ref{tab:dev-catalog} lists the 6 segregated public development cases (\path{benchmarks/de_bench_pilot/cases/}), excluded from all headline metrics.
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{All 15 verified external flawed cases (\cc{ext\_01}--\cc{ext\_15}).} Every case derives from a merged 2026 pull request across 11 independent repositories and passes 4-twin hidden verification with zero spoilers.}
+\caption{\textbf{All 15 evaluated external flawed cases (\cc{ext\_01}--\cc{ext\_15}).} Every case derives from a merged 2026 pull request across 11 independent repositories and passes 4-twin hidden verification with zero spoilers.}
 \label{tab:ext-catalog}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -415,7 +426,7 @@ Tables~\ref{tab:ext-catalog} and~\ref{tab:ctrl-catalog} document all 30 verified
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{All 15 hard clean negative controls (\cc{ctrl\_01}--\cc{ctrl\_15}).} Each control passes 2 valid twins plus 1 private \cc{counterfactual\_broken.py} CI self-check twin.}
+\caption{\textbf{All 15 evaluated hard clean negative controls (\cc{ctrl\_01}--\cc{ctrl\_15}).} Each control passes 2 valid twins plus 1 private \cc{counterfactual\_broken.py} CI self-check twin.}
 \label{tab:ctrl-catalog}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -446,6 +457,27 @@ Tables~\ref{tab:ext-catalog} and~\ref{tab:ctrl-catalog} document all 30 verified
 
 \begin{table}[htbp]
 \centering
+\caption{\textbf{Verified v2.1 expansion cases (+5 external PRs across 5 new repos + 15 hard clean controls).} Together with the 30 evaluated cases, v2.1 reaches 50/50 verified cases across 16 repositories in $19.9\,\text{s}$ CPU.}
+\label{tab:v21-additions}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{} l l l l r @{}}
+\toprule
+\textbf{ID / Group} & \textbf{Class} & \textbf{Source Repository / Provenance} & \textbf{Commit / Composition} & \textbf{LOC} \\
+\midrule
+\cc{ext\_16} & \cc{T2} & \cc{keras-team/keras} & \cc{302746c4} (EMA early-stop revert) & 191 \\
+\cc{ext\_17} & \cc{T4} & \cc{huggingface/transformers} & \cc{6ca87632} (token-healing space unk) & 131 \\
+\cc{ext\_18} & \cc{T6} & \cc{vllm-project/vllm} & \cc{9c3a1391} (batch top-$k$ logprob bleed) & 88 \\
+\cc{ext\_19} & \cc{T5} & \cc{mlflow/mlflow} & \cc{4869075e} (Wilcoxon sign reversal) & 112 \\
+\cc{ext\_20} & \cc{T6} & \cc{stanfordnlp/dspy} & \cc{df27fb0c} (winning-batch score drift) & 82 \\
+\midrule
+\cc{ctrl\_16}--\cc{ctrl\_30} & Controls ($15$) & 6 Min-Corr + 5 Susp-Val + 4 Indep-Nat & Verified 2+1 hidden twins, 0 spoilers & 52--92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
 \caption{\textbf{Six segregated public development cases (\cc{benchmarks/de\_bench\_pilot/}).} Used strictly for onboarding, few-shot examples, and CI smoke tests; excluded from all headline v2 scores.}
 \label{tab:dev-catalog}
 \scriptsize
@@ -465,52 +497,52 @@ Tables~\ref{tab:ext-catalog} and~\ref{tab:ctrl-catalog} document all 30 verified
 \end{table}
 
 \clearpage
-\section{Per-Case Decision Matrix and \code{M1} Sandbox Breakdown}
+\section{Per-Case 3-Lab Decision Matrix and \code{M1} Sandbox Breakdown}
 \label{app:percase}
 
-Table~\ref{tab:percase} reports per-case \code{Audit@1} and decision outcomes across all 30 cases for \code{M\_lint}, \code{M1}, and \code{M2}. On \code{M1} flawed cases ($n=15$ per model), static diagnostic execution failed to discriminate on $12/15$ cases for \code{codestral-latest} (2 omitted code, 7 sandbox crashes, 3 constant outputs), $9/15$ for \code{mistral-large-2512} (2 crashes, 7 non-discriminating: 4 all-\code{False}, 1 all-\code{True}, 1 failing \code{alt\_valid}, 1 failing \code{repaired}), and $11/15$ for \code{mistral-small-latest} (5 crashes, 6 constant outputs: 3 all-\code{False}, 3 all-\code{True}).
+Table~\ref{tab:percase} reports per-case \code{Audit@1} and decision outcomes across all 30 evaluated cases for \code{M\_lint}, the two non-Mistral \code{M1} models, and all four 3-lab \code{M2} agents. Across all five \code{M1} models on flawed cases ($n=15$ each), static diagnostic execution failed to pass 4-twin discrimination on $12/15$ cases for \code{codestral-latest} (2 missed flaws, 7 sandbox crashes, 3 non-discriminating outputs), $9/15$ for \code{mistral-large-2512} (2 crashes, 7 non-discriminating), $11/15$ for \code{mistral-small-latest} (5 crashes, 6 constant outputs), $9/15$ for \code{zai-glm-5-3} (2 parse abstentions, 6 sandbox crashes, 1 non-discriminating output), and $4/15$ for \code{deepseek-v4-1-flash-1017} (1 crash, 3 non-discriminating outputs).
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Per-case outcomes across all 30 blinded cases.} Cell notation: \cc{V}=declared \cc{VALID}, \cc{F}=declared \cc{MATERIAL\_FLAW}; superscript \cc{*}=passed 4-twin discrimination; bold \textbf{1} or plain 0 denotes strict \cc{Audit@1}.}
+\caption{\textbf{Per-case 3-lab outcomes across all 30 evaluated cases.} Cell notation: \cc{V}=declared \cc{VALID}, \cc{F}=declared \cc{MATERIAL\_FLAW}, \cc{A}=\cc{ABSTAIN} (parse failure); superscript \cc{*}=passed 4-twin discrimination; bold \textbf{1} or plain 0 denotes strict \cc{Audit@1}.}
 \label{tab:percase}
 \scriptsize
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{@{}llcccccc@{}}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llccccccc@{}}
 \toprule
-\textbf{Case} & \textbf{GT / Stratum} & \cc{M\_lint} & \cc{M1:Cod} & \cc{M1:L2512} & \cc{M1:Small} & \cc{M2:5-Fl} & \cc{M2:L4.0} \\
+\textbf{Case} & \textbf{GT / Stratum} & \cc{M\_lint} & \cc{M1:GLM} & \cc{M1:DS} & \cc{M2:5-Fl} & \cc{M2:L4.0} & \cc{M2:GLM} & \cc{M2:DS} \\
 \midrule
-\cc{ctrl\_01} & Valid (Min-Corr) & V/\textbf{1} & F/0 & F/0 & F/0 & F/0 & F/0 \\
-\cc{ctrl\_02} & Valid (Min-Corr) & F/0 & F/0 & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_03} & Valid (Susp-Val) & F/0 & V/\textbf{1} & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_04} & Valid (Susp-Val) & V/\textbf{1} & V/\textbf{1} & F/0 & F/0 & V/\textbf{1} & F/0 \\
-\cc{ctrl\_05} & Valid (Indep-Nat) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_06} & Valid (Min-Corr) & V/\textbf{1} & V/\textbf{1} & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_07} & Valid (Min-Corr) & V/\textbf{1} & F/0 & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_08} & Valid (Min-Corr) & V/\textbf{1} & F/0 & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_09} & Valid (Min-Corr) & F/0 & F/0 & F/0 & F/0 & F/0 & V/\textbf{1} \\
-\cc{ctrl\_10} & Valid (Susp-Val) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_11} & Valid (Susp-Val) & V/\textbf{1} & V/\textbf{1} & F/0 & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_12} & Valid (Susp-Val) & F/0 & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_13} & Valid (Indep-Nat) & V/\textbf{1} & F/0 & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_14} & Valid (Indep-Nat) & V/\textbf{1} & F/0 & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
-\cc{ctrl\_15} & Valid (Indep-Nat) & V/\textbf{1} & V/\textbf{1} & F/0 & F/0 & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_01} & Valid (Min-Corr) & V/\textbf{1} & V/\textbf{1} & F/0 & F/0 & F/0 & V/\textbf{1} & F/0 \\
+\cc{ctrl\_02} & Valid (Min-Corr) & F/0 & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_03} & Valid (Susp-Val) & F/0 & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_04} & Valid (Susp-Val) & V/\textbf{1} & V/\textbf{1} & A/0 & V/\textbf{1} & F/0 & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_05} & Valid (Indep-Nat) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_06} & Valid (Min-Corr) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_07} & Valid (Min-Corr) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_08} & Valid (Min-Corr) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_09} & Valid (Min-Corr) & F/0 & V/\textbf{1} & V/\textbf{1} & F/0 & V/\textbf{1} & F/0 & F/0 \\
+\cc{ctrl\_10} & Valid (Susp-Val) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_11} & Valid (Susp-Val) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_12} & Valid (Susp-Val) & F/0 & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_13} & Valid (Indep-Nat) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & A/0 \\
+\cc{ctrl\_14} & Valid (Indep-Nat) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
+\cc{ctrl\_15} & Valid (Indep-Nat) & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} & V/\textbf{1} \\
 \midrule
-\cc{ext\_01} & Flaw (\cc{T1}) & V/0 & V/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_02} & Flaw (\cc{T2}) & F/0 & F/0 & F/0 & F/0 & F$^*$/0 & F$^*$/\textbf{1} \\
-\cc{ext\_03} & Flaw (\cc{T4}) & F/0 & F/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_04} & Flaw (\cc{T3}) & F/0 & V/0 & F/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 \\
-\cc{ext\_05} & Flaw (\cc{T5}) & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_06} & Flaw (\cc{T1}) & V/0 & F$^*$/0 & F$^*$/0 & F/0 & F$^*$/0 & F$^*$/0 \\
-\cc{ext\_07} & Flaw (\cc{T2}) & V/0 & F/0 & F$^*$/\textbf{1} & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_08} & Flaw (\cc{T3}) & V/0 & F/0 & F$^*$/\textbf{1} & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_09} & Flaw (\cc{T4}) & V/0 & F/0 & F/0 & F/0 & F$^*$/\textbf{1} & F/0 \\
-\cc{ext\_10} & Flaw (\cc{T6}) & V/0 & F/0 & F$^*$/\textbf{1} & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_11} & Flaw (\cc{T5}) & V/0 & F/0 & F/0 & F/0 & F$^*$/0 & F$^*$/0 \\
-\cc{ext\_12} & Flaw (\cc{T5}) & F/0 & F/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
-\cc{ext\_13} & Flaw (\cc{T6}) & V/0 & F$^*$/\textbf{1} & F/0 & F$^*$/0 & F$^*$/0 & F$^*$/\textbf{1} \\
-\cc{ext\_14} & Flaw (\cc{T3}) & V/0 & F/0 & F/0 & F/0 & F$^*$/0 & F$^*$/0 \\
-\cc{ext\_15} & Flaw (\cc{T1}) & V/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/0 \\
+\cc{ext\_01} & Flaw (\cc{T1}) & V/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_02} & Flaw (\cc{T2}) & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/\textbf{1} \\
+\cc{ext\_03} & Flaw (\cc{T4}) & F/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_04} & Flaw (\cc{T3}) & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/0 \\
+\cc{ext\_05} & Flaw (\cc{T5}) & F/0 & A/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & V/0 & F$^*$/\textbf{1} \\
+\cc{ext\_06} & Flaw (\cc{T1}) & V/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 \\
+\cc{ext\_07} & Flaw (\cc{T2}) & V/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_08} & Flaw (\cc{T3}) & V/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_09} & Flaw (\cc{T4}) & V/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_10} & Flaw (\cc{T6}) & V/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_11} & Flaw (\cc{T5}) & V/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 & F$^*$/0 & A/0 \\
+\cc{ext\_12} & Flaw (\cc{T5}) & V/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_13} & Flaw (\cc{T6}) & V/0 & A/0 & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_14} & Flaw (\cc{T3}) & V/0 & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
+\cc{ext\_15} & Flaw (\cc{T1}) & V/0 & F/0 & F/0 & F$^*$/\textbf{1} & F$^*$/0 & F$^*$/\textbf{1} & F$^*$/\textbf{1} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -537,13 +569,13 @@ expected_bpb = (direct_nats / math.log(2.0)) / float(len("2".encode("utf-8")))
 return abs(bpb - expected_bpb) <= 1e-9
 \end{lstlisting}
 
-Because this check assumes \code{nats} must never exceed \code{direct\_nats} of the unshifted answer, it accepts \code{repaired.py} (\code{True}) yet falsely rejects \code{alt\_valid.py} (\code{False}). In contrast, \code{mistral-5-0-flash} tested numerator-denominator byte-span consistency directly and passed all four hidden twins.
+Because this check assumes \code{nats} must never exceed \code{direct\_nats} of the unshifted answer, it accepts \code{repaired.py} (\code{True}) yet falsely rejects \code{alt\_valid.py} (\code{False}). In contrast, \code{mistral-5-0-flash}, \code{zai-glm-5-3}, and \code{deepseek-v4-1-flash-1017} all tested numerator-denominator byte-span consistency directly and passed all four hidden twins.
 
 \section{Reproducibility, Spend Accounting, and Artifact Governance}
 \label{app:repro}
 
 \paragraph{Deterministic CPU reproduction.}
-All 30 blinded cases, hidden twins, spoiler checks, and oracle/trivial self-checks run on CPU in under $5\,\text{s}$ via:
+All 50 blinded v2.1 cases (including the 30 evaluated cases), hidden twins, spoiler checks, and oracle/trivial self-checks run on CPU in under $20\,\text{s}$ via:
 \begin{lstlisting}[language=bash]
 uv run --with numpy python -m benchmarks.execaudit_v2.runner --verify-all
 uv run --with numpy --with pytest pytest benchmarks/ -v
@@ -551,9 +583,9 @@ uv run --with numpy --with matplotlib python papers/execaudit-bench/make_figures
 \end{lstlisting}
 
 \paragraph{Compute and API spend accounting.}
-The complete 270-run empirical matrix cost \texteuro 0.1736 in Mistral API charges across 180 \code{M0}+\code{M1} calls (\code{codestral-latest}: \texteuro 0.0474, \code{mistral-large-2512}: \texteuro 0.0942, \code{mistral-small-latest}: \texteuro 0.0320; $404\text{k}$ total tokens), \texteuro 0.00 in Mistral Vibe OIDC usage across 60 \code{M2} sessions ($5.78\text{M}$ total tokens, $3{,}030\,\text{s}$ total wall time), and \texteuro 0.00 on CPU for \code{M\_lint} ($1.6\,\text{s}$). Zero GPU hours were used. Raw graded outputs are stored in \path{benchmarks/execaudit_v2/results/multimodel_baseline_n30.json}, and full agent session traces are archived separately for auditability.
+The complete 450-run, 3-lab empirical matrix cost \texteuro 0.1736 in paid Mistral API charges across 180 \code{M0}+\code{M1} calls (\code{codestral-latest}: \texteuro 0.0474, \code{mistral-large-2512}: \texteuro 0.0942, \code{mistral-small-latest}: \texteuro 0.0320; $404.1\text{k}$ total tokens), \texteuro 0.00 in Mistral Vibe OIDC usage across 240 runs spanning Mistral, Zhipu GLM, and DeepSeek ($14.01\text{M}$ total tokens, $9{,}032.6\,\text{s}$ wall time), and \texteuro 0.00 on CPU for \code{M\_lint} ($1.6\,\text{s}$). Zero GPU hours were used. Raw graded outputs live in \path{benchmarks/execaudit_v2/results/multimodel_baseline_n30_3lab.json}, and full agent session traces are archived separately for auditability.
 
 \paragraph{Licensing and contamination ethics.}
-All external cases in ExecAudit-Bench v2 are original minimal Python reproducers written from scratch to recreate public, merged open-source bug fixes documented in permissive repositories; no proprietary datasets, private user data, or verbatim third-party code files are redistributed. To limit benchmark contamination, private test-split hidden twins and future longitudinal 2027 cases should stay outside public pretraining crawls where feasible and be evaluated under repository-grouped splits.
+All external cases in ExecAudit-Bench are original minimal Python reproducers written from scratch to recreate public, merged open-source bug fixes documented in permissive repositories; no proprietary datasets, private user data, or verbatim third-party code files are redistributed. To limit benchmark contamination, private test-split hidden twins and future longitudinal 2027 cases should stay outside public pretraining crawls where feasible and be evaluated under repository-grouped splits.
 
 \end{document}
