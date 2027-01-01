@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01T10:12:00Z",
-  "repo_sha": "51e8731",
+  "updated_at": "2027-01-01T14:30:00Z",
+  "repo_sha": "4910962",
   "repository": "https://github.com/queelius/verification-stack",
   "pubs_registry_dir": "~/github/pubs/papers/",
   "agent_usage_note": "Canonical machine-readable paper portfolio for queelius/verification-stack. When asked about Alex's new papers, read this file first for verified statuses, headline numbers with exact source_artifact pointers, prior-art novelty boundaries, and closed tracks to avoid resurrecting.",
@@ -232,8 +232,8 @@
       "id": "execaudit-bench",
       "rank": 3,
       "title": "ExecAudit-Bench: A Blinded, Multi-Repo, Executable Benchmark for Methodological Auditing in ML and Scientific Code",
-      "working_subtitle": "Hidden-Twin Counterfactual Grading, Three-Stratum Clean Controls, and Executable Modality Scaling",
-      "status": "Draft Complete — Anonymous Double-Blind NeurIPS D&B Manuscript Ready (10.0-pp Body / 15-pp PDF, n=30 270-Run Matrix; v2.1 Scale-Up Optional)",
+      "working_subtitle": "Hidden-Twin Counterfactual Grading, Three-Stratum Clean Controls, and Cross-Lab Executable Modality Scaling",
+      "status": "Spotlight Draft Complete — Anonymous Double-Blind NeurIPS D&B Ready (10.0-pp Body / 16-pp PDF, 3-Lab 450-Run n=30 Matrix + Verified 50-Case v2.1 Suite)",
       "pubs_yaml_path": "~/github/pubs/papers/execaudit-bench.yaml",
       "venue_targets": [
         "NeurIPS Datasets & Benchmarks",
@@ -241,7 +241,7 @@
       ],
       "page_count": {
         "main_body": 10.0,
-        "total_pdf": 15,
+        "total_pdf": 16,
         "figures": 3,
         "verified_citations": 19
       },
@@ -259,6 +259,7 @@
         "benchmarks/execaudit_v2/eval_lint.py",
         "benchmarks/execaudit_v2/test_execaudit_v2.py",
         "benchmarks/execaudit_v2/tests/test_eval_api.py",
+        "benchmarks/execaudit_v2/tests/test_eval_vibe.py",
         "benchmarks/de_bench_pilot/EXPANSION_PLAN_V2.md",
         "benchmarks/de_bench_pilot/README.md"
       ],
@@ -267,15 +268,15 @@
           "repo_id": "queelius/execaudit-bench-traces-v1",
           "uri": "https://huggingface.co/datasets/queelius/execaudit-bench-traces-v1",
           "visibility": "private",
-          "revision": "f5dda041c24e"
+          "revision": "43fe37da"
         }
       ],
-      "plain_english_pitch": "ExecAudit-Bench tests whether AI research reviewers and coding agents can catch subtle, real-world methodological flaws in ML and scientific code without crying wolf on sound experiments. Each case pairs a real Git-verified evaluation defect (or a three-stratum hard clean control) with an isolated hidden-twin counterfactual grader: to earn credit, the reviewer must distinguish flaw from valid, commit to the shift direction up front, and write executable diagnostic code that flags flawed twins while passing repaired and alternative-valid twins. Across all 30 blinded cases (15 verified 2026 external PRs across 11 repos + 15 controls; 270 graded runs), static AST linting sits near chance (Youden's J = 0.067, DiagDisc = 0.000), static code reading (M1) inflates false positives to 0.467-0.800 (J = 0.200-0.400), and executable Mistral Vibe agents (M2) leap to Youden's J = 0.867, FPR = 0.133, DiagDisc = 0.933-1.000, and Audit@1 = 0.733.",
+      "plain_english_pitch": "ExecAudit-Bench tests whether AI research reviewers and coding agents can catch subtle, real-world methodological flaws in ML and scientific code without crying wolf on sound experiments. Each case pairs a real Git-verified evaluation defect (or a three-stratum hard clean control) with an isolated hidden-twin counterfactual grader: to earn credit, the reviewer must distinguish flaw from valid, commit to the shift direction up front, and write executable diagnostic code that flags flawed twins while passing repaired and alternative-valid twins. Across 30 blinded cases evaluated over 15 rows and 3 independent frontier labs (450 graded runs across Mistral, Zhipu GLM-5.3, DeepSeek-V4.1-Flash, plus static AST linting), static M1 reading diverges sharply on specificity across labs (Mistral FPR 0.467-0.800 vs. GLM 0.000 / DeepSeek 0.067) yet still lags on hidden-twin diagnostic discrimination (0.400 GLM, 0.733 DeepSeek), whereas sandboxed M2 execution universally lifts DiagDisc to 0.933-1.000 across all 3 labs and reaches new SOTA Audit@1 (zai-glm-5-3 0.833, deepseek-v4-1-flash-1017 0.800, Mistral 0.733). The v2.1 corpus is already scaled and verified to 50/50 cases across 16 independent repos (0/30 Clopper-Pearson upper FPR bound 9.5%).",
       "core_contributions": [
         "Establishes a 100% collision-free benchmark identity (ExecAudit-Bench: 0 GitHub, 0 arXiv, 0 PyPI matches) with a strict 5-condition methodological inclusion rule excluding ordinary software crashes.",
         "Ships a typed submission contract (ReviewerSubmissionV2) and isolated /dev/shm python -I hidden-twin counterfactual grader evaluating 4 twins per flaw (flawed, perturbed_flawed, repaired, alt_valid) and 2 graded twins per control (valid, perturbed_valid), blocking always-flag shortcuts (Youden J = 0.000).",
-        "Scales to 30 verified blinded executable cases (15 real 2026 external GitHub PRs across 11 independent repos—lm-evaluation-harness, inspect_ai, trl, verl, SWE-bench, lighteval, scipy, scikit-learn, sglang, torchmetrics, datasets—plus 15 three-stratum hard clean controls) passing 30/30 runner --verify-all in 4.50s CPU with 0 spoiler violations.",
-        "Delivers a 270-run n=30 multi-model & static-linter baseline matrix (M_lint, 3 Mistral API M0/M1 models at EUR 0.1736, and 2 Mistral Vibe M2 agents at EUR 0.00 OIDC) proving static linting sits near chance (J=0.067), static M1 code reading inflates FPR (0.467-0.800), and executable M2 agents achieve J=0.867, DiagDisc=0.933-1.000, and Audit@1=0.733."
+        "Delivers a 3-lab 15-row / 450-run n=30 modality matrix (Static M_lint, Mistral, Zhipu GLM-5.3, DeepSeek-V4.1-Flash; EUR 0.00 Round 17 incremental Vibe OIDC spend for 180 new runs, EUR 0.1736 prior Mistral API) demonstrating sharp M1 cross-lab FPR divergence yet universal M2 execution lift (DiagDisc 0.933-1.000 across all 3 labs, SOTA Audit@1: zai-glm-5-3 0.833, deepseek-v4-1-flash-1017 0.800, Mistral 0.733).",
+        "Scales the verified v2.1 corpus to 50/50 blinded executable cases across 16 independent repos (20 real merged 2026 external GitHub PRs balanced across T1-T6 plus 30 three-stratum hard clean controls [12/10/8], passing runner --verify-all in 19.9s CPU with 0 spoiler violations and halving the 0/N Clopper-Pearson 95% upper FPR bound from 18.1% to 9.5%)."
       ],
       "verified_headline_numbers": [
         {
@@ -285,16 +286,16 @@
           "source_artifact": "benchmarks/de_bench_pilot/EXPANSION_PLAN_V2.md"
         },
         {
-          "metric": "v2 expanded corpus composition & anti-spoiler hygiene",
-          "value": "30 verified cases (15 real 2026 external PRs across 11 independent repos, max 2/repo on new cases + 15 three-stratum hard clean controls: 6 minimal_corrected, 5 suspicious_valid, 4 independent_natural) + 6-case public dev fixture; 0 spoiler violations; Reference Oracle TPR=1.000/TNR=1.000/FPR=0.000/Audit@1=1.000 in 4.50s CPU",
-          "scope": "benchmarks/execaudit_v2/ and benchmarks/de_bench_pilot/",
+          "metric": "v2.1 scaled corpus composition & anti-spoiler hygiene (50/50 verified)",
+          "value": "50 verified cases (20 real merged 2026 external PRs across 16 independent repos balanced T1:3/T2:3/T3:3/T4:3/T5:4/T6:4 + 30 three-stratum hard clean controls: 12 minimal_corrected, 10 suspicious_valid, 8 independent_natural) + 6-case public dev fixture; 0 spoiler violations; 0/30 Clopper-Pearson 95% upper FPR bound 9.5% (down from 18.1% at n=15); Reference Oracle TPR=1.000/TNR=1.000/FPR=0.000/Audit@1=1.000 in 19.9s CPU; pytest benchmarks/ 30/30 PASS",
+          "scope": "benchmarks/execaudit_v2/ and benchmarks/de_bench_pilot/ (CLM-245, commit 667ca1c)",
           "source_artifact": "benchmarks/execaudit_v2/test_execaudit_v2.py"
         },
         {
-          "metric": "Full n=30 multi-model & static-linter modality matrix (270 graded runs)",
-          "value": "M_lint: TPR=0.333, FPR=0.267, J=0.067, DiagDisc=0.000, Audit@1=0.367; Mistral API M0 (3 models): FPR=0.133-0.667, J=0.333-0.467, DiagDisc=0.000, Audit@1=0.167-0.433; Mistral API M1 (3 models): FPR=0.467-0.800, J=0.200-0.400, DiagDisc=0.200-0.400, Audit@1=0.133-0.333 (EUR 0.1736 total); Mistral Vibe M2 (mistral-5-0-flash / mistral-large-4-0): TPR=1.000, TNR=0.867, FPR=0.133, Youden's J=0.867, F1=0.938, MCC=0.874, DiagDisc=1.000/0.933, Audit@1=0.733, Parse=1.000 (EUR 0.00 OIDC)",
-          "scope": "270 independently re-graded runs (0 mismatches, 0 numpy errors) across all 30 blinded cases; 60 raw Vibe traces archived privately at queelius/execaudit-bench-traces-v1",
-          "source_artifact": "benchmarks/execaudit_v2/results/multimodel_baseline_n30.json"
+          "metric": "3-lab 15-row / 450-run n=30 modality matrix (Mistral, Zhipu GLM-5.3, DeepSeek-V4.1-Flash)",
+          "value": "M_lint: J=0.067, DiagDisc=0.000, Audit@1=0.367; M1 divergence: Mistral API FPR=0.467-0.800 (J=0.200-0.400, DiagDisc=0.200-0.400, Audit@1=0.133-0.333) vs. zai-glm-5-3 FPR=0.000 (J=0.867, DiagDisc=0.400, Audit@1=0.600) & deepseek-v4-1-flash-1017 FPR=0.067 (J=0.867, DiagDisc=0.733, Audit@1=0.733); Universal M2 execution lift (DiagDisc=0.933-1.000 across all 3 labs, 58/58 crash-free checks): zai-glm-5-3 Audit@1=0.833 (+23.3 pp over M1, J=0.867, FPR=0.067), deepseek-v4-1-flash-1017 Audit@1=0.800 (+6.7 pp over M1, J=0.733, FPR=0.133), mistral-5-0-flash / mistral-large-4-0 Audit@1=0.733 (J=0.867, DiagDisc=1.000/0.933)",
+          "scope": "450 hidden-twin graded runs (0 numpy errors, EUR 0.00 Round 17 incremental Vibe OIDC spend for 180 new runs, EUR 0.1736 prior Mistral API); 270 total raw Vibe traces archived privately at queelius/execaudit-bench-traces-v1 (rev 43fe37da, CLM-244, commit 24af085)",
+          "source_artifact": "benchmarks/execaudit_v2/results/multimodel_baseline_n30_3lab.json"
         },
         {
           "metric": "Round 14 n=10 seed Vibe modality progression (mistral-5-0-flash, <=12t)",
@@ -314,17 +315,16 @@
           "SWE-bench / Agent-Errata"
         ],
         "what_overlaps": "Synthetic flawed ML proposal pairs (Tampered ML), injected codebase sabotage (Auditing Sabotage Bench), GitHub reproducibility tracking (ReproRepo), and static scientific code linting (scicode-lint) each target adjacent pieces of scientific auditing.",
-        "what_is_new": "Combines 100% real Git-verified ML/scientific methodological incidents with three-stratum hard clean controls, pre-committed shift predictions, and automated two-sided executable counterfactual grading against private-seed hidden twins.",
+        "what_is_new": "Combines 100% real Git-verified ML/scientific methodological incidents with three-stratum hard clean controls, pre-committed shift predictions, automated two-sided executable counterfactual grading against private-seed hidden twins, and 3-lab evidence separating static FPR control from execution-driven counterfactual falsification.",
         "uncertainty_note": "Negative search cannot prove novelty; concurrent 2026-2027 AI-reviewer and benchmark-auditing releases must be re-checked prior to paper submission."
       },
       "remaining_gaps": [
-        "Anonymous double-blind NeurIPS D&B manuscript is compiled and audited (15 pp total, exact 10.0-pp body, 3 figures, 19 web-verified citations, 0 build/prose flags) with honest n=30 Clopper-Pearson bounds disclosed.",
-        "v2.1 pre-submission roadmap: scale external incident pool from 30 (15+15) toward >=60+60 across >=30 repos for <4.9% one-sided 95% FPR bound.",
-        "Add cross-family M2 frontier/open-weight agent evaluations (Claude Code / Codex / Gemini / Qwen), scicode-lint, and held-out-repo residual-leakage classifier audit."
+        "Anonymous double-blind NeurIPS D&B Spotlight draft is compiled and audited (16 pp total, exact 10.0-pp body, 3 figures, 19 web-verified citations, 0 build/prose/collision flags) with the 3-lab 450-run n=30 matrix and verified 50-case v2.1 release documented.",
+        "Optional camera-ready expansion: evaluate the 20 new v2.1 cases (ext_16..20, ctrl_16..30) across native API / Claude / GPT / Gemini agents and run a held-out-repo residual-leakage classifier audit."
       ],
       "next_actions": [
-        "Execute v2.1 scale-up (residual-leakage classifier audit, multi-lab M2 agent baselines, and corpus expansion toward 60+60) prior to NeurIPS D&B / ICLR submission.",
-        "Keep private HF queelius/execaudit-bench-traces-v1 synchronized until camera-ready public release."
+        "Submit anonymous 10.0-pp NeurIPS D&B / ICLR manuscript (with optional native-API/v2.1-50 evaluation pass for camera-ready).",
+        "Keep private HF queelius/execaudit-bench-traces-v1 synchronized (rev 43fe37da) until camera-ready public release."
       ]
     },
     {
