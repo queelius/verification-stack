@@ -177,6 +177,8 @@ def make_fig1(metas: dict[str, dict[str, Any]]) -> None:
         facecolor="#EEF4FB",
         edgecolor=C_SKY,
         title_color=C_NAVY,
+        title_fs=7.2,
+        body_fs=6.0,
     )
     draw_box(
         ax_a,
@@ -184,10 +186,12 @@ def make_fig1(metas: dict[str, dict[str, Any]]) -> None:
         0.29,
         0.40,
         "2. Nested Auditor Modalities",
-        "M_lint: static AST rules (9 checks)\nM0: prose + metrics only (no code)\nM1: static code   |   M2: sandboxed exec",
+        "M_lint: static AST rules (9 checks)\nM0: prose + metrics only (no code)\nM1: static code | M2: sandbox exec",
         facecolor="#FFF8EE",
         edgecolor=C_GOLD,
         title_color="#9A5B00",
+        title_fs=7.2,
+        body_fs=6.0,
     )
     draw_box(
         ax_a,
@@ -199,6 +203,8 @@ def make_fig1(metas: dict[str, dict[str, Any]]) -> None:
         facecolor="#F3EEF8",
         edgecolor=C_PURPLE,
         title_color="#532563",
+        title_fs=7.2,
+        body_fs=6.0,
     )
     draw_arrow(ax_a, (0.312, 0.76), (0.343, 0.76))
     draw_arrow(ax_a, (0.657, 0.76), (0.688, 0.76))
@@ -301,8 +307,8 @@ def make_fig2(baseline: dict[str, Any]) -> None:
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.6, 3.25), gridspec_kw={"width_ratios": [1.35, 1.0]})
 
     # Panel (a)
-    x = np.arange(len(rows))
-    w = 0.26
+    x = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.20, 8.55])
+    w = 0.25
     j_vals = [r["benchmark_metrics"]["youden_j"] for r in rows]
     d_vals = [r["benchmark_metrics"]["diagnostic_discrimination_rate"] for r in rows]
     a_vals = [r["benchmark_metrics"]["mean_audit_at_1"] for r in rows]
@@ -316,7 +322,7 @@ def make_fig2(baseline: dict[str, Any]) -> None:
         ax_a.axvline(div, color="#94A3B8", linestyle="--", linewidth=0.75, zorder=2)
 
     ax_a.axvspan(3.5, 6.5, color="#FEE2E2", alpha=0.45, zorder=1)
-    ax_a.axvspan(6.5, 8.6, color="#D1FAE5", alpha=0.45, zorder=1)
+    ax_a.axvspan(6.5, 9.25, color="#D1FAE5", alpha=0.45, zorder=1)
 
     ax_a.set_xticks(x)
     ax_a.set_xticklabels(xlabels, rotation=32, ha="right", fontsize=6.9)
@@ -328,13 +334,44 @@ def make_fig2(baseline: dict[str, Any]) -> None:
 
     # Place regime annotations cleanly below legend / above bars
     ax_a.text(5.0, 0.68, "M1 static dip\n(FPR 0.47-0.80)", ha="center", va="center", fontsize=6.6, color="#991B1B", fontweight="bold")
-    ax_a.text(7.55, 1.14, "M2 exec leap", ha="center", va="center", fontsize=6.8, color="#065F46", fontweight="bold")
+    ax_a.text(7.88, 1.14, "M2 exec leap", ha="center", va="center", fontsize=6.8, color="#065F46", fontweight="bold")
 
-    # Clean non-overlapping value labels on M2 bars
+    # Clean non-overlapping value labels on M2 bars (ample horizontal gap between M2 groups)
     for idx in (7, 8):
-        ax_a.text(x[idx] - w, j_vals[idx] + 0.02, f"{j_vals[idx]:.2f}", ha="center", va="bottom", fontsize=6.1, color=C_NAVY, fontweight="bold")
-        ax_a.text(x[idx], d_vals[idx] + 0.02, f"{d_vals[idx]:.2f}", ha="center", va="bottom", fontsize=6.1, color="#00664B", fontweight="bold")
-        ax_a.text(x[idx] + w, a_vals[idx] + 0.02, f"{a_vals[idx]:.2f}", ha="center", va="bottom", fontsize=6.1, color="#9A3B00", fontweight="bold")
+        ax_a.text(
+            x[idx] - w + 0.08,
+            j_vals[idx] + 0.02,
+            f"{j_vals[idx]:.2f}",
+            ha="right",
+            va="bottom",
+            fontsize=5.5,
+            color=C_NAVY,
+            fontweight="bold",
+            zorder=6,
+        )
+        ax_a.text(
+            x[idx],
+            d_vals[idx] + 0.02,
+            f"{d_vals[idx]:.2f}",
+            ha="center",
+            va="bottom",
+            fontsize=5.7,
+            color="#00664B",
+            fontweight="bold",
+            zorder=6,
+        )
+        ax_a.text(
+            x[idx] + w - 0.08,
+            a_vals[idx] + 0.02,
+            f"{a_vals[idx]:.2f}",
+            ha="left",
+            va="bottom",
+            fontsize=5.5,
+            color="#9A3B00",
+            fontweight="bold",
+            zorder=6,
+        )
+    ax_a.set_xlim(-0.6, 9.25)
 
     # Legend cleanly in open top-left region (above M_lint & M0, where max y is 0.47!)
     ax_a.legend(
