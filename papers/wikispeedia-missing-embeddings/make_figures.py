@@ -128,24 +128,24 @@ def build_fig1_de023_tiebreak_reversal() -> None:
     for b in bars_o:
         h = b.get_height()
         ax1.text(
-            b.get_x() + b.get_width() / 2 - 0.02,
+            b.get_x() + b.get_width() / 2 - 0.055,
             h + 0.8,
             f"{h:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=6.2,
+            fontsize=5.7,
             fontweight="bold",
             color="#9a3412",
         )
     for b in bars_l:
         h = b.get_height()
         ax1.text(
-            b.get_x() + b.get_width() / 2 + 0.02,
+            b.get_x() + b.get_width() / 2 + 0.055,
             h + 0.8,
             f"{h:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=6.2,
+            fontsize=5.7,
             fontweight="bold",
             color="#1e40af",
         )
@@ -305,7 +305,7 @@ def build_fig2_de024_detour_reversal_and_transfer() -> None:
             )
         else:
             ax1.text(
-                lo - 0.14,
+                min(lo - 0.14, -0.15),
                 yi,
                 f"{m:+.2f} [{lo:+.2f}, {hi:+.2f}]",
                 va="center",
@@ -380,24 +380,24 @@ def build_fig2_de024_detour_reversal_and_transfer() -> None:
     for b in b1:
         h = b.get_height()
         ax2.text(
-            b.get_x() + b.get_width() / 2 - 0.02,
+            b.get_x() + b.get_width() / 2 - 0.04,
             h + 0.9,
             f"{h:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=6.2,
+            fontsize=5.9,
             fontweight="bold",
             color="#1e40af",
         )
     for b in b2:
         h = b.get_height()
         ax2.text(
-            b.get_x() + b.get_width() / 2 + 0.02,
+            b.get_x() + b.get_width() / 2 + 0.08,
             h + 0.9,
             f"{h:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=6.2,
+            fontsize=5.9,
             fontweight="bold",
             color="#9a3412",
         )
