@@ -13,11 +13,11 @@
 | `H2` | 25 | 4 | 1 | 15 | 1 |
 | `H3` | 5 | 2 | 1 | 4 | 1 |
 | `RQ-01` | 79 | 33 | 5 | 46 | 9 |
-| `RQ-02` | 61 | 19 | 3 | 28 | 3 |
+| `RQ-02` | 62 | 19 | 3 | 29 | 3 |
 | `RQ-03` | 5 | 2 | 1 | 4 | 1 |
-| `RQ-04` | 58 | 32 | 2 | 23 | 2 |
+| `RQ-04` | 59 | 32 | 2 | 24 | 2 |
 
-## Ledger Totals: 100 completed, 4 planned/preregistered, 3 aborted (107 total records), 243 structured claims (233 active), 152.84 GPU-hours + 23.99 CPU-hours (176.82 total logged compute-hours).
+## Ledger Totals: 100 completed, 4 planned/preregistered, 3 aborted (107 total records), 245 structured claims (235 active), 152.84 GPU-hours + 23.99 CPU-hours (176.82 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
@@ -83,7 +83,7 @@ _None — every preregistered experiment is logged._
 | `EXP-063` | 2026-12-12 | 0.00 | CPU-hr | `CLM-124`, `CLM-125`, `CLM-126` | `phase1_pilot/results/exp063_allocation.json` | `H63A_MET_H63B_MISSED` |
 | `EXP-062` | 2026-12-12 | 0.00 | CPU-hr | `CLM-121`, `CLM-122`, `CLM-123` | `phase1_pilot/results/exp062_draft_routing.json` | `H62A_MISSED_H62B_MET_H62C_MISSED` |
 | `EXP-061` | 2026-12-12 | 0.00 | CPU-hr | `CLM-119`, `CLM-120` | `track3_h3/results/exp061_causal_sensitivity.json` | `H61A_MISSED_H61B_MET` |
-| `EXP-060` | 2026-12-12 | 0.00 | CPU-hr | `CLM-098`, `CLM-099`, `CLM-100`, `CLM-101`, `CLM-102`, `CLM-103`, `CLM-104`, `CLM-105`, `CLM-106`, `CLM-107`, `CLM-108`, `CLM-109`, `CLM-110`, `CLM-111`, `CLM-112`, `CLM-113`, `CLM-114`, `CLM-115`, `CLM-116`, `CLM-117`, `CLM-118`, `CLM-234`, `CLM-239`, `CLM-240`, `CLM-243` | `phase1_pilot/results/exp060_reassessment.json` | `STRONG_READING_CONTRADICTED` |
+| `EXP-060` | 2026-12-12 | 0.00 | CPU-hr | `CLM-098`, `CLM-099`, `CLM-100`, `CLM-101`, `CLM-102`, `CLM-103`, `CLM-104`, `CLM-105`, `CLM-106`, `CLM-107`, `CLM-108`, `CLM-109`, `CLM-110`, `CLM-111`, `CLM-112`, `CLM-113`, `CLM-114`, `CLM-115`, `CLM-116`, `CLM-117`, `CLM-118`, `CLM-234`, `CLM-239`, `CLM-240`, `CLM-243`, `CLM-244`, `CLM-245` | `phase1_pilot/results/exp060_reassessment.json` | `STRONG_READING_CONTRADICTED` |
 | `EXP-058` | 2026-12-11 | 0.47 | GPU-hr | `CLM-097` | `phase1_pilot/results/exp058_ouro_witness_gated_looping_summary.json` | `EXP058_OURO_4MODEL_JUDGE_DEPTH_COMPLETE` |
 | `EXP-059` | 2026-12-10 | 0.18 | GPU-hr | `CLM-096` | `phase1_pilot/results/exp059_zerogpu_70b_paper1a_summary.json` | `EXP059_ZEROGPU_PAPER1A_COMPLETE` |
 | `EXP-056` | 2026-12-10 | 0.14 | GPU-hr | `CLM-095` | `phase1_pilot/results/exp056_looped_counterfactual_summary.json` | `EXP056_LOOPED_COUNTERFACTUAL_COMPLETE` |

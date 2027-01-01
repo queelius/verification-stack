@@ -152,3 +152,80 @@ def test_log_experiment_rejects_unknown_schema_and_protects_completed_rows(tmp_p
     assert rc4 == 0
     by_id = {r["exp_id"]: r for r in log_exp.load_ledger(ledger)}
     assert by_id["EXP-903"]["status"] == "completed"
+
+
+def test_audit_accepts_historical_artifact_commit_sha256_after_file_updates():
+    """Append-only historical claims pinned to a source file stay valid after later commits modify it."""
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory(dir="/dev/shm", prefix="ledger_hist_git_") as td:
+        root = Path(td)
+        env = {
+            "GIT_AUTHOR_NAME": "Test",
+            "GIT_AUTHOR_EMAIL": "test@example.com",
+            "GIT_COMMITTER_NAME": "Test",
+            "GIT_COMMITTER_EMAIL": "test@example.com",
+            "PATH": "/usr/bin:/bin",
+        }
+        subprocess.check_call(["git", "init", "-q"], cwd=root, env=env)
+        art = root / "suite.py"
+        art.write_text("CASES = 30\n", encoding="utf-8")
+        sha_v1 = miner.file_sha256(art)
+        subprocess.check_call(["git", "add", "suite.py"], cwd=root, env=env)
+        subprocess.check_call(["git", "commit", "-q", "-m", "v1"], cwd=root, env=env)
+        commit_v1 = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, env=env, text=True).strip()
+
+        # Later commit modifies suite.py on disk
+        art.write_text("CASES = 50\n", encoding="utf-8")
+        subprocess.check_call(["git", "add", "suite.py"], cwd=root, env=env)
+        subprocess.check_call(["git", "commit", "-q", "-m", "v2"], cwd=root, env=env)
+
+        ledger = root / "experiments.jsonl"
+        ledger.write_text(
+            json.dumps({"exp_id": "EXP-910", "status": "completed", "verdict": "OK", "rq_ids": ["RQ-01"]}) + "\n",
+            encoding="utf-8",
+        )
+        q_md = root / "QUESTIONS.md"
+        q_md.write_text("### `RQ-01` — test\n", encoding="utf-8")
+        b_md = root / "BACKLOG.md"
+        b_md.write_text("### `DE-001` — test\n", encoding="utf-8")
+
+        evidence = root / "evidence.jsonl"
+        orig_line = json.dumps({
+            "claim_id": "CLM-910",
+            "exp_id": "EXP-910",
+            "polarity": "methodological",
+            "rq_ids": ["RQ-01"],
+            "claim": "v1 corpus verified",
+            "evidence": {
+                "artifact": "suite.py",
+                "git_commit": commit_v1,
+                "artifact_commit": commit_v1,
+                "artifact_sha256": sha_v1,
+                "checks": [],
+            },
+        })
+        evidence.write_text(orig_line + "\n", encoding="utf-8")
+
+        # Audit passes via historical git blob verification
+        errs = miner.audit_research(
+            repo_root=root, ledger_path=ledger, evidence_path=evidence,
+            questions_path=q_md, backlog_path=b_md, check_git=True,
+        )
+        assert errs == []
+
+        # pin-evidence preserves the historical line byte-identically
+        n_sha, n_head = miner.pin_evidence_provenance(repo_root=root, evidence_path=evidence)
+        assert (n_sha, n_head) == (0, 0)
+        assert evidence.read_text(encoding="utf-8") == orig_line + "\n"
+
+        # A corrupted digest still fails audit
+        bad_line = orig_line.replace(sha_v1, "0" * 64)
+        evidence.write_text(bad_line + "\n", encoding="utf-8")
+        bad_errs = miner.audit_research(
+            repo_root=root, ledger_path=ledger, evidence_path=evidence,
+            questions_path=q_md, backlog_path=b_md, check_git=True,
+        )
+        assert len(bad_errs) == 1 and "SHA-256 mismatch" in bad_errs[0]
+

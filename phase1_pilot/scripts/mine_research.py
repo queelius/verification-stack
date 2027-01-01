@@ -160,6 +160,22 @@ def file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def git_blob_sha256(commit: str, rel_path: str, repo_root: Path = REPO_ROOT) -> str | None:
+    """Return SHA-256 of `rel_path` as recorded at immutable Git commit `commit`, or None."""
+    c = str(commit).strip()
+    if not c or c.upper() == "HEAD":
+        return None
+    proc = subprocess.run(
+        ["git", "show", f"{c}:{rel_path}"],
+        cwd=repo_root,
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return None
+    return hashlib.sha256(proc.stdout).hexdigest()
+
+
 def git_last_commit_for_path(rel_path: str, repo_root: Path = REPO_ROOT) -> str | None:
     proc = subprocess.run(
         ["git", "log", "-n", "1", "--format=%h", "--", rel_path],
@@ -300,11 +316,19 @@ def audit_research(
 
         expected_sha256 = ev.get("artifact_sha256")
         if expected_sha256:
+            expected_norm = str(expected_sha256).strip().lower()
             actual_sha256 = file_sha256(art_path)
-            if actual_sha256 != str(expected_sha256).strip().lower():
-                errors.append(
-                    f"{cid}: artifact SHA-256 mismatch on {rel_art!r} — expected {expected_sha256}, got {actual_sha256}"
+            if actual_sha256 != expected_norm:
+                hist_commit = ev.get("artifact_commit") or ev.get("git_commit")
+                hist_sha256 = (
+                    git_blob_sha256(str(hist_commit), rel_art, repo_root)
+                    if (check_git and hist_commit)
+                    else None
                 )
+                if hist_sha256 != expected_norm:
+                    errors.append(
+                        f"{cid}: artifact SHA-256 mismatch on {rel_art!r} — expected {expected_sha256}, got {actual_sha256}"
+                    )
 
         if rel_art.endswith(".json"):
             if rel_art not in json_cache:
@@ -519,33 +543,52 @@ def pin_evidence_provenance(
     repo_root: Path = REPO_ROOT,
     evidence_path: Path = DEFAULT_EVIDENCE,
 ) -> tuple[int, int]:
-    """Backfill immutable `artifact_sha256` and replace moving `HEAD` refs with exact artifact commits."""
-    claims = load_jsonl(evidence_path)
+    """Backfill immutable `artifact_sha256` and replace moving `HEAD` refs in `evidence.jsonl`.
+
+    Preserves existing lines byte-identically when their pinned `artifact_sha256` already matches
+    either the current working-tree file or the immutable `git show <artifact_commit>:<artifact>` blob.
+    """
+    raw_lines = evidence_path.read_text(encoding="utf-8").splitlines() if evidence_path.exists() else []
     n_sha_added = 0
     n_head_fixed = 0
-    for c in claims:
+    out_lines: list[str] = []
+    for raw in raw_lines:
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        c = json.loads(stripped)
         ev = c.get("evidence")
-        if not isinstance(ev, dict):
-            continue
-        rel = ev.get("artifact")
-        if not rel:
-            continue
-        art_path = repo_root / rel
-        if art_path.exists():
-            digest = file_sha256(art_path)
-            if ev.get("artifact_sha256") != digest:
-                ev["artifact_sha256"] = digest
-                n_sha_added += 1
-        art_commit = git_last_commit_for_path(rel, repo_root)
-        if art_commit and not ev.get("artifact_commit"):
-            ev["artifact_commit"] = art_commit
-        if str(ev.get("git_commit") or "").strip().upper() == "HEAD":
-            if art_commit:
-                ev["git_commit"] = art_commit
-                n_head_fixed += 1
+        changed = False
+        if isinstance(ev, dict):
+            rel = ev.get("artifact")
+            if rel:
+                art_path = repo_root / rel
+                if art_path.exists():
+                    digest = file_sha256(art_path)
+                    cur_sha = str(ev.get("artifact_sha256") or "").strip().lower()
+                    hist_commit = ev.get("artifact_commit") or ev.get("git_commit")
+                    hist_matches = bool(
+                        cur_sha
+                        and hist_commit
+                        and git_blob_sha256(str(hist_commit), rel, repo_root) == cur_sha
+                    )
+                    if cur_sha != digest and not hist_matches:
+                        ev["artifact_sha256"] = digest
+                        n_sha_added += 1
+                        changed = True
+                art_commit = git_last_commit_for_path(rel, repo_root)
+                if art_commit and not ev.get("artifact_commit"):
+                    ev["artifact_commit"] = art_commit
+                    changed = True
+                if str(ev.get("git_commit") or "").strip().upper() == "HEAD":
+                    if art_commit:
+                        ev["git_commit"] = art_commit
+                        n_head_fixed += 1
+                        changed = True
+        out_lines.append(json.dumps(c, ensure_ascii=False) if changed else raw)
     with evidence_path.open("w", encoding="utf-8") as f:
-        for c in claims:
-            f.write(json.dumps(c, ensure_ascii=False) + "\n")
+        for line in out_lines:
+            f.write(line + "\n")
     return n_sha_added, n_head_fixed
 
 
